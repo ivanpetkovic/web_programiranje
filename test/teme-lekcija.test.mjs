@@ -48,9 +48,9 @@ test("teme lekcija drže samo svoje js fajlove", () => {
   assert.equal(resiLekciju(teme, "server/ventilator.js"), null);
   assert.equal(temaZaFajl(teme, "client/lekcije/15-moduli.js").id, "tema-4");
   assert.equal(temaZaFajl(teme, "client/lekcije/35-moduli.js").id, "tema-6");
-  const tok = resiLekciju(teme, "client/lekcije/tok.js");
-  assert.equal(tok, null);
-  assert.equal(resiLekciju(teme, "client/lekcije/tok.js", "tema-5").put, "lekcije/27-tok.js");
+  const stanje = resiLekciju(teme, "client/lekcije/stanje.js");
+  assert.equal(stanje?.tema.id, "tema-5");
+  assert.equal(resiLekciju(teme, "client/lekcije/stanje.js", "tema-5").put, "lekcije/25-stanje.js");
   assert.equal(resiLekciju(teme, "server/lekcije/zahtev.js", "tema-6").put, "lekcije/37-zahtev.js");
 });
 

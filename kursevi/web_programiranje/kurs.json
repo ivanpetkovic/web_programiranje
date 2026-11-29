@@ -7649,17 +7649,17 @@
           "fragment": "// Kreiranje, premeštanje i uklanjanje elemenata\n// Nezavisni primeri ovog koraka. Odeljak označen komentarom pokazuje kod koji ne treba pokretati kao deo fajla.\n\n// Kontrolna soba\n// Napraviti kontejner za senzore i u njega, DOM metodama, dodati tri statičke kartice senzora (naziv, izmerena vrednost, status). Omogućiti uklanjanje kartice pozivom `remove()` iz konzole; klikom će se uklanjati tek u kasnijim koracima.\n//\n// Provera: Kartice se generišu iz JavaScripta, a tekstualni podaci se upisuju bezbedno.\n//\n// ---\n//\n// # II. Događaji: kako stranica reaguje\n\n// HTML\n/*\n<ul id=\"kupovina\"></ul>\n*/\n\n// lista\nconst lista = document.querySelector(\"#kupovina\");\nconst stavka = document.createElement(\"li\");\nstavka.textContent = \"Hleb\";\nlista.append(stavka);\n\n// Kasnije:\nstavka.remove();\n\n// drugiSpisak\nconst drugiSpisak = document.querySelector(\"#arhiva\");\ndrugiSpisak.append(stavka); // pomera postojeći element\n"
         },
         {
-          "title": "Od korisničke akcije do funkcije",
+          "title": "Događaji: registracija, propagacija i delegiranje",
           "level": "Osnovno",
-          "minutes": 3,
+          "minutes": 9,
           "exampleKind": "eksperiment",
-          "text": "**Problem:** Dugme postoji i program zna kako treba da reaguje. Kako povezati korisnički klik i izvršavanje funkcije?\n\nBrowser prijavljuje događaje kao što su `click`, `input`, `change`, `keydown` i `submit`. `addEventListener(tip, callback)` **registruje funkciju** koja će se pozvati kada odgovarajući događaj nastane. Funkciju prosleđujemo kao vrednost, bez zagrada.\n\n`naKlik` je referenca na funkciju. `naKlik()` bi funkciju odmah pozvao i predao njen rezultat, što najčešće nije željeno. `addEventListener(\"click\", () => naKlik())` je takođe ispravno: prosleđena je nova callback funkcija koja **kasnije** poziva `naKlik`.\n\nObjekat događaja (`event`) sadrži podatke o događaju. Listener se može ukloniti sa `removeEventListener`, ako se koristi ista referenca na funkciju i odgovarajuća opcija `capture`. Kod dugmadi u formularima `type=\"button\"` sprečava nenamerno slanje obrasca.",
-          "keyIdea": "Registracija callback funkcije i njeno kasnije izvršavanje dva su različita trenutka.",
+          "text": "**Problem:** Dugme postoji i program zna kako treba da reaguje, ali klik na to dugme može da „čuje” i element koji ga okružuje, a dugme koje tek treba da nastane nema još ni registrovan listener. Kako povezati klik i funkciju, kuda taj klik putuje kroz stranicu, i kako jedan listener može da pokrije dugmad koja dolaze kasnije?\n\n**Registracija.** Browser prijavljuje događaje kao `click`, `input`, `change`, `keydown` i `submit`. `addEventListener(tip, callback)` **registruje funkciju** koja će se pozvati kada odgovarajući događaj nastane; funkcija se prosleđuje kao vrednost, bez zagrada. `naKlik()` bi funkciju odmah pozvao i predao njen rezultat, što najčešće nije željeno; `addEventListener(\"click\", () => naKlik())` je ispravno, jer je prosleđena nova callback funkcija koja **kasnije** poziva `naKlik`. Objekat događaja (`event`) nosi podatke o događaju; uklanjanje listenera traži istu referencu na funkciju.\n\n**Propagacija.** Događaj se kreće kroz DOM hijerarhiju u tri faze: **capture** (od predaka ka cilju), **target** (na ciljnom elementu) i **bubble** (od cilja ka precima). Zato klik na dugme unutar kartice izvrši i listener registrovan na samoj kartici. `event.target` je element na kome je događaj nastao; `event.currentTarget` je element na kome se **trenutno izvršava** listener. `stopPropagation()` zaustavlja dalju propagaciju, ali ne sprečava podrazumevanu radnju browsera — to su odvojena pitanja, i ne treba ih pozivati bez razloga.\n\n**Delegiranje.** Zbog bubbling-a, moguće je registrovati **jedan listener na zajedničkom pretku** i odatle prepoznati na kom je dugmetu nastao klik — čak i na dugmetu koje je dodato nakon registracije. `closest()` traži najbliži odgovarajući element počev od cilja; `event.target` može biti ikonica ili `<span>` unutar dugmeta, pa `closest(\"button\")` tada pronalazi stvarno dugme. Provera `lista.contains(dugme)` sprečava prihvatanje elementa izvan nameravanog kontejnera, koji bi `closest()` inače mogao da pronađe.",
+          "keyIdea": "Klik se registruje kao funkcija, putuje kroz DOM stablo (capture → target → bubble), a listener na pretku može da uhvati i elemente dodate kasnije.",
           "blocks": [
             {
               "id": "k21b1",
               "kind": "tekst",
-              "text": "**Problem:** Dugme postoji i program zna kako treba da reaguje. Kako povezati korisnički klik i izvršavanje funkcije?\n\nBrowser prijavljuje događaje kao što su `click`, `input`, `change`, `keydown` i `submit`. `addEventListener(tip, callback)` **registruje funkciju** koja će se pozvati kada odgovarajući događaj nastane. Funkciju prosleđujemo kao vrednost, bez zagrada."
+              "text": "**Problem:** Dugme postoji i program zna kako treba da reaguje, ali klik na to dugme može da „čuje” i element koji ga okružuje, a dugme koje tek treba da nastane nema još ni registrovan listener. Kako povezati klik i funkciju, kuda taj klik putuje kroz stranicu, i kako jedan listener može da pokrije dugmad koja dolaze kasnije?\n\nBrowser prijavljuje događaje kao `click`, `input`, `change`, `keydown` i `submit`. `addEventListener(tip, callback)` **registruje funkciju** koja će se pozvati kada odgovarajući događaj nastane. Funkciju prosleđujemo kao vrednost, bez zagrada."
             },
             {
               "id": "k21b2",
@@ -7681,69 +7681,9 @@
               "text": "`naKlik` je referenca na funkciju. `naKlik()` bi funkciju odmah pozvao i predao njen rezultat, što najčešće nije željeno. `addEventListener(\"click\", () => naKlik())` je takođe ispravno: prosleđena je nova callback funkcija koja **kasnije** poziva `naKlik`.\n\nObjekat događaja (`event`) sadrži podatke o događaju. Listener se može ukloniti sa `removeEventListener`, ako se koristi ista referenca na funkciju i odgovarajuća opcija `capture`. Kod dugmadi u formularima `type=\"button\"` sprečava nenamerno slanje obrasca."
             },
             {
-              "id": "k21b5",
-              "kind": "highlight",
-              "role": "kljucna",
-              "text": "Registracija callback funkcije i njeno kasnije izvršavanje dva su različita trenutka."
-            }
-          ],
-          "discussion": [
-            {
-              "id": "k21q3",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Predvidite vreme izvršavanja funkcije:\n\n```javascript\nfunction obradi() {\n  console.log(\"obradi\");\n}\ndugme.addEventListener(\"click\", obradi());\n```",
-              "answer": "`obradi` se izvršava odmah, a `undefined` (u ovom slučaju) se prosleđuje umesto callback-a; listener nije registrovan kako je nameravano. Popravka: `obradi` ili `() => obradi()`."
-            },
-            {
-              "id": "k21q4",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Da li su sledeća dva zapisa uvek ekvivalentna?\n\n```javascript\ndugme.addEventListener(\"click\", obradi);\ndugme.addEventListener(\"click\", () => obradi());\n```",
-              "answer": "Oba odlažu poziv do događaja, ali nisu potpuno ista: prvi prosleđuje objekat događaja i poziva `obradi` kao listener; drugi eksplicitno poziva `obradi()` bez argumenta i kroz novu funkciju. To može promeniti ponašanje i uklanjanje listenera.\n\nU drugom slučaju ne postoji `this` ",
-              "extra": "Kada je drugi oblik koristan?",
-              "extraAnswer": "Kada želimo da prosledimo dodatne argumente:\n\n```javascript\ndugme.addEventListener(\"click\", () => obradi(42));\n```\n\nIli kada želimo dodatnu logiku:\n\n```javascript\ndugme.addEventListener(\"click\", (event) => {\n  event.preventDefault();\n  obradi(42);\n});\n```"
-            },
-            {
-              "id": "k21q5",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Inicijalizaciona funkcija se pozove tri puta, a svaki put napravi novu arrow funkciju za isti klik. Da li jedan klik može da izvrši istu operaciju više puta?",
-              "answer": "Da. Svaki poziv registruje novu funkciju, pa jedan klik može izvršiti operaciju tri puta. Uklanjanje traži baš tu istu funkciju, ne novu koja ima isti tekst."
-            }
-          ],
-          "prompts": [
-            {
-              "prompt": "Predvidite vreme izvršavanja funkcije:\n\n```javascript\nfunction obradi() {\n  console.log(\"obradi\");\n}\ndugme.addEventListener(\"click\", obradi());\n```",
-              "answer": "`obradi` se izvršava odmah, a `undefined` (u ovom slučaju) se prosleđuje umesto callback-a; listener nije registrovan kako je nameravano. Popravka: `obradi` ili `() => obradi()`."
-            },
-            {
-              "prompt": "Da li su sledeća dva zapisa uvek ekvivalentna?\n\n```javascript\ndugme.addEventListener(\"click\", obradi);\ndugme.addEventListener(\"click\", () => obradi());\n```",
-              "answer": "Oba odlažu poziv do događaja, ali nisu potpuno ista: prvi prosleđuje objekat događaja i poziva `obradi` kao listener; drugi eksplicitno poziva `obradi()` bez argumenta i kroz novu funkciju. To može promeniti ponašanje i uklanjanje listenera.\n\nU drugom slučaju ne postoji `this` "
-            },
-            {
-              "prompt": "Inicijalizaciona funkcija se pozove tri puta, a svaki put napravi novu arrow funkciju za isti klik. Da li jedan klik može da izvrši istu operaciju više puta?",
-              "answer": "Da. Svaki poziv registruje novu funkciju, pa jedan klik može izvršiti operaciju tri puta. Uklanjanje traži baš tu istu funkciju, ne novu koja ima isti tekst."
-            }
-          ],
-          "prompt": "Predvidite vreme izvršavanja funkcije:\n\n```javascript\nfunction obradi() {\n  console.log(\"obradi\");\n}\ndugme.addEventListener(\"click\", obradi());\n```",
-          "path": "client/lekcije/21-listener.js",
-          "snippetTitle": "Od korisničke akcije do funkcije",
-          "snippetLanguage": "javascript",
-          "fragment": "// Od korisničke akcije do funkcije\n// Nezavisni primeri ovog koraka. Odeljak označen komentarom pokazuje kod koji ne treba pokretati kao deo fajla.\n\n// Kontrolna soba\n// Povezati dugmad `+` i `−` sa funkcijama za promenu privremene promenljive temperature. Nakon promene ručno upisati novu vrednost u element temperature. Ovo je namerno privremeno rešenje: u koracima 10–12 razdvojiće se obrada akcije, stanje i prikaz.\n//\n// Provera: Klik menja broj; registracija listenera ne menja broj.\n\n// HTML\n/*\n<button id=\"glasaj\" type=\"button\">Glasaj</button>\n<p id=\"broj\">0</p>\n*/\n\n// naKlik\nconst dugme = document.querySelector(\"#glasaj\");\nconst broj = document.querySelector(\"#broj\");\nlet glasovi = 0;\n\nfunction naKlik(event) {\n  glasovi++;\n  broj.textContent = String(glasovi);\n  console.log(event.type); // \"click\"\n}\n\ndugme.addEventListener(\"click\", naKlik);\n"
-        },
-        {
-          "title": "Propagacija događaja: capture, target i bubbling",
-          "level": "Osnovno",
-          "minutes": 3,
-          "exampleKind": "eksperiment",
-          "text": "**Problem:** Kliknuli smo dugme unutar kartice, ali se izvršio i listener na kartici. Zašto?\n\nDogađaj se kreće kroz DOM hijerarhiju. U pojednostavljenom prikazu ima tri faze: **capture** (od predaka ka cilju), **target** (na ciljnom elementu) i **bubble** (od cilja ka precima). Većina uobičajenih listenera, registrovanih bez `capture: true`, reaguje u target/bubble toku.\n\n`event.target` je element na kome je događaj nastao; `event.currentTarget` je element na kome se **trenutno izvršava** listener.\n\nListener sa `{ capture: true }` reaguje u ranijem delu prolaska kroz pretke. `stopPropagation()` zaustavlja dalju propagaciju, ali ne sprečava podrazumevanu radnju browsera. To su odvojena pitanja. Ne treba zaustavljati propagaciju bez potrebe.",
-          "keyIdea": "Jedan klik može biti obrađen na više nivoa DOM stabla.",
-          "blocks": [
-            {
-              "id": "k22b1",
+              "id": "k21b5t",
               "kind": "tekst",
-              "text": "**Problem:** Kliknuli smo dugme unutar kartice, ali se izvršio i listener na kartici. Zašto?\n\nDogađaj se kreće kroz DOM hijerarhiju. U pojednostavljenom prikazu ima tri faze: **capture** (od predaka ka cilju), **target** (na ciljnom elementu) i **bubble** (od cilja ka precima). Većina uobičajenih listenera, registrovanih bez `capture: true`, reaguje u target/bubble toku."
+              "text": "Ovo rešava registraciju jednog listenera. Sledeće pitanje: šta se dešava kad klik treba da obradi više od jednog elementa — recimo i dugme, i kartica koja ga sadrži?"
             },
             {
               "id": "k22b2",
@@ -7751,6 +7691,11 @@
               "title": "HTML",
               "language": "html",
               "text": "<div id=\"kartica\">\n  <button id=\"detalji\" type=\"button\">Detalji</button>\n</div>"
+            },
+            {
+              "id": "k22b1r",
+              "kind": "tekst",
+              "text": "Klik na dugme unutar kartice izvrši i listener registrovan na samoj kartici — jedan klik, dve funkcije. Događaj se kreće kroz DOM hijerarhiju u tri faze: **capture** (od predaka ka cilju), **target** (na ciljnom elementu) i **bubble** (od cilja ka precima). Većina uobičajenih listenera, registrovanih bez `capture: true`, reaguje u target/bubble toku."
             },
             {
               "id": "k22b3",
@@ -7777,13 +7722,62 @@
               "text": "Listener sa `{ capture: true }` reaguje u ranijem delu prolaska kroz pretke. `stopPropagation()` zaustavlja dalju propagaciju, ali ne sprečava podrazumevanu radnju browsera. To su odvojena pitanja. Ne treba zaustavljati propagaciju bez potrebe."
             },
             {
-              "id": "k22b7",
+              "id": "k22b7t",
+              "kind": "tekst",
+              "text": "Bubbling znači da roditelj „čuje” klik svog potomka. To otvara mogućnost da se jedan listener postavi na pretka i odatle upravlja decom — čak i onom koja tek treba da nastane."
+            },
+            {
+              "id": "k23b1r",
+              "kind": "tekst",
+              "text": "Zbog bubbling-a, moguće je registrovati **jedan listener na zajedničkom pretku** i odatle prepoznati na kom je dugmetu nastao klik. To se zove delegiranje događaja. Metoda `closest()` traži najbliži odgovarajući element, počevši od samog cilja i krećući se ka precima."
+            },
+            {
+              "id": "k23b2",
+              "kind": "kod",
+              "title": "HTML",
+              "language": "html",
+              "text": "<ul id=\"stavke\">\n  <li data-id=\"a1\">Prva <button type=\"button\" data-action=\"obrisi\">Obriši</button></li>\n  <li data-id=\"a2\">Druga <button type=\"button\" data-action=\"obrisi\">Obriši</button></li>\n</ul>"
+            },
+            {
+              "id": "k23b3",
+              "kind": "kod",
+              "title": "lista",
+              "language": "javascript",
+              "text": "const lista = document.querySelector(\"#stavke\");\n\nlista.addEventListener(\"click\", (event) => {\n  if (!(event.target instanceof Element)) return;\n  const dugme = event.target.closest(\"button[data-action='obrisi']\");\n  if (!dugme || !lista.contains(dugme)) return;\n\n  const stavka = dugme.closest(\"li[data-id]\");\n  if (!stavka) return;\n  console.log(\"Brisanje stavke\", stavka.dataset.id);\n});"
+            },
+            {
+              "id": "k23b4",
+              "kind": "tekst",
+              "text": "`event.target` može biti ikonica ili `<span>` unutar dugmeta; `closest(\"button\")` tada pronalazi stvarno dugme. Provera `lista.contains(dugme)` sprečava prihvatanje nekog elementa izvan nameravanog kontejnera koji bi `closest()` mogao da pronađe. `data-id` predstavlja identifikator u DOM-u; ne treba ga automatski tretirati kao broj.\n\nDelegiranje je naročito korisno za dinamičke liste, ali ne znači da svi događaji bubble-uju na isti način. Na primer, `focus` se obično obrađuje pomoću `focusin` kada je potrebna delegacija."
+            },
+            {
+              "id": "k23b5r",
               "kind": "highlight",
               "role": "kljucna",
-              "text": "Jedan klik može biti obrađen na više nivoa DOM stabla."
+              "text": "Klik se registruje kao funkcija, putuje kroz DOM stablo (capture → target → bubble), a listener na pretku može da uhvati i elemente dodate kasnije."
             }
           ],
+          "path": "client/lekcije/21-listener.js",
+          "snippetTitle": "Događaji: registracija, propagacija i delegiranje",
+          "snippetLanguage": "javascript",
+          "fragment": "// Događaji: registracija, propagacija i delegiranje\n// Nezavisni primeri ovog koraka. Odeljak označen komentarom pokazuje kod koji ne treba pokretati kao deo fajla.\n\n// Kontrolna soba\n// Povezati dugmad `+` i `−` sa funkcijama za promenu privremene promenljive temperature i ručno upisati novu vrednost u element temperature (namerno privremeno rešenje — stanje, render i tok dolaze u sledećem koraku). Postaviti listener i na kontejner uređaja i na jedno dugme unutar kartice; logovati `target`, `currentTarget` i redosled poziva, uz privremeni capture listener radi poređenja redosleda. Svakoj kartici senzora dodati dugme „Ukloni” i `data-id`, a na roditeljskom kontejneru registrovati jedan delegirani listener; testirati i sa senzorom dodatim naknadno.\n//\n// Provera: Klik menja broj; registracija listenera sama ne menja broj. Student može da predvidi logove pre klika i objasni zašto je listener roditelja pozvan. Novi senzor ne zahteva nov listener; klik na tekst ili ikonicu unutar dugmeta radi isto.\n\n// HTML\n/*\n<button id=\"glasaj\" type=\"button\">Glasaj</button>\n<p id=\"broj\">0</p>\n*/\n\n// naKlik\nconst dugme = document.querySelector(\"#glasaj\");\nconst broj = document.querySelector(\"#broj\");\nlet glasovi = 0;\n\nfunction naKlik(event) {\n  glasovi++;\n  broj.textContent = String(glasovi);\n  console.log(event.type); // \"click\"\n}\n\ndugme.addEventListener(\"click\", naKlik);\n\n// HTML 2\n/*\n<div id=\"kartica\">\n  <button id=\"detalji\" type=\"button\">Detalji</button>\n</div>\n*/\n\n// kartica\nconst kartica = document.querySelector(\"#kartica\");\nconst dugmeDetalji = document.querySelector(\"#detalji\");\n\nkartica.addEventListener(\"click\", () => console.log(\"kartica\"));\ndugmeDetalji.addEventListener(\"click\", () => console.log(\"dugme\"));\n// Klik na dugme: \"dugme\", pa \"kartica\"\n\nkartica.addEventListener(\"click\", (event) => {\n  console.log(event.target.id);        // \"detalji\"\n  console.log(event.currentTarget.id); // \"kartica\"\n});\n\n// HTML 3\n/*\n<ul id=\"stavke\">\n  <li data-id=\"a1\">Prva <button type=\"button\" data-action=\"obrisi\">Obriši</button></li>\n  <li data-id=\"a2\">Druga <button type=\"button\" data-action=\"obrisi\">Obriši</button></li>\n</ul>\n*/\n\n// lista\nconst lista = document.querySelector(\"#stavke\");\n\nlista.addEventListener(\"click\", (event) => {\n  if (!(event.target instanceof Element)) return;\n  const dugmeObrisi = event.target.closest(\"button[data-action='obrisi']\");\n  if (!dugmeObrisi || !lista.contains(dugmeObrisi)) return;\n\n  const stavka = dugmeObrisi.closest(\"li[data-id]\");\n  if (!stavka) return;\n  console.log(\"Brisanje stavke\", stavka.dataset.id);\n});\n",
           "discussion": [
+            {
+              "id": "k21q3",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Predvidite vreme izvršavanja funkcije:\n\n```javascript\nfunction obradi() {\n  console.log(\"obradi\");\n}\ndugme.addEventListener(\"click\", obradi());\n```",
+              "answer": "`obradi` se izvršava odmah, a `undefined` (u ovom slučaju) se prosleđuje umesto callback-a; listener nije registrovan kako je nameravano. Popravka: `obradi` ili `() => obradi()`."
+            },
+            {
+              "id": "k21q4",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Da li su sledeća dva zapisa uvek ekvivalentna?\n\n```javascript\ndugme.addEventListener(\"click\", obradi);\ndugme.addEventListener(\"click\", () => obradi());\n```",
+              "answer": "Oba odlažu poziv do događaja, ali nisu potpuno ista: prvi prosleđuje objekat događaja i poziva `obradi` kao listener; drugi eksplicitno poziva `obradi()` bez argumenta i kroz novu funkciju. To može promeniti ponašanje i uklanjanje listenera.\n\nU drugom slučaju ne postoji `this` ",
+              "extra": "Kada je drugi oblik koristan?",
+              "extraAnswer": "Kada želimo da prosledimo dodatne argumente:\n\n```javascript\ndugme.addEventListener(\"click\", () => obradi(42));\n```\n\nIli kada želimo dodatnu logiku:\n\n```javascript\ndugme.addEventListener(\"click\", (event) => {\n  event.preventDefault();\n  obradi(42);\n});\n```"
+            },
             {
               "id": "k22q2",
               "kind": "pitanje",
@@ -7806,14 +7800,29 @@
               "answer": "Prvi ograničava dalje širenje događaja; drugi otkazuje podrazumevanu radnju ako je otkaziva. Ne radi se o istom mehanizmu."
             },
             {
-              "id": "k22q5",
+              "id": "k23q3",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Ako klik na dugme unutar kartice ne treba da otvori karticu, da li je najbolji prvi potez svuda pozvati `stopPropagation()`?",
-              "answer": "Ne nužno. Moguće je prepoznati izvor događaja ili organizovati namere. Globalno zaustavljanje može onemogućiti druge legitimne reakcije i delegiranje."
+              "text": "HTML ima `<button><span>Ukloni</span></button>`. Korisnik klikne na tekst. Šta nije u redu u ovom uslovu?\n\n```javascript\nif (!event.target.matches(\"button\")) return;\n```",
+              "answer": "`event.target` može biti `span`, pa provera propusti stvarni klik dugmeta. Koristiti `closest(\"button\")` uz proveru da je pronađeno dugme unutar očekivanog kontejnera."
+            },
+            {
+              "id": "k23q4",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Funkcija `closest()` može da nađe odgovarajući element *izvan* mesta gde smo nameravali da rukujemo događajem. Kako zaštititi delegirani handler?",
+              "answer": "Proveriti `kontejner.contains(pronadjenElement)` (i da li je cilj odgovarajućeg tipa). Traženje se ne sme oslanjati na slučajan raspored spoljnog DOM-a."
             }
           ],
           "prompts": [
+            {
+              "prompt": "Predvidite vreme izvršavanja funkcije:\n\n```javascript\nfunction obradi() {\n  console.log(\"obradi\");\n}\ndugme.addEventListener(\"click\", obradi());\n```",
+              "answer": "`obradi` se izvršava odmah, a `undefined` (u ovom slučaju) se prosleđuje umesto callback-a; listener nije registrovan kako je nameravano. Popravka: `obradi` ili `() => obradi()`."
+            },
+            {
+              "prompt": "Da li su sledeća dva zapisa uvek ekvivalentna?\n\n```javascript\ndugme.addEventListener(\"click\", obradi);\ndugme.addEventListener(\"click\", () => obradi());\n```",
+              "answer": "Oba odlažu poziv do događaja, ali nisu potpuno ista: prvi prosleđuje objekat događaja i poziva `obradi` kao listener; drugi eksplicitno poziva `obradi()` bez argumenta i kroz novu funkciju. To može promeniti ponašanje i uklanjanje listenera.\n\nU drugom slučaju ne postoji `this` "
+            },
             {
               "prompt": "Za `document > div#spolja > button#unutra` postavite capture listener na `spolja`, a obične listenere na `unutra` i `spolja`. Kojim redom će se pozvati ako kliknemo dugme?",
               "answer": "`spolja` (capture), `unutra` (cilj), `spolja` (bubble). Capture ide ka cilju, bubble od cilja naviše, ako događaj bubble-uje."
@@ -7827,111 +7836,15 @@
               "answer": "Prvi ograničava dalje širenje događaja; drugi otkazuje podrazumevanu radnju ako je otkaziva. Ne radi se o istom mehanizmu."
             },
             {
-              "prompt": "Ako klik na dugme unutar kartice ne treba da otvori karticu, da li je najbolji prvi potez svuda pozvati `stopPropagation()`?",
-              "answer": "Ne nužno. Moguće je prepoznati izvor događaja ili organizovati namere. Globalno zaustavljanje može onemogućiti druge legitimne reakcije i delegiranje."
-            }
-          ],
-          "prompt": "Za `document > div#spolja > button#unutra` postavite capture listener na `spolja`, a obične listenere na `unutra` i `spolja`. Kojim redom će se pozvati ako kliknemo dugme?",
-          "path": "client/lekcije/22-propagacija.js",
-          "snippetTitle": "Propagacija događaja: capture, target i bubbling",
-          "snippetLanguage": "javascript",
-          "fragment": "// Propagacija događaja: capture, target i bubbling\n// Nezavisni primeri ovog koraka. Odeljak označen komentarom pokazuje kod koji ne treba pokretati kao deo fajla.\n\n// Kontrolna soba\n// Postaviti listener na kontejner uređaja i na jedno dugme unutar kartice. Logovati `target`, `currentTarget` i redosled poziva. Dodati privremeni capture listener i uporediti redosled.\n//\n// Provera: Student može da predvidi logove pre klika i objasni zašto je listener roditelja pozvan.\n\n// HTML\n/*\n<div id=\"kartica\">\n  <button id=\"detalji\" type=\"button\">Detalji</button>\n</div>\n*/\n\n// kartica\nconst kartica = document.querySelector(\"#kartica\");\nconst dugme = document.querySelector(\"#detalji\");\n\nkartica.addEventListener(\"click\", () => console.log(\"kartica\"));\ndugme.addEventListener(\"click\", () => console.log(\"dugme\"));\n// Klik na dugme: \"dugme\", pa \"kartica\"\n\n// Primer 3\nkartica.addEventListener(\"click\", (event) => {\n  console.log(event.target.id);        // \"detalji\"\n  console.log(event.currentTarget.id); // \"kartica\"\n});\n"
-        },
-        {
-          "title": "Delegiranje događaja",
-          "level": "Osnovno",
-          "minutes": 3,
-          "exampleKind": "eksperiment",
-          "text": "**Problem:** Nova dugmad nastaju posle učitavanja stranice. Da li za svako moramo da registrujemo poseban listener?\n\nZbog bubbling-a, moguće je registrovati **jedan listener na zajedničkom pretku** i odatle prepoznati na kom je dugmetu nastao klik. To se zove delegiranje događaja. Metoda `closest()` traži najbliži odgovarajući element, počevši od samog cilja i krećući se ka precima.\n\n`event.target` može biti ikonica ili `<span>` unutar dugmeta; `closest(\"button\")` tada pronalazi stvarno dugme. Provera `lista.contains(dugme)` sprečava prihvatanje nekog elementa izvan nameravanog kontejnera koji bi `closest()` mogao da pronađe. `data-id` predstavlja identifikator u DOM-u; ne treba ga automatski tretirati kao broj.\n\nDelegiranje je naročito korisno za dinamičke liste, ali ne znači da svi događaji bubble-uju na isti način. Na primer, `focus` se obično obrađuje pomoću `focusin` kada je potrebna delegacija.",
-          "keyIdea": "Listener na pretku može da upravlja i elementima dodatim nakon registracije.",
-          "blocks": [
-            {
-              "id": "k23b1",
-              "kind": "tekst",
-              "text": "**Problem:** Nova dugmad nastaju posle učitavanja stranice. Da li za svako moramo da registrujemo poseban listener?\n\nZbog bubbling-a, moguće je registrovati **jedan listener na zajedničkom pretku** i odatle prepoznati na kom je dugmetu nastao klik. To se zove delegiranje događaja. Metoda `closest()` traži najbliži odgovarajući element, počevši od samog cilja i krećući se ka precima."
-            },
-            {
-              "id": "k23b2",
-              "kind": "kod",
-              "title": "HTML",
-              "language": "html",
-              "text": "<ul id=\"stavke\">\n  <li data-id=\"a1\">Prva <button type=\"button\" data-action=\"obrisi\">Obriši</button></li>\n  <li data-id=\"a2\">Druga <button type=\"button\" data-action=\"obrisi\">Obriši</button></li>\n</ul>"
-            },
-            {
-              "id": "k23b3",
-              "kind": "kod",
-              "title": "lista",
-              "language": "javascript",
-              "text": "const lista = document.querySelector(\"#stavke\");\n\nlista.addEventListener(\"click\", (event) => {\n  if (!(event.target instanceof Element)) return;\n  const dugme = event.target.closest(\"button[data-action='obrisi']\");\n  if (!dugme || !lista.contains(dugme)) return;\n\n  const stavka = dugme.closest(\"li[data-id]\");\n  if (!stavka) return;\n  console.log(\"Brisanje stavke\", stavka.dataset.id);\n});"
-            },
-            {
-              "id": "k23b4",
-              "kind": "tekst",
-              "text": "`event.target` može biti ikonica ili `<span>` unutar dugmeta; `closest(\"button\")` tada pronalazi stvarno dugme. Provera `lista.contains(dugme)` sprečava prihvatanje nekog elementa izvan nameravanog kontejnera koji bi `closest()` mogao da pronađe. `data-id` predstavlja identifikator u DOM-u; ne treba ga automatski tretirati kao broj.\n\nDelegiranje je naročito korisno za dinamičke liste, ali ne znači da svi događaji bubble-uju na isti način. Na primer, `focus` se obično obrađuje pomoću `focusin` kada je potrebna delegacija."
-            },
-            {
-              "id": "k23b5",
-              "kind": "highlight",
-              "role": "kljucna",
-              "text": "Listener na pretku može da upravlja i elementima dodatim nakon registracije."
-            }
-          ],
-          "discussion": [
-            {
-              "id": "k23q1",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "U listi ima 300 poruka, a nove stižu bez osvežavanja stranice. Kako biste povezali dugmad „Obriši” bez ponovne registracije stotina listenera nakon svake izmene?\n\n```html\n<ul id=\"poruke\">\n  <li data-id=\"101\">\n    Prva poruka\n    <button data-action=\"obrisi\">Obriši</button>\n  </li>\n  <li data-id=\"102\">\n    Druga poruka\n    <button data-action=\"obrisi\">Obriši</button>\n  </li>\n</ul>\n```",
-              "answer": "Koristili bismo delegiranje događaja (event delegation). Umesto da registrujemo po jedan click listener na svakom dugmetu „Obriši”, registrovali bismo jedan listener na roditeljskom elementu liste.\n\nTo je moguće zato što se događaj click propagira od elementa na kome je nastao ka njegovim precima (event bubbling).",
-              "analysis": "\n```javascript\nconst lista = document.querySelector(\"#poruke\");\n\nlista.addEventListener(\"click\", (event) => {\n  // Pronađi dugme na koje je kliknuto\n  const dugme = event.target.closest('[data-action=\"obrisi\"]');\n\n  if (!dugme || !lista.contains(dugme)) return;\n\n  // Pronađi poruku kojoj dugme pripada\n  const poruka = dugme.closest(\"li\");\n\n  console.log(\"Brišem poruku:\", poruka.dataset.id);\n  poruka.remove();\n});\n\n```"
-            },
-            {
-              "id": "k23q3",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "HTML ima `<button><span>Ukloni</span></button>`. Korisnik klikne na tekst. Šta nije u redu u ovom uslovu?\n\n```javascript\nif (!event.target.matches(\"button\")) return;\n```",
-              "answer": "`event.target` može biti `span`, pa provera propusti stvarni klik dugmeta. Koristiti `closest(\"button\")` uz proveru da je pronađeno dugme unutar očekivanog kontejnera."
-            },
-            {
-              "id": "k23q4",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Funkcija `closest()` može da nađe odgovarajući element *izvan* mesta gde smo nameravali da rukujemo događajem. Kako zaštititi delegirani handler?",
-              "answer": "Proveriti `kontejner.contains(pronadjenElement)` (i da li je cilj odgovarajućeg tipa). Traženje se ne sme oslanjati na slučajan raspored spoljnog DOM-a."
-            },
-            {
-              "id": "k23q7",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Posle dodavanja novog senzora dugme „Ukloni” radi bez ikakve dodatne registracije. Gde se listener nalazi i kojim putem događaj stiže do njega?",
-              "answer": "Na stabilnom kontejneru, preko propagacije događaja od dugmeta ka precima."
-            }
-          ],
-          "prompts": [
-            {
-              "prompt": "U listi ima 300 poruka, a nove stižu bez osvežavanja stranice. Kako biste povezali dugmad „Obriši” bez ponovne registracije stotina listenera nakon svake izmene?\n\n```html\n<ul id=\"poruke\">\n  <li data-id=\"101\">\n    Prva poruka\n    <button data-action=\"obrisi\">Obriši</button>\n  </li>\n  <li data-id=\"102\">\n    Druga poruka\n    <button data-action=\"obrisi\">Obriši</button>\n  </li>\n</ul>\n```",
-              "answer": "Koristili bismo delegiranje događaja (event delegation). Umesto da registrujemo po jedan click listener na svakom dugmetu „Obriši”, registrovali bismo jedan listener na roditeljskom elementu liste.\n\nTo je moguće zato što se događaj click propagira od elementa na kome je nastao ka njegovim precima (event bubbling).",
-              "promptAnalysis": "\n```javascript\nconst lista = document.querySelector(\"#poruke\");\n\nlista.addEventListener(\"click\", (event) => {\n  // Pronađi dugme na koje je kliknuto\n  const dugme = event.target.closest('[data-action=\"obrisi\"]');\n\n  if (!dugme || !lista.contains(dugme)) return;\n\n  // Pronađi poruku kojoj dugme pripada\n  const poruka = dugme.closest(\"li\");\n\n  console.log(\"Brišem poruku:\", poruka.dataset.id);\n  poruka.remove();\n});\n\n```"
-            },
-            {
               "prompt": "HTML ima `<button><span>Ukloni</span></button>`. Korisnik klikne na tekst. Šta nije u redu u ovom uslovu?\n\n```javascript\nif (!event.target.matches(\"button\")) return;\n```",
               "answer": "`event.target` može biti `span`, pa provera propusti stvarni klik dugmeta. Koristiti `closest(\"button\")` uz proveru da je pronađeno dugme unutar očekivanog kontejnera."
             },
             {
               "prompt": "Funkcija `closest()` može da nađe odgovarajući element *izvan* mesta gde smo nameravali da rukujemo događajem. Kako zaštititi delegirani handler?",
               "answer": "Proveriti `kontejner.contains(pronadjenElement)` (i da li je cilj odgovarajućeg tipa). Traženje se ne sme oslanjati na slučajan raspored spoljnog DOM-a."
-            },
-            {
-              "prompt": "Posle dodavanja novog senzora dugme „Ukloni” radi bez ikakve dodatne registracije. Gde se listener nalazi i kojim putem događaj stiže do njega?",
-              "answer": "Na stabilnom kontejneru, preko propagacije događaja od dugmeta ka precima."
             }
           ],
-          "prompt": "U listi ima 300 poruka, a nove stižu bez osvežavanja stranice. Kako biste povezali dugmad „Obriši” bez ponovne registracije stotina listenera nakon svake izmene?\n\n```html\n<ul id=\"poruke\">\n  <li data-id=\"101\">\n    Prva poruka\n    <button data-action=\"obrisi\">Obriši</button>\n  </li>\n  <li data-id=\"102\">\n    Druga poruka\n    <button data-action=\"obrisi\">Obriši</button>\n  </li>\n</ul>\n```",
-          "path": "client/lekcije/23-delegiranje.js",
-          "snippetTitle": "Delegiranje događaja",
-          "snippetLanguage": "javascript",
-          "fragment": "// Delegiranje događaja\n// Nezavisni primeri ovog koraka. Odeljak označen komentarom pokazuje kod koji ne treba pokretati kao deo fajla.\n\n// Kontrolna soba\n// Svakoj kartici senzora dodati dugme „Ukloni” i `data-id`. Na roditeljskom kontejneru registrovati jedan listener. Klikom ukloniti odgovarajuću karticu. Testirati i sa senzorom koji je dodat naknadno.\n//\n// Provera: Novi senzor ne zahteva nov listener; klik na tekst ili ikonicu unutar dugmeta radi isto.\n\n// HTML\n/*\n<ul id=\"stavke\">\n  <li data-id=\"a1\">Prva <button type=\"button\" data-action=\"obrisi\">Obriši</button></li>\n  <li data-id=\"a2\">Druga <button type=\"button\" data-action=\"obrisi\">Obriši</button></li>\n</ul>\n*/\n\n// lista\nconst lista = document.querySelector(\"#stavke\");\n\nlista.addEventListener(\"click\", (event) => {\n  if (!(event.target instanceof Element)) return;\n  const dugme = event.target.closest(\"button[data-action='obrisi']\");\n  if (!dugme || !lista.contains(dugme)) return;\n\n  const stavka = dugme.closest(\"li[data-id]\");\n  if (!stavka) return;\n  console.log(\"Brisanje stavke\", stavka.dataset.id);\n});\n",
-          "promptAnalysis": "\n```javascript\nconst lista = document.querySelector(\"#poruke\");\n\nlista.addEventListener(\"click\", (event) => {\n  // Pronađi dugme na koje je kliknuto\n  const dugme = event.target.closest('[data-action=\"obrisi\"]');\n\n  if (!dugme || !lista.contains(dugme)) return;\n\n  // Pronađi poruku kojoj dugme pripada\n  const poruka = dugme.closest(\"li\");\n\n  console.log(\"Brišem poruku:\", poruka.dataset.id);\n  poruka.remove();\n});\n\n```"
+          "prompt": "Predvidite vreme izvršavanja funkcije:\n\n```javascript\nfunction obradi() {\n  console.log(\"obradi\");\n}\ndugme.addEventListener(\"click\", obradi());\n```"
         },
         {
           "title": "Formulari, unos i podrazumevane radnje",
@@ -8027,17 +7940,17 @@
           "fragment": "// Formulari, unos i podrazumevane radnje\n// Nezavisni primeri ovog koraka. Odeljak označen komentarom pokazuje kod koji ne treba pokretati kao deo fajla.\n\n// Kontrolna soba\n// Dodati formu za zadavanje ciljne temperature, sa `min`, `max`, `required` i smislenom oznakom (`label`). Na `submit` sprečiti navigaciju, pročitati podatak i proveriti dozvoljeni opseg. Privremeno prikazati zadatu temperaturu. Dugmad unutar forme koja ne služe za slanje dobijaju `type=\"button\"`.\n//\n// Provera: Enter i klik na „Sačuvaj” imaju isti efekat; neispravan unos ne prolazi; stranica se ne osvežava.\n//\n// ---\n// # III. Stanje i prikaz: od podataka do interfejsa\n\n// HTML\n/*\n<form id=\"konverzija\">\n  <label for=\"stepeni\">Temperatura u °C</label>\n  <input id=\"stepeni\" name=\"stepeni\" type=\"number\" required>\n  <button type=\"submit\">Pretvori</button>\n</form>\n<p id=\"rezultat\"></p>\n*/\n\n// forma\nconst forma = document.querySelector(\"#konverzija\");\nconst rezultat = document.querySelector(\"#rezultat\");\n\nforma.addEventListener(\"submit\", (event) => {\n  event.preventDefault();\n  const podaci = new FormData(forma);\n  const tekst = podaci.get(\"stepeni\");\n  if (typeof tekst !== \"string\" || tekst.trim() === \"\") return;\n\n  const c = Number(tekst);\n  if (!Number.isFinite(c)) return;\n  rezultat.textContent = `${(c * 9 / 5 + 32).toFixed(1)} °F`;\n});\n"
         },
         {
-          "title": "Zašto DOM nije stanje aplikacije?",
-          "level": "Primena",
-          "minutes": 3,
+          "title": "Stanje, render i jednosmeran tok",
+          "level": "Osnovno",
+          "minutes": 9,
           "exampleKind": "eksperiment",
-          "text": "**Problem:** Na stranici stoji „3 proizvoda”, a korisnik je dodao četvrti. Da li je dovoljno promeniti broj u naslovu?\n\nInterfejs obično predstavlja podatke koji postoje nezavisno od načina prikazivanja. **Stanje aplikacije** obuhvata podatke potrebne da se odredi šta korisnik vidi i šta sledeća akcija znači. DOM je jedan prikaz tih podataka. Ako isti podatak čuvamo na više mesta, na primer u JavaScript promenljivoj i u tekstu elementa, lako nastaje neslaganje.\n\nBroj stavki nije potrebno čuvati kao zasebnu promenljivu koju svaki put ručno ažuriramo. Može se **izvesti** iz niza. Slično tome, ne treba čitati `document.querySelector(\"#broj\").textContent`, pretvarati ga u broj i koristiti kao jedini izvor istine o korpi. Tekst može biti zastareo, drugačije formatiran ili na jeziku korisnika.\n\nStanje je zamišljeno kao izvor podataka, ali browser ga **ne vezuje automatski** za DOM. Promena `korpa.proizvodi` sama po sebi ne obaveštava HTML element da treba da se osveži.",
-          "keyIdea": "DOM predstavlja podatke; nije dobro da bude jedino mesto na kome čuvamo poslovno stanje.",
+          "text": "**Problem:** Klik treba da poveća temperaturu u objektu. Broj na stranici ostaje star. Gde je stao put od klika do prikaza?\n\n**Zašto DOM nije stanje.** Interfejs predstavlja podatke koji postoje nezavisno od prikaza. **Stanje aplikacije** su podaci potrebni da se odredi šta korisnik vidi i šta sledeća akcija znači; DOM je samo jedan prikaz tih podataka. Broj stavki ne treba čuvati kao zasebnu promenljivu koju ručno ažuriramo — može se **izvesti** iz niza. Isto tako, ne treba čitati `textContent`, pretvarati ga u broj i na tome temeljiti sledeću odluku: prikaz može biti zastareo ili drugačije formatiran. Promena `state.temperatura` sama po sebi ne obaveštava nijedan HTML element — browser ne vezuje state i DOM automatski.\n\n**render kao prevod state → DOM.** Funkcija `render(state)` čita stanje i upisuje odgovarajuće vrednosti u DOM. Pozvana više puta sa istim state-om ne radi ništa novo — nije greška, samo ne postoji nova poslovna izmena. Poziva se i na startu, za inicijalni prikaz, i posle svake izmene state-a; ako se izostavi, state i ekran se razilaze (model ima 8, ekran prikazuje 5), a to je zastareo prikaz, ne pogrešno računanje.\n\n**Jednosmeran tok.** Organizacija je **događaj → akcija menja state → render(state)**. Handler prepozna akciju i pozove nameravanu funkciju; ta funkcija menja model i po potrebi odbija izmenu (npr. ako je vrednost već na dozvoljenom maksimumu) — pravilo opsega stoji uz promenu state-a, ne u render-u. Ako handler sam upiše `temperatura.textContent = ...`, drugi element koji prikazuje istu vrednost ostaje zastareo; oba prikaza treba da čitaju isti state preko render-a.",
+          "keyIdea": "State je jedini izvor istine; render je jedini put od state-a do DOM-a; akcija ide: promeni state → pozovi render.",
           "blocks": [
             {
-              "id": "k25b1",
+              "id": "k25b1m",
               "kind": "tekst",
-              "text": "**Problem:** Na stranici stoji „3 proizvoda”, a korisnik je dodao četvrti. Da li je dovoljno promeniti broj u naslovu?\n\nInterfejs obično predstavlja podatke koji postoje nezavisno od načina prikazivanja. **Stanje aplikacije** obuhvata podatke potrebne da se odredi šta korisnik vidi i šta sledeća akcija znači. DOM je jedan prikaz tih podataka. Ako isti podatak čuvamo na više mesta, na primer u JavaScript promenljivoj i u tekstu elementa, lako nastaje neslaganje."
+              "text": "**Problem:** Klik treba da poveća temperaturu u objektu. Broj na stranici ostaje star. Gde je stao put od klika do prikaza?\n\nInterfejs predstavlja podatke koji postoje nezavisno od prikaza. **Stanje aplikacije** su podaci potrebni da se odredi šta korisnik vidi i šta sledeća akcija znači; DOM je samo jedan prikaz tih podataka."
             },
             {
               "id": "k25b2",
@@ -8063,78 +7976,9 @@
               "text": "Stanje je zamišljeno kao izvor podataka, ali browser ga **ne vezuje automatski** za DOM. Promena `korpa.proizvodi` sama po sebi ne obaveštava HTML element da treba da se osveži."
             },
             {
-              "id": "k25b6",
-              "kind": "highlight",
-              "role": "kljucna",
-              "text": "DOM predstavlja podatke; nije dobro da bude jedino mesto na kome čuvamo poslovno stanje."
-            }
-          ],
-          "discussion": [
-            {
-              "id": "k25q1",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "U kontrolnoj sobi temperatura se vidi u velikom broju, maloj kartici i naslovu taba. Koji je problem ako svako mesto čuva „svoju temperaturu”?",
-              "answer": "Dobijamo tri potencijalno različita izvora istine. Potreban je jedinstven podatak, a sva tri prikaza treba da ga čitaju."
-            },
-            {
-              "id": "k25q3",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Na ekranu stoji `\"22 °C\"`. Zašto nije dobro da logika upravljanja čita `textContent`, parsira broj i na tome temelji sledeću akciju?",
-              "answer": "Prikaz je formatiran, možda zastareo i zavisan od jezika/izgleda. Podaci treba da postoje u modelu, a ne da se rekonstruišu iz HTML teksta."
-            },
-            {
-              "id": "k25q4",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "U konzoli izvršimo `state.temperatura += 1`. Da li će browser automatski pronaći sve elemente koji prikazuju temperaturu?",
-              "answer": "Ne. Običan JS objekat nije automatski vezan za DOM; potrebna je eksplicitna funkcija za prikaz ili mehanizam koji se kasnije uvodi."
-            },
-            {
-              "id": "k25q6",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Ako uklonimo DOM element, ali ostavimo senzor u nizu stanja, šta će se desiti kad program ponovo nacrta listu?",
-              "answer": "Senzor se vraća jer izvor podataka nije promenjen. Ovo priprema korake 11 i 13."
-            }
-          ],
-          "prompts": [
-            {
-              "prompt": "U kontrolnoj sobi temperatura se vidi u velikom broju, maloj kartici i naslovu taba. Koji je problem ako svako mesto čuva „svoju temperaturu”?",
-              "answer": "Dobijamo tri potencijalno različita izvora istine. Potreban je jedinstven podatak, a sva tri prikaza treba da ga čitaju."
-            },
-            {
-              "prompt": "Na ekranu stoji `\"22 °C\"`. Zašto nije dobro da logika upravljanja čita `textContent`, parsira broj i na tome temelji sledeću akciju?",
-              "answer": "Prikaz je formatiran, možda zastareo i zavisan od jezika/izgleda. Podaci treba da postoje u modelu, a ne da se rekonstruišu iz HTML teksta."
-            },
-            {
-              "prompt": "U konzoli izvršimo `state.temperatura += 1`. Da li će browser automatski pronaći sve elemente koji prikazuju temperaturu?",
-              "answer": "Ne. Običan JS objekat nije automatski vezan za DOM; potrebna je eksplicitna funkcija za prikaz ili mehanizam koji se kasnije uvodi."
-            },
-            {
-              "prompt": "Ako uklonimo DOM element, ali ostavimo senzor u nizu stanja, šta će se desiti kad program ponovo nacrta listu?",
-              "answer": "Senzor se vraća jer izvor podataka nije promenjen. Ovo priprema korake 11 i 13."
-            }
-          ],
-          "prompt": "U kontrolnoj sobi temperatura se vidi u velikom broju, maloj kartici i naslovu taba. Koji je problem ako svako mesto čuva „svoju temperaturu”?",
-          "path": "client/lekcije/25-stanje.js",
-          "snippetTitle": "Zašto DOM nije stanje aplikacije?",
-          "snippetLanguage": "javascript",
-          "fragment": "// Zašto DOM nije stanje aplikacije?\n// Nezavisni primeri ovog koraka. Odeljak označen komentarom pokazuje kod koji ne treba pokretati kao deo fajla.\n\n// Kontrolna soba\n// Uvesti objekat `state`, na primer:\n//\n// ```javascript\n// const state = {\n//   temperatura: 22,\n//   ciljnaTemperatura: 24,\n//   ukljucen: true,\n//   senzori: [\n//     { id: \"s1\", naziv: \"Dnevna soba\", temperatura: 22 },\n//     { id: \"s2\", naziv: \"Hodnik\", temperatura: 21 }\n//   ]\n// };\n// ```\n//\n// Ukloniti ranije uvedene nezavisne promenljive koje predstavljaju iste podatke. Privremeno u konzoli promeniti `state.temperatura` i pokazati da se DOM ne menja sam.\n//\n// Provera: Postoji jedan pouzdan izvor podataka o temperaturi, režimu i senzorima. DOM više nije izvor tih vrednosti.\n\n// korpa\nconst korpa = {\n  proizvodi: [\n    { id: \"p1\", naziv: \"Knjiga\", cena: 900 },\n    { id: \"p2\", naziv: \"Sveska\", cena: 150 }\n  ]\n};\n\nconst brojProizvoda = korpa.proizvodi.length; // 2\n\n// Dijagram\n//               stanje (podaci)\n//               /            \\\n//    prikaz broja stavki    prikaz liste proizvoda\n"
-        },
-        {
-          "title": "Prikaz kao funkcija stanja",
-          "level": "Primena",
-          "minutes": 3,
-          "exampleKind": "eksperiment",
-          "text": "**Problem:** Stanje se promenilo, ali tekst na stranici je star. Ko treba da ažurira prikaz?\n\nFunkcija za prikaz, često nazvana `render`, **čita stanje i upisuje odgovarajuće vrednosti u DOM**. Ovim se izbegava da svaka akcija samostalno menja različite delove stranice. `render` nije „čista funkcija” u matematičkom smislu, jer menja DOM; poželjno je, međutim, da je predvidljiv i da ne menja poslovno stanje.\n\nAko izostane drugi `render(stanje)`, objekat ima vrednost 8, a stranica prikazuje 5. To je **zastareo prikaz**, ne nužno greška u ažuriranju stanja. U jednostavnoj aplikaciji možemo pozvati `render` nakon svake smislene izmene stanja. Kasnije možemo optimizovati koliko često i koji delovi DOM-a se menjaju.",
-          "keyIdea": "Stanje određuje šta treba prikazati; `render` je mesto na kome se ta odluka sprovodi u DOM-u.",
-          "blocks": [
-            {
-              "id": "k26b1",
+              "id": "k25b6t",
               "kind": "tekst",
-              "text": "**Problem:** Stanje se promenilo, ali tekst na stranici je star. Ko treba da ažurira prikaz?\n\nFunkcija za prikaz, često nazvana `render`, **čita stanje i upisuje odgovarajuće vrednosti u DOM**. Ovim se izbegava da svaka akcija samostalno menja različite delove stranice. `render` nije „čista funkcija” u matematičkom smislu, jer menja DOM; poželjno je, međutim, da je predvidljiv i da ne menja poslovno stanje."
+              "text": "Ako state već postoji odvojeno od DOM-a, ostaje pitanje ko ga **prevodi** u ono što korisnik vidi."
             },
             {
               "id": "k26b2",
@@ -8162,78 +8006,9 @@
               "text": "novo stanje ──▶ render(stanje) ──▶ ažurirani DOM"
             },
             {
-              "id": "k26b6",
-              "kind": "highlight",
-              "role": "kljucna",
-              "text": "Stanje određuje šta treba prikazati; `render` je mesto na kome se ta odluka sprovodi u DOM-u."
-            }
-          ],
-          "discussion": [
-            {
-              "id": "k26q1",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "JS objekat je promenjen, ali ekran prikazuje staru vrednost. Gde biste dodali funkciju koja „prevodi” model u DOM?",
-              "answer": "Posebna funkcija `render(state)`, koja čita stanje i ažurira odgovarajuće elemente; pozvati je i pri inicijalizaciji."
-            },
-            {
-              "id": "k26q3",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Šta će se videti na ekranu?\n\n```javascript\nconst stanje = { broj: 4 };\nfunction render() {\n  izlaz.textContent = String(stanje.broj);\n}\nrender();\nstanje.broj++;\n```",
-              "answer": "`4`, ako nema drugog poziva `render`. Stanje ima `5`, prikaz je zastareo."
-            },
-            {
-              "id": "k26q5",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Da li bi se pri svakoj promeni temperature morala ponovo kreirati cela stranica? Koja jednostavnija alternativa postoji?",
-              "answer": "Ne. Render može ažurirati relevantne tekstove, klase i indikatore, a listu tretirati zasebno. Ovo je pitanje organizacije, ne biblioteke."
-            },
-            {
-              "id": "k26q6",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Program pri pokretanju izmeni `state`, ali prvi `render` se poziva tek posle prvog klika. Šta korisnik vidi dok ne klikne?",
-              "answer": "Početni HTML koji može biti neusklađen sa stanjem. Prvi prikaz mora se obaviti tokom inicijalizacije, čim su podaci spremni."
-            }
-          ],
-          "prompts": [
-            {
-              "prompt": "JS objekat je promenjen, ali ekran prikazuje staru vrednost. Gde biste dodali funkciju koja „prevodi” model u DOM?",
-              "answer": "Posebna funkcija `render(state)`, koja čita stanje i ažurira odgovarajuće elemente; pozvati je i pri inicijalizaciji."
-            },
-            {
-              "prompt": "Šta će se videti na ekranu?\n\n```javascript\nconst stanje = { broj: 4 };\nfunction render() {\n  izlaz.textContent = String(stanje.broj);\n}\nrender();\nstanje.broj++;\n```",
-              "answer": "`4`, ako nema drugog poziva `render`. Stanje ima `5`, prikaz je zastareo."
-            },
-            {
-              "prompt": "Da li bi se pri svakoj promeni temperature morala ponovo kreirati cela stranica? Koja jednostavnija alternativa postoji?",
-              "answer": "Ne. Render može ažurirati relevantne tekstove, klase i indikatore, a listu tretirati zasebno. Ovo je pitanje organizacije, ne biblioteke."
-            },
-            {
-              "prompt": "Program pri pokretanju izmeni `state`, ali prvi `render` se poziva tek posle prvog klika. Šta korisnik vidi dok ne klikne?",
-              "answer": "Početni HTML koji može biti neusklađen sa stanjem. Prvi prikaz mora se obaviti tokom inicijalizacije, čim su podaci spremni."
-            }
-          ],
-          "prompt": "JS objekat je promenjen, ali ekran prikazuje staru vrednost. Gde biste dodali funkciju koja „prevodi” model u DOM?",
-          "path": "client/lekcije/26-render.js",
-          "snippetTitle": "Prikaz kao funkcija stanja",
-          "snippetLanguage": "javascript",
-          "fragment": "// Prikaz kao funkcija stanja\n// Nezavisni primeri ovog koraka. Odeljak označen komentarom pokazuje kod koji ne treba pokretati kao deo fajla.\n\n// Kontrolna soba\n// Napraviti `render(state)` koji ažurira broj temperature, ciljnu temperaturu, status uključeno/isključeno i njihove CSS klase. Pozvati ga jednom pri pokretanju aplikacije. Privremeno promeniti stanje u konzoli pa ručno pozvati `render(state)`.\n//\n// Provera: Sva vidljiva polja koja su obuhvaćena ovim korakom dolaze iz `state`; funkcija `render` ne menja sam `state`.\n\n// HTML\n/*\n<p>Rezultat: <strong id=\"rezultat\"></strong></p>\n*/\n\n// render\nconst stanje = { poeni: 5 };\nconst element = document.querySelector(\"#rezultat\");\n\nfunction render(stanje) {\n  element.textContent = String(stanje.poeni);\n}\n\nrender(stanje); // početni prikaz\nstanje.poeni += 3;\nrender(stanje); // osvežen prikaz\n\n// Dijagram\n// novo stanje ──▶ render(stanje) ──▶ ažurirani DOM\n"
-        },
-        {
-          "title": "Jednosmeran tok podataka",
-          "level": "Primena",
-          "minutes": 3,
-          "exampleKind": "eksperiment",
-          "text": "**Problem:** Jedno dugme menja stanje i broj, drugo menja stanje i boju, a treće zaboravlja da osveži poruku. Kako sprečiti ovakve razlike?\n\nKorisna organizacija je **događaj → obrada akcije → novo stanje → prikaz**. Handler prima događaj i poziva nameravanu operaciju; logika određuje novi model; `render` prevodi trenutno stanje u DOM. U osnovnom JavaScriptu to može biti nekoliko običnih funkcija. Za ovaj princip nije potreban framework.\n\nOvaj način rada olakšava testiranje: funkciju `uvecaj` možemo proveriti na podacima, bez proveravanja HTML-a. Akcija može i da odbije izmenu, na primer ako je vrednost već na dozvoljenom maksimumu. Ako se podaci menjaju na više mesta, može se uvesti jedinstvena funkcija koja izvršava akciju i zatim poziva `render`, ali to nije obaveza na početku.\n\n**Razlika od dvosmernog vezivanja:** Ovde DOM ne ažurira model sam. Handler eksplicitno pročita unos, promeni stanje i pokrene prikaz.",
-          "keyIdea": "Korisnička akcija menja podatke; prikaz prati podatke, a ne obrnuto.",
-          "blocks": [
-            {
-              "id": "k27b1",
+              "id": "k26b6t",
               "kind": "tekst",
-              "text": "**Problem:** Jedno dugme menja stanje i broj, drugo menja stanje i boju, a treće zaboravlja da osveži poruku. Kako sprečiti ovakve razlike?\n\nKorisna organizacija je **događaj → obrada akcije → novo stanje → prikaz**. Handler prima događaj i poziva nameravanu operaciju; logika određuje novi model; `render` prevodi trenutno stanje u DOM. U osnovnom JavaScriptu to može biti nekoliko običnih funkcija. Za ovaj princip nije potreban framework."
+              "text": "`render` rešava **prikazivanje** state-a. Ostaje pitanje ko i kada **menja** state — i da li je u redu da handler sam piše u DOM."
             },
             {
               "id": "k27b2",
@@ -8250,31 +8025,42 @@
               "text": "const stanje = { broj: 0 };\nconst prikaz = document.querySelector(\"#brojac\");\n\nfunction uvecaj() {\n  stanje.broj += 1;\n}\n\nfunction render() {\n  prikaz.textContent = String(stanje.broj);\n}\n\ndocument.querySelector(\"#uvećaj\").addEventListener(\"click\", () => {\n  uvecaj();\n  render();\n});\n\nrender();"
             },
             {
-              "id": "k27b4",
+              "id": "k27b4r",
               "kind": "tekst",
-              "text": "Ovaj način rada olakšava testiranje: funkciju `uvecaj` možemo proveriti na podacima, bez proveravanja HTML-a. Akcija može i da odbije izmenu, na primer ako je vrednost već na dozvoljenom maksimumu. Ako se podaci menjaju na više mesta, može se uvesti jedinstvena funkcija koja izvršava akciju i zatim poziva `render`, ali to nije obaveza na početku.\n\n**Razlika od dvosmernog vezivanja:** Ovde DOM ne ažurira model sam. Handler eksplicitno pročita unos, promeni stanje i pokrene prikaz."
+              "text": "Ovaj način rada olakšava testiranje: funkciju `uvecaj` možemo provariti na podacima, bez provere HTML-a. Akcija može i da odbije izmenu, na primer ako je vrednost već na dozvoljenom maksimumu. **Razlika od dvosmernog vezivanja:** DOM ne ažurira model sam — handler eksplicitno pročita unos, promeni stanje i pokrene prikaz. Ako handler sam upiše `temperatura.textContent = ...`, drugi element koji prikazuje istu vrednost ostaje zastareo; oba prikaza treba da čitaju isti state preko `render`-a."
             },
             {
-              "id": "k27b5",
+              "id": "k27b5r",
               "kind": "highlight",
               "role": "kljucna",
-              "text": "Korisnička akcija menja podatke; prikaz prati podatke, a ne obrnuto."
+              "text": "State je jedini izvor istine; render je jedini put od state-a do DOM-a; akcija ide: promeni state → pozovi render."
             }
           ],
+          "path": "client/lekcije/25-stanje.js",
+          "snippetTitle": "Stanje, render i jednosmeran tok",
+          "snippetLanguage": "javascript",
+          "fragment": "// Stanje, render i jednosmeran tok\n// Nezavisni primeri ovog koraka. Odeljak označen komentarom pokazuje kod koji ne treba pokretati kao deo fajla.\n\n// Kontrolna soba\n// Uvesti objekat `state` (temperatura, ciljna temperatura, uključenost, niz senzora) i ukloniti ranije uvedene nezavisne promenljive koje predstavljaju iste podatke; privremeno u konzoli promeniti `state.temperatura` i pokazati da se DOM ne menja sam. Napraviti `render(state)` koji ažurira broj temperature, ciljnu temperaturu, status uključeno/isključeno i njihove CSS klase, i pozvati ga jednom pri pokretanju aplikacije. Uvesti funkcije `povecajTemperaturu()`, `smanjiTemperaturu()`, `postaviCilj(vrednost)` i `promeniRezim()` koje menjaju `state` i provere pravila (npr. opseg 16–30 °C); handleri samo prepoznaju akciju i pozivaju odgovarajuću funkciju, a posle uspešne akcije poziva se `render(state)`.\n//\n// Provera: Postoji jedan pouzdan izvor podataka o temperaturi, režimu i senzorima; DOM više nije izvor tih vrednosti. Sva vidljiva polja dolaze iz `state`, a `render` ne menja sam `state`. Nijedan handler ne upisuje temperaturu ili status direktno u DOM; promena poslovnog pravila ne zahteva promenu koda za prikaz.\n\n// korpa\nconst korpa = {\n  proizvodi: [\n    { id: \"p1\", naziv: \"Knjiga\", cena: 900 },\n    { id: \"p2\", naziv: \"Sveska\", cena: 150 }\n  ]\n};\n\nconst brojProizvoda = korpa.proizvodi.length; // 2\n\n// Dijagram\n//               stanje (podaci)\n//               /            \\\n//    prikaz broja stavki    prikaz liste proizvoda\n\n// render\nconst stanjeIgre = { poeni: 5 };\nconst rezultatElement = document.querySelector(\"#rezultat\");\n\nfunction render(stanje) {\n  rezultatElement.textContent = String(stanje.poeni);\n}\n\nrender(stanjeIgre); // početni prikaz\nstanjeIgre.poeni += 3;\nrender(stanjeIgre); // osvežen prikaz\n\n// uvecaj\nconst stanjeBrojaca = { broj: 0 };\nconst prikazBrojaca = document.querySelector(\"#brojac\");\n\nfunction uvecaj() {\n  stanjeBrojaca.broj += 1;\n}\n\nfunction renderBrojac() {\n  prikazBrojaca.textContent = String(stanjeBrojaca.broj);\n}\n\ndocument.querySelector(\"#uvećaj\").addEventListener(\"click\", () => {\n  uvecaj();\n  renderBrojac();\n});\n\nrenderBrojac();\n",
           "discussion": [
             {
-              "id": "k27q2",
+              "id": "k25q1",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Za „+” dugme navedite četiri odgovornosti redom i objasnite gde pripada validacija opsega.",
-              "answer": "Događaj, handler, funkcija koja proverava i menja stanje, render. Validacija poslovnog pravila u operaciji nad stanjem, ne u CSS-u."
+              "text": "U kontrolnoj sobi temperatura se vidi u velikom broju, maloj kartici i naslovu taba. Koji je problem ako svako mesto čuva „svoju temperaturu”?",
+              "answer": "Dobijamo tri potencijalno različita izvora istine. Potreban je jedinstven podatak, a sva tri prikaza treba da ga čitaju."
             },
             {
-              "id": "k27q3",
+              "id": "k25q3",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Šta će ostati na ekranu posle klika?\n\n```javascript\nfunction povecaj() { stanje.broj++; }\ndugme.addEventListener(\"click\", () => {\n  povecaj();\n  // nema poziva render()\n});\n```",
-              "answer": "Stari broj, osim ako postoji drugi mehanizam renderovanja. Događaj i promena stanja sami nisu dovoljni za promenu DOM prikaza."
+              "text": "Na ekranu stoji `\"22 °C\"`. Zašto nije dobro da logika upravljanja čita `textContent`, parsira broj i na tome temelji sledeću akciju?",
+              "answer": "Prikaz je formatiran, možda zastareo i zavisan od jezika/izgleda. Podaci treba da postoje u modelu, a ne da se rekonstruišu iz HTML teksta."
+            },
+            {
+              "id": "k26q3",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Šta će se videti na ekranu?\n\n```javascript\nconst stanje = { broj: 4 };\nfunction render() {\n  izlaz.textContent = String(stanje.broj);\n}\nrender();\nstanje.broj++;\n```",
+              "answer": "`4`, ako nema drugog poziva `render`. Stanje ima `5`, prikaz je zastareo."
             },
             {
               "id": "k27q4",
@@ -8293,12 +8079,16 @@
           ],
           "prompts": [
             {
-              "prompt": "Za „+” dugme navedite četiri odgovornosti redom i objasnite gde pripada validacija opsega.",
-              "answer": "Događaj, handler, funkcija koja proverava i menja stanje, render. Validacija poslovnog pravila u operaciji nad stanjem, ne u CSS-u."
+              "prompt": "U kontrolnoj sobi temperatura se vidi u velikom broju, maloj kartici i naslovu taba. Koji je problem ako svako mesto čuva „svoju temperaturu”?",
+              "answer": "Dobijamo tri potencijalno različita izvora istine. Potreban je jedinstven podatak, a sva tri prikaza treba da ga čitaju."
             },
             {
-              "prompt": "Šta će ostati na ekranu posle klika?\n\n```javascript\nfunction povecaj() { stanje.broj++; }\ndugme.addEventListener(\"click\", () => {\n  povecaj();\n  // nema poziva render()\n});\n```",
-              "answer": "Stari broj, osim ako postoji drugi mehanizam renderovanja. Događaj i promena stanja sami nisu dovoljni za promenu DOM prikaza."
+              "prompt": "Na ekranu stoji `\"22 °C\"`. Zašto nije dobro da logika upravljanja čita `textContent`, parsira broj i na tome temelji sledeću akciju?",
+              "answer": "Prikaz je formatiran, možda zastareo i zavisan od jezika/izgleda. Podaci treba da postoje u modelu, a ne da se rekonstruišu iz HTML teksta."
+            },
+            {
+              "prompt": "Šta će se videti na ekranu?\n\n```javascript\nconst stanje = { broj: 4 };\nfunction render() {\n  izlaz.textContent = String(stanje.broj);\n}\nrender();\nstanje.broj++;\n```",
+              "answer": "`4`, ako nema drugog poziva `render`. Stanje ima `5`, prikaz je zastareo."
             },
             {
               "prompt": "Da li handler treba da ima `temperatura.textContent = ...`? Šta se dešava ako drugi UI element prikazuje istu temperaturu?",
@@ -8309,24 +8099,20 @@
               "answer": "Ne. Pravilo pripada funkciji koja menja stanje. Ona odbija ili ograničava zahtev; render samo odražava stvarno stanje i eventualnu poruku."
             }
           ],
-          "prompt": "Za „+” dugme navedite četiri odgovornosti redom i objasnite gde pripada validacija opsega.",
-          "path": "client/lekcije/27-tok.js",
-          "snippetTitle": "Jednosmeran tok podataka",
-          "snippetLanguage": "javascript",
-          "fragment": "// Jednosmeran tok podataka\n// Nezavisni primeri ovog koraka. Odeljak označen komentarom pokazuje kod koji ne treba pokretati kao deo fajla.\n\n// Kontrolna soba\n// Uvesti funkcije `povecajTemperaturu()`, `smanjiTemperaturu()`, `postaviCilj(vrednost)` i `promeniRezim()`. One menjaju `state` i proveravaju pravila (npr. opseg 16–30 °C). Handleri samo prepoznaju akciju, čitaju potrebne podatke i pozivaju odgovarajuću funkciju. Posle uspešne akcije poziva se `render(state)`.\n//\n// Provera: Ni jedan handler ne upisuje temperaturu ili status direktno u DOM; promena poslovnog pravila ne zahteva promenu koda za prikaz.\n\n// HTML\n/*\n<button id=\"uvećaj\" type=\"button\">+1</button>\n<output id=\"brojac\"></output>\n*/\n\n// uvecaj\nconst stanje = { broj: 0 };\nconst prikaz = document.querySelector(\"#brojac\");\n\nfunction uvecaj() {\n  stanje.broj += 1;\n}\n\nfunction render() {\n  prikaz.textContent = String(stanje.broj);\n}\n\ndocument.querySelector(\"#uvećaj\").addEventListener(\"click\", () => {\n  uvecaj();\n  render();\n});\n\nrender();\n"
+          "prompt": "U kontrolnoj sobi temperatura se vidi u velikom broju, maloj kartici i naslovu taba. Koji je problem ako svako mesto čuva „svoju temperaturu”?"
         },
         {
-          "title": "Prikaz kolekcija iz stanja",
-          "level": "Primena",
-          "minutes": 3,
+          "title": "Prikaz kolekcija i izvedenih vrednosti",
+          "level": "Osnovno",
+          "minutes": 6,
           "exampleKind": "eksperiment",
-          "text": "**Problem:** Lista poruka je promenljiva. Kako osigurati da prikaz uvek odgovara nizu podataka?\n\nZa kolekciju je prirodno da model bude niz objekata, a svaki objekat ima **stabilan identifikator**. Funkcija prikaza prolazi kroz niz i za svaki podatak pravi odgovarajuće DOM elemente. U jednostavnoj verziji može da zameni svu decu kontejnera. Za velike ili interaktivne liste kasnije se mogu čuvati i ažurirati postojeći DOM čvorovi.\n\n**Zašto ID, a ne indeks?** Indeks označava poziciju u trenutnom nizu, koja može da se promeni posle brisanja ili sortiranja. Identifikator označava **konkretan zapis** nezavisno od pozicije. Pri brisanju se menja niz u stanju, a zatim se lista prikazuje ponovo. Ako obrišemo samo `<li>` iz DOM-a, model ostaje nepromenjen i naredni `render` će stavku vratiti.\n\nZa dinamička dugmad unutar liste zgodno je delegiranje događaja iz koraka 08: listener ostaje na kontejneru dok se deca zamenjuju.",
-          "keyIdea": "DOM lista treba da bude posledica niza podataka, a ne konkurentska evidencija stavki.",
+          "text": "**Problem:** Lista senzora je promenljiva, a uz nju treba prikazati i prosečnu temperaturu i broj aktivnih. Kako sve to ostane usklađeno kad se jedan senzor promeni?\n\n**Lista kao posledica niza.** Za kolekciju je prirodno da model bude niz objekata, a svaki objekat ima **stabilan identifikator**. Funkcija prikaza prolazi kroz niz i za svaki podatak pravi odgovarajuće DOM elemente; u jednostavnoj verziji može da zameni svu decu kontejnera.\n\n**Zašto ID, a ne indeks?** Indeks označava poziciju u trenutnom nizu, koja se menja posle brisanja ili sortiranja. Identifikator označava **konkretan zapis** nezavisno od pozicije. Brisanje ide kroz state: prvo se menja niz, pa se lista ponovo prikazuje. Ako obrišemo samo `<li>` iz DOM-a, model ostaje nepromenjen i naredni `render` će stavku vratiti. Za dinamičku listu korisno je delegiranje događaja: listener ostaje na kontejneru dok se deca zamenjuju.\n\n**Izvedene vrednosti.** Jedan izvor stanja može služiti za više prikaza: prosek, ukupan iznos, broj aktivnih — sve se **izračunava** iz postojećih podataka i ne mora da bude posebno uskladišteno. To smanjuje broj mesta na kojima prikazi mogu da se razdiđu. Nije neophodno da jedna ogromna `render` funkcija zna sve detalje; može pozivati manje funkcije (`prikaziListu`, `prikaziZbir`, `prikaziStatus`), pod uslovom da sve čitaju isti model.\n\nVažna razlika: dok korisnik kuca, polje može sadržati **privremeni unos** koji još nije potvrđen kao poslovno stanje — ne treba ga nekritički pretvarati u potvrđenu vrednost, naročito ako može biti neispravan.",
+          "keyIdea": "DOM lista i izvedene vrednosti (prosek, zbir, broj) se računaju iz state-a pri svakom render-u — ne čuvaju se kao posebna, moguće nesinhronizovana kopija.",
           "blocks": [
             {
-              "id": "k28b1",
+              "id": "k28b1m",
               "kind": "tekst",
-              "text": "**Problem:** Lista poruka je promenljiva. Kako osigurati da prikaz uvek odgovara nizu podataka?\n\nZa kolekciju je prirodno da model bude niz objekata, a svaki objekat ima **stabilan identifikator**. Funkcija prikaza prolazi kroz niz i za svaki podatak pravi odgovarajuće DOM elemente. U jednostavnoj verziji može da zameni svu decu kontejnera. Za velike ili interaktivne liste kasnije se mogu čuvati i ažurirati postojeći DOM čvorovi."
+              "text": "**Problem:** Lista senzora je promenljiva, a uz nju treba prikazati i prosečnu temperaturu i broj aktivnih. Kako sve to ostane usklađeno kad se jedan senzor promeni?\n\nZa kolekciju je prirodno da model bude niz objekata, a svaki objekat ima **stabilan identifikator**. Funkcija prikaza prolazi kroz niz i za svaki podatak pravi odgovarajuće DOM elemente. U jednostavnoj verziji može da zameni svu decu kontejnera."
             },
             {
               "id": "k28b2",
@@ -8348,12 +8134,39 @@
               "text": "**Zašto ID, a ne indeks?** Indeks označava poziciju u trenutnom nizu, koja može da se promeni posle brisanja ili sortiranja. Identifikator označava **konkretan zapis** nezavisno od pozicije. Pri brisanju se menja niz u stanju, a zatim se lista prikazuje ponovo. Ako obrišemo samo `<li>` iz DOM-a, model ostaje nepromenjen i naredni `render` će stavku vratiti.\n\nZa dinamička dugmad unutar liste zgodno je delegiranje događaja iz koraka 08: listener ostaje na kontejneru dok se deca zamenjuju."
             },
             {
-              "id": "k28b5",
+              "id": "k28b5t",
+              "kind": "tekst",
+              "text": "Isto važi kad iz istog niza treba i nešto da se izračuna, ne samo prikaže."
+            },
+            {
+              "id": "k29b2",
+              "kind": "kod",
+              "title": "ukupanIznos",
+              "language": "javascript",
+              "text": "const porudzbina = {\n  stavke: [\n    { id: \"1\", naziv: \"Sok\", cena: 120, kolicina: 2 },\n    { id: \"2\", naziv: \"Voda\", cena: 80, kolicina: 1 }\n  ]\n};\n\nfunction ukupanIznos(stanje) {\n  return stanje.stavke.reduce(\n    (zbir, stavka) => zbir + stavka.cena * stavka.kolicina,\n    0\n  );\n}\n\nconsole.log(ukupanIznos(porudzbina)); // 320"
+            },
+            {
+              "id": "k29b3",
+              "kind": "dijagram",
+              "title": "Dijagram",
+              "text": "                     porudžbina\n                    /    |     \\\n              broj stavki |    ukupan iznos\n                     lista artikala"
+            },
+            {
+              "id": "k29b4",
+              "kind": "tekst",
+              "text": "Ako prikažemo tri polja posle istog ažuriranja stanja, ona mogu da ostanu dosledna. Nije neophodno da jedna ogromna `render` funkcija zna sve detalje; može pozivati manje funkcije `prikaziListu`, `prikaziZbir`, `prikaziStatus`, pod uslovom da sve **čitaju isti model**.\n\nVažna razlika: kada korisnik unese tekst u polje, može postojati **privremeni unos** koji još nije potvrđen kao poslovno stanje. Tada ga ne treba nekritički pretvarati u potvrđenu vrednost, naročito ako unos može da bude neispravan."
+            },
+            {
+              "id": "k29b5r",
               "kind": "highlight",
               "role": "kljucna",
-              "text": "DOM lista treba da bude posledica niza podataka, a ne konkurentska evidencija stavki."
+              "text": "DOM lista i izvedene vrednosti (prosek, zbir, broj) se računaju iz state-a pri svakom render-u — ne čuvaju se kao posebna, moguće nesinhronizovana kopija."
             }
           ],
+          "path": "client/lekcije/28-kolekcije.js",
+          "snippetTitle": "Prikaz kolekcija i izvedenih vrednosti",
+          "snippetLanguage": "javascript",
+          "fragment": "// Prikaz kolekcija i izvedenih vrednosti\n// Nezavisni primeri ovog koraka. Odeljak označen komentarom pokazuje kod koji ne treba pokretati kao deo fajla.\n\n// Kontrolna soba\n// Prepraviti prikaz senzora tako da se kartice generišu isključivo iz `state.senzori`; dodavanje i uklanjanje senzora prvo menja niz u stanju, pa poziva `render(state)`; u delegiranom handleru koristiti `data-id` da bi se pronašao odgovarajući senzor u nizu. Dodati prikaze prosečne temperature senzora, broja senzora u alarmu i indikatora uključenosti — računati ih iz `state`, ne čuvati kao zasebne promenljive koje se ručno usklađuju; podeliti `render` na manje funkcije za temperaturu, status, statistiku i listu senzora.\n//\n// Provera: Nakon brisanja senzora pa ponovnog poziva `render` senzor se ne pojavljuje ponovo; promena redosleda u nizu menja redosled kartica bez gubitka identiteta senzora. Promena jednog senzora osvežava njegovu karticu, prosečnu temperaturu i stanje alarma u istom prikazu.\n\n// HTML\n/*\n<ul id=\"poruke\"></ul>\n*/\n\n// prikaziPoruke\nconst stanje = {\n  poruke: [\n    { id: \"m1\", tekst: \"Sastanak u 10\" },\n    { id: \"m2\", tekst: \"Pregled zadataka\" }\n  ]\n};\n\nconst lista = document.querySelector(\"#poruke\");\n\nfunction prikaziPoruke(poruke) {\n  const elementi = poruke.map((poruka) => {\n    const li = document.createElement(\"li\");\n    li.dataset.id = poruka.id;\n    li.textContent = poruka.tekst;\n    return li;\n  });\n  lista.replaceChildren(...elementi);\n}\n\nprikaziPoruke(stanje.poruke);\n\n// ukupanIznos\nconst porudzbina = {\n  stavke: [\n    { id: \"1\", naziv: \"Sok\", cena: 120, kolicina: 2 },\n    { id: \"2\", naziv: \"Voda\", cena: 80, kolicina: 1 }\n  ]\n};\n\nfunction ukupanIznos(stanje) {\n  return stanje.stavke.reduce(\n    (zbir, stavka) => zbir + stavka.cena * stavka.kolicina,\n    0\n  );\n}\n\nconsole.log(ukupanIznos(porudzbina)); // 320\n\n// Dijagram\n//                      porudžbina\n//                     /    |     \\\n//               broj stavki |    ukupan iznos\n//                      lista artikala\n",
           "discussion": [
             {
               "id": "k28q1",
@@ -8377,11 +8190,18 @@
               "answer": "Kartica se vraća. DOM nije bio izvor istine."
             },
             {
-              "id": "k28q5",
+              "id": "k29q3",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Zašto `replaceChildren(...noviCvorovi)` radi dobro za male, jednostavne liste, ali može biti nepoželjno za aktivna polja unosa, selekciju i fokus?",
-              "answer": "Zamena čvorova briše identitet postojećih DOM elemenata; fokusi i direktni listeneri mogu nestati. Na složenom UI-u bolje je ažurirati relevantne čvorove po stabilnom ID-u."
+              "text": "Za porudžbinu sa stavkama `{cena:100,kolicina:2}` i `{cena:50,kolicina:3}`, šta vraća `reduce` koji sabira samo `cena`, a šta je pravi ukupan iznos?",
+              "answer": "Prosto sabiranje cena daje `150`, a pravi zbir je `100*2 + 50*3 = 350`. Odsustvo greške u JS-u nije dokaz ispravne poslovne logike."
+            },
+            {
+              "id": "k29q4",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Da li u `state` treba posebno sačuvati `brojAktivnihSenzora`, ako se već nalazi niz senzora sa poljem `aktivan`? Kada bi prethodno izračunata vrednost ipak imala smisla?",
+              "answer": "U početku bolje izračunavati. Keširanje može imati smisla kod izuzetno skupog računanja, ali uvodi obavezu održavanja usklađenosti; tek nakon dokazane potrebe."
             }
           ],
           "prompts": [
@@ -8398,107 +8218,15 @@
               "answer": "Kartica se vraća. DOM nije bio izvor istine."
             },
             {
-              "prompt": "Zašto `replaceChildren(...noviCvorovi)` radi dobro za male, jednostavne liste, ali može biti nepoželjno za aktivna polja unosa, selekciju i fokus?",
-              "answer": "Zamena čvorova briše identitet postojećih DOM elemenata; fokusi i direktni listeneri mogu nestati. Na složenom UI-u bolje je ažurirati relevantne čvorove po stabilnom ID-u."
-            }
-          ],
-          "prompt": "U aplikaciji je promenljiva lista od 2 do 200 senzora. Šta je pouzdanije: održavati ručno HTML kartice ili iz niza praviti prikaz kad se podaci promene?",
-          "path": "client/lekcije/28-kolekcije.js",
-          "snippetTitle": "Prikaz kolekcija iz stanja",
-          "snippetLanguage": "javascript",
-          "fragment": "// Prikaz kolekcija iz stanja\n// Nezavisni primeri ovog koraka. Odeljak označen komentarom pokazuje kod koji ne treba pokretati kao deo fajla.\n\n// Kontrolna soba\n// Prepraviti prikaz senzora tako da se kartice generišu isključivo iz `state.senzori`. Dodavanje i uklanjanje senzora prvo menja niz u stanju, pa poziva `render(state)`. U delegiranom handleru koristiti `data-id` da bi se pronašao odgovarajući senzor u nizu.\n//\n// Provera: Nakon brisanja senzora pa ponovnog poziva `render` senzor se ne pojavljuje ponovo. Promena redosleda u nizu menja redosled kartica bez gubitka identiteta senzora.\n\n// HTML\n/*\n<ul id=\"poruke\"></ul>\n*/\n\n// prikaziPoruke\nconst stanje = {\n  poruke: [\n    { id: \"m1\", tekst: \"Sastanak u 10\" },\n    { id: \"m2\", tekst: \"Pregled zadataka\" }\n  ]\n};\n\nconst lista = document.querySelector(\"#poruke\");\n\nfunction prikaziPoruke(poruke) {\n  const elementi = poruke.map((poruka) => {\n    const li = document.createElement(\"li\");\n    li.dataset.id = poruka.id;\n    li.textContent = poruka.tekst;\n    return li;\n  });\n  lista.replaceChildren(...elementi);\n}\n\nprikaziPoruke(stanje.poruke);\n"
-        },
-        {
-          "title": "Više prikaza jednog stanja i izvedene vrednosti",
-          "level": "Primena",
-          "minutes": 3,
-          "exampleKind": "eksperiment",
-          "text": "**Problem:** Jedna porudžbina ima tri različita prikaza: broj stavki, ukupan iznos i listu artikala. Kako ih održavati usklađenim?\n\nJedan izvor stanja može da služi za više prikaza. **Izvedene vrednosti** izračunavaju se iz postojećih podataka i ne moraju da budu posebno uskladištene. Ovakva organizacija smanjuje broj mesta na kojima može nastati greška.\n\nAko prikažemo tri polja posle istog ažuriranja stanja, ona mogu da ostanu dosledna. Nije neophodno da jedna ogromna `render` funkcija zna sve detalje; može pozivati manje funkcije `prikaziListu`, `prikaziZbir`, `prikaziStatus`, pod uslovom da sve **čitaju isti model**.\n\nVažna razlika: kada korisnik unese tekst u polje, može postojati **privremeni unos** koji još nije potvrđen kao poslovno stanje. Tada ga ne treba nekritički pretvarati u potvrđenu vrednost, naročito ako unos može da bude neispravan.",
-          "keyIdea": "Više elemenata može da prikazuje različite posledice istog stanja.",
-          "blocks": [
-            {
-              "id": "k29b1",
-              "kind": "tekst",
-              "text": "**Problem:** Jedna porudžbina ima tri različita prikaza: broj stavki, ukupan iznos i listu artikala. Kako ih održavati usklađenim?\n\nJedan izvor stanja može da služi za više prikaza. **Izvedene vrednosti** izračunavaju se iz postojećih podataka i ne moraju da budu posebno uskladištene. Ovakva organizacija smanjuje broj mesta na kojima može nastati greška."
-            },
-            {
-              "id": "k29b2",
-              "kind": "kod",
-              "title": "ukupanIznos",
-              "language": "javascript",
-              "text": "const porudzbina = {\n  stavke: [\n    { id: \"1\", naziv: \"Sok\", cena: 120, kolicina: 2 },\n    { id: \"2\", naziv: \"Voda\", cena: 80, kolicina: 1 }\n  ]\n};\n\nfunction ukupanIznos(stanje) {\n  return stanje.stavke.reduce(\n    (zbir, stavka) => zbir + stavka.cena * stavka.kolicina,\n    0\n  );\n}\n\nconsole.log(ukupanIznos(porudzbina)); // 320"
-            },
-            {
-              "id": "k29b3",
-              "kind": "dijagram",
-              "title": "Dijagram",
-              "text": "                     porudžbina\n                    /    |     \\\n              broj stavki |    ukupan iznos\n                     lista artikala"
-            },
-            {
-              "id": "k29b4",
-              "kind": "tekst",
-              "text": "Ako prikažemo tri polja posle istog ažuriranja stanja, ona mogu da ostanu dosledna. Nije neophodno da jedna ogromna `render` funkcija zna sve detalje; može pozivati manje funkcije `prikaziListu`, `prikaziZbir`, `prikaziStatus`, pod uslovom da sve **čitaju isti model**.\n\nVažna razlika: kada korisnik unese tekst u polje, može postojati **privremeni unos** koji još nije potvrđen kao poslovno stanje. Tada ga ne treba nekritički pretvarati u potvrđenu vrednost, naročito ako unos može da bude neispravan."
-            },
-            {
-              "id": "k29b5",
-              "kind": "highlight",
-              "role": "kljucna",
-              "text": "Više elemenata može da prikazuje različite posledice istog stanja."
-            }
-          ],
-          "discussion": [
-            {
-              "id": "k29q2",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Iz niza `[{t:20},{t:22},{t:24}]` izvedite prosek. Šta treba vratiti ako je niz prazan i kako ćete sprečiti deljenje nulom?",
-              "answer": "Prosek je `22`; za prazan niz unapred definisati semantiku, npr. nema očitavanja pa prikazati „Nema podataka” (ne `NaN`). Važno je oblikovati API i ugovor, ne samo formulu."
-            },
-            {
-              "id": "k29q3",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Za porudžbinu sa stavkama `{cena:100,kolicina:2}` i `{cena:50,kolicina:3}`, šta vraća `reduce` koji sabira samo `cena`, a šta je pravi ukupan iznos?",
-              "answer": "Prosto sabiranje cena daje `150`, a pravi zbir je `100*2 + 50*3 = 350`. Odsustvo greške u JS-u nije dokaz ispravne poslovne logike."
-            },
-            {
-              "id": "k29q4",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Da li u `state` treba posebno sačuvati `brojAktivnihSenzora`, ako se već nalazi niz senzora sa poljem `aktivan`? Kada bi prethodno izračunata vrednost ipak imala smisla?",
-              "answer": "U početku bolje izračunavati. Keširanje može imati smisla kod izuzetno skupog računanja, ali uvodi obavezu održavanja usklađenosti; tek nakon dokazane potrebe."
-            },
-            {
-              "id": "k29q5",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Korisnik u polju za ciljnu temperaturu trenutno kuca `-` ili praznu vrednost. Da li to odmah treba postati potvrđena temperatura uređaja?",
-              "answer": "Ne. Razlikovati privremeni sadržaj kontrole od validiranog poslovnog stanja. Promena vizuelnog unosa nije automatski potvrđena komanda."
-            }
-          ],
-          "prompts": [
-            {
-              "prompt": "Iz niza `[{t:20},{t:22},{t:24}]` izvedite prosek. Šta treba vratiti ako je niz prazan i kako ćete sprečiti deljenje nulom?",
-              "answer": "Prosek je `22`; za prazan niz unapred definisati semantiku, npr. nema očitavanja pa prikazati „Nema podataka” (ne `NaN`). Važno je oblikovati API i ugovor, ne samo formulu."
-            },
-            {
               "prompt": "Za porudžbinu sa stavkama `{cena:100,kolicina:2}` i `{cena:50,kolicina:3}`, šta vraća `reduce` koji sabira samo `cena`, a šta je pravi ukupan iznos?",
               "answer": "Prosto sabiranje cena daje `150`, a pravi zbir je `100*2 + 50*3 = 350`. Odsustvo greške u JS-u nije dokaz ispravne poslovne logike."
             },
             {
               "prompt": "Da li u `state` treba posebno sačuvati `brojAktivnihSenzora`, ako se već nalazi niz senzora sa poljem `aktivan`? Kada bi prethodno izračunata vrednost ipak imala smisla?",
               "answer": "U početku bolje izračunavati. Keširanje može imati smisla kod izuzetno skupog računanja, ali uvodi obavezu održavanja usklađenosti; tek nakon dokazane potrebe."
-            },
-            {
-              "prompt": "Korisnik u polju za ciljnu temperaturu trenutno kuca `-` ili praznu vrednost. Da li to odmah treba postati potvrđena temperatura uređaja?",
-              "answer": "Ne. Razlikovati privremeni sadržaj kontrole od validiranog poslovnog stanja. Promena vizuelnog unosa nije automatski potvrđena komanda."
             }
           ],
-          "prompt": "Iz niza `[{t:20},{t:22},{t:24}]` izvedite prosek. Šta treba vratiti ako je niz prazan i kako ćete sprečiti deljenje nulom?",
-          "path": "client/lekcije/29-izvedeno.js",
-          "snippetTitle": "Više prikaza jednog stanja i izvedene vrednosti",
-          "snippetLanguage": "javascript",
-          "fragment": "// Više prikaza jednog stanja i izvedene vrednosti\n// Nezavisni primeri ovog koraka. Odeljak označen komentarom pokazuje kod koji ne treba pokretati kao deo fajla.\n\n// Kontrolna soba\n// Dodati prikaze: prosečna temperatura senzora, broj senzora u alarmu i indikator da li je sistem uključen. Ove vrednosti izračunavati iz `state`, ne čuvati kao zasebne promenljive koje se ručno usklađuju. Podeliti `render` na manje funkcije za temperaturu, status, statistiku i listu senzora.\n//\n// Provera: Promena jednog senzora osvežava njegovu karticu, prosečnu temperaturu i stanje alarma u istom prikazu.\n\n// ukupanIznos\nconst porudzbina = {\n  stavke: [\n    { id: \"1\", naziv: \"Sok\", cena: 120, kolicina: 2 },\n    { id: \"2\", naziv: \"Voda\", cena: 80, kolicina: 1 }\n  ]\n};\n\nfunction ukupanIznos(stanje) {\n  return stanje.stavke.reduce(\n    (zbir, stavka) => zbir + stavka.cena * stavka.kolicina,\n    0\n  );\n}\n\nconsole.log(ukupanIznos(porudzbina)); // 320\n\n// Dijagram\n//                      porudžbina\n//                     /    |     \\\n//               broj stavki |    ukupan iznos\n//                      lista artikala\n"
+          "prompt": "U aplikaciji je promenljiva lista od 2 do 200 senzora. Šta je pouzdanije: održavati ručno HTML kartice ili iz niza praviti prikaz kad se podaci promene?"
         },
         {
           "title": "Čuvanje i obnavljanje stanja",
@@ -8692,87 +8420,12 @@
           "fragment": "// Semantika, pristupačnost i tastatura\n// Nezavisni primeri ovog koraka. Odeljak označen komentarom pokazuje kod koji ne treba pokretati kao deo fajla.\n\n// Kontrolna soba\n// Proveriti upotrebu svih kontrola isključivo tastaturom: Tab, Shift+Tab, Enter i Space. Dodati jasne `label` oznake, vidljiv fokus i tekstualnu poruku statusa sa `aria-live` tamo gde je zaista potrebna. Za prekidač režima koristiti pravi `<button>` i dosledan prikaz stanja.\n//\n// Provera: Sve glavne radnje moguće je izvršiti bez miša, a promene režima nisu saopštene samo bojom.\n\n// HTML\n/*\n<!-- Preporučeno -->\n<button id=\"otvori\" type=\"button\">Otvori detalje</button>\n\n<!-- Nije odgovarajuća zamena za dugme -->\n<div id=\"otvori2\" onclick=\"...\">Otvori detalje</div>\n*/\n\n// HTML 2\n/*\n<button id=\"zvuk\" type=\"button\" aria-pressed=\"false\">Zvuk</button>\n<p id=\"poruka\" aria-live=\"polite\"></p>\n*/\n\n// zvuk\nconst zvuk = document.querySelector(\"#zvuk\");\nzvuk.setAttribute(\"aria-pressed\", \"true\");\ndocument.querySelector(\"#poruka\").textContent = \"Zvuk je uključen\";\n"
         },
         {
-          "title": "Efikasno ažuriranje DOM-a",
-          "level": "Primena",
-          "minutes": 3,
+          "title": "Dijagnostika",
+          "level": "Osnovno",
+          "minutes": 6,
           "exampleKind": "eksperiment",
-          "text": "**Problem:** Senzor šalje mnogo očitavanja, a svaka promena izaziva novi prolazak kroz veliki deo DOM-a. Kako izbeći nepotreban rad?\n\nDOM operacije imaju cenu. Promena teksta, klasa ili strukture može zahtevati dodatni rad browsera, kao što su računanje stilova, rasporeda elemenata i iscrtavanje. Nije svaka izmena jednako skupa; važno je izbegavati **nepotrebne** operacije i stalno čitanje geometrije između upisa u DOM.\n\nZa prikaz koji se osvežava veoma često može se više izmena stanja spojiti u **jedan planirani prikaz** pomoću `requestAnimationFrame`. Browser tada poziva funkciju pre narednog iscrtavanja, kada je to moguće. To nije garantovano izvršavanje na svakih 16 ms niti zamena za čuvanje stanja.\n\nAko tri očitavanja stignu pre narednog frame-a, može se izvršiti jedan `render` koji prikazuje poslednje očitavanje. To je prikladno za prikaz trenutnog stanja, ali **nije** prikladno ako svako očitavanje mora da bude zabeleženo u istoriji. Promene koje se ne smeju izgubiti treba zasebno obraditi i sačuvati.\n\nZa običan brojač ili malu formu neposredan `render()` je sasvim dovoljan. Optimizaciju treba uvoditi zbog izmerenog ili jasno objašnjenog problema, ne po automatizmu.",
-          "keyIdea": "Broj pristiglih događaja ne mora biti jednak broju ažuriranja ekrana.",
-          "blocks": [
-            {
-              "id": "k32b1",
-              "kind": "tekst",
-              "text": "**Problem:** Senzor šalje mnogo očitavanja, a svaka promena izaziva novi prolazak kroz veliki deo DOM-a. Kako izbeći nepotreban rad?\n\nDOM operacije imaju cenu. Promena teksta, klasa ili strukture može zahtevati dodatni rad browsera, kao što su računanje stilova, rasporeda elemenata i iscrtavanje. Nije svaka izmena jednako skupa; važno je izbegavati **nepotrebne** operacije i stalno čitanje geometrije između upisa u DOM.\n\nZa prikaz koji se osvežava veoma često može se više izmena stanja spojiti u **jedan planirani prikaz** pomoću `requestAnimationFrame`. Browser tada poziva funkciju pre narednog iscrtavanja, kada je to moguće. To nije garantovano izvršavanje na svakih 16 ms niti zamena za čuvanje stanja."
-            },
-            {
-              "id": "k32b2",
-              "kind": "kod",
-              "title": "render",
-              "language": "javascript",
-              "text": "const stanje = { vrednost: 0 };\nconst element = document.querySelector(\"#ocitavanje\");\nlet zakazano = false;\n\nfunction render() {\n  element.textContent = String(stanje.vrednost);\n}\n\nfunction zatraziRender() {\n  if (zakazano) return;\n  zakazano = true;\n  requestAnimationFrame(() => {\n    zakazano = false;\n    render();\n  });\n}\n\nfunction novoOcitavanje(vrednost) {\n  stanje.vrednost = vrednost;\n  zatraziRender();\n}"
-            },
-            {
-              "id": "k32b3",
-              "kind": "tekst",
-              "text": "Ako tri očitavanja stignu pre narednog frame-a, može se izvršiti jedan `render` koji prikazuje poslednje očitavanje. To je prikladno za prikaz trenutnog stanja, ali **nije** prikladno ako svako očitavanje mora da bude zabeleženo u istoriji. Promene koje se ne smeju izgubiti treba zasebno obraditi i sačuvati.\n\nZa običan brojač ili malu formu neposredan `render()` je sasvim dovoljan. Optimizaciju treba uvoditi zbog izmerenog ili jasno objašnjenog problema, ne po automatizmu."
-            },
-            {
-              "id": "k32b4",
-              "kind": "highlight",
-              "role": "kljucna",
-              "text": "Broj pristiglih događaja ne mora biti jednak broju ažuriranja ekrana."
-            }
-          ],
-          "discussion": [
-            {
-              "id": "k32q1",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Senzor šalje 100 vrednosti u sekundi, a korisnik može da vidi samo trenutno stanje. Da li moramo da promenimo DOM 100 puta svake sekunde?",
-              "answer": "Ne. Potrebno je razlikovati prijem/obradu podataka od učestalosti ažuriranja ekrana. To uvodi grupisanje vizuelnih promena."
-            },
-            {
-              "id": "k32q3",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "U kratkom nizu pozovemo `novoOcitavanje(20)`, `novoOcitavanje(21)`, `novoOcitavanje(22)`; svaki poziv postavi `state.vrednost` i zatraži isti zakazani render. Šta prikaz treba da pokaže kada callback stigne?",
-              "answer": "`22`, poslednje trenutno stanje, pod pretpostavkom da render čita stanje u trenutku izvršavanja."
-            },
-            {
-              "id": "k32q5",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Za mali brojač koji se menja na klik, da li `requestAnimationFrame` nužno poboljšava performanse?",
-              "answer": "Ne. Običan render je često najbolji. Optimizacija treba da proizlazi iz jasnog problema i merenja, a ne iz samog broja DOM metoda."
-            }
-          ],
-          "prompts": [
-            {
-              "prompt": "Senzor šalje 100 vrednosti u sekundi, a korisnik može da vidi samo trenutno stanje. Da li moramo da promenimo DOM 100 puta svake sekunde?",
-              "answer": "Ne. Potrebno je razlikovati prijem/obradu podataka od učestalosti ažuriranja ekrana. To uvodi grupisanje vizuelnih promena."
-            },
-            {
-              "prompt": "U kratkom nizu pozovemo `novoOcitavanje(20)`, `novoOcitavanje(21)`, `novoOcitavanje(22)`; svaki poziv postavi `state.vrednost` i zatraži isti zakazani render. Šta prikaz treba da pokaže kada callback stigne?",
-              "answer": "`22`, poslednje trenutno stanje, pod pretpostavkom da render čita stanje u trenutku izvršavanja."
-            },
-            {
-              "prompt": "Za mali brojač koji se menja na klik, da li `requestAnimationFrame` nužno poboljšava performanse?",
-              "answer": "Ne. Običan render je često najbolji. Optimizacija treba da proizlazi iz jasnog problema i merenja, a ne iz samog broja DOM metoda."
-            }
-          ],
-          "prompt": "Senzor šalje 100 vrednosti u sekundi, a korisnik može da vidi samo trenutno stanje. Da li moramo da promenimo DOM 100 puta svake sekunde?",
-          "path": "client/lekcije/32-efikasnost.js",
-          "snippetTitle": "Efikasno ažuriranje DOM-a",
-          "snippetLanguage": "javascript",
-          "fragment": "// Efikasno ažuriranje DOM-a\n// Nezavisni primeri ovog koraka. Odeljak označen komentarom pokazuje kod koji ne treba pokretati kao deo fajla.\n\n// Kontrolna soba\n// Dodati simulaciju učestalih očitavanja senzora (na primer više ažuriranja u kratkom nizu). Razdvojiti obradu pristiglih podataka od zahteva za prikazom. Uvesti `requestAnimationFrame` samo za prikaz koji se često menja. Uporediti broj promena modela i broj izvršavanja `render`.\n//\n// Provera: Poslednje očitavanje na ekranu odgovara poslednjem stanju; više uzastopnih promena ne zahteva isti broj iscrpnih DOM ažuriranja.\n\n// render\nconst stanje = { vrednost: 0 };\nconst element = document.querySelector(\"#ocitavanje\");\nlet zakazano = false;\n\nfunction render() {\n  element.textContent = String(stanje.vrednost);\n}\n\nfunction zatraziRender() {\n  if (zakazano) return;\n  zakazano = true;\n  requestAnimationFrame(() => {\n    zakazano = false;\n    render();\n  });\n}\n\nfunction novoOcitavanje(vrednost) {\n  stanje.vrednost = vrednost;\n  zatraziRender();\n}\n"
-        },
-        {
-          "title": "Dijagnostika: kada stanje i ekran nisu usklađeni",
-          "level": "Primena",
-          "minutes": 3,
-          "exampleKind": "eksperiment",
-          "text": "**Problem:** Klik postoji, vrednost se možda menja, ali rezultat je pogrešan. Kako utvrditi gde je greška, umesto nasumičnog menjanja koda?\n\nKorisno je proveravati tok u jasno odvojenim tačkama:\n\n**Tipične greške i prvi tragovi:**\n\n| Simptom | Prva provera |\n| --- | --- |\n| Klik ne radi | Pogrešan selektor, nepostojeći element, listener nije registrovan |\n| Funkcija radi pri učitavanju, ne na klik | Prosleđen `handler()` umesto `handler` |\n| Jedan klik menja stanje dvaput | Dva listenera ili propagacija i dodatni handler |\n| Stanje je novo, tekst star | `render` nije pozvan ili čita pogrešan podatak |\n| Obrisana stavka se vraća | Uklonjen DOM čvor, ali nije promenjen model |\n| Vrednost nestaje posle reload-a | Nije sačuvana ili nije obnovljena iz skladišta |\n| Dugme ne radi posle ponovnog renderovanja | Stari element zamenjen, a listener bio samo na njemu |\n\nU dev alatima korisni su **Elements** za DOM, **Console** za vrednosti i greške, **Sources** za breakpoint-e i praćenje poziva, i **Event Listener Breakpoints** za zaustavljanje na događajima. Logovanje pojedinačnih faza pomaže, ali nije zamena za proveru konkretne pretpostavke.\n\n`structuredClone` ovde služi samo za snimak odgovarajućeg klonabilnog objekta tokom dijagnostike; za jednostavne vrednosti dovoljno je logovati neposredne podatke. Prednost jasne podele na akciju, stanje i prikaz jeste to što grešku možemo lokalizovati.",
-          "keyIdea": "Pre popravke ustanoviti **koji korak toka nije ispunio svoj ugovor**.",
+          "text": "**Problem:** Klik postoji, vrednost se možda menja, ali rezultat je pogrešan. Kako utvrditi gde je greška, umesto nasumičnog menjanja koda?\n\nKorisno je proveravati tok u jasno odvojenim tačkama — događaj → handler → promena state-a → render → DOM:\n\n**Tipične greške i prvi tragovi:**\n\n| Simptom | Prva provera |\n| --- | --- |\n| Klik ne radi | Pogrešan selektor, nepostojeći element, listener nije registrovan |\n| Funkcija radi pri učitavanju, ne na klik | Prosleđen `handler()` umesto `handler` |\n| Jedan klik menja stanje dvaput | Dva listenera ili propagacija i dodatni handler |\n| Stanje je novo, tekst star | `render` nije pozvan ili čita pogrešan podatak |\n| Obrisana stavka se vraća | Uklonjen DOM čvor, ali nije promenjen model |\n| Vrednost nestaje posle reload-a | Nije sačuvana ili nije obnovljena iz skladišta |\n| Dugme ne radi posle ponovnog renderovanja | Stari element zamenjen, a listener bio samo na njemu |\n\nU dev alatima korisni su **Elements** za DOM, **Console** za vrednosti i greške, **Sources** za breakpoint-e i praćenje poziva, i **Event Listener Breakpoints** za zaustavljanje na događajima. `structuredClone` ovde služi za snimak klonabilnog objekta tokom dijagnostike; za jednostavne vrednosti dovoljno je logovati neposredne podatke.\n\n**Kad je problem brzina, a ne tačnost.** Broj pristiglih događaja ne mora biti jednak broju ažuriranja ekrana. Ako senzor šalje mnogo očitavanja, više izmena state-a se može spojiti u **jedan planirani prikaz** pomoću `requestAnimationFrame`: browser poziva funkciju pre narednog iscrtavanja. To nije garantovano izvršavanje na svakih 16 ms, niti zamena za čuvanje stanja — ako tri očitavanja stignu pre narednog frame-a, prikazuje se poslednje, što ne odgovara slučaju kada svako očitavanje mora biti zabeleženo u istoriji. Za običan brojač ili malu formu neposredan `render()` je sasvim dovoljan; optimizaciju treba uvoditi zbog izmerenog problema, ne po automatizmu.",
+          "keyIdea": "Pre popravke ustanoviti koji korak toka (događaj → state → render → DOM) nije ispunio svoj ugovor; kad je problem brzina, a ne tačnost, grupiši render umesto da pišeš u DOM na svaki događaj.",
           "blocks": [
             {
               "id": "k33b1",
@@ -8803,12 +8456,43 @@
               "text": "`structuredClone` ovde služi samo za snimak odgovarajućeg klonabilnog objekta tokom dijagnostike; za jednostavne vrednosti dovoljno je logovati neposredne podatke. Prednost jasne podele na akciju, stanje i prikaz jeste to što grešku možemo lokalizovati."
             },
             {
-              "id": "k33b6",
+              "id": "k33b6t",
+              "kind": "tekst",
+              "text": "Jedna posebna vrsta neusklađenosti nije greška, nego brzina: šta ako se state menja brže nego što ekran treba da se crta?"
+            },
+            {
+              "id": "k32b1r",
+              "kind": "tekst",
+              "text": "Senzor šalje mnogo očitavanja, a svaka promena izaziva novi prolazak kroz veliki deo DOM-a. DOM operacije imaju cenu — promena teksta, klasa ili strukture može zahtevati dodatni rad browsera (računanje stilova, raspored, iscrtavanje). Nije svaka izmena jednako skupa; važno je izbegavati nepotrebne operacije i stalno čitanje geometrije između upisa u DOM."
+            },
+            {
+              "id": "k32b2",
+              "kind": "kod",
+              "title": "render",
+              "language": "javascript",
+              "text": "const stanje = { vrednost: 0 };\nconst element = document.querySelector(\"#ocitavanje\");\nlet zakazano = false;\n\nfunction render() {\n  element.textContent = String(stanje.vrednost);\n}\n\nfunction zatraziRender() {\n  if (zakazano) return;\n  zakazano = true;\n  requestAnimationFrame(() => {\n    zakazano = false;\n    render();\n  });\n}\n\nfunction novoOcitavanje(vrednost) {\n  stanje.vrednost = vrednost;\n  zatraziRender();\n}"
+            },
+            {
+              "id": "k32b3",
+              "kind": "tekst",
+              "text": "Ako tri očitavanja stignu pre narednog frame-a, može se izvršiti jedan `render` koji prikazuje poslednje očitavanje. To je prikladno za prikaz trenutnog stanja, ali **nije** prikladno ako svako očitavanje mora da bude zabeleženo u istoriji. Promene koje se ne smeju izgubiti treba zasebno obraditi i sačuvati.\n\nZa običan brojač ili malu formu neposredan `render()` je sasvim dovoljan. Optimizaciju treba uvoditi zbog izmerenog ili jasno objašnjenog problema, ne po automatizmu."
+            },
+            {
+              "id": "k32b4r",
+              "kind": "tekst",
+              "text": "Za običan brojač ili malu formu neposredan `render()` je sasvim dovoljan. Optimizaciju treba uvoditi zbog izmerenog ili jasno objašnjenog problema, ne po automatizmu."
+            },
+            {
+              "id": "k33b7r",
               "kind": "highlight",
               "role": "kljucna",
-              "text": "Pre popravke ustanoviti **koji korak toka nije ispunio svoj ugovor**."
+              "text": "Pre popravke ustanoviti koji korak toka (događaj → state → render → DOM) nije ispunio svoj ugovor; kad je problem brzina, a ne tačnost, grupiši render umesto da pišeš u DOM na svaki događaj."
             }
           ],
+          "path": "client/lekcije/33-dijagnostika.js",
+          "snippetTitle": "Dijagnostika",
+          "snippetLanguage": "javascript",
+          "fragment": "// Dijagnostika\n// Nezavisni primeri ovog koraka. Odeljak označen komentarom pokazuje kod koji ne treba pokretati kao deo fajla.\n\n// Kontrolna soba\n// Pripremiti tri namerne greške: (1) pogrešan selektor; (2) pozivanje funkcije pri registraciji listenera; (3) brisanje samo DOM kartice bez promene niza senzora. Student otkriva uzrok pomoću dev alata, popravlja grešku i objašnjava šta je dokaz da je popravka ispravna. Zatim dodati simulaciju učestalih očitavanja senzora (više ažuriranja u kratkom nizu), razdvojiti obradu pristiglih podataka od zahteva za prikazom, i uvesti `requestAnimationFrame` samo za prikaz koji se često menja; upoređivati broj promena modela i broj izvršavanja `render`-a.\n//\n// Provera: Student može da prati kompletan tok od akcije do prikaza, a ne samo da „natera broj da se promeni”. Poslednje očitavanje na ekranu odgovara poslednjem stanju; više uzastopnih promena ne zahteva isti broj iscrpnih DOM ažuriranja.\n\n// Dijagram\n// korisnička akcija\n//        ↓\n// da li je događaj stigao do handlera?\n//        ↓\n// da li je izvršena odgovarajuća akcija?\n//        ↓\n// da li je stanje zaista promenjeno?\n//        ↓\n// da li je pozvan render i ažuriran pravi DOM element?\n//        ↓\n// da li je prikaz vidljiv i ispravan?\n\n// naKlik\nfunction naKlik() {\n  console.log(\"1: događaj je stigao\");\n  promeniStanje();\n  console.log(\"2: stanje\", structuredClone(stanje));\n  render();\n  console.log(\"3: prikaz ažuriran\");\n}\n\n// render\nconst stanjeOcitavanja = { vrednost: 0 };\nconst elementOcitavanja = document.querySelector(\"#ocitavanje\");\nlet zakazano = false;\n\nfunction renderOcitavanje() {\n  elementOcitavanja.textContent = String(stanjeOcitavanja.vrednost);\n}\n\nfunction zatraziRender() {\n  if (zakazano) return;\n  zakazano = true;\n  requestAnimationFrame(() => {\n    zakazano = false;\n    renderOcitavanje();\n  });\n}\n\nfunction novoOcitavanje(vrednost) {\n  stanjeOcitavanja.vrednost = vrednost;\n  zatraziRender();\n}\n",
           "discussion": [
             {
               "id": "k33q1",
@@ -8837,6 +8521,13 @@
               "form": "tekst",
               "text": "U kontrolnoj sobi korisnik pritisne „Ukloni”; kartica nestane, ali se vrati kad promeni temperaturu. Nacrtajte najkraći tok koji objašnjava ponašanje i predložite najmanju *ispravnu* izmenu.",
               "answer": "Izbrisan je samo DOM čvor, dok senzor postoji u `state.senzori`; sledeći `render` ga ponovo prikazuje. Potrebno je ukloniti senzor po ID-u iz modela, pa renderovati. Ovim se proverava celokupna tema."
+            },
+            {
+              "id": "k32q1",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Senzor šalje 100 vrednosti u sekundi, a korisnik može da vidi samo trenutno stanje. Da li moramo da promenimo DOM 100 puta svake sekunde?",
+              "answer": "Ne. Potrebno je razlikovati prijem/obradu podataka od učestalosti ažuriranja ekrana. To uvodi grupisanje vizuelnih promena."
             }
           ],
           "prompts": [
@@ -8855,13 +8546,13 @@
             {
               "prompt": "U kontrolnoj sobi korisnik pritisne „Ukloni”; kartica nestane, ali se vrati kad promeni temperaturu. Nacrtajte najkraći tok koji objašnjava ponašanje i predložite najmanju *ispravnu* izmenu.",
               "answer": "Izbrisan je samo DOM čvor, dok senzor postoji u `state.senzori`; sledeći `render` ga ponovo prikazuje. Potrebno je ukloniti senzor po ID-u iz modela, pa renderovati. Ovim se proverava celokupna tema."
+            },
+            {
+              "prompt": "Senzor šalje 100 vrednosti u sekundi, a korisnik može da vidi samo trenutno stanje. Da li moramo da promenimo DOM 100 puta svake sekunde?",
+              "answer": "Ne. Potrebno je razlikovati prijem/obradu podataka od učestalosti ažuriranja ekrana. To uvodi grupisanje vizuelnih promena."
             }
           ],
-          "prompt": "Korisnik kaže „klik ne radi”. Koje su četiri moguće tačke kvara pre nego što uopšte pogledate CSS?",
-          "path": "client/lekcije/33-dijagnostika.js",
-          "snippetTitle": "Dijagnostika: kada stanje i ekran nisu usklađeni",
-          "snippetLanguage": "javascript",
-          "fragment": "// Dijagnostika: kada stanje i ekran nisu usklađeni\n// Nezavisni primeri ovog koraka. Odeljak označen komentarom pokazuje kod koji ne treba pokretati kao deo fajla.\n\n// Kontrolna soba\n// Pripremiti tri namerne greške: (1) pogrešan selektor; (2) pozivanje funkcije pri registraciji listenera; (3) brisanje samo DOM kartice bez promene niza senzora. Student otkriva uzrok pomoću dev alata, popravlja grešku i objašnjava šta je dokaz da je popravka ispravna.\n//\n// Provera: Student može da prati kompletan tok od akcije do prikaza, a ne samo da „natera broj da se promeni”.\n//\n// ---\n\n// Dijagram\n// korisnička akcija\n//        ↓\n// da li je događaj stigao do handlera?\n//        ↓\n// da li je izvršena odgovarajuća akcija?\n//        ↓\n// da li je stanje zaista promenjeno?\n//        ↓\n// da li je pozvan render i ažuriran pravi DOM element?\n//        ↓\n// da li je prikaz vidljiv i ispravan?\n\n// naKlik\nfunction naKlik() {\n  console.log(\"1: događaj je stigao\");\n  promeniStanje();\n  console.log(\"2: stanje\", structuredClone(stanje));\n  render();\n  console.log(\"3: prikaz ažuriran\");\n}\n"
+          "prompt": "Korisnik kaže „klik ne radi”. Koje su četiri moguće tačke kvara pre nego što uopšte pogledate CSS?"
         }
       ],
       "independentLearning": {

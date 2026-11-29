@@ -71,9 +71,9 @@ test("koraci jezika drže odvojene fajlove", () => {
 });
 
 test("prikaz stanja drži render u fajlu lekcije, a stranica sobe ostaje dokument", () => {
-  const prikaz = stabloDo(koraci, indeks("Prikaz kao funkcija stanja"));
+  const prikaz = stabloDo(koraci, indeks("Stanje, render i jednosmeran tok"));
   const forma = stabloDo(koraci, indeks("Formulari, unos i podrazumevane radnje"));
-  assert.match(prikaz.verzije["client/lekcije/26-render.js"], /function render\(stanje\)/);
+  assert.match(prikaz.verzije["client/lekcije/25-stanje.js"], /function render\(stanje\)/);
   assert.match(forma.verzije["client/lekcije/24-formular.js"], /preventDefault/);
   assert.equal(prikaz.verzije["client/index.html"].includes("<script"), false);
   assert.equal(prikaz.verzije["client/index.html"].includes("preventDefault"), false);
@@ -82,7 +82,7 @@ test("prikaz stanja drži render u fajlu lekcije, a stranica sobe ostaje dokumen
 });
 
 test("kraj teme DOM-a drži lekcije i ne otvara server", () => {
-  const stablo = stabloDo(koraci, indeks("Dijagnostika: kada stanje i ekran nisu usklađeni"));
+  const stablo = stabloDo(koraci, indeks("Dijagnostika"));
   const fajlovi = fajloviStrane(stablo, "client");
   for (const put of ["index.html", "css/soba.css", "lekcije/16-dom.js", "lekcije/33-dijagnostika.js"]) {
     assert.ok(fajlovi.includes(put), put);
