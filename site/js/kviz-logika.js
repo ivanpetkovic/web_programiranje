@@ -102,6 +102,19 @@ export function bazen(lekcije, nova) {
   return [...postojece, ...(nova || [])];
 }
 
+export function opisTema(teme) {
+  const sortirane = [...new Set(teme || [])].sort((a, b) => a - b);
+  const delovi = [];
+  for (const tema of sortirane) {
+    const poslednji = delovi.at(-1);
+    if (poslednji && tema === poslednji[1] + 1) poslednji[1] = tema;
+    else delovi.push([tema, tema]);
+  }
+  const tekstovi = delovi.map(([od, doo]) => (od === doo ? `${od}` : `${od}–${doo}`));
+  if (tekstovi.length < 2) return tekstovi[0] || "";
+  return `${tekstovi.slice(0, -1).join(", ")} i ${tekstovi.at(-1)}`;
+}
+
 export function temeSaKvizom(nova) {
   return [...new Set((nova || []).map((pitanje) => pitanje.tema))].sort((a, b) => a - b);
 }

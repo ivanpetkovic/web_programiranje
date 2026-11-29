@@ -11,6 +11,7 @@ import {
   izaberiPitanja,
   izPostojeceg,
   oceni,
+  opisTema,
   sazetakPitanja,
   seOcenjuje,
   temeSaKvizom,
@@ -131,7 +132,7 @@ test("neograničen izbor se ne ocenjuje, a po temi uzima n iz svake", () => {
 });
 
 test("kviz pokriva prvih šest tema i svaki korak prvih pet ima bar deset pitanja", () => {
-  assert.deepEqual(temeSaKvizom(novaPitanja), [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(temeSaKvizom(novaPitanja), [1, 2, 3, 4, 5, 6, 11]);
   const sve = bazen(lectures, novaPitanja);
   const idjevi = new Set();
   for (const pitanje of sve) {
@@ -159,7 +160,7 @@ test("kviz pokriva prvih šest tema i svaki korak prvih pet ima bar deset pitanj
       assert.ok(ocenjiva.some((pitanje) => pitanje.vrsta === "ispravka"), `${tema}.${indeks + 1} nema ispravku`);
     });
   }
-  assert.equal(sve.some((pitanje) => pitanje.tema > 6), false);
+  assert.equal(sve.some((pitanje) => pitanje.tema > 6 && pitanje.tema !== 11), false);
   const node = sve.filter((pitanje) => pitanje.tema === 6 && pitanje.izvor === "novo");
   assert.equal(node.length, 32);
   assert.equal(
@@ -295,4 +296,34 @@ test("pitanje kviza ne poziva na kontekst koji kartica ne pokazuje", () => {
   assert.match(lista.kod, /console\.log\(stavke\.length\);/);
   assert.match(lista.kod, /console\.log\(document\.querySelectorAll\("li"\)\.length\);/);
   assert.equal(lista.opcije.find((opcija) => opcija.ok).key, "A");
+});
+test("kviz teme 11 pokriva svaki korak pitanjima iz koda sobe", () => {
+  const sve = bazen(lectures, novaPitanja);
+  const nova = sve.filter((pitanje) => pitanje.tema === 11 && pitanje.izvor === "novo");
+  assert.equal(nova.length, 29);
+  assert.equal(new Set(sve.map((pitanje) => pitanje.id)).size, sve.length);
+  for (const pitanje of nova) {
+    assert.equal(pitanje.vrsta, "izbor", pitanje.id);
+    assert.equal(pitanje.opcije.length, 4, pitanje.id);
+    assert.equal(pitanje.opcije.filter((opcija) => opcija.ok).length, 1, pitanje.id);
+    assert.ok(pitanje.analiza.trim(), pitanje.id);
+  }
+  const lekcija = lectures.find((stavka) => stavka.n === 11);
+  lekcija.steps.forEach((korak, indeks) => {
+    const zaKorak = sve.filter((pitanje) => pitanje.tema === 11 && pitanje.korak === indeks);
+    assert.ok(zaKorak.filter((pitanje) => pitanje.izvor === "novo").length >= 2, korak.naslov);
+    assert.equal(zaKorak.filter((pitanje) => pitanje.izvor === "postojece").length, korak.pitalice.length, korak.naslov);
+  });
+  const tacan = (red) => nova.find((pitanje) => pitanje.id.endsWith(`-${red}`)).opcije.find((opcija) => opcija.ok).text;
+  assert.match(tacan(5), /401/);
+  assert.match(tacan(15), /403/);
+  assert.match(tacan(18), /^200/);
+  assert.match(tacan(27), /^400/);
+});
+
+test("napomena kviza nabraja teme bez rupa", () => {
+  assert.equal(opisTema([1, 2, 3, 4, 5, 6, 11]), "1–6 i 11");
+  assert.equal(opisTema([3]), "3");
+  assert.equal(opisTema([1, 3, 4, 7]), "1, 3–4 i 7");
+  assert.equal(opisTema([]), "");
 });

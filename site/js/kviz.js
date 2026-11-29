@@ -1,7 +1,7 @@
 import { ikonica } from "./ikonice.js";
 import { popuniKod } from "./sintaksa.js";
 import { novaPitanja } from "./kviz-banka.js";
-import { bazen, bezBelih, deloviKvizTeksta, izaberiPitanja, mozeOcena, oceni, sazetakPitanja, seOcenjuje, temeSaKvizom, zbir } from "./kviz-logika.js";
+import { bazen, bezBelih, deloviKvizTeksta, izaberiPitanja, mozeOcena, oceni, sazetakPitanja, opisTema, seOcenjuje, temeSaKvizom, zbir } from "./kviz-logika.js";
 import { nacrtajMermaid } from "./mermaid.js";
 import { deloviReda } from "./proza.js";
 
@@ -77,7 +77,7 @@ export function napraviKviz(ctx) {
     const imaTemu = Boolean(sada && pokriveno.includes(sada.tema));
     if (!imaTemu) stanje.opseg = "sve";
     telo.replaceChildren();
-    const raspon = pokriveno.length ? `${pokriveno[0]}–${pokriveno[pokriveno.length - 1]}` : "nijednu temu";
+    const raspon = pokriveno.length ? opisTema(pokriveno) : "nijednu temu";
     const uvod = el("p", "kviz-napomena", `Kviz pokriva teme ${raspon}. Pitanja su iz koraka i nova: zamke, šta kod ispiše, i ispravka koda. Svako pitanje ima odgovor.`);
     telo.append(uvod);
 
