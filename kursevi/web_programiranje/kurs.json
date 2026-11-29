@@ -18,7 +18,7 @@
     "expectations": [
       "Preduslov je objektno programiranje, algoritmi i SQL. Prethodni web kurs nije potreban.",
       "Na času se bira odgovor pre obrazloženja. Tab Gradivo je tekst za posle časa.",
-      "Primer je HTML, CSS i JavaScript u browseru, Node modul http i PostgreSQL. React, Express i Next.js ostaju orijentacija, ne kod koji se piše.",
+      "Primer je HTML, CSS i JavaScript u browseru, Node modul http i PostgreSQL. React i Next.js ostaju orijentacija, ne kod koji se piše. Express se pokazuje jednom, u temi o pravima pristupa, kao drugi zapis istog lanca provera; server ostaje na modulu http.",
       "Predavanje drži demonstraciju i diskusiju. Šira tema kaže koji problem rešava, i staje tu."
     ],
     "foundations": [
@@ -8928,15 +8928,15 @@
           "name": "Ruta",
           "hint": "metoda i putanja",
           "body": "Ruta povezuje metodu i putanju sa handlerom. GET i POST na istoj putanji nisu ista operacija.",
-          "code": "app.get('/uredjaji/:id', handler);",
+          "code": "if (req.method === 'GET' && pathname === '/uredjaji') {\n  res.end(JSON.stringify(uredjaji));\n  return;\n}",
           "codeLanguage": "javascript"
         },
         {
-          "id": "middleware",
-          "name": "Middleware",
-          "hint": "next ili odgovor",
-          "body": "Middleware učestvuje u obradi zahteva pre ili umesto handlera. Ili pošalje odgovor, ili pozove next.",
-          "code": "app.use(express.json());",
+          "id": "handler",
+          "name": "Handler",
+          "hint": "jedan zahtev, jedan odgovor",
+          "body": "Handler obrađuje zahtev koji je ruter izabrao i formira odgovor: status, zaglavlja i telo. Posle res.end više ne šalje ništa.",
+          "code": "res.writeHead(404);\nres.end(JSON.stringify({ greska: 'Ruta nije pronađena' }));",
           "codeLanguage": "javascript"
         }
       ],
@@ -8946,7 +8946,7 @@
           "level": "Osnovno",
           "minutes": 4,
           "exampleKind": "eksperiment",
-          "text": "**Problem:** JavaScript smo do sada pokretali u browseru. Šta ako želimo da isti jezik čita podatke na serveru, prima HTTP zahteve ili komunicira sa bazom?\n\n**JavaScript je programski jezik, a Node.js izvršno okruženje.** Browser obezbeđuje Web API-je, poput `document`, DOM-a i `window`. Node.js obezbeđuje druge API-je, na primer za mrežu (`node:http`) i rad sa fajlovima (`node:fs`). I browser i Node.js izvršavaju JavaScript, ali **ne nude iste mogućnosti**.\n\nServer je proces koji obrađuje zahteve klijenata. Ne mora da ima grafički interfejs i ne mora da generiše HTML. Često šalje JSON podatke koje kasnije može koristiti browser, mobilna aplikacija ili drugi server.\n\n**Važno:** Node.js nije Web server sam po sebi. To je okruženje u kome možemo napisati program koji postaje Web server. Takođe nije isto što i Express, koji je biblioteka/framework koji radi povrh Node.js-a.",
+          "text": "**Problem:** JavaScript smo do sada pokretali u browseru. Šta ako želimo da isti jezik čita podatke na serveru, prima HTTP zahteve ili komunicira sa bazom?\n\n**JavaScript je programski jezik, a Node.js izvršno okruženje.** Browser obezbeđuje Web API-je, poput `document`, DOM-a i `window`. Node.js obezbeđuje druge API-je, na primer za mrežu (`node:http`) i rad sa fajlovima (`node:fs`). I browser i Node.js izvršavaju JavaScript, ali **ne nude iste mogućnosti**.\n\nServer je proces koji obrađuje zahteve klijenata. Ne mora da ima grafički interfejs i ne mora da generiše HTML. Često šalje JSON podatke koje kasnije može koristiti browser, mobilna aplikacija ili drugi server.\n\n**Važno:** Node.js nije Web server sam po sebi. To je okruženje u kome možemo napisati program koji postaje Web server.",
           "keyIdea": "Isti jezik, različito okruženje: Node.js nema document i nije sam po sebi Web server.",
           "blocks": [
             {
@@ -8969,7 +8969,7 @@
             {
               "id": "k601b4",
               "kind": "tekst",
-              "text": "**Važno:** Node.js nije Web server sam po sebi. To je okruženje u kome možemo napisati program koji postaje Web server. Takođe nije isto što i Express, koji je biblioteka/framework koji radi povrh Node.js-a."
+              "text": "**Važno:** Node.js nije Web server sam po sebi. To je okruženje u kome možemo napisati program koji postaje Web server."
             },
             {
               "id": "k601b5",
@@ -9093,7 +9093,7 @@
               "id": "k602q2",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Ako ukucamo npm install express, da li server sada radi?",
+              "text": "Ako ukucamo npm install pg, da li server sada radi?",
               "answer": "Ne. Instalacija biblioteke nije pokretanje servera; server mora da bude napisan i pokrenut, na primer npm start."
             },
             {
@@ -9110,7 +9110,7 @@
               "answer": "Moduli sa export i import; package.json i npm za upravljanje paketima i skriptama. node:http dolazi sa Node.js-om i ne instalira se."
             },
             {
-              "prompt": "Ako ukucamo npm install express, da li server sada radi?",
+              "prompt": "Ako ukucamo npm install pg, da li server sada radi?",
               "answer": "Ne. Instalacija biblioteke nije pokretanje servera; server mora da bude napisan i pokrenut, na primer npm start."
             },
             {
@@ -9300,22 +9300,22 @@
           "snippetTitle": "Anatomija HTTP zahteva i odgovora",
           "snippetLanguage": "text",
           "snippet": "GET /uredjaji?tip=senzor HTTP/1.1",
-          "fragment": "// Anatomija HTTP zahteva i odgovora\n// Kontrolna soba: status i telo opisuju ishod; prikaz sobe i dalje nastaje u browseru.\n\nconst url = new URL(req.url, 'http://localhost');\nconsole.log(req.method);\nconsole.log(url.pathname);\nconsole.log(url.searchParams.get('tip'));\n",
-          "original": "// Anatomija HTTP zahteva i odgovora\n// Kontrolna soba: status i telo opisuju ishod; prikaz sobe i dalje nastaje u browseru.\n\nconst url = new URL(req.url, 'http://localhost');\nconsole.log(req.method);\nconsole.log(url.pathname);\nconsole.log(url.searchParams.get('tip'));\n",
+          "fragment": "// Anatomija HTTP zahteva i odgovora\n// Pokretanje: node server/zahtev.js, pa u browseru http://localhost:3000/uredjaji?tip=senzor\n// Kontrolna soba: status i telo opisuju ishod; prikaz sobe i dalje nastaje u browseru.\n\nimport http from 'node:http';\n\nhttp.createServer((req, res) => {\n  const url = new URL(req.url, 'http://localhost');\n  console.log(req.method);\n  console.log(url.pathname);\n  console.log(url.searchParams.get('tip'));\n  res.end('primljeno');\n}).listen(3000);\n",
+          "original": "// Anatomija HTTP zahteva i odgovora\n// Pokretanje: node server/zahtev.js, pa u browseru http://localhost:3000/uredjaji?tip=senzor\n// Kontrolna soba: status i telo opisuju ishod; prikaz sobe i dalje nastaje u browseru.\n\nimport http from 'node:http';\n\nhttp.createServer((req, res) => {\n  const url = new URL(req.url, 'http://localhost');\n  console.log(req.method);\n  console.log(url.pathname);\n  console.log(url.searchParams.get('tip'));\n  res.end('primljeno');\n}).listen(3000);\n",
           "originalLanguage": "javascript"
         },
         {
-          "title": "Prva ruta bez frameworka",
+          "title": "Rute i parametri putanje",
           "level": "Osnovno",
-          "minutes": 5,
+          "minutes": 8,
           "exampleKind": "eksperiment",
-          "text": "**Problem:** Kako jedan server može da vrati različite odgovore za različite putanje?\n\n**Ruta** povezuje uslov nad zahtevom sa kodom koji će ga obraditi. Najmanje proveravamo metodu i putanju. Putanja sama po sebi nije dovoljna: `GET /uredjaji` i `POST /uredjaji` mogu predstavljati dve različite operacije.\n\n`return` sprečava da se posle uspešnog odgovora izvrši i grana za grešku. `JSON.stringify` pretvara JavaScript vrednost u JSON tekst. Samo postavljanje `Content-Type` zaglavlja **ne pretvara** objekat u JSON.",
-          "keyIdea": "Ruta je metoda i putanja. Posle res.end treba stati, a Content-Type ne pravi JSON.",
+          "text": "**Problem:** Kako jedan server može da vrati različite odgovore za različite putanje, i kako da obradi `/uredjaji/7`, `/uredjaji/8` i stotine sličnih URL-ova bez posebnog `if` uslova za svaki?\n\n**Ruta** povezuje uslov nad zahtevom sa kodom koji će ga obraditi. Najmanje proveravamo metodu i putanju. Putanja sama po sebi nije dovoljna: `GET /uredjaji` i `POST /uredjaji` mogu predstavljati dve različite operacije.\n\n`return` sprečava da se posle uspešnog odgovora izvrši i grana za grešku. `JSON.stringify` pretvara JavaScript vrednost u JSON tekst. Samo postavljanje `Content-Type` zaglavlja **ne pretvara** objekat u JSON.\n\nDelovi putanje mogu imati **promenljive vrednosti**. `/uredjaji/:id` je obrazac, dok je `/uredjaji/7` konkretan URL. Bez frameworka, obrazac možemo prepoznati, na primer, regularnim izrazom. Zatim moramo da proverimo tip identifikatora, potražimo podatak i odgovorimo odgovarajućim statusom.\n\nParametar iz putanje stiže kao tekst (`'7'`), pa ga pre poređenja pretvaramo u broj. Ispravan oblik ID-a za nepostojeći uređaj je 404, a ne greška rute.",
+          "keyIdea": "Ruta je metoda i putanja. Parametar putanje je tekst. Posle res.end treba stati, a Content-Type ne pravi JSON.",
           "blocks": [
             {
               "id": "k605b1",
               "kind": "tekst",
-              "text": "**Problem:** Kako jedan server može da vrati različite odgovore za različite putanje?"
+              "text": "**Problem:** Kako jedan server može da vrati različite odgovore za različite putanje, i kako da obradi `/uredjaji/7`, `/uredjaji/8` i stotine sličnih URL-ova bez posebnog `if` uslova za svaki?"
             },
             {
               "id": "k605b2",
@@ -9335,71 +9335,6 @@
               "text": "`return` sprečava da se posle uspešnog odgovora izvrši i grana za grešku. `JSON.stringify` pretvara JavaScript vrednost u JSON tekst. Samo postavljanje `Content-Type` zaglavlja **ne pretvara** objekat u JSON."
             },
             {
-              "id": "k605b5",
-              "kind": "highlight",
-              "role": "kljucna",
-              "text": "Ruta je metoda i putanja. Posle res.end treba stati, a Content-Type ne pravi JSON."
-            }
-          ],
-          "discussion": [
-            {
-              "id": "k605q1",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Da li su GET /uredjaji i POST /uredjaji ista ruta za našu aplikaciju?",
-              "answer": "Ista putanja, ali različite kombinacije metode i putanje; obično različiti handleri."
-            },
-            {
-              "id": "k605q2",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Šta nije u redu ako, nakon uspešnog res.end, program nastavi i pozove res.end za 404?",
-              "answer": "Pokušava da pošalje odgovor pošto je već završen. Handler treba da prekine dalju obradu (return) ili da koristi odgovarajuću granajuću strukturu."
-            },
-            {
-              "id": "k605q3",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Ako postavimo Content-Type: application/json, možemo li res.end pozvati sa objektom?",
-              "answer": "Ne. Zaglavlje ne serijalizuje objekat; u standardnom Node HTTP kodu treba pripremiti JSON tekst, na primer JSON.stringify."
-            }
-          ],
-          "prompts": [
-            {
-              "prompt": "Da li su GET /uredjaji i POST /uredjaji ista ruta za našu aplikaciju?",
-              "answer": "Ista putanja, ali različite kombinacije metode i putanje; obično različiti handleri."
-            },
-            {
-              "prompt": "Šta nije u redu ako, nakon uspešnog res.end, program nastavi i pozove res.end za 404?",
-              "answer": "Pokušava da pošalje odgovor pošto je već završen. Handler treba da prekine dalju obradu (return) ili da koristi odgovarajuću granajuću strukturu."
-            },
-            {
-              "prompt": "Ako postavimo Content-Type: application/json, možemo li res.end pozvati sa objektom?",
-              "answer": "Ne. Zaglavlje ne serijalizuje objekat; u standardnom Node HTTP kodu treba pripremiti JSON tekst, na primer JSON.stringify."
-            }
-          ],
-          "path": "client/lekcije/38-prva-ruta.js",
-          "snippetTitle": "Prva ruta bez frameworka",
-          "snippetLanguage": "javascript",
-          "snippet": "import http from 'node:http';\n\nhttp.createServer((req, res) => {\n  const { pathname } = new URL(req.url, 'http://localhost');\n  res.setHeader('Content-Type', 'application/json; charset=utf-8');\n\n  if (req.method === 'GET' && pathname === '/uredjaji') {\n    res.end(JSON.stringify([{ id: 1, naziv: 'Termometar' }]));\n    return;\n  }\n\n  res.writeHead(404);\n  res.end(JSON.stringify({ greska: 'Ruta nije pronađena' }));\n}).listen(3000);",
-          "fragment": "// Prva ruta bez frameworka\n// Pokretanje: node server/prva-ruta.js\n// Kontrolna soba: ruta bira odgovor; DOM stranice se ne menja iz handlera.\n\nimport http from 'node:http';\n\nhttp.createServer((req, res) => {\n  const { pathname } = new URL(req.url, 'http://localhost');\n  res.setHeader('Content-Type', 'application/json; charset=utf-8');\n\n  if (req.method === 'GET' && pathname === '/uredjaji') {\n    res.end(JSON.stringify([{ id: 1, naziv: 'Termometar' }]));\n    return;\n  }\n\n  res.writeHead(404);\n  res.end(JSON.stringify({ greska: 'Ruta nije pronađena' }));\n}).listen(3000);\n",
-          "original": "// Prva ruta bez frameworka\n// Pokretanje: node server/prva-ruta.js\n// Kontrolna soba: ruta bira odgovor; DOM stranice se ne menja iz handlera.\n\nimport http from 'node:http';\n\nhttp.createServer((req, res) => {\n  const { pathname } = new URL(req.url, 'http://localhost');\n  res.setHeader('Content-Type', 'application/json; charset=utf-8');\n\n  if (req.method === 'GET' && pathname === '/uredjaji') {\n    res.end(JSON.stringify([{ id: 1, naziv: 'Termometar' }]));\n    return;\n  }\n\n  res.writeHead(404);\n  res.end(JSON.stringify({ greska: 'Ruta nije pronađena' }));\n}).listen(3000);\n",
-          "originalLanguage": "javascript"
-        },
-        {
-          "title": "Više ruta, parametri i složenost",
-          "level": "Osnovno",
-          "minutes": 6,
-          "exampleKind": "eksperiment",
-          "text": "**Problem:** Kako obraditi `/uredjaji/7`, `/uredjaji/8` i stotine sličnih URL-ova bez posebnog `if` uslova za svaki?\n\nDelovi putanje mogu imati **promenljive vrednosti**. `/uredjaji/:id` je obrazac, dok je `/uredjaji/7` konkretan URL. Bez frameworka, obrazac možemo prepoznati, na primer, regularnim izrazom. Zatim moramo da proverimo tip identifikatora, potražimo podatak i odgovorimo odgovarajućim statusom.\n\nZamislimo zatim nove rute, validaciju, različite formate tela zahteva, autentifikaciju i obradu grešaka. Ručno rutiranje i zajednička logika se prepliću, a svaka nova funkcionalnost povećava rizik od ponavljanja i grešaka.\n\n**Zaključak:** Problem nije što se HTTP server ne može napraviti bez frameworka. Problem je kako ga održavati kada se broj zahteva i pravila poveća.",
-          "keyIdea": "Parametar putanje izdvaja id. Ručni if za svaku rutu teško se održava.",
-          "blocks": [
-            {
-              "id": "k606b1",
-              "kind": "tekst",
-              "text": "**Problem:** Kako obraditi `/uredjaji/7`, `/uredjaji/8` i stotine sličnih URL-ova bez posebnog `if` uslova za svaki?"
-            },
-            {
               "id": "k606b2",
               "kind": "tekst",
               "text": "Delovi putanje mogu imati **promenljive vrednosti**. `/uredjaji/:id` je obrazac, dok je `/uredjaji/7` konkretan URL. Bez frameworka, obrazac možemo prepoznati, na primer, regularnim izrazom. Zatim moramo da proverimo tip identifikatora, potražimo podatak i odgovorimo odgovarajućim statusom."
@@ -9414,58 +9349,58 @@
             {
               "id": "k606b4",
               "kind": "tekst",
-              "text": "Zamislimo zatim nove rute, validaciju, različite formate tela zahteva, autentifikaciju i obradu grešaka. Ručno rutiranje i zajednička logika se prepliću, a svaka nova funkcionalnost povećava rizik od ponavljanja i grešaka.\n\n**Zaključak:** Problem nije što se HTTP server ne može napraviti bez frameworka. Problem je kako ga održavati kada se broj zahteva i pravila poveća."
+              "text": "Parametar iz putanje stiže kao tekst (`'7'`), pa ga pre poređenja pretvaramo u broj. Ispravan oblik ID-a za nepostojeći uređaj je 404, a ne greška rute."
             },
             {
-              "id": "k606b5",
+              "id": "k605b5",
               "kind": "highlight",
               "role": "kljucna",
-              "text": "Parametar putanje izdvaja id. Ručni if za svaku rutu teško se održava."
+              "text": "Ruta je metoda i putanja. Parametar putanje je tekst. Posle res.end treba stati, a Content-Type ne pravi JSON."
             }
           ],
           "discussion": [
+            {
+              "id": "k605q1",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Da li su GET /uredjaji i POST /uredjaji ista ruta za našu aplikaciju?",
+              "answer": "Ista putanja, ali različite kombinacije metode i putanje; obično različiti handleri."
+            },
+            {
+              "id": "k605q3",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Ako postavimo Content-Type: application/json, možemo li res.end pozvati sa objektom?",
+              "answer": "Ne. Zaglavlje ne serijalizuje objekat; u standardnom Node HTTP kodu treba pripremiti JSON tekst, na primer JSON.stringify."
+            },
             {
               "id": "k606q1",
               "kind": "pitanje",
               "form": "tekst",
               "text": "Kako biste bez frameworka podržali /uredjaji/1, /uredjaji/2 i proizvoljan numerički ID?",
               "answer": "Prepoznati obrazac putanje, izdvojiti ID, proveriti njegov oblik, pa potražiti resurs. Jedno if pravilo po uređaju nije rešenje."
-            },
-            {
-              "id": "k606q2",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Kada aplikacija dobije 50 ruta, koje greške očekujete od velikog lanca if/else grana?",
-              "answer": "Dupliranje, loša preglednost, pogrešan redosled, teško testiranje, neujednačeni odgovori. Prepoznavanje rute treba razdvojiti od same obrade."
-            },
-            {
-              "id": "k606q3",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Ako nema uređaja 10, da li je to problem sintakse putanje ili nepostojanje resursa?",
-              "answer": "Putanja sa numeričkim ID-om je ispravna, ali resurs ne postoji: 404. Neispravan oblik ID-a u ovom API-ju obrađujemo kao 400."
             }
           ],
           "prompts": [
             {
+              "prompt": "Da li su GET /uredjaji i POST /uredjaji ista ruta za našu aplikaciju?",
+              "answer": "Ista putanja, ali različite kombinacije metode i putanje; obično različiti handleri."
+            },
+            {
+              "prompt": "Ako postavimo Content-Type: application/json, možemo li res.end pozvati sa objektom?",
+              "answer": "Ne. Zaglavlje ne serijalizuje objekat; u standardnom Node HTTP kodu treba pripremiti JSON tekst, na primer JSON.stringify."
+            },
+            {
               "prompt": "Kako biste bez frameworka podržali /uredjaji/1, /uredjaji/2 i proizvoljan numerički ID?",
               "answer": "Prepoznati obrazac putanje, izdvojiti ID, proveriti njegov oblik, pa potražiti resurs. Jedno if pravilo po uređaju nije rešenje."
-            },
-            {
-              "prompt": "Kada aplikacija dobije 50 ruta, koje greške očekujete od velikog lanca if/else grana?",
-              "answer": "Dupliranje, loša preglednost, pogrešan redosled, teško testiranje, neujednačeni odgovori. Prepoznavanje rute treba razdvojiti od same obrade."
-            },
-            {
-              "prompt": "Ako nema uređaja 10, da li je to problem sintakse putanje ili nepostojanje resursa?",
-              "answer": "Putanja sa numeričkim ID-om je ispravna, ali resurs ne postoji: 404. Neispravan oblik ID-a u ovom API-ju obrađujemo kao 400."
             }
           ],
-          "path": "client/lekcije/39-parametri.js",
-          "snippetTitle": "Više ruta, parametri i složenost",
+          "path": "client/lekcije/38-prva-ruta.js",
+          "snippetTitle": "Rute i parametri putanje",
           "snippetLanguage": "javascript",
-          "snippet": "const putanja = new URL(req.url, 'http://localhost').pathname;\nconst poklapanje = /^\\/uredjaji\\/(\\d+)$/.exec(putanja);\n\nif (req.method === 'GET' && poklapanje) {\n  const id = Number(poklapanje[1]);\n}",
-          "fragment": "// Više ruta, parametri i složenost\n// Kontrolna soba: jedan obrazac putanje pokriva sve uređaje, umesto posebnog if za svaki.\n\nconst putanja = new URL(req.url, 'http://localhost').pathname;\nconst poklapanje = /^\\/uredjaji\\/(\\d+)$/.exec(putanja);\n\nif (req.method === 'GET' && poklapanje) {\n  const id = Number(poklapanje[1]);\n}\n",
-          "original": "// Više ruta, parametri i složenost\n// Kontrolna soba: jedan obrazac putanje pokriva sve uređaje, umesto posebnog if za svaki.\n\nconst putanja = new URL(req.url, 'http://localhost').pathname;\nconst poklapanje = /^\\/uredjaji\\/(\\d+)$/.exec(putanja);\n\nif (req.method === 'GET' && poklapanje) {\n  const id = Number(poklapanje[1]);\n}\n",
+          "snippet": "import http from 'node:http';\n\nconst uredjaji = [{ id: 1, naziv: 'Termometar' }];\n\nhttp.createServer((req, res) => {\n  const { pathname } = new URL(req.url, 'http://localhost');\n  res.setHeader('Content-Type', 'application/json; charset=utf-8');\n\n  if (req.method === 'GET' && pathname === '/uredjaji') {\n    res.end(JSON.stringify(uredjaji));\n    return;\n  }\n\n  const poklapanje = /^\\/uredjaji\\/(\\d+)$/.exec(pathname);\n  if (req.method === 'GET' && poklapanje) {\n    const uredjaj = uredjaji.find((u) => u.id === Number(poklapanje[1]));\n    if (!uredjaj) {\n      res.writeHead(404);\n      res.end(JSON.stringify({ greska: 'Uređaj ne postoji' }));\n      return;\n    }\n    res.end(JSON.stringify(uredjaj));\n    return;\n  }\n\n  res.writeHead(404);\n  res.end(JSON.stringify({ greska: 'Ruta nije pronađena' }));\n}).listen(3000);",
+          "fragment": "// Rute i parametri putanje\n// Pokretanje: node server/prva-ruta.js\n// Kontrolna soba: ruta bira odgovor, jedan obrazac putanje pokriva sve uređaje; DOM stranice se ne menja iz handlera.\n\nimport http from 'node:http';\n\nconst uredjaji = [{ id: 1, naziv: 'Termometar' }];\n\nhttp.createServer((req, res) => {\n  const { pathname } = new URL(req.url, 'http://localhost');\n  res.setHeader('Content-Type', 'application/json; charset=utf-8');\n\n  if (req.method === 'GET' && pathname === '/uredjaji') {\n    res.end(JSON.stringify(uredjaji));\n    return;\n  }\n\n  const poklapanje = /^\\/uredjaji\\/(\\d+)$/.exec(pathname);\n  if (req.method === 'GET' && poklapanje) {\n    const uredjaj = uredjaji.find((u) => u.id === Number(poklapanje[1]));\n    if (!uredjaj) {\n      res.writeHead(404);\n      res.end(JSON.stringify({ greska: 'Uređaj ne postoji' }));\n      return;\n    }\n    res.end(JSON.stringify(uredjaj));\n    return;\n  }\n\n  res.writeHead(404);\n  res.end(JSON.stringify({ greska: 'Ruta nije pronađena' }));\n}).listen(3000);\n",
+          "original": "// Rute i parametri putanje\n// Pokretanje: node server/prva-ruta.js\n// Kontrolna soba: ruta bira odgovor, jedan obrazac putanje pokriva sve uređaje; DOM stranice se ne menja iz handlera.\n\nimport http from 'node:http';\n\nconst uredjaji = [{ id: 1, naziv: 'Termometar' }];\n\nhttp.createServer((req, res) => {\n  const { pathname } = new URL(req.url, 'http://localhost');\n  res.setHeader('Content-Type', 'application/json; charset=utf-8');\n\n  if (req.method === 'GET' && pathname === '/uredjaji') {\n    res.end(JSON.stringify(uredjaji));\n    return;\n  }\n\n  const poklapanje = /^\\/uredjaji\\/(\\d+)$/.exec(pathname);\n  if (req.method === 'GET' && poklapanje) {\n    const uredjaj = uredjaji.find((u) => u.id === Number(poklapanje[1]));\n    if (!uredjaj) {\n      res.writeHead(404);\n      res.end(JSON.stringify({ greska: 'Uređaj ne postoji' }));\n      return;\n    }\n    res.end(JSON.stringify(uredjaj));\n    return;\n  }\n\n  res.writeHead(404);\n  res.end(JSON.stringify({ greska: 'Ruta nije pronađena' }));\n}).listen(3000);\n",
           "originalLanguage": "javascript"
         },
         {
@@ -9529,8 +9464,8 @@
               "id": "k607q3",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Zašto je čitanje tela u ugrađenom HTTP serveru složenije od čitanja req.body u Express-u?",
-              "answer": "U osnovnom Node API-ju telo je tok bajtova; treba ga sakupiti, parsirati, ograničiti veličinu i obraditi greške. Express pruža gotov middleware za JSON format."
+              "text": "Zašto je čitanje tela u ugrađenom HTTP serveru složenije od čitanja parametra upita?",
+              "answer": "U osnovnom Node API-ju telo je tok bajtova; treba ga sakupiti, parsirati, ograničiti veličinu i obraditi greške. Taj posao kasnije preuzima gotov parser, ali ga treba razumeti."
             }
           ],
           "prompts": [
@@ -9543,8 +9478,8 @@
               "answer": "Ne. To je ispravan JSON, ali poslovno možda nevažeći, jer naziv treba da bude neprazan string. Razlikovati parsiranje od validacije."
             },
             {
-              "prompt": "Zašto je čitanje tela u ugrađenom HTTP serveru složenije od čitanja req.body u Express-u?",
-              "answer": "U osnovnom Node API-ju telo je tok bajtova; treba ga sakupiti, parsirati, ograničiti veličinu i obraditi greške. Express pruža gotov middleware za JSON format."
+              "prompt": "Zašto je čitanje tela u ugrađenom HTTP serveru složenije od čitanja parametra upita?",
+              "answer": "U osnovnom Node API-ju telo je tok bajtova; treba ga sakupiti, parsirati, ograničiti veličinu i obraditi greške. Taj posao kasnije preuzima gotov parser, ali ga treba razumeti."
             }
           ],
           "path": "client/lekcije/40-post-json.js",
@@ -9556,22 +9491,22 @@
           "originalLanguage": "javascript"
         },
         {
-          "title": "Projektovanje jednostavnijeg servera",
+          "title": "Ruter, handler i zajednička obrada",
           "level": "Osnovno",
           "minutes": 7,
           "exampleKind": "eksperiment",
-          "text": "**Problem:** Kako bismo dizajnirali mali alat da ne pišemo iznova prepoznavanje putanja, izdvajanje parametara i obradu zajedničkih poslova?\n\nIzdvojimo tri odgovornosti:\n\n1. **Ruter** pronalazi funkciju zaduženu za traženu kombinaciju metode i putanje.\n2. **Handler (obrađivač)** sprovodi jednu operaciju i formira odgovor.\n3. **Zajednička obrada** izvršava poslove koji nisu specifični za pojedinačnu rutu, poput logovanja i parsiranja JSON-a.\n\nStudenti prvo predlažu interfejs sopstvenog rutera: šta bi trebalo da znači `get('/uredjaji/:id', funkcija)`? Kako bi handler dobio `id`? Kako bi se uključila zajednička obrada? Tek posle ove diskusije otkriva se postojeće rešenje.\n\nOvo **nije** kod za standardni `http.Server`, nego skica interfejsa koji bismo želeli. Express u velikoj meri nudi upravo takve mogućnosti.",
-          "keyIdea": "Ruter, handler i middleware su tri odgovornosti. Skica nije http.Server.",
+          "text": "**Problem:** Svaka nova ruta, provera ulaza ili obrada greške dodaje još jedan `if` u isti handler. Ručno rutiranje i zajednička logika se prepliću, a svaka nova funkcionalnost povećava rizik od ponavljanja i grešaka. Kako bismo dizajnirali mali alat da to ne pišemo iznova?\n\nIzdvojimo tri odgovornosti:\n\n1. **Ruter** pronalazi funkciju zaduženu za traženu kombinaciju metode i putanje.\n2. **Handler (obrađivač)** sprovodi jednu operaciju i formira odgovor.\n3. **Zajednička obrada** izvršava poslove koji nisu specifični za pojedinačnu rutu, poput logovanja i parsiranja JSON-a.\n\nKako bi izgledao interfejs takvog alata? Šta bi trebalo da znači `get('/uredjaji/:id', funkcija)`, kako bi handler dobio `id` i kako bi se uključila zajednička obrada?\n\nZajednička obrada je korak u lancu: uradi svoj posao i preda zahtev dalje, ili sama pošalje odgovor, na primer 400 za neispravan JSON. **Redosled je bitan:** parser tela mora da se izvrši pre handlera koji čita telo. Korak koji niti pošalje odgovor niti preda zahtev dalje ostavlja klijenta da čeka.\n\nOvo **nije** kod za standardni `http.Server`, nego skica interfejsa koji bismo želeli. Takav alat nude Web okviri; problem nije što se server ne može napisati bez njih, nego kako ga održavati kada se broj ruta i pravila poveća. Primer kursa do tada ostaje na `node:http`.",
+          "keyIdea": "Ruter bira handler, handler pravi odgovor, zajednička obrada važi za više ruta i ide redom. Skica nije http.Server.",
           "blocks": [
             {
-              "id": "k608b1",
+              "id": "k608b0",
               "kind": "tekst",
-              "text": "**Problem:** Kako bismo dizajnirali mali alat da ne pišemo iznova prepoznavanje putanja, izdvajanje parametara i obradu zajedničkih poslova?"
+              "text": "**Problem:** Svaka nova ruta, provera ulaza ili obrada greške dodaje još jedan `if` u isti handler. Ručno rutiranje i zajednička logika se prepliću, a svaka nova funkcionalnost povećava rizik od ponavljanja i grešaka. Kako bismo dizajnirali mali alat da to ne pišemo iznova?"
             },
             {
               "id": "k608b2",
               "kind": "tekst",
-              "text": "Izdvojimo tri odgovornosti:\n\n1. **Ruter** pronalazi funkciju zaduženu za traženu kombinaciju metode i putanje.\n2. **Handler (obrađivač)** sprovodi jednu operaciju i formira odgovor.\n3. **Zajednička obrada** izvršava poslove koji nisu specifični za pojedinačnu rutu, poput logovanja i parsiranja JSON-a.\n\nStudenti prvo predlažu interfejs sopstvenog rutera: šta bi trebalo da znači `get('/uredjaji/:id', funkcija)`? Kako bi handler dobio `id`? Kako bi se uključila zajednička obrada? Tek posle ove diskusije otkriva se postojeće rešenje."
+              "text": "Izdvojimo tri odgovornosti:\n\n1. **Ruter** pronalazi funkciju zaduženu za traženu kombinaciju metode i putanje.\n2. **Handler (obrađivač)** sprovodi jednu operaciju i formira odgovor.\n3. **Zajednička obrada** izvršava poslove koji nisu specifični za pojedinačnu rutu, poput logovanja i parsiranja JSON-a.\n\nKako bi izgledao interfejs takvog alata? Šta bi trebalo da znači `get('/uredjaji/:id', funkcija)`, kako bi handler dobio `id` i kako bi se uključila zajednička obrada?"
             },
             {
               "id": "k608b3",
@@ -9583,13 +9518,13 @@
             {
               "id": "k608b4",
               "kind": "tekst",
-              "text": "Ovo **nije** kod za standardni `http.Server`, nego skica interfejsa koji bismo želeli. Express u velikoj meri nudi upravo takve mogućnosti."
+              "text": "Zajednička obrada je korak u lancu: uradi svoj posao i preda zahtev dalje, ili sama pošalje odgovor, na primer 400 za neispravan JSON. **Redosled je bitan:** parser tela mora da se izvrši pre handlera koji čita telo. Korak koji niti pošalje odgovor niti preda zahtev dalje ostavlja klijenta da čeka.\n\nOvo **nije** kod za standardni `http.Server`, nego skica interfejsa koji bismo želeli. Takav alat nude Web okviri; problem nije što se server ne može napisati bez njih, nego kako ga održavati kada se broj ruta i pravila poveća. Primer kursa do tada ostaje na `node:http`."
             },
             {
               "id": "k608b5",
               "kind": "highlight",
               "role": "kljucna",
-              "text": "Ruter, handler i middleware su tri odgovornosti. Skica nije http.Server."
+              "text": "Ruter bira handler, handler pravi odgovor, zajednička obrada važi za više ruta i ide redom. Skica nije http.Server."
             }
           ],
           "discussion": [
@@ -9598,7 +9533,7 @@
               "kind": "pitanje",
               "form": "tekst",
               "text": "Osmislite interfejs koji bi zamenio ručni if za svaku metodu i putanju. Kako bi izgledala registracija handlera?",
-              "answer": "Nešto poput get('/uredjaji/:id', pronadji) ili register('GET', obrazac, funkcija). Nije bitno pogoditi Express sintaksu; važno je identifikovati odgovornosti rutera."
+              "answer": "Nešto poput get('/uredjaji/:id', pronadji) ili register('GET', obrazac, funkcija). Nije bitno pogoditi sintaksu nekog okvira; važno je identifikovati odgovornosti rutera."
             },
             {
               "id": "k608q2",
@@ -9618,7 +9553,7 @@
           "prompts": [
             {
               "prompt": "Osmislite interfejs koji bi zamenio ručni if za svaku metodu i putanju. Kako bi izgledala registracija handlera?",
-              "answer": "Nešto poput get('/uredjaji/:id', pronadji) ili register('GET', obrazac, funkcija). Nije bitno pogoditi Express sintaksu; važno je identifikovati odgovornosti rutera."
+              "answer": "Nešto poput get('/uredjaji/:id', pronadji) ili register('GET', obrazac, funkcija). Nije bitno pogoditi sintaksu nekog okvira; važno je identifikovati odgovornosti rutera."
             },
             {
               "prompt": "Trideset ruta mora da zabeleži metodu i URL. Da li biste kopirali console.log trideset puta ili ga izdvojili? Kako se izvršavanje vraća ruti?",
@@ -9630,190 +9565,19 @@
             }
           ],
           "path": "client/lekcije/41-ruter.js",
-          "snippetTitle": "Projektovanje jednostavnijeg servera",
+          "snippetTitle": "Ruter, handler i zajednička obrada",
           "snippetLanguage": "javascript",
           "snippet": "const server = {\n  get(putanja, handler) {\n    return handler;\n  },\n  post(putanja, handler) {\n    return handler;\n  },\n  use(middleware) {\n    return middleware;\n  },\n};\n\nfunction listaUredjaja() {}\nfunction pronadjiUredjaj() {}\nfunction dodajUredjaj() {}\nfunction logujZahtev() {}\n\nserver.get('/uredjaji', listaUredjaja);\nserver.get('/uredjaji/:id', pronadjiUredjaj);\nserver.post('/uredjaji', dodajUredjaj);\nserver.use(logujZahtev);",
-          "fragment": "// Projektovanje jednostavnijeg servera\n// Kontrolna soba: ruter bira operaciju, handler pravi odgovor, zajednička obrada važi za više ruta.\n\nconst server = {\n  get(putanja, handler) {\n    return handler;\n  },\n  post(putanja, handler) {\n    return handler;\n  },\n  use(middleware) {\n    return middleware;\n  },\n};\n\nfunction listaUredjaja() {}\nfunction pronadjiUredjaj() {}\nfunction dodajUredjaj() {}\nfunction logujZahtev() {}\n\nserver.get('/uredjaji', listaUredjaja);\nserver.get('/uredjaji/:id', pronadjiUredjaj);\nserver.post('/uredjaji', dodajUredjaj);\nserver.use(logujZahtev);\n",
-          "original": "// Projektovanje jednostavnijeg servera\n// Kontrolna soba: ruter bira operaciju, handler pravi odgovor, zajednička obrada važi za više ruta.\n\nconst server = {\n  get(putanja, handler) {\n    return handler;\n  },\n  post(putanja, handler) {\n    return handler;\n  },\n  use(middleware) {\n    return middleware;\n  },\n};\n\nfunction listaUredjaja() {}\nfunction pronadjiUredjaj() {}\nfunction dodajUredjaj() {}\nfunction logujZahtev() {}\n\nserver.get('/uredjaji', listaUredjaja);\nserver.get('/uredjaji/:id', pronadjiUredjaj);\nserver.post('/uredjaji', dodajUredjaj);\nserver.use(logujZahtev);\n",
-          "originalLanguage": "javascript"
-        },
-        {
-          "title": "Uvođenje Express.js-a",
-          "level": "Osnovno",
-          "minutes": 7,
-          "exampleKind": "eksperiment",
-          "text": "**Problem:** Možemo li koristiti provereno rešenje umesto održavanja sopstvenog rutera i pomoćnih funkcija?\n\n**Express je minimalistički Web framework za Node.js.** Pruža rutiranje, middleware mehanizam i praktične metode za HTTP zahteve i odgovore. Ne zamenjuje Node.js, HTTP, bazu niti poslovnu logiku.\n\n`req.params.id` je **string** (`'7'`), čak i kada u URL-u izgleda kao broj. `res.json` serijalizuje vrednost u JSON i šalje odgovor. U nastavku će se koristiti Express **5**, tako da važe pravila te verzije.\n\n**Pedagoški smisao:** Studenti su već upoznali problem. Sada vide biblioteku kao njegov odgovor, a ne kao magičan skup metoda koje treba memorisati.",
-          "keyIdea": "Express je framework povrh Node.js-a. req.params.id je string.",
-          "blocks": [
-            {
-              "id": "k609b1",
-              "kind": "tekst",
-              "text": "**Problem:** Možemo li koristiti provereno rešenje umesto održavanja sopstvenog rutera i pomoćnih funkcija?"
-            },
-            {
-              "id": "k609b2",
-              "kind": "tekst",
-              "text": "**Express je minimalistički Web framework za Node.js.** Pruža rutiranje, middleware mehanizam i praktične metode za HTTP zahteve i odgovore. Ne zamenjuje Node.js, HTTP, bazu niti poslovnu logiku."
-            },
-            {
-              "id": "k609b3",
-              "kind": "kod",
-              "language": "text",
-              "text": "npm install express",
-              "title": "Instalacija"
-            },
-            {
-              "id": "k609b4",
-              "kind": "kod",
-              "language": "javascript",
-              "text": "import express from 'express';\nconst app = express();\n\napp.get('/uredjaji/:id', (req, res) => {\n  res.json({ id: req.params.id });\n});\n\napp.listen(3000);",
-              "title": "Primer"
-            },
-            {
-              "id": "k609b5",
-              "kind": "tekst",
-              "text": "`req.params.id` je **string** (`'7'`), čak i kada u URL-u izgleda kao broj. `res.json` serijalizuje vrednost u JSON i šalje odgovor. U nastavku će se koristiti Express **5**, tako da važe pravila te verzije.\n\n**Pedagoški smisao:** Studenti su već upoznali problem. Sada vide biblioteku kao njegov odgovor, a ne kao magičan skup metoda koje treba memorisati."
-            },
-            {
-              "id": "k609b6",
-              "kind": "highlight",
-              "role": "kljucna",
-              "text": "Express je framework povrh Node.js-a. req.params.id je string."
-            }
-          ],
-          "discussion": [
-            {
-              "id": "k609q1",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Šta Express zapravo dodaje: novi mrežni protokol, novu JS mašinu ili organizaciju HTTP obrade?",
-              "answer": "Organizaciju HTTP obrade kroz rute, middleware i pomoćne metode. Ispod ostaju Node.js i HTTP."
-            },
-            {
-              "id": "k609q2",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Šta ispisuje typeof req.params.id za GET /uredjaji/7 u Express ruti /uredjaji/:id?",
-              "answer": "'string'. Parametri putanje su tekst; konverzija i validacija su posao aplikacije."
-            },
-            {
-              "id": "k609q3",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Ako Express olakšava kod, da li više ne moramo da razumemo HTTP?",
-              "answer": "Moramo. Express ne odlučuje koji status i koje podatke je smisleno vratiti, niti šta metoda semantički znači."
-            }
-          ],
-          "prompts": [
-            {
-              "prompt": "Šta Express zapravo dodaje: novi mrežni protokol, novu JS mašinu ili organizaciju HTTP obrade?",
-              "answer": "Organizaciju HTTP obrade kroz rute, middleware i pomoćne metode. Ispod ostaju Node.js i HTTP."
-            },
-            {
-              "prompt": "Šta ispisuje typeof req.params.id za GET /uredjaji/7 u Express ruti /uredjaji/:id?",
-              "answer": "'string'. Parametri putanje su tekst; konverzija i validacija su posao aplikacije."
-            },
-            {
-              "prompt": "Ako Express olakšava kod, da li više ne moramo da razumemo HTTP?",
-              "answer": "Moramo. Express ne odlučuje koji status i koje podatke je smisleno vratiti, niti šta metoda semantički znači."
-            }
-          ],
-          "path": "client/lekcije/42-express.js",
-          "snippetTitle": "Uvođenje Express.js-a",
-          "snippetLanguage": "javascript",
-          "snippet": "import express from 'express';\n\nconst app = express();\n\napp.get('/uredjaji/:id', (req, res) => {\n  res.json({ id: req.params.id });\n});\n\napp.listen(3000);",
-          "fragment": "// Uvođenje Express.js-a\n// Kontrolna soba: Express organizuje rute unutar Node procesa; prikaz i dalje pripada browseru.\n\nimport express from 'express';\n\nconst app = express();\n\napp.get('/uredjaji/:id', (req, res) => {\n  res.json({ id: req.params.id });\n});\n\napp.listen(3000);\n",
-          "original": "// Uvođenje Express.js-a\n// Kontrolna soba: Express organizuje rute unutar Node procesa; prikaz i dalje pripada browseru.\n\nimport express from 'express';\n\nconst app = express();\n\napp.get('/uredjaji/:id', (req, res) => {\n  res.json({ id: req.params.id });\n});\n\napp.listen(3000);\n",
-          "originalLanguage": "javascript"
-        },
-        {
-          "title": "Middleware",
-          "level": "Osnovno",
-          "minutes": 7,
-          "exampleKind": "eksperiment",
-          "text": "**Problem:** Ako svaka ruta treba da evidentira dolazni zahtev i parsira JSON, zašto kopirati isti kod u svaku funkciju?\n\n**Middleware** je funkcija koja učestvuje u obradi zahteva. Može da izmeni zahtev, pošalje odgovor ili prepusti kontrolu sledećem koraku pozivom `next()`. Redosled registracije middleware-a je bitan. Ako ne pošalje odgovor **niti** pozove `next()`, zahtev može ostati bez završenog odgovora.\n\n`express.json()` parsira odgovarajuće JSON telo i postavlja `req.body`. Ako telo izostaje ili tip zahteva ne odgovara parseru, `req.body` može biti `undefined`. Koristimo validaciju pre pristupa poljima.\n\nMiddleware nije isto što i jedna ruta. Može da važi za više ruta, za određeni podskup putanja ili samo za jednu rutu.",
-          "keyIdea": "Middleware šalje odgovor ili zove next. express.json ide pre handlera koji čita req.body.",
-          "blocks": [
-            {
-              "id": "k610b1",
-              "kind": "tekst",
-              "text": "**Problem:** Ako svaka ruta treba da evidentira dolazni zahtev i parsira JSON, zašto kopirati isti kod u svaku funkciju?"
-            },
-            {
-              "id": "k610b2",
-              "kind": "tekst",
-              "text": "**Middleware** je funkcija koja učestvuje u obradi zahteva. Može da izmeni zahtev, pošalje odgovor ili prepusti kontrolu sledećem koraku pozivom `next()`. Redosled registracije middleware-a je bitan. Ako ne pošalje odgovor **niti** pozove `next()`, zahtev može ostati bez završenog odgovora."
-            },
-            {
-              "id": "k610b3",
-              "kind": "kod",
-              "language": "javascript",
-              "text": "app.use((req, res, next) => {\n  console.log(req.method, req.url);\n  next();\n});\n\napp.use(express.json());\n\napp.post('/uredjaji', (req, res) => {\n  res.status(201).json({ primljeno: req.body });\n});",
-              "title": "Primer"
-            },
-            {
-              "id": "k610b4",
-              "kind": "tekst",
-              "text": "`express.json()` parsira odgovarajuće JSON telo i postavlja `req.body`. Ako telo izostaje ili tip zahteva ne odgovara parseru, `req.body` može biti `undefined`. Koristimo validaciju pre pristupa poljima.\n\nMiddleware nije isto što i jedna ruta. Može da važi za više ruta, za određeni podskup putanja ili samo za jednu rutu."
-            },
-            {
-              "id": "k610b5",
-              "kind": "highlight",
-              "role": "kljucna",
-              "text": "Middleware šalje odgovor ili zove next. express.json ide pre handlera koji čita req.body."
-            }
-          ],
-          "discussion": [
-            {
-              "id": "k610q1",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Šta se dešava ako middleware niti pošalje odgovor niti pozove next()?",
-              "answer": "Lanac obrade se zaustavlja; klijent može ostati bez završenog odgovora."
-            },
-            {
-              "id": "k610q2",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Zašto app.use(express.json()) obično stavljamo pre POST ruta koje koriste req.body?",
-              "answer": "Middleware se izvršava redom. Parser mora da se izvrši pre handlera koji očekuje parsirano telo."
-            },
-            {
-              "id": "k610q3",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Da li middleware mora da se primenjuje na sve rute?",
-              "answer": "Ne. Može biti globalan, vezan za prefiks putanje ili određen handler. To postaje važno kod autentifikacije."
-            }
-          ],
-          "prompts": [
-            {
-              "prompt": "Šta se dešava ako middleware niti pošalje odgovor niti pozove next()?",
-              "answer": "Lanac obrade se zaustavlja; klijent može ostati bez završenog odgovora."
-            },
-            {
-              "prompt": "Zašto app.use(express.json()) obično stavljamo pre POST ruta koje koriste req.body?",
-              "answer": "Middleware se izvršava redom. Parser mora da se izvrši pre handlera koji očekuje parsirano telo."
-            },
-            {
-              "prompt": "Da li middleware mora da se primenjuje na sve rute?",
-              "answer": "Ne. Može biti globalan, vezan za prefiks putanje ili određen handler. To postaje važno kod autentifikacije."
-            }
-          ],
-          "path": "client/lekcije/43-middleware.js",
-          "snippetTitle": "Middleware",
-          "snippetLanguage": "javascript",
-          "snippet": "app.use((req, res, next) => {\n  console.log(req.method, req.url);\n  next();\n});\n\napp.use(express.json());\n\napp.post('/uredjaji', (req, res) => {\n  res.status(201).json({ primljeno: req.body });\n});",
-          "fragment": "// Middleware\n// Kontrolna soba: zajednička obrada važi pre rute; redosled odlučuje da li handler vidi telo.\n\napp.use((req, res, next) => {\n  console.log(req.method, req.url);\n  next();\n});\n\napp.use(express.json());\n\napp.post('/uredjaji', (req, res) => {\n  res.status(201).json({ primljeno: req.body });\n});\n",
-          "original": "// Middleware\n// Kontrolna soba: zajednička obrada važi pre rute; redosled odlučuje da li handler vidi telo.\n\napp.use((req, res, next) => {\n  console.log(req.method, req.url);\n  next();\n});\n\napp.use(express.json());\n\napp.post('/uredjaji', (req, res) => {\n  res.status(201).json({ primljeno: req.body });\n});\n",
+          "fragment": "// Ruter, handler i zajednička obrada\n// Kontrolna soba: ruter bira operaciju, handler pravi odgovor, zajednička obrada važi za više ruta i ide redom.\n\nconst server = {\n  get(putanja, handler) {\n    return handler;\n  },\n  post(putanja, handler) {\n    return handler;\n  },\n  use(middleware) {\n    return middleware;\n  },\n};\n\nfunction listaUredjaja() {}\nfunction pronadjiUredjaj() {}\nfunction dodajUredjaj() {}\nfunction logujZahtev() {}\n\nserver.get('/uredjaji', listaUredjaja);\nserver.get('/uredjaji/:id', pronadjiUredjaj);\nserver.post('/uredjaji', dodajUredjaj);\nserver.use(logujZahtev);\n",
+          "original": "// Ruter, handler i zajednička obrada\n// Kontrolna soba: ruter bira operaciju, handler pravi odgovor, zajednička obrada važi za više ruta i ide redom.\n\nconst server = {\n  get(putanja, handler) {\n    return handler;\n  },\n  post(putanja, handler) {\n    return handler;\n  },\n  use(middleware) {\n    return middleware;\n  },\n};\n\nfunction listaUredjaja() {}\nfunction pronadjiUredjaj() {}\nfunction dodajUredjaj() {}\nfunction logujZahtev() {}\n\nserver.get('/uredjaji', listaUredjaja);\nserver.get('/uredjaji/:id', pronadjiUredjaj);\nserver.post('/uredjaji', dodajUredjaj);\nserver.use(logujZahtev);\n",
           "originalLanguage": "javascript"
         },
         {
           "title": "Resursi, REST i CRUD",
           "level": "Osnovno",
-          "minutes": 8,
+          "minutes": 6,
           "exampleKind": "eksperiment",
-          "text": "**Problem:** Ako želimo da klijenti pristupaju uređajima, da li treba praviti rute `/dodajUredjaj`, `/obrisiUredjaj`, `/procitajUredjaj` ili postoji dosledniji način?\n\nWeb API predstavlja ugovor kojim klijent komunicira sa serverom. **Resurs** je nešto čime server upravlja, na primer uređaj. U uobičajenom HTTP API dizajnu koristimo imenice u putanjama, a HTTP metode za nameru operacije. CRUD označava četiri operacije nad podacima (create, read, update, delete), ali **REST nije isto što i CRUD**: REST obuhvata i arhitektonska ograničenja, poput stateless zahteva i uniformnog interfejsa.\n\n| Zahtev | Značenje | Uobičajen uspešan status |\n|---|---|---|\n| `GET /uredjaji` | Lista uređaja | `200 OK` |\n| `GET /uredjaji/7` | Jedan uređaj | `200 OK` |\n| `POST /uredjaji` | Kreiranje uređaja | `201 Created` |\n| `PUT /uredjaji/7` | Zamena reprezentacije uređaja | `200 OK` ili `204 No Content` |\n| `DELETE /uredjaji/7` | Brisanje uređaja | `204 No Content` |\n\n`GET` treba da bude **bezbedna (safe)** metoda u HTTP smislu: klijent ne traži izmenu stanja resursa. `PUT` i `DELETE` su **idempotentne** po nameravanoj semantici: ponavljanje istog zahteva ima isti nameravani efekat na stanje resursa kao jedan zahtev. To **ne znači** da su status ili odgovor pri svakom ponavljanju isti. `POST` nije opšte idempotentan. `204` nema telo odgovora.",
+          "text": "**Problem:** Ako želimo da klijenti pristupaju uređajima, da li treba praviti rute `/dodajUredjaj`, `/obrisiUredjaj`, `/procitajUredjaj` ili postoji dosledniji način?\n\nWeb API predstavlja ugovor kojim klijent komunicira sa serverom. **Resurs** je nešto čime server upravlja, na primer uređaj. U uobičajenom HTTP API dizajnu koristimo imenice u putanjama, a HTTP metode za nameru operacije. CRUD označava četiri operacije nad podacima (create, read, update, delete), ali **REST nije isto što i CRUD**: REST obuhvata i arhitektonska ograničenja, poput stateless zahteva i uniformnog interfejsa.\n\n| Zahtev | Značenje | Uobičajen uspešan status |\n|---|---|---|\n| `GET /uredjaji` | Lista uređaja | `200 OK` |\n| `GET /uredjaji/7` | Jedan uređaj | `200 OK` |\n| `POST /uredjaji` | Kreiranje uređaja | `201 Created` |\n| `PUT /uredjaji/7` | Zamena reprezentacije uređaja | `200 OK` ili `204 No Content` |\n| `DELETE /uredjaji/7` | Brisanje uređaja | `204 No Content` |\n\n`GET` treba da bude **bezbedna (safe)** metoda u HTTP smislu: klijent ne traži izmenu stanja resursa. `PUT` i `DELETE` su **idempotentne** po nameravanoj semantici: ponavljanje istog zahteva ima isti nameravani efekat na stanje resursa kao jedan zahtev. To **ne znači** da su status ili odgovor pri svakom ponavljanju isti. `POST` nije opšte idempotentan. `204` nema telo odgovora. Zašto je ova razlika presudna kad se odgovor izgubi i klijent pošalje zahtev ponovo, tema je časa o API komandama.",
           "keyIdea": "REST nije CRUD. GET je bezbedan, PUT i DELETE su idempotentni po efektu, ne po istom statusu.",
           "blocks": [
             {
@@ -9824,7 +9588,7 @@
             {
               "id": "k611b2",
               "kind": "tekst",
-              "text": "Web API predstavlja ugovor kojim klijent komunicira sa serverom. **Resurs** je nešto čime server upravlja, na primer uređaj. U uobičajenom HTTP API dizajnu koristimo imenice u putanjama, a HTTP metode za nameru operacije. CRUD označava četiri operacije nad podacima (create, read, update, delete), ali **REST nije isto što i CRUD**: REST obuhvata i arhitektonska ograničenja, poput stateless zahteva i uniformnog interfejsa.\n\n| Zahtev | Značenje | Uobičajen uspešan status |\n|---|---|---|\n| `GET /uredjaji` | Lista uređaja | `200 OK` |\n| `GET /uredjaji/7` | Jedan uređaj | `200 OK` |\n| `POST /uredjaji` | Kreiranje uređaja | `201 Created` |\n| `PUT /uredjaji/7` | Zamena reprezentacije uređaja | `200 OK` ili `204 No Content` |\n| `DELETE /uredjaji/7` | Brisanje uređaja | `204 No Content` |\n\n`GET` treba da bude **bezbedna (safe)** metoda u HTTP smislu: klijent ne traži izmenu stanja resursa. `PUT` i `DELETE` su **idempotentne** po nameravanoj semantici: ponavljanje istog zahteva ima isti nameravani efekat na stanje resursa kao jedan zahtev. To **ne znači** da su status ili odgovor pri svakom ponavljanju isti. `POST` nije opšte idempotentan. `204` nema telo odgovora."
+              "text": "Web API predstavlja ugovor kojim klijent komunicira sa serverom. **Resurs** je nešto čime server upravlja, na primer uređaj. U uobičajenom HTTP API dizajnu koristimo imenice u putanjama, a HTTP metode za nameru operacije. CRUD označava četiri operacije nad podacima (create, read, update, delete), ali **REST nije isto što i CRUD**: REST obuhvata i arhitektonska ograničenja, poput stateless zahteva i uniformnog interfejsa.\n\n| Zahtev | Značenje | Uobičajen uspešan status |\n|---|---|---|\n| `GET /uredjaji` | Lista uređaja | `200 OK` |\n| `GET /uredjaji/7` | Jedan uređaj | `200 OK` |\n| `POST /uredjaji` | Kreiranje uređaja | `201 Created` |\n| `PUT /uredjaji/7` | Zamena reprezentacije uređaja | `200 OK` ili `204 No Content` |\n| `DELETE /uredjaji/7` | Brisanje uređaja | `204 No Content` |\n\n`GET` treba da bude **bezbedna (safe)** metoda u HTTP smislu: klijent ne traži izmenu stanja resursa. `PUT` i `DELETE` su **idempotentne** po nameravanoj semantici: ponavljanje istog zahteva ima isti nameravani efekat na stanje resursa kao jedan zahtev. To **ne znači** da su status ili odgovor pri svakom ponavljanju isti. `POST` nije opšte idempotentan. `204` nema telo odgovora. Zašto je ova razlika presudna kad se odgovor izgubi i klijent pošalje zahtev ponovo, tema je časa o API komandama."
             },
             {
               "id": "k611b3",
@@ -9879,182 +9643,11 @@
           "originalLanguage": "javascript"
         },
         {
-          "title": "Parametri, validacija i statusni kodovi",
+          "title": "Provera celog API-ja",
           "level": "Osnovno",
           "minutes": 7,
           "exampleKind": "eksperiment",
-          "text": "**Problem:** Da li je `GET /uredjaji/abc` isto što i `GET /uredjaji/999`, ako uređaji imaju numeričke identifikatore?\n\nRazličiti izvori podataka u zahtevu imaju različitu namenu:\n\n- **Parametar putanje** (`/uredjaji/:id`) označava resurs.\n- **Parametar upita** (`?aktivan=true`) obično filtrira ili menja način prikaza liste.\n- **Telo** (`{ \"naziv\": \"Senzor\" }`) nosi podatke koje treba obraditi.\n\nSva tri su **nepouzdani ulazni podaci**. Čak i ako je `req.params.id` tekst `'7'`, server mora da proveri da li je to dozvoljen identifikator. Parametar `req.query.aktivan` najčešće je tekst i nije automatski boolean.\n\n**400 Bad Request**: zahtev ne zadovoljava definisana pravila ulaza; **404 Not Found**: zahtevani resurs ne postoji; **201 Created**: kreiran je resurs; **500 Internal Server Error**: neočekivana greška servera. Razlikujemo i **409 Conflict** kada zahtev nije moguće dovršiti zbog konflikta sa trenutnim stanjem resursa. Status 400 za neispravan oblik `id` je projektna odluka ovog API-ja, a ne jedini mogući izbor.",
-          "keyIdea": "400 je loš ulaz, 404 je odsutan resurs. String 'false' je truthy.",
-          "blocks": [
-            {
-              "id": "k612b1",
-              "kind": "tekst",
-              "text": "**Problem:** Da li je `GET /uredjaji/abc` isto što i `GET /uredjaji/999`, ako uređaji imaju numeričke identifikatore?"
-            },
-            {
-              "id": "k612b2",
-              "kind": "tekst",
-              "text": "Različiti izvori podataka u zahtevu imaju različitu namenu:\n\n- **Parametar putanje** (`/uredjaji/:id`) označava resurs.\n- **Parametar upita** (`?aktivan=true`) obično filtrira ili menja način prikaza liste.\n- **Telo** (`{ \"naziv\": \"Senzor\" }`) nosi podatke koje treba obraditi.\n\nSva tri su **nepouzdani ulazni podaci**. Čak i ako je `req.params.id` tekst `'7'`, server mora da proveri da li je to dozvoljen identifikator. Parametar `req.query.aktivan` najčešće je tekst i nije automatski boolean."
-            },
-            {
-              "id": "k612b3",
-              "kind": "kod",
-              "language": "javascript",
-              "text": "app.get('/uredjaji/:id', (req, res) => {\n  if (!/^[1-9]\\d*$/.test(req.params.id)) {\n    return res.status(400).json({ greska: 'ID mora biti pozitivan ceo broj' });\n  }\n  const id = Number(req.params.id);\n  if (!Number.isSafeInteger(id)) {\n    return res.status(400).json({ greska: 'ID je van dozvoljenog opsega' });\n  }\n\n  const uredjaj = uredjaji.find(x => x.id === id);\n  if (!uredjaj) {\n    return res.status(404).json({ greska: 'Uređaj ne postoji' });\n  }\n  res.json(uredjaj);\n});",
-              "title": "Primer"
-            },
-            {
-              "id": "k612b4",
-              "kind": "tekst",
-              "text": "**400 Bad Request**: zahtev ne zadovoljava definisana pravila ulaza; **404 Not Found**: zahtevani resurs ne postoji; **201 Created**: kreiran je resurs; **500 Internal Server Error**: neočekivana greška servera. Razlikujemo i **409 Conflict** kada zahtev nije moguće dovršiti zbog konflikta sa trenutnim stanjem resursa. Status 400 za neispravan oblik `id` je projektna odluka ovog API-ja, a ne jedini mogući izbor."
-            },
-            {
-              "id": "k612b5",
-              "kind": "highlight",
-              "role": "kljucna",
-              "text": "400 je loš ulaz, 404 je odsutan resurs. String 'false' je truthy."
-            }
-          ],
-          "discussion": [
-            {
-              "id": "k612q1",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Uporedite GET /uredjaji/abc i GET /uredjaji/999 ako API dopušta samo pozitivne numeričke ID-jeve, a 999 ne postoji.",
-              "answer": "U dogovoru ovog API-ja: prvi je 400 (nedozvoljen oblik), drugi 404 (važeći oblik, resurs ne postoji). Status za loš obrazac može se drugačije modelovati, ali mora biti dosledan."
-            },
-            {
-              "id": "k612q2",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Ako klijent pošalje ?aktivan=false, zašto if (req.query.aktivan) može dati pogrešan rezultat?",
-              "answer": "Tekst 'false' je truthy; treba eksplicitno parsirati dozvoljene vrednosti."
-            },
-            {
-              "id": "k612q3",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Šta je odgovarajuće za uspešno kreiranje, a šta za uspešno brisanje bez povratnog tela?",
-              "answer": "201 za kreiranje i 204 za brisanje bez tela. Ne slati JSON telo uz 204."
-            }
-          ],
-          "prompts": [
-            {
-              "prompt": "Uporedite GET /uredjaji/abc i GET /uredjaji/999 ako API dopušta samo pozitivne numeričke ID-jeve, a 999 ne postoji.",
-              "answer": "U dogovoru ovog API-ja: prvi je 400 (nedozvoljen oblik), drugi 404 (važeći oblik, resurs ne postoji). Status za loš obrazac može se drugačije modelovati, ali mora biti dosledan."
-            },
-            {
-              "prompt": "Ako klijent pošalje ?aktivan=false, zašto if (req.query.aktivan) može dati pogrešan rezultat?",
-              "answer": "Tekst 'false' je truthy; treba eksplicitno parsirati dozvoljene vrednosti."
-            },
-            {
-              "prompt": "Šta je odgovarajuće za uspešno kreiranje, a šta za uspešno brisanje bez povratnog tela?",
-              "answer": "201 za kreiranje i 204 za brisanje bez tela. Ne slati JSON telo uz 204."
-            }
-          ],
-          "path": "client/lekcije/45-validacija.js",
-          "snippetTitle": "Parametri, validacija i statusni kodovi",
-          "snippetLanguage": "javascript",
-          "snippet": "app.get('/uredjaji/:id', (req, res) => {\n  if (!/^[1-9]\\d*$/.test(req.params.id)) {\n    return res.status(400).json({ greska: 'ID mora biti pozitivan ceo broj' });\n  }\n  const id = Number(req.params.id);\n  if (!Number.isSafeInteger(id)) {\n    return res.status(400).json({ greska: 'ID je van dozvoljenog opsega' });\n  }\n\n  const uredjaj = uredjaji.find((x) => x.id === id);\n  if (!uredjaj) {\n    return res.status(404).json({ greska: 'Uređaj ne postoji' });\n  }\n  res.json(uredjaj);\n});",
-          "fragment": "// Parametri, validacija i statusni kodovi\n// Kontrolna soba: loš oblik id i nepostojeći uređaj nisu isti ishod u odgovoru.\n\napp.get('/uredjaji/:id', (req, res) => {\n  if (!/^[1-9]\\d*$/.test(req.params.id)) {\n    return res.status(400).json({ greska: 'ID mora biti pozitivan ceo broj' });\n  }\n  const id = Number(req.params.id);\n  if (!Number.isSafeInteger(id)) {\n    return res.status(400).json({ greska: 'ID je van dozvoljenog opsega' });\n  }\n\n  const uredjaj = uredjaji.find((x) => x.id === id);\n  if (!uredjaj) {\n    return res.status(404).json({ greska: 'Uređaj ne postoji' });\n  }\n  res.json(uredjaj);\n});\n",
-          "original": "// Parametri, validacija i statusni kodovi\n// Kontrolna soba: loš oblik id i nepostojeći uređaj nisu isti ishod u odgovoru.\n\napp.get('/uredjaji/:id', (req, res) => {\n  if (!/^[1-9]\\d*$/.test(req.params.id)) {\n    return res.status(400).json({ greska: 'ID mora biti pozitivan ceo broj' });\n  }\n  const id = Number(req.params.id);\n  if (!Number.isSafeInteger(id)) {\n    return res.status(400).json({ greska: 'ID je van dozvoljenog opsega' });\n  }\n\n  const uredjaj = uredjaji.find((x) => x.id === id);\n  if (!uredjaj) {\n    return res.status(404).json({ greska: 'Uređaj ne postoji' });\n  }\n  res.json(uredjaj);\n});\n",
-          "originalLanguage": "javascript"
-        },
-        {
-          "title": "Organizacija koda i obrada grešaka",
-          "level": "Osnovno",
-          "minutes": 10,
-          "exampleKind": "eksperiment",
-          "text": "**Problem:** Ako API ima 30 ruta, da li sav kod treba da ostane u `server.js`? Šta ako bilo koja ruta neočekivano zakaže?\n\nKorisno je razdvojiti **rute** (koji zahtev obrađujemo), **kontrolere/handlere** (pretvaranje zahteva u odgovor) i **poslovnu logiku** (pravila aplikacije). U ovoj temi ne uvodimo bazu; podaci su u memoriji. Sledeća tema o bazi će zameniti način čuvanja, ne ugovor API-ja.\n\n`express.Router()` grupiše povezane rute. Middleware za obradu grešaka ima **četiri argumenta**: `(err, req, res, next)`. U Express-u 5, greške iz ruta/middleware-a koji vraćaju odbačen Promise automatski se prosleđuju obradi grešaka. To ne znači da Express hvata svaku grešku proizvoljno pokrenutog asinhronog koda koji nije vraćen iz handlera.\n\n**Greška korisnika nije isto što i greška servera.** Neispravan JSON ne treba tretirati kao uspešan zahtev, a neočekivan izuzetak ne treba nekritički vraćati klijentu sa internim detaljima.",
-          "keyIdea": "Ruta, kontroler i pravilo se razdvajaju. Greška ide u middleware sa četiri argumenta.",
-          "blocks": [
-            {
-              "id": "k613b1",
-              "kind": "tekst",
-              "text": "**Problem:** Ako API ima 30 ruta, da li sav kod treba da ostane u `server.js`? Šta ako bilo koja ruta neočekivano zakaže?"
-            },
-            {
-              "id": "k613b2",
-              "kind": "tekst",
-              "text": "Korisno je razdvojiti **rute** (koji zahtev obrađujemo), **kontrolere/handlere** (pretvaranje zahteva u odgovor) i **poslovnu logiku** (pravila aplikacije). U ovoj temi ne uvodimo bazu; podaci su u memoriji. Sledeća tema o bazi će zameniti način čuvanja, ne ugovor API-ja.\n\n`express.Router()` grupiše povezane rute. Middleware za obradu grešaka ima **četiri argumenta**: `(err, req, res, next)`. U Express-u 5, greške iz ruta/middleware-a koji vraćaju odbačen Promise automatski se prosleđuju obradi grešaka. To ne znači da Express hvata svaku grešku proizvoljno pokrenutog asinhronog koda koji nije vraćen iz handlera."
-            },
-            {
-              "id": "k613b3",
-              "kind": "kod",
-              "language": "text",
-              "text": "src/\n  app.js                 # konfiguracija Express-a i zajednički middleware\n  routes/uredjaji.js     # HTTP rute\n  controllers/uredjaji.js # rad sa req/res\n  services/uredjaji.js   # poslovna pravila",
-              "title": "Direktorijum"
-            },
-            {
-              "id": "k613b4",
-              "kind": "kod",
-              "language": "javascript",
-              "text": "// Posle ruta:\napp.use((err, req, res, next) => {\n  console.error(err); // dijagnostika na serveru\n  const status = Number.isInteger(err.status) && err.status >= 400 && err.status <= 599\n    ? err.status : 500;\n  res.status(status).json({\n    greska: status >= 500 ? 'Greška servera' : 'Neispravan zahtev'\n  });\n});",
-              "title": "Obrada grešaka"
-            },
-            {
-              "id": "k613b5",
-              "kind": "tekst",
-              "text": "**Greška korisnika nije isto što i greška servera.** Neispravan JSON ne treba tretirati kao uspešan zahtev, a neočekivan izuzetak ne treba nekritički vraćati klijentu sa internim detaljima."
-            },
-            {
-              "id": "k613b6",
-              "kind": "highlight",
-              "role": "kljucna",
-              "text": "Ruta, kontroler i pravilo se razdvajaju. Greška ide u middleware sa četiri argumenta."
-            }
-          ],
-          "discussion": [
-            {
-              "id": "k613q1",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Ako kontroler istovremeno parsira HTTP zahtev, proverava pravila i menja bazu, šta će biti teško promeniti ili testirati?",
-              "answer": "Mešaju se odgovornosti. Ruter identifikuje rutu, kontroler radi sa HTTP-om, servis sprovodi pravila, sloj podataka čuva podatke. U ovoj temi servis još koristi memoriju."
-            },
-            {
-              "id": "k613q2",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Kako razlikovati loš korisnički zahtev od neočekivane greške servera i zašto greške skupljati na jednom mestu?",
-              "answer": "Korisničku grešku tipično označiti 4xx, nepredviđenu grešku 5xx. Centralizovana obrada izjednačava format odgovora, logovanje i sprečava otkrivanje internih detalja."
-            },
-            {
-              "id": "k613q3",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "U Express-u 5 async handler odbaci Promise. Moramo li u svakoj ruti ručno pozvati next(err)?",
-              "answer": "Ne kada handler vraća taj Promise: Express 5 ga automatski prosleđuje obradi grešaka. Nepovezani pozadinski asinhroni poslovi nisu time automatski obuhvaćeni."
-            }
-          ],
-          "prompts": [
-            {
-              "prompt": "Ako kontroler istovremeno parsira HTTP zahtev, proverava pravila i menja bazu, šta će biti teško promeniti ili testirati?",
-              "answer": "Mešaju se odgovornosti. Ruter identifikuje rutu, kontroler radi sa HTTP-om, servis sprovodi pravila, sloj podataka čuva podatke. U ovoj temi servis još koristi memoriju."
-            },
-            {
-              "prompt": "Kako razlikovati loš korisnički zahtev od neočekivane greške servera i zašto greške skupljati na jednom mestu?",
-              "answer": "Korisničku grešku tipično označiti 4xx, nepredviđenu grešku 5xx. Centralizovana obrada izjednačava format odgovora, logovanje i sprečava otkrivanje internih detalja."
-            },
-            {
-              "prompt": "U Express-u 5 async handler odbaci Promise. Moramo li u svakoj ruti ručno pozvati next(err)?",
-              "answer": "Ne kada handler vraća taj Promise: Express 5 ga automatski prosleđuje obradi grešaka. Nepovezani pozadinski asinhroni poslovi nisu time automatski obuhvaćeni."
-            }
-          ],
-          "path": "client/lekcije/46-greske.js",
-          "snippetTitle": "Organizacija koda i obrada grešaka",
-          "snippetLanguage": "javascript",
-          "snippet": "app.use((err, req, res, next) => {\n  console.error(err);\n  const status = Number.isInteger(err.status) && err.status >= 400 && err.status <= 599\n    ? err.status\n    : 500;\n  res.status(status).json({\n    greska: status >= 500 ? 'Greška servera' : 'Neispravan zahtev',\n  });\n});",
-          "fragment": "// Organizacija koda i obrada grešaka\n// Kontrolna soba: ugovor API-ja ostaje isti kada memoriju kasnije zameni baza.\n\napp.use((err, req, res, next) => {\n  console.error(err);\n  const status = Number.isInteger(err.status) && err.status >= 400 && err.status <= 599\n    ? err.status\n    : 500;\n  res.status(status).json({\n    greska: status >= 500 ? 'Greška servera' : 'Neispravan zahtev',\n  });\n});\n",
-          "original": "// Organizacija koda i obrada grešaka\n// Kontrolna soba: ugovor API-ja ostaje isti kada memoriju kasnije zameni baza.\n\napp.use((err, req, res, next) => {\n  console.error(err);\n  const status = Number.isInteger(err.status) && err.status >= 400 && err.status <= 599\n    ? err.status\n    : 500;\n  res.status(status).json({\n    greska: status >= 500 ? 'Greška servera' : 'Neispravan zahtev',\n  });\n});\n",
-          "originalLanguage": "javascript"
-        },
-        {
-          "title": "Provera celog API-ja",
-          "level": "Osnovno",
-          "minutes": 6,
-          "exampleKind": "eksperiment",
-          "text": "**Problem:** Kako znamo da imamo API, a ne samo nekoliko nasumičnih ruta?\n\nAPI mora da ima dosledan skup resursa, jasne HTTP metode, očekivane odgovore i obradu grešaka. Jednostavan projekat za čas je **upravljanje uređajima** sa atributima `id`, `naziv`, `aktivan`. Podaci su namerno u memoriji, tako da restart servera briše izmene. Ovo je važno ograničenje i motivacija za buduću temu o bazama.\n\n### Minimalni plan provere\n\n1. `GET /uredjaji` vraća kolekciju.\n2. `POST /uredjaji` sa ispravnim JSON-om kreira resurs i vraća 201.\n3. `GET /uredjaji/:id` vraća kreirani uređaj.\n4. `PUT /uredjaji/:id` zamenjuje podatke.\n5. `DELETE /uredjaji/:id` uklanja resurs i vraća 204.\n6. Nepostojeći ID vraća 404, a neispravan ulaz 400.\n7. Ponovljeni GET ne menja listu uređaja.\n\n**Zaokruživanje:** Node.js izvršava server, HTTP definiše komunikaciju, Express organizuje obradu zahteva, a poslovna logika odlučuje šta aplikacija radi. Naredna tema: browser šalje zahtev pomoću `fetch`, prikazuje odgovor i rešava problem asinhronog izvršavanja.\n\nZavršni zadatak, ako ostane vremena: `POST /uredjaji` sa telom `{ \"naziv\": \"\", \"aktivan\": \"da\" }`. JSON je sintaksno ispravan i middleware može da ga parsira. Aplikacija utvrđuje da je `naziv` prazan, a `aktivan` pogrešnog tipa; vraća 400 i ništa ne upisuje. Express sam po sebi ne zna poslovna pravila.",
+          "text": "**Problem:** Kako znamo da imamo API, a ne samo nekoliko nasumičnih ruta?\n\nAPI mora da ima dosledan skup resursa, jasne HTTP metode, očekivane odgovore i obradu grešaka. Jednostavan projekat za čas je **upravljanje uređajima** sa atributima `id`, `naziv`, `aktivan`. Podaci su namerno u memoriji, tako da restart servera briše izmene. Ovo je važno ograničenje i motivacija za buduću temu o bazama.\n\n### Minimalni plan provere\n\n1. `GET /uredjaji` vraća kolekciju.\n2. `POST /uredjaji` sa ispravnim JSON-om kreira resurs i vraća 201.\n3. `GET /uredjaji/:id` vraća kreirani uređaj.\n4. `PUT /uredjaji/:id` zamenjuje podatke.\n5. `DELETE /uredjaji/:id` uklanja resurs i vraća 204.\n6. Nepostojeći ID vraća 404, a neispravan ulaz 400.\n7. Ponovljeni GET ne menja listu uređaja.\n\n**Zaokruživanje:** Node.js izvršava server, HTTP definiše komunikaciju, ruter i zajednička obrada organizuju obradu zahteva, a poslovna logika odlučuje šta aplikacija radi. Naredna tema: browser šalje zahtev pomoću `fetch`, prikazuje odgovor i rešava problem asinhronog izvršavanja.\n\n**Greška klijenta nije greška servera.** Neispravan ulaz je 4xx: 400 za nedozvoljen oblik ID-a ili tela, 404 za ispravan ID resursa koji ne postoji. Neočekivan izuzetak je 500; detalji ostaju u logu servera, a klijent dobija kontrolisan odgovor bez internih detalja.\n\nZavršni zadatak, ako ostane vremena: `POST /uredjaji` sa telom `{ \"naziv\": \"\", \"aktivan\": \"da\" }`. JSON je sintaksno ispravan i parser ga prihvata. Aplikacija utvrđuje da je `naziv` prazan, a `aktivan` pogrešnog tipa; vraća 400 i ništa ne upisuje. Parser sam po sebi ne zna poslovna pravila.",
           "keyIdea": "API ima dosledne resurse, statuse i obradu grešaka. Memorija nije trajno skladište.",
           "blocks": [
             {
@@ -10070,12 +9663,17 @@
             {
               "id": "k614b3",
               "kind": "tekst",
-              "text": "### Minimalni plan provere\n\n1. `GET /uredjaji` vraća kolekciju.\n2. `POST /uredjaji` sa ispravnim JSON-om kreira resurs i vraća 201.\n3. `GET /uredjaji/:id` vraća kreirani uređaj.\n4. `PUT /uredjaji/:id` zamenjuje podatke.\n5. `DELETE /uredjaji/:id` uklanja resurs i vraća 204.\n6. Nepostojeći ID vraća 404, a neispravan ulaz 400.\n7. Ponovljeni GET ne menja listu uređaja.\n\n**Zaokruživanje:** Node.js izvršava server, HTTP definiše komunikaciju, Express organizuje obradu zahteva, a poslovna logika odlučuje šta aplikacija radi. Naredna tema: browser šalje zahtev pomoću `fetch`, prikazuje odgovor i rešava problem asinhronog izvršavanja."
+              "text": "### Minimalni plan provere\n\n1. `GET /uredjaji` vraća kolekciju.\n2. `POST /uredjaji` sa ispravnim JSON-om kreira resurs i vraća 201.\n3. `GET /uredjaji/:id` vraća kreirani uređaj.\n4. `PUT /uredjaji/:id` zamenjuje podatke.\n5. `DELETE /uredjaji/:id` uklanja resurs i vraća 204.\n6. Nepostojeći ID vraća 404, a neispravan ulaz 400.\n7. Ponovljeni GET ne menja listu uređaja.\n\n**Zaokruživanje:** Node.js izvršava server, HTTP definiše komunikaciju, ruter i zajednička obrada organizuju obradu zahteva, a poslovna logika odlučuje šta aplikacija radi. Naredna tema: browser šalje zahtev pomoću `fetch`, prikazuje odgovor i rešava problem asinhronog izvršavanja."
+            },
+            {
+              "id": "k614b6",
+              "kind": "tekst",
+              "text": "**Greška klijenta nije greška servera.** Neispravan ulaz je 4xx: 400 za nedozvoljen oblik ID-a ili tela, 404 za ispravan ID resursa koji ne postoji. Neočekivan izuzetak je 500; detalji ostaju u logu servera, a klijent dobija kontrolisan odgovor bez internih detalja."
             },
             {
               "id": "k614b4",
               "kind": "tekst",
-              "text": "Završni zadatak, ako ostane vremena: `POST /uredjaji` sa telom `{ \"naziv\": \"\", \"aktivan\": \"da\" }`. JSON je sintaksno ispravan i middleware može da ga parsira. Aplikacija utvrđuje da je `naziv` prazan, a `aktivan` pogrešnog tipa; vraća 400 i ništa ne upisuje. Express sam po sebi ne zna poslovna pravila."
+              "text": "Završni zadatak, ako ostane vremena: `POST /uredjaji` sa telom `{ \"naziv\": \"\", \"aktivan\": \"da\" }`. JSON je sintaksno ispravan i parser ga prihvata. Aplikacija utvrđuje da je `naziv` prazan, a `aktivan` pogrešnog tipa; vraća 400 i ništa ne upisuje. Parser sam po sebi ne zna poslovna pravila."
             },
             {
               "id": "k614b5",
@@ -10089,60 +9687,60 @@
               "id": "k614q1",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Nacrtajte ceo put zahteva POST /uredjaji i označite gde su Node.js, HTTP, Express, middleware i handler.",
-              "answer": "Klijent šalje HTTP zahtev, Node HTTP server ga prima, Express prolazi kroz middleware (na primer JSON parser), ruter bira handler, handler validira i poziva logiku, server šalje HTTP odgovor. Express radi unutar Node procesa."
+              "text": "Nacrtajte ceo put zahteva POST /uredjaji i označite gde su Node.js, HTTP, ruter, zajednička obrada i handler.",
+              "answer": "Klijent šalje HTTP zahtev, Node HTTP server ga prima, zajednička obrada (na primer JSON parser) priprema telo, ruter bira handler, handler validira i poziva logiku, server šalje HTTP odgovor. Sve to radi unutar Node procesa."
             },
             {
               "id": "k614q2",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "API radi, ali posle restarta nema novog uređaja. Da li je greška u Express-u, HTTP-u ili modelu čuvanja podataka?",
+              "text": "API radi, ali posle restarta nema novog uređaja. Da li je greška u ruteru, HTTP-u ili modelu čuvanja podataka?",
               "answer": "U očekivanom ograničenju čuvanja u memoriji. To je motivacija za povezivanje sa bazom u sledećim temama."
             },
             {
-              "id": "k614q3",
+              "id": "k613q2",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Kada biste namerno odabrali samo node:http, bez Express-a?",
-              "answer": "Za vežbu osnovnih principa, mali specijalizovani servis ili tamo gde je kontrola nad slojem obrade važnija od praktičnosti frameworka. Izbor zavisi od problema."
+              "text": "Kako razlikovati loš korisnički zahtev od neočekivane greške servera?",
+              "answer": "Korisničku grešku tipično označiti 4xx, nepredviđenu grešku 5xx. Detalji neočekivane greške ostaju u logu servera; klijent dobija kontrolisan odgovor bez internih detalja."
             }
           ],
           "prompts": [
             {
-              "prompt": "Nacrtajte ceo put zahteva POST /uredjaji i označite gde su Node.js, HTTP, Express, middleware i handler.",
-              "answer": "Klijent šalje HTTP zahtev, Node HTTP server ga prima, Express prolazi kroz middleware (na primer JSON parser), ruter bira handler, handler validira i poziva logiku, server šalje HTTP odgovor. Express radi unutar Node procesa."
+              "prompt": "Nacrtajte ceo put zahteva POST /uredjaji i označite gde su Node.js, HTTP, ruter, zajednička obrada i handler.",
+              "answer": "Klijent šalje HTTP zahtev, Node HTTP server ga prima, zajednička obrada (na primer JSON parser) priprema telo, ruter bira handler, handler validira i poziva logiku, server šalje HTTP odgovor. Sve to radi unutar Node procesa."
             },
             {
-              "prompt": "API radi, ali posle restarta nema novog uređaja. Da li je greška u Express-u, HTTP-u ili modelu čuvanja podataka?",
+              "prompt": "API radi, ali posle restarta nema novog uređaja. Da li je greška u ruteru, HTTP-u ili modelu čuvanja podataka?",
               "answer": "U očekivanom ograničenju čuvanja u memoriji. To je motivacija za povezivanje sa bazom u sledećim temama."
             },
             {
-              "prompt": "Kada biste namerno odabrali samo node:http, bez Express-a?",
-              "answer": "Za vežbu osnovnih principa, mali specijalizovani servis ili tamo gde je kontrola nad slojem obrade važnija od praktičnosti frameworka. Izbor zavisi od problema."
+              "prompt": "Kako razlikovati loš korisnički zahtev od neočekivane greške servera?",
+              "answer": "Korisničku grešku tipično označiti 4xx, nepredviđenu grešku 5xx. Detalji neočekivane greške ostaju u logu servera; klijent dobija kontrolisan odgovor bez internih detalja."
             }
           ],
           "path": "client/lekcije/47-provera.js",
           "snippetTitle": "Provera celog API-ja",
           "snippetLanguage": "javascript",
           "snippet": "const provere = [\n  'GET /uredjaji vraća kolekciju',\n  'POST /uredjaji sa ispravnim JSON-om vraća 201',\n  'GET /uredjaji/:id vraća kreirani uređaj',\n  'PUT /uredjaji/:id zamenjuje podatke',\n  'DELETE /uredjaji/:id vraća 204',\n  'nepostojeći ID vraća 404, neispravan ulaz 400',\n  'ponovljeni GET ne menja listu',\n];\nconsole.log(provere.length);",
-          "fragment": "// Provera celog API-ja\n// Kontrolna soba: uređaji u memoriji nestaju restartom; to je razlog za bazu, ne kvar Express-a.\n\nconst provere = [\n  'GET /uredjaji vraća kolekciju',\n  'POST /uredjaji sa ispravnim JSON-om vraća 201',\n  'GET /uredjaji/:id vraća kreirani uređaj',\n  'PUT /uredjaji/:id zamenjuje podatke',\n  'DELETE /uredjaji/:id vraća 204',\n  'nepostojeći ID vraća 404, neispravan ulaz 400',\n  'ponovljeni GET ne menja listu',\n];\nconsole.log(provere.length);\n",
-          "original": "// Provera celog API-ja\n// Kontrolna soba: uređaji u memoriji nestaju restartom; to je razlog za bazu, ne kvar Express-a.\n\nconst provere = [\n  'GET /uredjaji vraća kolekciju',\n  'POST /uredjaji sa ispravnim JSON-om vraća 201',\n  'GET /uredjaji/:id vraća kreirani uređaj',\n  'PUT /uredjaji/:id zamenjuje podatke',\n  'DELETE /uredjaji/:id vraća 204',\n  'nepostojeći ID vraća 404, neispravan ulaz 400',\n  'ponovljeni GET ne menja listu',\n];\nconsole.log(provere.length);\n",
+          "fragment": "// Provera celog API-ja\n// Kontrolna soba: uređaji u memoriji nestaju restartom; to je razlog za bazu, ne kvar rutera.\n\nconst provere = [\n  'GET /uredjaji vraća kolekciju',\n  'POST /uredjaji sa ispravnim JSON-om vraća 201',\n  'GET /uredjaji/:id vraća kreirani uređaj',\n  'PUT /uredjaji/:id zamenjuje podatke',\n  'DELETE /uredjaji/:id vraća 204',\n  'nepostojeći ID vraća 404, neispravan ulaz 400',\n  'ponovljeni GET ne menja listu',\n];\nconsole.log(provere.length);\n",
+          "original": "// Provera celog API-ja\n// Kontrolna soba: uređaji u memoriji nestaju restartom; to je razlog za bazu, ne kvar rutera.\n\nconst provere = [\n  'GET /uredjaji vraća kolekciju',\n  'POST /uredjaji sa ispravnim JSON-om vraća 201',\n  'GET /uredjaji/:id vraća kreirani uređaj',\n  'PUT /uredjaji/:id zamenjuje podatke',\n  'DELETE /uredjaji/:id vraća 204',\n  'nepostojeći ID vraća 404, neispravan ulaz 400',\n  'ponovljeni GET ne menja listu',\n];\nconsole.log(provere.length);\n",
           "originalLanguage": "javascript"
         }
       ],
       "independentLearning": {
-        "introduction": "Ova tema prati kako JavaScript program postaje HTTP server, pa Express API za uređaje. Primeri u koracima su nezavisni. Kontrolna soba i dalje živi u kasnijim časovima: browser crta prikaz, server vraća podatke. Pre objašnjenja zapiši pretpostavku.",
+        "introduction": "Ova tema prati kako JavaScript program postaje HTTP server, pa mali API za uređaje na modulu node:http. Primeri u koracima su nezavisni. Kontrolna soba i dalje živi u kasnijim časovima: browser crta prikaz, server vraća podatke. Pre objašnjenja zapiši pretpostavku.",
         "detailedMaterial": [
           "Node.js je izvršno okruženje, ne framework i ne baza. Browser daje document, Node daje node:http i node:fs. Isti jezik ne znači iste API-je.",
           "package.json i npm drže zavisnosti i skripte. npm install ne pokreće server. ES moduli koriste import i export; node:http se ne instalira.",
           "createServer registruje handler za svaki zahtev. listen drži proces na portu. res.end završava odgovor. localhost i port nisu HTTP metoda.",
           "Metoda, putanja, upit, zaglavlja i telo imaju različite uloge. Status 404 znači da resursa nema. Content-Type opisuje telo i ne poziva JSON.stringify.",
-          "Express 5 daje ruter i middleware povrh Node.js-a. req.params.id je string. express.json() mora da se izvrši pre handlera koji čita req.body. Middleware koji ne zove next i ne šalje odgovor ostavlja klijenta da čeka.",
-          "REST nije isto što i CRUD. 400 je loš ulaz, 404 je odsutan resurs, 201 je kreiranje, 204 je uspeh bez tela. String 'false' je truthy. Podaci u nizu nestaju restartom procesa."
+          "Ruter bira handler po metodi i putanji. Parametar putanje stiže kao tekst i treba ga pretvoriti i proveriti. Zajednička obrada, na primer logovanje ili parser tela, važi za više ruta i izvršava se redom, pre handlera. Korak koji ne pošalje odgovor i ne preda zahtev dalje ostavlja klijenta da čeka.",
+          "REST nije isto što i CRUD. 400 je loš ulaz, 404 je odsutan resurs, 201 je kreiranje, 204 je uspeh bez tela. Podaci u nizu nestaju restartom procesa."
         ],
         "workflow": "1) Pročitaj problem koraka. 2) Odgovori na pitanje pre pokretanja. 3) Uporedi sa napomenom nastavnika. 4) Otvori primer u editoru. 5) Poveži ideju sa tim ko drži DOM, a ko vraća JSON.",
-        "knowledgeBounds": "Primeri objašnjavaju jedan pojam. Nisu produkcioni parser, autentifikacija ni baza. Express ne zna poslovna pravila aplikacije. Izvori: Node.js HTTP (https://nodejs.org/api/http.html); Node.js paketi i ES moduli (https://nodejs.org/api/packages.html); Express 5 middleware (https://expressjs.com/en/5x/guide/using-middleware.html); Express 5 obrada grešaka (https://expressjs.com/en/5x/guide/error-handling.html); HTTP semantika, RFC 9110 (https://www.rfc-editor.org/rfc/rfc9110.html).",
-        "comprehensionCheck": "Na kraju teme reci jednu pogrešnu pretpostavku koju si promenio: document u Node-u, npm install kao pokretanje, 200 umesto 404, ili string 'false' kao boolean."
+        "knowledgeBounds": "Primeri objašnjavaju jedan pojam. Nisu produkcioni parser, autentifikacija ni baza. Parser ne zna poslovna pravila aplikacije. Izvori: Node.js HTTP (https://nodejs.org/api/http.html); Node.js paketi i ES moduli (https://nodejs.org/api/packages.html); HTTP semantika, RFC 9110 (https://www.rfc-editor.org/rfc/rfc9110.html).",
+        "comprehensionCheck": "Na kraju teme reci jednu pogrešnu pretpostavku koju si promenio: document u Node-u, npm install kao pokretanje, 200 umesto 404, ili Content-Type kao JSON.stringify."
       },
       "extraExamples": [
         {
@@ -16380,6 +15978,14 @@
           "body": "Komanda bez cookie-ja je 401. Posmatrač je 403. Loše telo je 400. Izvučen ventilator je 500.",
           "code": "nema cookie → 401\nposmatrac → 403\noperater → 200",
           "codeLanguage": "text"
+        },
+        {
+          "id": "middleware",
+          "name": "Middleware",
+          "hint": "odgovori ili next",
+          "body": "Middleware je funkcija u lancu obrade zahteva. Ili pošalje odgovor, ili pozove next. Red funkcija na ruti je red provera.",
+          "code": "app.put('/api/ventilator', imaSesiju, jeOperater, express.json(), proveriTelo, komanda);",
+          "codeLanguage": "javascript"
         }
       ],
       "steps": [
@@ -16680,13 +16286,15 @@
           "level": "Primena",
           "minutes": 5,
           "exampleKind": "aplikacija",
-          "text": "Posmatrač nema vidljivo dugme, ali može poslati HTTP zahtev. Sakriveno dugme ne blokira direktno poslat PUT; JavaScript iz dev alata ili HTTP klijent mogu sastaviti zahtev. Autorizaciju uvek proverava server pre promene stanja.",
+          "text": "Posmatrač nema vidljivo dugme, ali može poslati HTTP zahtev. Sakriveno dugme ne blokira direktno poslat PUT; JavaScript iz dev alata ili HTTP klijent mogu sastaviti zahtev. Autorizaciju uvek proverava server pre promene stanja. Sakrivanje dugmeta je UX odluka, ne kontrola pristupa. Dobra provera uključuje pokušaj slanja istog zahteva bez UI-ja, uz očekivano odbijanje od strane servera.",
           "keyIdea": "Autorizacija mora biti proverena na serveru za svaki osetljiv zahtev.",
-          "path": "server/sesija.js",
+          "path": "client/js/prekidac.js",
           "snippetTitle": "Sakriveno dugme nije autorizacija",
-          "snippetLanguage": "javascript",
-          "snippet": "button.hidden = true;\n// drugi HTTP klijent ipak pošalje PUT /api/ventilator",
-          "fragment": "button.hidden = true;\n// drugi HTTP klijent ipak pošalje PUT /api/ventilator",
+          "snippetLanguage": "text",
+          "snippet": "PUT /api/ventilator",
+          "fragment": "PUT /api/ventilator",
+          "original": "prekidac.hidden = true;",
+          "originalLanguage": "text",
           "prompt": "Da li skriveno dugme sprečava PUT zahtev?",
           "options": [
             {
@@ -16709,7 +16317,6 @@
             }
           ],
           "promptAnalysis": "Sakriveno dugme ne blokira direktno poslat PUT; JavaScript iz dev alata ili HTTP klijent mogu sastaviti zahtev. Autorizaciju uvek proverava server pre promene stanja.",
-          "promptCheck": "predvidi-pa-proveri",
           "prompts": [
             {
               "prompt": "Da li skriveno dugme sprečava PUT zahtev?",
@@ -16771,7 +16378,8 @@
               ],
               "promptAnalysis": "Prikaz i pravo stoje zajedno namerno. Uklanjanje dugmeta nije zamena za proveru."
             }
-          ]
+          ],
+          "promptCheck": "predvidi-pa-proveri"
         },
         {
           "title": "401",
@@ -17216,75 +16824,6 @@
           ]
         },
         {
-          "title": "Sakriveno dugme",
-          "level": "Osnovno",
-          "minutes": 3,
-          "exampleKind": "aplikacija",
-          "text": "Dugme se skine sa ekrana. Zahtev i dalje ode. Sakrivanje dugmeta je UX odluka, ne kontrola pristupa. Dobra provera uključuje pokušaj slanja istog zahteva bez UI-ja, uz očekivano odbijanje od strane servera.",
-          "keyIdea": "Dugme može da se sakrije, a zahtev mimo ekrana i dalje stiže.",
-          "path": "client/js/prekidac.js",
-          "snippetTitle": "Sakriveno dugme",
-          "snippetLanguage": "text",
-          "snippet": "PUT /api/ventilator",
-          "fragment": "PUT /api/ventilator",
-          "original": "prekidac.hidden = true;",
-          "originalLanguage": "text",
-          "prompt": "Šta sakrivanje uradi?",
-          "options": [
-            {
-              "key": "A",
-              "text": "Server više ne prima tu komandu.",
-              "why": "Zahtev mimo ekrana stiže. Sakrivanje dugmeta je UX odluka, ne kontrola pristupa.",
-              "ok": false
-            },
-            {
-              "key": "B",
-              "text": "Ništa na serveru.",
-              "why": "Provera je na zahtevu. Sakrivanje dugmeta je UX odluka, ne kontrola pristupa. Dobra provera uključuje pokušaj slanja istog zahteva bez UI-ja, uz očekivano odbijanje od strane servera.",
-              "ok": true
-            }
-          ],
-          "promptAnalysis": "Sakrivanje dugmeta je UX odluka, ne kontrola pristupa. Dobra provera uključuje pokušaj slanja istog zahteva bez UI-ja, uz očekivano odbijanje od strane servera.",
-          "prompts": [
-            {
-              "prompt": "Šta sakrivanje uradi?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Server više ne prima tu komandu.",
-                  "why": "Zahtev mimo ekrana stiže. Sakrivanje dugmeta je UX odluka, ne kontrola pristupa.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "Ništa na serveru.",
-                  "why": "Provera je na zahtevu. Sakrivanje dugmeta je UX odluka, ne kontrola pristupa. Dobra provera uključuje pokušaj slanja istog zahteva bez UI-ja, uz očekivano odbijanje od strane servera.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "Sakrivanje dugmeta je UX odluka, ne kontrola pristupa. Dobra provera uključuje pokušaj slanja istog zahteva bez UI-ja, uz očekivano odbijanje od strane servera."
-            },
-            {
-              "prompt": "Šta sakrivanje uradi na serveru?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Server zaboravi rutu dok je dugme skriveno.",
-                  "why": "Ruta ostaje. Zato provera mora da vrati 403, ne tišinu zbog CSS-a.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "Ništa. Zahtev mimo ekrana i dalje stiže do rute.",
-                  "why": "Prikaz se menja lokalno. Mapa i provera uloge se ne menjaju.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "Ovaj korak ponavlja granicu na samom prikazu. Ako je prva pitalica već odlučila, druga samo fiksira mesto: server nije video CSS."
-            }
-          ]
-        },
-        {
           "title": "CORS",
           "level": "Osnovno",
           "minutes": 3,
@@ -17421,6 +16960,91 @@
               "promptAnalysis": "Redosled je alat dijagnoze. Ko vrati prvi status koji mu padne na pamet, ne zna koji je sloj pukao."
             }
           ]
+        },
+        {
+          "title": "Isti red u Express-u",
+          "level": "Primena",
+          "minutes": 3,
+          "exampleKind": "eksperiment",
+          "text": "Server sobe proverava komandu redom: sesija, uloga, telo, kabl. Web okvir kao Express zapisuje isti red kao lanac funkcija na ruti, middleware. Svaka funkcija ili pošalje odgovor, ili pozove next() i preda zahtev dalje. Red u listi je red provera, pa 400 ne može da stigne pre 401. Validator teloJeRezim prelazi bez izmene; menja se samo mesto gde se poziva. Server kursa i dalje radi na modulu http, a Express je drugi zapis istog toka.",
+          "keyIdea": "Middleware lanac je zapisan red provera: svaka funkcija odgovori ili pozove next.",
+          "standaloneExample": {
+            "language": "javascript",
+            "isolated": true,
+            "text": "// Isti red kao u sesija.js i ventilator.js, zapisan kao lanac na ruti:\napp.put('/api/ventilator',\n  imaSesiju,       // nema ključa → 401\n  jeOperater,      // posmatrač → 403\n  express.json(),  // telo stiže u req.body\n  proveriTelo,     // loše telo → 400\n  komanda,         // izvučen kabl → 500, inače 200\n);\n\nfunction proveriTelo(req, res, next) {\n  if (!teloJeRezim(req.body)) {\n    return res.status(400).json({ greska: 'telo nije boolean rezim' });\n  }\n  next();\n}"
+          },
+          "prompt": "Šta se desi ako proveriTelo stoji pre imaSesiju?",
+          "options": [
+            {
+              "key": "A",
+              "text": "Zahtev bez cookie-ja sa lošim telom dobija 400 umesto 401.",
+              "why": "Lanac se izvršava redom. Prva funkcija koja odgovori odlučuje status, pa pomeren red menja dijagnozu.",
+              "ok": true
+            },
+            {
+              "key": "B",
+              "text": "Ništa, Express sam poređa middleware po statusu.",
+              "why": "Express ne zna šta koji status znači. Red u listi je jedini red provera.",
+              "ok": false
+            }
+          ],
+          "promptAnalysis": "Lista na ruti je isti dokumentovani red 401 → 403 → 400 → 500 → 200. Ko je promeni, menja koji sloj prvi kaže ne.",
+          "prompts": [
+            {
+              "prompt": "Šta se desi ako proveriTelo stoji pre imaSesiju?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Zahtev bez cookie-ja sa lošim telom dobija 400 umesto 401.",
+                  "why": "Lanac se izvršava redom. Prva funkcija koja odgovori odlučuje status, pa pomeren red menja dijagnozu.",
+                  "ok": true
+                },
+                {
+                  "key": "B",
+                  "text": "Ništa, Express sam poređa middleware po statusu.",
+                  "why": "Express ne zna šta koji status znači. Red u listi je jedini red provera.",
+                  "ok": false
+                }
+              ],
+              "promptAnalysis": "Lista na ruti je isti dokumentovani red 401 → 403 → 400 → 500 → 200. Ko je promeni, menja koji sloj prvi kaže ne."
+            },
+            {
+              "prompt": "Šta se desi ako middleware ne pošalje odgovor i ne pozove next()?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Zahtev ostaje bez odgovora i klijent čeka.",
+                  "why": "Lanac stane. Niko dalje ne dobija zahtev, a odgovor nije završen.",
+                  "ok": true
+                },
+                {
+                  "key": "B",
+                  "text": "Express sam pređe na sledeću funkciju.",
+                  "why": "Prelazak je izričit: tek next() predaje zahtev dalje.",
+                  "ok": false
+                }
+              ],
+              "promptAnalysis": "Svaka karika ima dva izlaza: odgovori ili predaj dalje. Treći izlaz je klijent koji čeka."
+            },
+            {
+              "prompt": "Šta Express menja u ugovoru PUT /api/ventilator?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Ništa. Isti statusi i ista tela; menja se samo zapis provera.",
+                  "why": "teloJeRezim prelazi bez izmene. Okvir menja gde se provera poziva, ne šta API obećava.",
+                  "ok": true
+                },
+                {
+                  "key": "B",
+                  "text": "Svaki middleware uvodi svoj novi status.",
+                  "why": "Statuse i dalje bira kod aplikacije. Okvir ne zna šta je posmatrač.",
+                  "ok": false
+                }
+              ],
+              "promptAnalysis": "Okvir je drugi zapis istog toka. Ugovor iz teme 8 i prava iz ove teme ostaju isti."
+            }
+          ]
         }
       ],
       "independentLearning": {
@@ -17431,7 +17055,8 @@
           "XSS nastaje kada nepouzdan sadržaj postane izvršiv HTML ili JavaScript. Za običan tekst koristimo textContent umesto innerHTML. CSRF zahteva posebnu procenu kod zahteva koji koriste automatski poslate akreditive. Studenti treba da razlikuju zaštite browsera, provere na serveru i zahteve API ugovora, umesto da pamte samo statuse 401 i 403.",
           "Razlikuj identitet od prava: autentifikacija utvrđuje ko šalje zahtev, autorizacija odlučuje koju operaciju sme. Posmatrač ima pravo na čitanje, a operater na komandu. Skrivanje dugmeta u browseru menja UX, ali ne sprečava slanje PUT zahteva iz drugog klijenta.",
           "HttpOnly smanjuje izlaganje cookie vrednosti JavaScriptu, Secure vezuje slanje za HTTPS, a SameSite utiče na cross-site ponašanje. Nijedan atribut nije potpuna odbrana od svih napada. CORS ograničava pristup odgovoru browser skripte i ne može da zameni server-side autorizaciju.",
-          "Na konkretnoj prijavi napada analiziraj granicu poverenja. Ako server veruje ulogi poslatoj iz JSON-a, korisnik može sam sebi dati više prava. Ako nepouzdan tekst ubaci kroz innerHTML, može postati aktivan HTML. Ako cookie ide automatski, postoji i problem CSRF-a. Za svaku pretnju definiši ulaz, uslov i ciljanu zaštitu."
+          "Na konkretnoj prijavi napada analiziraj granicu poverenja. Ako server veruje ulogi poslatoj iz JSON-a, korisnik može sam sebi dati više prava. Ako nepouzdan tekst ubaci kroz innerHTML, može postati aktivan HTML. Ako cookie ide automatski, postoji i problem CSRF-a. Za svaku pretnju definiši ulaz, uslov i ciljanu zaštitu.",
+          "Red provera komande je 401, 403, 400, 500, pa 200. Web okvir kao Express isti red zapisuje kao listu middleware funkcija na ruti: svaka pošalje odgovor ili pozove next. Pomeren red menja koji status klijent dobije; validator i statusi ostaju isti."
         ],
         "workflow": "1) Pročitaj problem i opiši šta očekuješ. 2) Odgovori bez izvršavanja. 3) Otvori detaljno objašnjenje svih opcija. 4) Pokreni primer u izolovanom editoru. 5) Izmeni jedan detalj i ponovi eksperiment. 6) Vrati se Kontrolnoj sobi i poveži naučeno sa njenim fajlovima.",
         "knowledgeBounds": "Browser nije granica poverenja; autentifikacija identifikuje klijenta, autorizacija proverava pravo konkretne komande. Pretpostavke o serveru, browseru i bazi moraš navesti eksplicitno; kada zavise od konfiguracije, odgovor nije univerzalan.",
