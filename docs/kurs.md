@@ -38,6 +38,6 @@ Crtež ima dve sobe. Soba prekidača je ono što browser prikazuje i postoji pre
 
 Primer raste sa temama. Dok servera nema, panel živi u browseru, u `client/`. Od teme koja uvodi Node, panel sluša `server/server.js`, modul `http`, bez web okvira. Od teme koja uvodi trajno stanje, režim i istorija ostaju u PostgreSQL-u.
 
-Tehnologija primera je vanilla: HTML, CSS i JavaScript u browseru, Node i PostgreSQL u Dockeru. React, Express i Next.js ostaju mapa oblasti. U primeru se ne pišu.
+Tehnologija primera je vanilla: HTML, CSS i JavaScript u browseru, Node i PostgreSQL u Dockeru. React i Next.js ostaju mapa oblasti. U primeru se ne pišu. Express se pokazuje jednom, u temi o pravima pristupa, kao drugi zapis lanca provera 401 → 403 → 400 → 500; server sobe ostaje na modulu `http`.
 
 Kucanje u editoru sajta ne menja fajlove na disku. Isti `client/` i `server/` nastavnik prekucava i u svom editoru.

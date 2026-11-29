@@ -18,7 +18,7 @@
     "expectations": [
       "Preduslov je objektno programiranje, algoritmi i SQL. Prethodni web kurs nije potreban.",
       "Na času se bira odgovor pre obrazloženja. Tab Gradivo je tekst za posle časa.",
-      "Primer je HTML, CSS i JavaScript u browseru, Node modul http i PostgreSQL. React, Express i Next.js ostaju orijentacija, ne kod koji se piše.",
+      "Primer je HTML, CSS i JavaScript u browseru, Node modul http i PostgreSQL. React i Next.js ostaju orijentacija, ne kod koji se piše. Express se pokazuje jednom, u temi o pravima pristupa, kao drugi zapis istog lanca provera; server ostaje na modulu http.",
       "Predavanje drži demonstraciju i diskusiju. Šira tema kaže koji problem rešava, i staje tu."
     ],
     "foundations": [
@@ -15978,6 +15978,14 @@
           "body": "Komanda bez cookie-ja je 401. Posmatrač je 403. Loše telo je 400. Izvučen ventilator je 500.",
           "code": "nema cookie → 401\nposmatrac → 403\noperater → 200",
           "codeLanguage": "text"
+        },
+        {
+          "id": "middleware",
+          "name": "Middleware",
+          "hint": "odgovori ili next",
+          "body": "Middleware je funkcija u lancu obrade zahteva. Ili pošalje odgovor, ili pozove next. Red funkcija na ruti je red provera.",
+          "code": "app.put('/api/ventilator', imaSesiju, jeOperater, express.json(), proveriTelo, komanda);",
+          "codeLanguage": "javascript"
         }
       ],
       "steps": [
@@ -16278,13 +16286,15 @@
           "level": "Primena",
           "minutes": 5,
           "exampleKind": "aplikacija",
-          "text": "Posmatrač nema vidljivo dugme, ali može poslati HTTP zahtev. Sakriveno dugme ne blokira direktno poslat PUT; JavaScript iz dev alata ili HTTP klijent mogu sastaviti zahtev. Autorizaciju uvek proverava server pre promene stanja.",
+          "text": "Posmatrač nema vidljivo dugme, ali može poslati HTTP zahtev. Sakriveno dugme ne blokira direktno poslat PUT; JavaScript iz dev alata ili HTTP klijent mogu sastaviti zahtev. Autorizaciju uvek proverava server pre promene stanja. Sakrivanje dugmeta je UX odluka, ne kontrola pristupa. Dobra provera uključuje pokušaj slanja istog zahteva bez UI-ja, uz očekivano odbijanje od strane servera.",
           "keyIdea": "Autorizacija mora biti proverena na serveru za svaki osetljiv zahtev.",
-          "path": "server/sesija.js",
+          "path": "client/js/prekidac.js",
           "snippetTitle": "Sakriveno dugme nije autorizacija",
-          "snippetLanguage": "javascript",
-          "snippet": "button.hidden = true;\n// drugi HTTP klijent ipak pošalje PUT /api/ventilator",
-          "fragment": "button.hidden = true;\n// drugi HTTP klijent ipak pošalje PUT /api/ventilator",
+          "snippetLanguage": "text",
+          "snippet": "PUT /api/ventilator",
+          "fragment": "PUT /api/ventilator",
+          "original": "prekidac.hidden = true;",
+          "originalLanguage": "text",
           "prompt": "Da li skriveno dugme sprečava PUT zahtev?",
           "options": [
             {
@@ -16307,7 +16317,6 @@
             }
           ],
           "promptAnalysis": "Sakriveno dugme ne blokira direktno poslat PUT; JavaScript iz dev alata ili HTTP klijent mogu sastaviti zahtev. Autorizaciju uvek proverava server pre promene stanja.",
-          "promptCheck": "predvidi-pa-proveri",
           "prompts": [
             {
               "prompt": "Da li skriveno dugme sprečava PUT zahtev?",
@@ -16369,7 +16378,8 @@
               ],
               "promptAnalysis": "Prikaz i pravo stoje zajedno namerno. Uklanjanje dugmeta nije zamena za proveru."
             }
-          ]
+          ],
+          "promptCheck": "predvidi-pa-proveri"
         },
         {
           "title": "401",
@@ -16814,75 +16824,6 @@
           ]
         },
         {
-          "title": "Sakriveno dugme",
-          "level": "Osnovno",
-          "minutes": 3,
-          "exampleKind": "aplikacija",
-          "text": "Dugme se skine sa ekrana. Zahtev i dalje ode. Sakrivanje dugmeta je UX odluka, ne kontrola pristupa. Dobra provera uključuje pokušaj slanja istog zahteva bez UI-ja, uz očekivano odbijanje od strane servera.",
-          "keyIdea": "Dugme može da se sakrije, a zahtev mimo ekrana i dalje stiže.",
-          "path": "client/js/prekidac.js",
-          "snippetTitle": "Sakriveno dugme",
-          "snippetLanguage": "text",
-          "snippet": "PUT /api/ventilator",
-          "fragment": "PUT /api/ventilator",
-          "original": "prekidac.hidden = true;",
-          "originalLanguage": "text",
-          "prompt": "Šta sakrivanje uradi?",
-          "options": [
-            {
-              "key": "A",
-              "text": "Server više ne prima tu komandu.",
-              "why": "Zahtev mimo ekrana stiže. Sakrivanje dugmeta je UX odluka, ne kontrola pristupa.",
-              "ok": false
-            },
-            {
-              "key": "B",
-              "text": "Ništa na serveru.",
-              "why": "Provera je na zahtevu. Sakrivanje dugmeta je UX odluka, ne kontrola pristupa. Dobra provera uključuje pokušaj slanja istog zahteva bez UI-ja, uz očekivano odbijanje od strane servera.",
-              "ok": true
-            }
-          ],
-          "promptAnalysis": "Sakrivanje dugmeta je UX odluka, ne kontrola pristupa. Dobra provera uključuje pokušaj slanja istog zahteva bez UI-ja, uz očekivano odbijanje od strane servera.",
-          "prompts": [
-            {
-              "prompt": "Šta sakrivanje uradi?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Server više ne prima tu komandu.",
-                  "why": "Zahtev mimo ekrana stiže. Sakrivanje dugmeta je UX odluka, ne kontrola pristupa.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "Ništa na serveru.",
-                  "why": "Provera je na zahtevu. Sakrivanje dugmeta je UX odluka, ne kontrola pristupa. Dobra provera uključuje pokušaj slanja istog zahteva bez UI-ja, uz očekivano odbijanje od strane servera.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "Sakrivanje dugmeta je UX odluka, ne kontrola pristupa. Dobra provera uključuje pokušaj slanja istog zahteva bez UI-ja, uz očekivano odbijanje od strane servera."
-            },
-            {
-              "prompt": "Šta sakrivanje uradi na serveru?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Server zaboravi rutu dok je dugme skriveno.",
-                  "why": "Ruta ostaje. Zato provera mora da vrati 403, ne tišinu zbog CSS-a.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "Ništa. Zahtev mimo ekrana i dalje stiže do rute.",
-                  "why": "Prikaz se menja lokalno. Mapa i provera uloge se ne menjaju.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "Ovaj korak ponavlja granicu na samom prikazu. Ako je prva pitalica već odlučila, druga samo fiksira mesto: server nije video CSS."
-            }
-          ]
-        },
-        {
           "title": "CORS",
           "level": "Osnovno",
           "minutes": 3,
@@ -17019,6 +16960,91 @@
               "promptAnalysis": "Redosled je alat dijagnoze. Ko vrati prvi status koji mu padne na pamet, ne zna koji je sloj pukao."
             }
           ]
+        },
+        {
+          "title": "Isti red u Express-u",
+          "level": "Primena",
+          "minutes": 3,
+          "exampleKind": "eksperiment",
+          "text": "Server sobe proverava komandu redom: sesija, uloga, telo, kabl. Web okvir kao Express zapisuje isti red kao lanac funkcija na ruti, middleware. Svaka funkcija ili pošalje odgovor, ili pozove next() i preda zahtev dalje. Red u listi je red provera, pa 400 ne može da stigne pre 401. Validator teloJeRezim prelazi bez izmene; menja se samo mesto gde se poziva. Server kursa i dalje radi na modulu http, a Express je drugi zapis istog toka.",
+          "keyIdea": "Middleware lanac je zapisan red provera: svaka funkcija odgovori ili pozove next.",
+          "standaloneExample": {
+            "language": "javascript",
+            "isolated": true,
+            "text": "// Isti red kao u sesija.js i ventilator.js, zapisan kao lanac na ruti:\napp.put('/api/ventilator',\n  imaSesiju,       // nema ključa → 401\n  jeOperater,      // posmatrač → 403\n  express.json(),  // telo stiže u req.body\n  proveriTelo,     // loše telo → 400\n  komanda,         // izvučen kabl → 500, inače 200\n);\n\nfunction proveriTelo(req, res, next) {\n  if (!teloJeRezim(req.body)) {\n    return res.status(400).json({ greska: 'telo nije boolean rezim' });\n  }\n  next();\n}"
+          },
+          "prompt": "Šta se desi ako proveriTelo stoji pre imaSesiju?",
+          "options": [
+            {
+              "key": "A",
+              "text": "Zahtev bez cookie-ja sa lošim telom dobija 400 umesto 401.",
+              "why": "Lanac se izvršava redom. Prva funkcija koja odgovori odlučuje status, pa pomeren red menja dijagnozu.",
+              "ok": true
+            },
+            {
+              "key": "B",
+              "text": "Ništa, Express sam poređa middleware po statusu.",
+              "why": "Express ne zna šta koji status znači. Red u listi je jedini red provera.",
+              "ok": false
+            }
+          ],
+          "promptAnalysis": "Lista na ruti je isti dokumentovani red 401 → 403 → 400 → 500 → 200. Ko je promeni, menja koji sloj prvi kaže ne.",
+          "prompts": [
+            {
+              "prompt": "Šta se desi ako proveriTelo stoji pre imaSesiju?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Zahtev bez cookie-ja sa lošim telom dobija 400 umesto 401.",
+                  "why": "Lanac se izvršava redom. Prva funkcija koja odgovori odlučuje status, pa pomeren red menja dijagnozu.",
+                  "ok": true
+                },
+                {
+                  "key": "B",
+                  "text": "Ništa, Express sam poređa middleware po statusu.",
+                  "why": "Express ne zna šta koji status znači. Red u listi je jedini red provera.",
+                  "ok": false
+                }
+              ],
+              "promptAnalysis": "Lista na ruti je isti dokumentovani red 401 → 403 → 400 → 500 → 200. Ko je promeni, menja koji sloj prvi kaže ne."
+            },
+            {
+              "prompt": "Šta se desi ako middleware ne pošalje odgovor i ne pozove next()?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Zahtev ostaje bez odgovora i klijent čeka.",
+                  "why": "Lanac stane. Niko dalje ne dobija zahtev, a odgovor nije završen.",
+                  "ok": true
+                },
+                {
+                  "key": "B",
+                  "text": "Express sam pređe na sledeću funkciju.",
+                  "why": "Prelazak je izričit: tek next() predaje zahtev dalje.",
+                  "ok": false
+                }
+              ],
+              "promptAnalysis": "Svaka karika ima dva izlaza: odgovori ili predaj dalje. Treći izlaz je klijent koji čeka."
+            },
+            {
+              "prompt": "Šta Express menja u ugovoru PUT /api/ventilator?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Ništa. Isti statusi i ista tela; menja se samo zapis provera.",
+                  "why": "teloJeRezim prelazi bez izmene. Okvir menja gde se provera poziva, ne šta API obećava.",
+                  "ok": true
+                },
+                {
+                  "key": "B",
+                  "text": "Svaki middleware uvodi svoj novi status.",
+                  "why": "Statuse i dalje bira kod aplikacije. Okvir ne zna šta je posmatrač.",
+                  "ok": false
+                }
+              ],
+              "promptAnalysis": "Okvir je drugi zapis istog toka. Ugovor iz teme 8 i prava iz ove teme ostaju isti."
+            }
+          ]
         }
       ],
       "independentLearning": {
@@ -17029,7 +17055,8 @@
           "XSS nastaje kada nepouzdan sadržaj postane izvršiv HTML ili JavaScript. Za običan tekst koristimo textContent umesto innerHTML. CSRF zahteva posebnu procenu kod zahteva koji koriste automatski poslate akreditive. Studenti treba da razlikuju zaštite browsera, provere na serveru i zahteve API ugovora, umesto da pamte samo statuse 401 i 403.",
           "Razlikuj identitet od prava: autentifikacija utvrđuje ko šalje zahtev, autorizacija odlučuje koju operaciju sme. Posmatrač ima pravo na čitanje, a operater na komandu. Skrivanje dugmeta u browseru menja UX, ali ne sprečava slanje PUT zahteva iz drugog klijenta.",
           "HttpOnly smanjuje izlaganje cookie vrednosti JavaScriptu, Secure vezuje slanje za HTTPS, a SameSite utiče na cross-site ponašanje. Nijedan atribut nije potpuna odbrana od svih napada. CORS ograničava pristup odgovoru browser skripte i ne može da zameni server-side autorizaciju.",
-          "Na konkretnoj prijavi napada analiziraj granicu poverenja. Ako server veruje ulogi poslatoj iz JSON-a, korisnik može sam sebi dati više prava. Ako nepouzdan tekst ubaci kroz innerHTML, može postati aktivan HTML. Ako cookie ide automatski, postoji i problem CSRF-a. Za svaku pretnju definiši ulaz, uslov i ciljanu zaštitu."
+          "Na konkretnoj prijavi napada analiziraj granicu poverenja. Ako server veruje ulogi poslatoj iz JSON-a, korisnik može sam sebi dati više prava. Ako nepouzdan tekst ubaci kroz innerHTML, može postati aktivan HTML. Ako cookie ide automatski, postoji i problem CSRF-a. Za svaku pretnju definiši ulaz, uslov i ciljanu zaštitu.",
+          "Red provera komande je 401, 403, 400, 500, pa 200. Web okvir kao Express isti red zapisuje kao listu middleware funkcija na ruti: svaka pošalje odgovor ili pozove next. Pomeren red menja koji status klijent dobije; validator i statusi ostaju isti."
         ],
         "workflow": "1) Pročitaj problem i opiši šta očekuješ. 2) Odgovori bez izvršavanja. 3) Otvori detaljno objašnjenje svih opcija. 4) Pokreni primer u izolovanom editoru. 5) Izmeni jedan detalj i ponovi eksperiment. 6) Vrati se Kontrolnoj sobi i poveži naučeno sa njenim fajlovima.",
         "knowledgeBounds": "Browser nije granica poverenja; autentifikacija identifikuje klijenta, autorizacija proverava pravo konkretne komande. Pretpostavke o serveru, browseru i bazi moraš navesti eksplicitno; kada zavise od konfiguracije, odgovor nije univerzalan.",
