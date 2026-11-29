@@ -9300,8 +9300,8 @@
           "snippetTitle": "Anatomija HTTP zahteva i odgovora",
           "snippetLanguage": "text",
           "snippet": "GET /uredjaji?tip=senzor HTTP/1.1",
-          "fragment": "// Anatomija HTTP zahteva i odgovora\n// Kontrolna soba: status i telo opisuju ishod; prikaz sobe i dalje nastaje u browseru.\n\nconst url = new URL(req.url, 'http://localhost');\nconsole.log(req.method);\nconsole.log(url.pathname);\nconsole.log(url.searchParams.get('tip'));\n",
-          "original": "// Anatomija HTTP zahteva i odgovora\n// Kontrolna soba: status i telo opisuju ishod; prikaz sobe i dalje nastaje u browseru.\n\nconst url = new URL(req.url, 'http://localhost');\nconsole.log(req.method);\nconsole.log(url.pathname);\nconsole.log(url.searchParams.get('tip'));\n",
+          "fragment": "// Anatomija HTTP zahteva i odgovora\n// Pokretanje: node server/zahtev.js, pa u browseru http://localhost:3000/uredjaji?tip=senzor\n// Kontrolna soba: status i telo opisuju ishod; prikaz sobe i dalje nastaje u browseru.\n\nimport http from 'node:http';\n\nhttp.createServer((req, res) => {\n  const url = new URL(req.url, 'http://localhost');\n  console.log(req.method);\n  console.log(url.pathname);\n  console.log(url.searchParams.get('tip'));\n  res.end('primljeno');\n}).listen(3000);\n",
+          "original": "// Anatomija HTTP zahteva i odgovora\n// Pokretanje: node server/zahtev.js, pa u browseru http://localhost:3000/uredjaji?tip=senzor\n// Kontrolna soba: status i telo opisuju ishod; prikaz sobe i dalje nastaje u browseru.\n\nimport http from 'node:http';\n\nhttp.createServer((req, res) => {\n  const url = new URL(req.url, 'http://localhost');\n  console.log(req.method);\n  console.log(url.pathname);\n  console.log(url.searchParams.get('tip'));\n  res.end('primljeno');\n}).listen(3000);\n",
           "originalLanguage": "javascript"
         },
         {
