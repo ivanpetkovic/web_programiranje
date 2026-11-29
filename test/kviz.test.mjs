@@ -161,10 +161,10 @@ test("kviz pokriva prvih šest tema i svaki korak prvih pet ima bar deset pitanj
   }
   assert.equal(sve.some((pitanje) => pitanje.tema > 6), false);
   const node = sve.filter((pitanje) => pitanje.tema === 6 && pitanje.izvor === "novo");
-  assert.equal(node.length, 38);
+  assert.equal(node.length, 32);
   assert.equal(
     node.map((pitanje) => pitanje.opcije.find((opcija) => opcija.ok).key).join(""),
-    "ABCBCABCBDACADBCCDACBABCADADBCDBACBDCD",
+    "ABCBCABCBDACADBCBCDACBAADBCDBCCD",
   );
   for (const pitanje of node) {
     assert.equal(pitanje.vrsta, "izbor", pitanje.id);

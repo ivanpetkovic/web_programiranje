@@ -61,15 +61,10 @@ test("čas 6 uvodi server redom od okruženja do provere API-ja", () => {
     "Projekat, moduli i npm",
     "Od programa do HTTP servera",
     "Anatomija HTTP zahteva i odgovora",
-    "Prva ruta bez frameworka",
-    "Više ruta, parametri i složenost",
+    "Rute i parametri putanje",
     "JSON ulazni podaci i POST zahtev",
-    "Projektovanje jednostavnijeg servera",
-    "Uvođenje Express.js-a",
-    "Middleware",
+    "Ruter, handler i zajednička obrada",
     "Resursi, REST i CRUD",
-    "Parametri, validacija i statusni kodovi",
-    "Organizacija koda i obrada grešaka",
     "Provera celog API-ja",
   ].map((naslov) => indeks(6, naslov));
   assert.deepEqual([...redosled].sort((a, b) => a - b), redosled);

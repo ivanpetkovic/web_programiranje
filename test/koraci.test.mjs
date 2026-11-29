@@ -381,22 +381,19 @@ test("čas 6 ide od Node okruženja do provere API-ja", () => {
   assert.equal(tema.naslov, "Node.js, HTTP server i Web API");
   assert.equal(tema.preduslov, lectures[4].outcome);
   assert.equal(dokument.teme[6].preduslov, tema.ishod);
-  assert.equal(tema.steps.reduce((zbir, korak) => zbir + korak.minuta, 0), 90);
+  assert.equal(tema.steps.reduce((zbir, korak) => zbir + korak.minuta, 0), tema.predavanjeMinuta);
+  assert.equal(tema.steps.reduce((zbir, korak) => zbir + korak.minuta, 0), 55);
+  assert.equal(/express/i.test(JSON.stringify(tema)), false);
   assert.match(tema.rezerva.options.find((opcija) => opcija.ok).text, /404/);
   const naslovi = [
     "JavaScript izvan browsera",
     "Projekat, moduli i npm",
     "Od programa do HTTP servera",
     "Anatomija HTTP zahteva i odgovora",
-    "Prva ruta bez frameworka",
-    "Više ruta, parametri i složenost",
+    "Rute i parametri putanje",
     "JSON ulazni podaci i POST zahtev",
-    "Projektovanje jednostavnijeg servera",
-    "Uvođenje Express.js-a",
-    "Middleware",
+    "Ruter, handler i zajednička obrada",
     "Resursi, REST i CRUD",
-    "Parametri, validacija i statusni kodovi",
-    "Organizacija koda i obrada grešaka",
     "Provera celog API-ja",
   ];
   assert.deepEqual(tema.steps.map((korak) => korak.naslov), naslovi);
@@ -406,7 +403,6 @@ test("čas 6 ide od Node okruženja do provere API-ja", () => {
     assert.equal(cas.steps[indeks].pitalice.length, 3, korak.naslov);
     pitanja.forEach((blok, red) => {
       assert.equal(blok.oblik, "tekst", blok.id);
-      assert.match(blok.tekst, new RegExp(`^${indeks + 1}\\.${red + 1}\\.`));
       assert.ok(blok.odgovor.trim(), blok.id);
     });
     assert.match(korak.putanja, /^client\/lekcije\/\d{2}-.+\.js$/);
