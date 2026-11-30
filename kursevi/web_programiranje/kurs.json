@@ -2057,7 +2057,7 @@
           "keyIdea": "Dev alati menjaju sliku u ovom browseru. Dokument ostaje.",
           "path": "client/index.html",
           "snippetTitle": "Dev alati",
-          "snippetLanguage": "text",
+          "snippetLanguage": "javascript",
           "snippet": "element.textContent = \"10\"",
           "fragment": "element.textContent = \"10\"",
           "original": "<!-- prikaz može da kaže 10; fajl i dalje kaže 24 -->",
@@ -8997,36 +8997,45 @@
               "id": "k601q1",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Zašto nije dovoljno da sav kod aplikacije izvršava browser?",
-              "answer": "Neke operacije moraju da se odvijaju na strani koju kontroliše servis: zajednički podaci korisnika, poslovna pravila, pristup bazi, čuvanje poverljivih podataka. Kod u browseru kontroliše korisnik. Ako se pravilo proverava samo u browseru, klijent može da ga zaobiđe drugačijim HTTP zahtevom."
+              "text": "Predvidite ispis kada fajl pokrenemo sa `node tipovi.js`, a zatim kada isti kod nalepimo u konzolu browsera:\n\n```javascript\nconsole.log(typeof document);\nconsole.log(typeof console);\n```",
+              "answer": "Node.js ispisuje `undefined`, pa `object`. Browser ispisuje `object`, pa `object`.",
+              "analysis": "`console` postoji u oba okruženja, a `document` obezbeđuje samo browser, kao deo DOM-a. Engine izvršava isti jezik, ali skup dostupnih API-ja zavisi od okruženja.",
+              "extra": "Šta u Node.js-u ispisuje `typeof window`, a šta `typeof globalThis`?",
+              "extraAnswer": "`undefined` i `object`. `globalThis` je standardno ime globalnog objekta u svakom okruženju; u browseru je to isti objekat kao `window`."
             },
             {
               "id": "k601q2",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Da li JavaScript u Node.js-u automatski ima document i window? Šta zapravo predstavlja Node.js?",
-              "answer": "Ne. Node.js je izvršno okruženje sa API-jima prilagođenim serveru; DOM pripada browserovom okruženju. Sam Node.js nije ni browser ni obavezno HTTP server."
+              "text": "Fajl `strana.js` sadrži jednu liniju koju smo ranije pisali za browser:\n\n```javascript\ndocument.querySelector('h1').textContent = 'Zdravo';\n```\n\nŠta se desi kada ga pokrenemo sa `node strana.js`?",
+              "answer": "Program se prekida greškom `ReferenceError: document is not defined`.",
+              "analysis": "`typeof document` samo vraća `'undefined'`, ali korišćenje promenljive koja ne postoji baca `ReferenceError`. Node.js nema HTML stranicu, pa nema ni DOM koji bi se menjao.",
+              "extra": "Kako bi server ipak doveo do toga da korisnik vidi naslov „Zdravo“?",
+              "extraAnswer": "Server u HTTP odgovoru pošalje podatke, na primer HTML `<h1>Zdravo</h1>` ili JSON, a browser ih prikaže. Server ne menja DOM direktno."
             },
             {
               "id": "k601q3",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Da li činjenica da frontend i backend koriste isti jezik znači da mogu da koriste identične API-je?",
-              "answer": "Ne. Jezik može biti isti, ali okruženja nude različite mogućnosti. Deo obične JS logike može biti zajednički."
+              "text": "Forma u browseru ne dozvoljava negativnu cenu:\n\n```html\n<input type=\"number\" name=\"cena\" min=\"0\">\n```\n\nDa li to garantuje da server nikad neće dobiti cenu `-500`?",
+              "answer": "Ne. Klijent može da pošalje zahtev mimo forme, na primer:\n\n```bash\ncurl -X POST http://localhost:3000/proizvodi -H \"Content-Type: application/json\" -d '{\"cena\":-500}'\n```",
+              "analysis": "Kod i HTML u browseru kontroliše korisnik: može da ih izmeni ili da ih potpuno zaobiđe. Pravila koja čuvaju podatke zato moraju da se proveravaju na serveru. To je jedan od glavnih razloga da JavaScript izvršavamo i van browsera.",
+              "extra": "Ima li onda smisla proveravati cenu i u browseru?",
+              "extraAnswer": "Ima, zbog korisnika: greška se vidi odmah, bez slanja zahteva. To je udobnost, ne zaštita. Odluku donosi provera na serveru."
             }
           ],
           "prompts": [
             {
-              "prompt": "Zašto nije dovoljno da sav kod aplikacije izvršava browser?",
-              "answer": "Neke operacije moraju da se odvijaju na strani koju kontroliše servis: zajednički podaci korisnika, poslovna pravila, pristup bazi, čuvanje poverljivih podataka. Kod u browseru kontroliše korisnik. Ako se pravilo proverava samo u browseru, klijent može da ga zaobiđe drugačijim HTTP zahtevom."
+              "prompt": "Predvidite ispis kada fajl pokrenemo sa `node tipovi.js`, a zatim kada isti kod nalepimo u konzolu browsera:\n\n```javascript\nconsole.log(typeof document);\nconsole.log(typeof console);\n```",
+              "answer": "Node.js ispisuje `undefined`, pa `object`. Browser ispisuje `object`, pa `object`."
             },
             {
-              "prompt": "Da li JavaScript u Node.js-u automatski ima document i window? Šta zapravo predstavlja Node.js?",
-              "answer": "Ne. Node.js je izvršno okruženje sa API-jima prilagođenim serveru; DOM pripada browserovom okruženju. Sam Node.js nije ni browser ni obavezno HTTP server."
+              "prompt": "Fajl `strana.js` sadrži jednu liniju koju smo ranije pisali za browser:\n\n```javascript\ndocument.querySelector('h1').textContent = 'Zdravo';\n```\n\nŠta se desi kada ga pokrenemo sa `node strana.js`?",
+              "answer": "Program se prekida greškom `ReferenceError: document is not defined`."
             },
             {
-              "prompt": "Da li činjenica da frontend i backend koriste isti jezik znači da mogu da koriste identične API-je?",
-              "answer": "Ne. Jezik može biti isti, ali okruženja nude različite mogućnosti. Deo obične JS logike može biti zajednički."
+              "prompt": "Forma u browseru ne dozvoljava negativnu cenu:\n\n```html\n<input type=\"number\" name=\"cena\" min=\"0\">\n```\n\nDa li to garantuje da server nikad neće dobiti cenu `-500`?",
+              "answer": "Ne. Klijent može da pošalje zahtev mimo forme, na primer:\n\n```bash\ncurl -X POST http://localhost:3000/proizvodi -H \"Content-Type: application/json\" -d '{\"cena\":-500}'\n```"
             }
           ],
           "path": "client/lekcije/34-van-browsera.js",
@@ -9093,36 +9102,45 @@
               "id": "k602q1",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Imamo tri datoteke i dve biblioteke drugih autora. Kako organizovati projekat i deliti funkcije?",
-              "answer": "Moduli sa export i import; package.json i npm za upravljanje paketima i skriptama. node:http dolazi sa Node.js-om i ne instalira se."
+              "text": "Predvidite šta ispisuje `npm start`:\n\n```javascript\n// poruke.js\nfunction pozdrav(ime) {\n  return `Zdravo, ${ime}`;\n}\n```\n\n```javascript\n// server.js\nimport { pozdrav } from './poruke.js';\nconsole.log(pozdrav('Ana'));\n```",
+              "answer": "Ništa od poruke. Program se prekida greškom `SyntaxError: The requested module './poruke.js' does not provide an export named 'pozdrav'`.",
+              "analysis": "Modul sam bira šta deli: bez `export` funkcija ostaje privatna za `poruke.js`. Greška nastaje pre izvršavanja prve linije `server.js`, jer Node.js proverava sve `import` naredbe dok učitava module.",
+              "extra": "Funkcija je sada izvezena, ali smo napisali `import { pozdrav } from './poruke';`, bez `.js`. Šta se dešava?",
+              "extraAnswer": "Greška `ERR_MODULE_NOT_FOUND`: Node.js traži fajl `poruke` bez ekstenzije i ne nalazi ga. Kod ES modula ekstenzija lokalnog fajla je obavezna."
             },
             {
               "id": "k602q2",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Ako ukucamo npm install pg, da li server sada radi?",
-              "answer": "Ne. Instalacija biblioteke nije pokretanje servera; server mora da bude napisan i pokrenut, na primer npm start."
+              "text": "Kolega klonira projekat i odmah pokrene `npm start`. `package.json` izgleda ovako, a `server.js` počinje sa `import pg from 'pg';`:\n\n```json\n{\n  \"name\": \"moj-api\",\n  \"type\": \"module\",\n  \"scripts\": { \"start\": \"node server.js\" },\n  \"dependencies\": { \"pg\": \"^8.16.3\" }\n}\n```\n\nServer se ne pokreće: `Cannot find package 'pg'`. Šta je propustio?",
+              "answer": "Nije pokrenuo `npm install`. Ta komanda preuzima pakete iz `dependencies` u folder `node_modules`. `npm start` ništa ne instalira, samo pokreće skriptu `node server.js`.",
+              "analysis": "`package.json` je spisak onoga što projektu treba, a `node_modules` je ono što je stvarno preuzeto na ovaj računar. Zato se `node_modules` ne čuva u git-u: svako ga pravi sam sa `npm install`. I obrnuto: `npm install` ne pokreće server.",
+              "extra": "Zašto `node:http` nije naveden u `dependencies`?",
+              "extraAnswer": "Jer je ugrađen u Node.js i ne instalira se. Prefiks `node:` označava ugrađeni modul."
             },
             {
               "id": "k602q3",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Zašto u importu lokalnog modula navodimo relativnu putanju, a u importu node:http ne?",
-              "answer": "Prvi import upućuje na lokalnu datoteku, drugi na ugrađeni modul Node.js-a. Za instalirani paket koristi se ime paketa."
+              "text": "`server.js` ima tri importa:\n\n```javascript\nimport http from 'node:http';\nimport pg from 'pg';\nimport { pozdrav } from './poruke.js';\n```\n\nOdakle Node.js učitava svaki od njih i koji zahteva `npm install`?",
+              "answer": "- `node:http` je ugrađen u Node.js i ne instalira se.\n- `pg` je paket iz foldera `node_modules`, pa zahteva `npm install`.\n- `./poruke.js` je naš fajl, u istom folderu kao `server.js`.",
+              "analysis": "Node.js odlučuje po obliku naziva: prefiks `node:` znači ugrađeni modul, `./` ili `../` znači putanju do fajla, a samo ime znači instalirani paket.",
+              "extra": "Premestimo `server.js` u folder `server/`, a `poruke.js` ostane u korenu projekta. Da li `import ... from './poruke.js'` i dalje radi?",
+              "extraAnswer": "Ne. Putanja se računa od fajla koji importuje, a ne od foldera iz kog pokrećemo `node`. Sada treba `../poruke.js`."
             }
           ],
           "prompts": [
             {
-              "prompt": "Imamo tri datoteke i dve biblioteke drugih autora. Kako organizovati projekat i deliti funkcije?",
-              "answer": "Moduli sa export i import; package.json i npm za upravljanje paketima i skriptama. node:http dolazi sa Node.js-om i ne instalira se."
+              "prompt": "Predvidite šta ispisuje `npm start`:\n\n```javascript\n// poruke.js\nfunction pozdrav(ime) {\n  return `Zdravo, ${ime}`;\n}\n```\n\n```javascript\n// server.js\nimport { pozdrav } from './poruke.js';\nconsole.log(pozdrav('Ana'));\n```",
+              "answer": "Ništa od poruke. Program se prekida greškom `SyntaxError: The requested module './poruke.js' does not provide an export named 'pozdrav'`."
             },
             {
-              "prompt": "Ako ukucamo npm install pg, da li server sada radi?",
-              "answer": "Ne. Instalacija biblioteke nije pokretanje servera; server mora da bude napisan i pokrenut, na primer npm start."
+              "prompt": "Kolega klonira projekat i odmah pokrene `npm start`. `package.json` izgleda ovako, a `server.js` počinje sa `import pg from 'pg';`:\n\n```json\n{\n  \"name\": \"moj-api\",\n  \"type\": \"module\",\n  \"scripts\": { \"start\": \"node server.js\" },\n  \"dependencies\": { \"pg\": \"^8.16.3\" }\n}\n```\n\nServer se ne pokreće: `Cannot find package 'pg'`. Šta je propustio?",
+              "answer": "Nije pokrenuo `npm install`. Ta komanda preuzima pakete iz `dependencies` u folder `node_modules`. `npm start` ništa ne instalira, samo pokreće skriptu `node server.js`."
             },
             {
-              "prompt": "Zašto u importu lokalnog modula navodimo relativnu putanju, a u importu node:http ne?",
-              "answer": "Prvi import upućuje na lokalnu datoteku, drugi na ugrađeni modul Node.js-a. Za instalirani paket koristi se ime paketa."
+              "prompt": "`server.js` ima tri importa:\n\n```javascript\nimport http from 'node:http';\nimport pg from 'pg';\nimport { pozdrav } from './poruke.js';\n```\n\nOdakle Node.js učitava svaki od njih i koji zahteva `npm install`?",
+              "answer": "- `node:http` je ugrađen u Node.js i ne instalira se.\n- `pg` je paket iz foldera `node_modules`, pa zahteva `npm install`.\n- `./poruke.js` je naš fajl, u istom folderu kao `server.js`."
             }
           ],
           "path": "client/lekcije/35-moduli.js",
@@ -9196,36 +9214,45 @@
               "id": "k603q1",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Server je pokrenut, a prvi zahtev stiže tek posle 20 sekundi. Šta proces mora da radi dok zahtev ne stigne, i da li handler za taj zahtev treba pozvati pre toga?",
-              "answer": "Da ostane aktivan i osluškuje odgovarajući port. Server reaguje na zahteve kada stignu; nije potrebno unapred pozvati handler za svaki zahtev."
+              "text": "Pokrenemo fajl i tek posle 20 sekundi pošaljemo `curl http://localhost:3000`. Predvidite redosled ispisa:\n\n```javascript\nimport http from 'node:http';\n\nconst server = http.createServer((req, res) => {\n  console.log('2. stigao zahtev');\n  res.end('OK');\n});\n\nserver.listen(3000, () => console.log('1. slušam'));\nconsole.log('0. kraj fajla');\n```",
+              "answer": "Odmah `0. kraj fajla`, pa `1. slušam`. Posle 20 sekundi, kada stigne zahtev, `2. stigao zahtev`. Proces se ni tada ne završava.",
+              "analysis": "`createServer` samo prijavljuje handler, a ne poziva ga. `listen` počinje osluškivanje porta i javlja se tek kada je port otvoren, posle sinhronog koda. Handler poziva Node.js, jednom za svaki zahtev koji stigne. Dok server sluša, proces ostaje aktivan.",
+              "extra": "Ako umesto curl-a otvorimo `http://localhost:3000` u browseru, poruka `2. stigao zahtev` se često ispiše dvaput. Zašto?",
+              "extraAnswer": "Browser posle stranice traži i ikonicu `/favicon.ico`. To je drugi zahtev, a naš handler odgovara na svaki zahtev, bez obzira na putanju."
             },
             {
               "id": "k603q2",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Zašto createServer dobija funkciju sa req i res, i ko je poziva?",
-              "answer": "Node-ov HTTP server je poziva pri obradi svakog primljenog zahteva. req je zahtev, res je odgovor koji server gradi."
+              "text": "Šta vidi `curl -i http://localhost:3000` za ovaj server?\n\n```javascript\nhttp.createServer((req, res) => {\n  res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });\n  res.write('Zdravo');\n}).listen(3000);\n```",
+              "answer": "Status, zaglavlja i tekst `Zdravo`, ali curl se ne završava: čeka nastavak odgovora koji nikad ne stiže.",
+              "analysis": "`res.write` šalje deo odgovora, a tek `res.end()` kaže klijentu da je odgovor gotov. Bez njega klijent ne zna da li stiže još podataka. To je greška servera, ne curl-a ili browsera.",
+              "extra": "Gde se ova greška lako sakrije? Šta dobija `curl http://localhost:3000/nesto`?\n\n```javascript\nhttp.createServer((req, res) => {\n  if (req.url === '/') {\n    res.end('Početna');\n  }\n}).listen(3000);\n```",
+              "extraAnswer": "Ništa: zahtev visi, jer za druge putanje niko ne pozove `res.end`. Svaka grana mora da završi odgovor, makar sa `404`."
             },
             {
               "id": "k603q3",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Šta se dešava ako handler napiše res.write('OK'), ali nikad ne pozove res.end()?",
-              "answer": "Odgovor nije označen kao završen; klijent može ostati da čeka. To je greška u obradi odgovora, ne problem browsera."
+              "text": "Isti server iz koraka (`listen(3000)`) pokrenemo dvaput, u dva terminala. Šta se desi drugom procesu?",
+              "answer": "Prekida se greškom `EADDRINUSE: address already in use`.",
+              "analysis": "Port je adresa procesa na računaru. Na jednom portu može da sluša samo jedan proces, pa operativni sistem odbija drugi. Rešenje je da zaustavimo prvi proces (`Ctrl+C`) ili da drugi pokrenemo na drugom portu, na primer `listen(3001)`.",
+              "extra": "Ako drugi server sluša na portu 3001, kako mu šaljemo zahtev?",
+              "extraAnswer": "`curl http://localhost:3001`. `localhost` bira računar, a broj iza dvotačke bira proces na njemu."
             }
           ],
           "prompts": [
             {
-              "prompt": "Server je pokrenut, a prvi zahtev stiže tek posle 20 sekundi. Šta proces mora da radi dok zahtev ne stigne, i da li handler za taj zahtev treba pozvati pre toga?",
-              "answer": "Da ostane aktivan i osluškuje odgovarajući port. Server reaguje na zahteve kada stignu; nije potrebno unapred pozvati handler za svaki zahtev."
+              "prompt": "Pokrenemo fajl i tek posle 20 sekundi pošaljemo `curl http://localhost:3000`. Predvidite redosled ispisa:\n\n```javascript\nimport http from 'node:http';\n\nconst server = http.createServer((req, res) => {\n  console.log('2. stigao zahtev');\n  res.end('OK');\n});\n\nserver.listen(3000, () => console.log('1. slušam'));\nconsole.log('0. kraj fajla');\n```",
+              "answer": "Odmah `0. kraj fajla`, pa `1. slušam`. Posle 20 sekundi, kada stigne zahtev, `2. stigao zahtev`. Proces se ni tada ne završava."
             },
             {
-              "prompt": "Zašto createServer dobija funkciju sa req i res, i ko je poziva?",
-              "answer": "Node-ov HTTP server je poziva pri obradi svakog primljenog zahteva. req je zahtev, res je odgovor koji server gradi."
+              "prompt": "Šta vidi `curl -i http://localhost:3000` za ovaj server?\n\n```javascript\nhttp.createServer((req, res) => {\n  res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });\n  res.write('Zdravo');\n}).listen(3000);\n```",
+              "answer": "Status, zaglavlja i tekst `Zdravo`, ali curl se ne završava: čeka nastavak odgovora koji nikad ne stiže."
             },
             {
-              "prompt": "Šta se dešava ako handler napiše res.write('OK'), ali nikad ne pozove res.end()?",
-              "answer": "Odgovor nije označen kao završen; klijent može ostati da čeka. To je greška u obradi odgovora, ne problem browsera."
+              "prompt": "Isti server iz koraka (`listen(3000)`) pokrenemo dvaput, u dva terminala. Šta se desi drugom procesu?",
+              "answer": "Prekida se greškom `EADDRINUSE: address already in use`."
             }
           ],
           "path": "client/lekcije/36-http-server.js",
@@ -9292,36 +9319,45 @@
               "id": "k604q1",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Imamo GET /uredjaji?tip=senzor. Koja informacija kaže šta želimo da uradimo, koja nad čim, a koja sa kojim filterom?",
-              "answer": "Metoda GET, putanja /uredjaji, parametar upita tip=senzor. Nisu isto putanja i puni URL."
+              "text": "Server iz koraka primi ovaj zahtev. Predvidite tri reda koja ispisuje:\n\n```bash\ncurl -i \"http://localhost:3000/uredjaji?tip=senzor&aktivan=da\"\n```",
+              "answer": "`GET`, `/uredjaji`, `senzor`.",
+              "analysis": "- `req.method` je metoda: šta želimo.\n- `url.pathname` je putanja: nad čim.\n- `url.searchParams.get('tip')` je parametar upita: filter.\n\n`req.url` je samo `/uredjaji?tip=senzor&aktivan=da`, bez `http://localhost:3000`, pa zato pravimo `new URL(req.url, 'http://localhost')`. Parametar `aktivan` je stigao, ali ga ne čitamo. Vrednosti iz upita su uvek tekst: `'da'`, ne `true`.",
+              "extra": "Šta vraća `url.searchParams.get('boja')` za isti zahtev?",
+              "extraAnswer": "`null`, jer takav parametar nije poslat."
             },
             {
               "id": "k604q2",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Server izvrši kod bez izuzetka, ali uređaj nije pronađen. Da li je ispravno vratiti 200 sa tekstom Greška?",
-              "answer": "Ne. HTTP status treba da iskaže ishod zahteva. Tipično 404, uz jasno telo odgovora. Status nije samo to da li se program srušio."
+              "text": "Uređaj ne postoji, pa server odgovara ovako:\n\n```javascript\nif (!uredjaj) {\n  res.end('Greška: uređaj ne postoji');\n  return;\n}\n```\n\nKoji status prikazuje `curl -i` i zašto je to problem?",
+              "answer": "`HTTP/1.1 200 OK`. Bez `writeHead` status je podrazumevano 200, pa klijent koji gleda status zaključuje da je sve uspelo.",
+              "analysis": "Program koji koristi API (skripta, aplikacija, drugi server) odlučuje po statusu, a ne čitanjem teksta. Status treba da opiše ishod zahteva:\n\n```javascript\nif (!uredjaj) {\n  res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });\n  res.end('Uređaj ne postoji');\n  return;\n}\n```",
+              "extra": "Uređaj postoji, ali čitanje podataka baci izuzetak koji nismo predvideli. Koji status tada?",
+              "extraAnswer": "`500`: zahtev je bio ispravan, ali je server naišao na neočekivanu grešku."
             },
             {
               "id": "k604q3",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Da li server mora da vrati HTML?",
-              "answer": "Ne. Može vratiti JSON, tekst, sliku, datoteku ili odgovor bez tela. Zaglavlje Content-Type opisuje medijski tip tela."
+              "text": "Handler šalje:\n\n```javascript\nres.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });\nres.end(JSON.stringify({ id: 7, naziv: 'Termometar' }));\n```\n\nŠta tačno putuje do klijenta i kako klijent zna da nije dobio HTML?",
+              "answer": "```text\nHTTP/1.1 200 OK\nContent-Type: application/json; charset=utf-8\n\n{\"id\":7,\"naziv\":\"Termometar\"}\n```\n\nTelo je tekst. Zaglavlje `Content-Type` kaže kako taj tekst treba tumačiti.",
+              "analysis": "Server ne mora da vraća HTML: može da vrati JSON, običan tekst, sliku ili odgovor bez tela. Klijent ne pogađa vrstu sadržaja, nego čita `Content-Type`.",
+              "extra": "Šta ako zaglavlje kaže `text/html`, a telo je ovaj isti JSON?",
+              "extraAnswer": "Browser bi ga prikazao kao HTML stranicu sa tekstom `{\"id\":7,...}`. Podaci su isti, ali su pogrešno opisani. Node.js ne proverava da li se zaglavlje i telo slažu: to je odgovornost našeg koda."
             }
           ],
           "prompts": [
             {
-              "prompt": "Imamo GET /uredjaji?tip=senzor. Koja informacija kaže šta želimo da uradimo, koja nad čim, a koja sa kojim filterom?",
-              "answer": "Metoda GET, putanja /uredjaji, parametar upita tip=senzor. Nisu isto putanja i puni URL."
+              "prompt": "Server iz koraka primi ovaj zahtev. Predvidite tri reda koja ispisuje:\n\n```bash\ncurl -i \"http://localhost:3000/uredjaji?tip=senzor&aktivan=da\"\n```",
+              "answer": "`GET`, `/uredjaji`, `senzor`."
             },
             {
-              "prompt": "Server izvrši kod bez izuzetka, ali uređaj nije pronađen. Da li je ispravno vratiti 200 sa tekstom Greška?",
-              "answer": "Ne. HTTP status treba da iskaže ishod zahteva. Tipično 404, uz jasno telo odgovora. Status nije samo to da li se program srušio."
+              "prompt": "Uređaj ne postoji, pa server odgovara ovako:\n\n```javascript\nif (!uredjaj) {\n  res.end('Greška: uređaj ne postoji');\n  return;\n}\n```\n\nKoji status prikazuje `curl -i` i zašto je to problem?",
+              "answer": "`HTTP/1.1 200 OK`. Bez `writeHead` status je podrazumevano 200, pa klijent koji gleda status zaključuje da je sve uspelo."
             },
             {
-              "prompt": "Da li server mora da vrati HTML?",
-              "answer": "Ne. Može vratiti JSON, tekst, sliku, datoteku ili odgovor bez tela. Zaglavlje Content-Type opisuje medijski tip tela."
+              "prompt": "Handler šalje:\n\n```javascript\nres.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });\nres.end(JSON.stringify({ id: 7, naziv: 'Termometar' }));\n```\n\nŠta tačno putuje do klijenta i kako klijent zna da nije dobio HTML?",
+              "answer": "```text\nHTTP/1.1 200 OK\nContent-Type: application/json; charset=utf-8\n\n{\"id\":7,\"naziv\":\"Termometar\"}\n```\n\nTelo je tekst. Zaglavlje `Content-Type` kaže kako taj tekst treba tumačiti."
             }
           ],
           "path": "client/lekcije/37-zahtev.js",
@@ -9389,6 +9425,17 @@
               "title": "server/prva-ruta.js, grana za /uredjaji/:id"
             },
             {
+              "id": "k606b3r",
+              "kind": "tekst",
+              "text": "**Kako se čita regularni izraz.** Regularni izraz je **šablon** za tekst: opisuje kakav tekst prihvatamo, a JavaScript proverava da li mu konkretna putanja odgovara. Šablon `/^\\/uredjaji\\/(\\d+)$/` čita se s leva na desno, deo po deo:\n\n| Deo šablona | Šta znači | Na putanji `/uredjaji/7` |\n|---|---|---|\n| `/` … `/` | granice šablona, kao navodnici kod stringa; nisu deo putanje | — |\n| `^` | ovde počinje tekst; ispred ne sme da stoji ništa | početak |\n| `\\/` | jedna kosa crta; `\\` je potrebna jer bi sama `/` zatvorila šablon | `/` |\n| `uredjaji` | doslovno ova slova, ovim redom | `uredjaji` |\n| `\\/` | još jedna kosa crta | `/` |\n| `\\d` | jedna cifra, od 0 do 9 | `7` |\n| `+` | ono ispred (cifra) jednom ili više puta | `7`; prošlo bi i `42` |\n| `(` … `)` | zagrade izdvajaju poklopljeni deo da bismo ga posle pročitali | `7` |\n| `$` | ovde se tekst završava; posle ne sme da stoji ništa | kraj |\n\n`exec(pathname)` vraća `null` ako se putanja ne poklapa sa šablonom. Ako se poklapa, vraća niz: na mestu `0` je cela poklopljena putanja, a na mestu `1` deo iz zagrada. Za `/uredjaji/7` to je `['/uredjaji/7', '7']`, pa je `poklapanje[1]` jednako `'7'`, i to kao **tekst**, ne kao broj.\n\n| Putanja | Šta vraća `exec` | Zašto |\n|---|---|---|\n| `/uredjaji/7` | `['/uredjaji/7', '7']` | svaki deo šablona je pronađen |\n| `/uredjaji/42` | `['/uredjaji/42', '42']` | `\\d+` prihvata više cifara |\n| `/uredjaji/abc` | `null` | `abc` nisu cifre |\n| `/uredjaji/` | `null` | `+` traži bar jednu cifru |\n| `/uredjaji/7/status` | `null` | posle cifara mora biti kraj (`$`) |\n| `/api/uredjaji/7` | `null` | ispred `/uredjaji` mora biti početak (`^`) |"
+            },
+            {
+              "id": "k606b3s",
+              "kind": "highlight",
+              "role": "obicna",
+              "text": "Regularne izraze ne morate da pišete. Dovoljno je da ovakav šablon umete da pročitate i da proverite šta propušta, na primer kada ga predloži LLM."
+            },
+            {
               "id": "k606b4",
               "kind": "tekst",
               "text": "Parametar iz putanje stiže kao tekst (`'7'`), pa ga pre poređenja pretvaramo u broj. Ispravan oblik ID-a za nepostojeći uređaj je 404, a ne greška rute."
@@ -9405,36 +9452,45 @@
               "id": "k605q1",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Da li su GET /uredjaji i POST /uredjaji ista ruta za našu aplikaciju?",
-              "answer": "Ista putanja, ali različite kombinacije metode i putanje; obično različiti handleri."
+              "text": "Server iz koraka ima samo uređaj sa `id: 1`. Predvidite status i telo za svaki zahtev:\n\n```bash\ncurl -i http://localhost:3000/uredjaji/1\ncurl -i http://localhost:3000/uredjaji/2\ncurl -i http://localhost:3000/uredjaji/abc\ncurl -i -X POST http://localhost:3000/uredjaji\n```",
+              "answer": "- `/uredjaji/1`: `200` i `{\"id\":1,\"naziv\":\"Termometar\"}`.\n- `/uredjaji/2`: `404` i `{\"greska\":\"Uređaj ne postoji\"}`.\n- `/uredjaji/abc`: `404` i `{\"greska\":\"Ruta nije pronađena\"}`.\n- `POST /uredjaji`: `404` i `{\"greska\":\"Ruta nije pronađena\"}`.",
+              "analysis": "Postoje dve vrste 404. `/uredjaji/2` odgovara obrascu rute, ali takav uređaj ne postoji. `/uredjaji/abc` ne prolazi `\\d+`, pa nijedna ruta ne odgovara. `POST /uredjaji` ima poznatu putanju, ali ruta je metoda i putanja zajedno, a za `POST` ruta ne postoji.",
+              "extra": "Za `POST /uredjaji` naš server kaže „Ruta nije pronađena“, iako putanja postoji. Koji status bi to tačnije opisao?",
+              "extraAnswer": "`405 Method Not Allowed`: putanja postoji, ali ne podržava tu metodu."
             },
             {
               "id": "k605q3",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Ako postavimo Content-Type: application/json, možemo li res.end pozvati sa objektom?",
-              "answer": "Ne. Zaglavlje ne serijalizuje objekat; u standardnom Node HTTP kodu treba pripremiti JSON tekst, na primer JSON.stringify."
+              "text": "Iz koda rute je ispušten `return`:\n\n```javascript\nif (req.method === 'GET' && pathname === '/uredjaji') {\n  res.end(JSON.stringify(uredjaji));\n}\n\nres.writeHead(404);\nres.end(JSON.stringify({ greska: 'Ruta nije pronađena' }));\n```\n\nŠta se desi za `GET /uredjaji`?",
+              "answer": "Klijent dobije listu sa statusom `200`. Zatim se izvrši i `writeHead(404)`, a proces servera se prekida greškom `ERR_HTTP_HEADERS_SENT: Cannot write headers after they are sent to the client`. Sledeći zahtev više nema ko da primi.",
+              "analysis": "`res.end` šalje odgovor, ali ne prekida funkciju. Bez `return` izvršavanje ide dalje, u granu za grešku. Status i zaglavlja su već poslati, pa ih Node.js ne može promeniti i baca izuzetak.",
+              "extra": "Zašto klijent ipak dobije ispravnu listu?",
+              "extraAnswer": "Odgovor je završen i poslat pre greške. Greška nastaje posle toga, u istom handleru, i ruši ceo proces, a ne taj odgovor."
             },
             {
               "id": "k606q1",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Kako biste bez frameworka podržali /uredjaji/1, /uredjaji/2 i proizvoljan numerički ID?",
-              "answer": "Prepoznati obrazac putanje, izdvojiti ID, proveriti njegov oblik, pa potražiti resurs. Jedno if pravilo po uređaju nije rešenje."
+              "text": "Postavili smo JSON zaglavlje i poslali objekat:\n\n```javascript\nres.setHeader('Content-Type', 'application/json; charset=utf-8');\nres.end({ id: 1, naziv: 'Termometar' });\n```\n\nŠta dobija klijent?",
+              "answer": "Ništa: veza se prekida, a server pada sa `TypeError [ERR_INVALID_ARG_TYPE]: The \"chunk\" argument must be of type string ...`.",
+              "analysis": "Zaglavlje je samo oznaka za klijenta, ono ne pretvara objekat u JSON. `res.end` prima tekst, pa objekat moramo sami da serijalizujemo:\n\n```javascript\nres.end(JSON.stringify({ id: 1, naziv: 'Termometar' }));\n```",
+              "extra": "A šta šalje `res.end(String({ id: 1, naziv: 'Termometar' }))`?",
+              "extraAnswer": "Tekst `[object Object]`. Objekat jeste pretvoren u tekst, ali ne u JSON. Samo `JSON.stringify` daje `{\"id\":1,\"naziv\":\"Termometar\"}`."
             }
           ],
           "prompts": [
             {
-              "prompt": "Da li su GET /uredjaji i POST /uredjaji ista ruta za našu aplikaciju?",
-              "answer": "Ista putanja, ali različite kombinacije metode i putanje; obično različiti handleri."
+              "prompt": "Server iz koraka ima samo uređaj sa `id: 1`. Predvidite status i telo za svaki zahtev:\n\n```bash\ncurl -i http://localhost:3000/uredjaji/1\ncurl -i http://localhost:3000/uredjaji/2\ncurl -i http://localhost:3000/uredjaji/abc\ncurl -i -X POST http://localhost:3000/uredjaji\n```",
+              "answer": "- `/uredjaji/1`: `200` i `{\"id\":1,\"naziv\":\"Termometar\"}`.\n- `/uredjaji/2`: `404` i `{\"greska\":\"Uređaj ne postoji\"}`.\n- `/uredjaji/abc`: `404` i `{\"greska\":\"Ruta nije pronađena\"}`.\n- `POST /uredjaji`: `404` i `{\"greska\":\"Ruta nije pronađena\"}`."
             },
             {
-              "prompt": "Ako postavimo Content-Type: application/json, možemo li res.end pozvati sa objektom?",
-              "answer": "Ne. Zaglavlje ne serijalizuje objekat; u standardnom Node HTTP kodu treba pripremiti JSON tekst, na primer JSON.stringify."
+              "prompt": "Iz koda rute je ispušten `return`:\n\n```javascript\nif (req.method === 'GET' && pathname === '/uredjaji') {\n  res.end(JSON.stringify(uredjaji));\n}\n\nres.writeHead(404);\nres.end(JSON.stringify({ greska: 'Ruta nije pronađena' }));\n```\n\nŠta se desi za `GET /uredjaji`?",
+              "answer": "Klijent dobije listu sa statusom `200`. Zatim se izvrši i `writeHead(404)`, a proces servera se prekida greškom `ERR_HTTP_HEADERS_SENT: Cannot write headers after they are sent to the client`. Sledeći zahtev više nema ko da primi."
             },
             {
-              "prompt": "Kako biste bez frameworka podržali /uredjaji/1, /uredjaji/2 i proizvoljan numerički ID?",
-              "answer": "Prepoznati obrazac putanje, izdvojiti ID, proveriti njegov oblik, pa potražiti resurs. Jedno if pravilo po uređaju nije rešenje."
+              "prompt": "Postavili smo JSON zaglavlje i poslali objekat:\n\n```javascript\nres.setHeader('Content-Type', 'application/json; charset=utf-8');\nres.end({ id: 1, naziv: 'Termometar' });\n```\n\nŠta dobija klijent?",
+              "answer": "Ništa: veza se prekida, a server pada sa `TypeError [ERR_INVALID_ARG_TYPE]: The \"chunk\" argument must be of type string ...`."
             }
           ],
           "path": "client/lekcije/38-prva-ruta.js",
@@ -9466,13 +9522,110 @@
             {
               "id": "k607b3",
               "kind": "tekst",
-              "text": "**Primer:** konceptualna demonstracija, ne produkcioni parser"
+              "text": "**Primer gradimo u četiri dela:** model podataka, čitanje tela, server koji vraća JSON i, na kraju, validacija. Posle toga sledi ceo fajl koji pokrećemo. To nije produkcioni parser: nema, na primer, ograničenje veličine tela."
+            },
+            {
+              "id": "k607d1",
+              "kind": "tekst",
+              "text": "**1. Model:** klasa `Uredjaj`. Pre nego što primimo bilo šta od klijenta, odlučujemo kako uređaj izgleda u našoj aplikaciji: ima `id`, `naziv` i `aktivan`. Klasa to zapisuje na jednom mestu, pa svaki uređaj na serveru ima ista tri polja."
+            },
+            {
+              "id": "k607d2",
+              "kind": "kod",
+              "language": "javascript",
+              "text": "class Uredjaj {\n  constructor(id, naziv, aktivan) {\n    this.id = id;\n    this.naziv = naziv;\n    this.aktivan = aktivan;\n  }\n}\n\nconst uredjaji = [];\nlet sledeciId = 1;",
+              "title": "server/post-json.js: model"
+            },
+            {
+              "id": "k607d3",
+              "kind": "tekst",
+              "text": "- `uredjaji` je niz u memoriji procesa: restart servera ga briše.\n- `sledeciId` broji uređaje. `id` dodeljuje server, a ne klijent, pa se `id` ne ponavlja i klijent ne može da ga izmisli.\n- `JSON.stringify(new Uredjaj(1, 'Senzor', true))` daje `{\"id\":1,\"naziv\":\"Senzor\",\"aktivan\":true}`. To je oblik koji klijent dobija nazad."
+            },
+            {
+              "id": "k607d4",
+              "kind": "tekst",
+              "text": "**2. Čitanje tela:** funkcija `procitajTekst`. Kada se handler pozove, `req.method`, `req.url` i `req.headers` su već tu. Samo **telo** zahteva stiže kao tok podataka: delovi stižu jedan za drugim, onako kako ih mreža donese. Telo postoji kod zahteva koji šalju podatke (`POST`, `PUT`), bez obzira na format: JSON, forma ili fajl. `GET` obično nema telo, pa tu nema šta da se sakuplja.\n\n| Zahtev | Delova tela |\n|---|---|\n| `GET /uredjaji?tip=senzor` | 0, nema tela |\n| `POST` sa JSON-om od 33 bajta | obično 1 |\n| isti JSON, koji klijent pošalje u dva dela | 2 |\n| `POST` sa slikom od 1 MB | oko 20, svaki najviše 64 KB |\n\nGranice delova niko ne bira namerno: zavise od toga kako klijent piše telo, kako ga mreža prenese i koliko Node.js pročita odjednom. Zato pojedinačni deo nema značenje i može da se završi čak i usred slova. Funkcija `procitajTekst` prvo sakupi ceo tekst, a tek onda ga parsiramo."
+            },
+            {
+              "id": "k607d5",
+              "kind": "kod",
+              "language": "javascript",
+              "text": "async function procitajTekst(req) {\n  req.setEncoding('utf8'); // delovi stižu kao tekst, ne kao bajtovi\n  let tekst = '';\n  for await (const deo of req) {\n    tekst += deo;\n  }\n  return tekst;\n}",
+              "title": "server/post-json.js: čitanje tela"
+            },
+            {
+              "id": "k607d6",
+              "kind": "tekst",
+              "text": "Red po red:\n\n- `async function` znači da funkcija ne vraća rezultat odmah, nego tek kada telo stigne do kraja. Ko je poziva, piše `await procitajTekst(req)` i čeka. O `async` i `await` detaljno govori sledeća tema; ovde je dovoljno da `await` čeka da telo stigne.\n- `req.setEncoding('utf8')` traži da delovi stižu kao tekst, a ne kao bajtovi.\n- `for await (const deo of req)` uzima deo po deo, kako stižu. Petlja se završava kada klijent pošalje ceo zahtev.\n- `tekst += deo` spaja delove. Za telo `{\"naziv\":\"Senzor\",\"aktivan\":true}` funkcija vraća upravo taj tekst.\n\nFunkcija ne parsira JSON. Ona samo sakuplja tekst, a šta taj tekst znači, odlučuje server."
+            },
+            {
+              "id": "k607b4r",
+              "kind": "tekst",
+              "text": "Linija sa `setEncoding` nije ukras: slovo kao `š` u UTF-8 zauzima dva bajta i može da se prepolovi između dva dela. Bez nje bi se svaki deo posebno pretvarao u tekst i od `Šta` bi nastalo `��ta`."
+            },
+            {
+              "id": "k607d7",
+              "kind": "tekst",
+              "text": "**3. Server koji vraća JSON.** Svaki JSON odgovor traži iste tri stvari: status, zaglavlje `Content-Type` i telo pretvoreno u tekst. Funkcija `posaljiJson` ih radi zajedno, pa nijednu ne možemo da zaboravimo."
+            },
+            {
+              "id": "k607d8",
+              "kind": "kod",
+              "language": "javascript",
+              "text": "function posaljiJson(res, status, podaci) {\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });\n  res.end(JSON.stringify(podaci));\n}\n\nhttp.createServer(async (req, res) => {\n  if (req.method !== 'POST' || req.url !== '/uredjaji') {\n    posaljiJson(res, 404, { greska: 'Ruta nije pronađena' });\n    return;\n  }\n\n  const tekst = await procitajTekst(req);\n\n  let podaci;\n  try {\n    podaci = JSON.parse(tekst);\n  } catch {\n    posaljiJson(res, 400, { greska: 'Neispravan JSON' });\n    return;\n  }\n\n  const uredjaj = new Uredjaj(sledeciId++, podaci.naziv, podaci.aktivan);\n  uredjaji.push(uredjaj);\n  posaljiJson(res, 201, uredjaj);\n}).listen(3000);",
+              "title": "server/post-json.js: server, još bez validacije"
+            },
+            {
+              "id": "k607d9",
+              "kind": "tekst",
+              "text": "Handler ide redom:\n\n1. Ako zahtev nije `POST /uredjaji`, vraća `404`.\n2. `await procitajTekst(req)` čeka ceo tekst tela.\n3. `JSON.parse` pretvara tekst u običan JavaScript objekat (**deserijalizacija**). Neispravan JSON baca izuzetak, a `catch` vraća `400`.\n4. `new Uredjaj(...)` pravi model od polja `naziv` i `aktivan`. Ostala polja se ignorišu: ako klijent pošalje i `\"id\": 99`, model ga ne uzima.\n5. `posaljiJson(res, 201, uredjaj)` pretvara model nazad u tekst (**serijalizacija**) i šalje `201 Created`:"
+            },
+            {
+              "id": "k607b4t",
+              "kind": "kod",
+              "language": "text",
+              "text": "HTTP/1.1 201 Created\nContent-Type: application/json; charset=utf-8\n\n{\"id\":1,\"naziv\":\"Senzor\",\"aktivan\":true}",
+              "title": "Odgovor servera"
+            },
+            {
+              "id": "k607d10",
+              "kind": "tekst",
+              "text": "**Šta ova verzija još propušta?** Prihvata svaki ispravan JSON, čak i besmislene podatke:\n\n- Telo `{\"naziv\":\"\",\"aktivan\":\"da\"}` dobija `201`, pa server čuva uređaj bez naziva, sa `aktivan` jednakim tekstu `\"da\"`.\n- Telo `null` je ispravan JSON, ali `podaci.naziv` tada baca `TypeError` i **ruši ceo server**.\n\nParsiranje je proverilo samo da je tekst ispravan JSON. Da li su podaci smisleni za našu aplikaciju, proverava posebna funkcija."
+            },
+            {
+              "id": "k607d11",
+              "kind": "tekst",
+              "text": "**4. Validacija:** funkcija `proveriUredjaj`. Pravila za uređaj izdvajamo u posebnu funkciju. Ona prima parsirani objekat i vraća `null` ako su podaci dozvoljeni, a inače tekst greške za klijenta."
+            },
+            {
+              "id": "k607d12",
+              "kind": "kod",
+              "language": "javascript",
+              "text": "function proveriUredjaj(podaci) {\n  if (typeof podaci?.naziv !== 'string' || podaci.naziv === '') {\n    return 'naziv mora biti neprazan tekst';\n  }\n  if (typeof podaci.aktivan !== 'boolean') {\n    return 'aktivan mora biti true ili false';\n  }\n  return null; // podaci su dozvoljeni\n}",
+              "title": "server/post-json.js: validacija"
+            },
+            {
+              "id": "k607d13",
+              "kind": "kod",
+              "language": "javascript",
+              "text": "  // ... posle JSON.parse, pre pravljenja modela:\n  const greska = proveriUredjaj(podaci);\n  if (greska) {\n    posaljiJson(res, 400, { greska });\n    return;\n  }\n\n  const uredjaj = new Uredjaj(sledeciId++, podaci.naziv, podaci.aktivan);",
+              "title": "server/post-json.js: poziv u handleru"
+            },
+            {
+              "id": "k607d14",
+              "kind": "tekst",
+              "text": "Šta funkcija proverava:\n\n- `typeof podaci?.naziv !== 'string' || podaci.naziv === ''`: naziv mora biti tekst i ne sme biti prazan. `?.` štiti od tela `null`: `null?.naziv` daje `undefined` umesto `TypeError`, pa server odgovara sa `400` umesto da padne.\n- `typeof podaci.aktivan !== 'boolean'`: prihvata samo `true` i `false`. Tekst `\"da\"` ili `\"true\"` se odbija.\n- Vraća prvu grešku koju nađe, pa klijent dobija tačnu poruku šta da ispravi, na primer `{\"greska\":\"aktivan mora biti true ili false\"}`.\n\nZašto posebna funkcija:\n\n- Handler ostaje kratak: čita, parsira, proverava, pravi model i odgovara.\n- Sva pravila za uređaj su na jednom mestu. Kada dodamo izmenu uređaja (`PUT`), koristimo istu funkciju.\n- Može se isprobati bez servera: `proveriUredjaj({ naziv: 'Senzor', aktivan: 'da' })` vraća `'aktivan mora biti true ili false'`.\n\nValidacija stoji **posle** parsiranja i **pre** pravljenja modela. Zato `Uredjaj` dobija samo proverene vrednosti, a odbijeni zahtev ne troši `sledeciId`."
+            },
+            {
+              "id": "k607d15",
+              "kind": "tekst",
+              "text": "**Ceo fajl:** sva četiri dela zajedno. Ovaj fajl pokrećemo i isprobavamo."
             },
             {
               "id": "k607b4",
               "kind": "kod",
               "language": "javascript",
-              "text": "import http from 'node:http';\n\nasync function procitajTelo(req, res) {\n  const delovi = [];\n  for await (const deo of req) {\n    delovi.push(deo);\n  }\n\n  try {\n    const uredjaj = JSON.parse(Buffer.concat(delovi).toString('utf8'));\n    console.log(uredjaj.naziv);\n  } catch {\n    res.writeHead(400, { 'Content-Type': 'application/json' });\n    res.end(JSON.stringify({ greska: 'Neispravan JSON' }));\n  }\n}\n\nhttp.createServer((req, res) => {\n  if (req.method === 'POST') {\n    procitajTelo(req, res);\n    return;\n  }\n  res.writeHead(404);\n  res.end();\n}).listen(3000);",
+              "text": "import http from 'node:http';\n\nclass Uredjaj {\n  constructor(id, naziv, aktivan) {\n    this.id = id;\n    this.naziv = naziv;\n    this.aktivan = aktivan;\n  }\n}\n\nconst uredjaji = [];\nlet sledeciId = 1;\n\nasync function procitajTekst(req) {\n  req.setEncoding('utf8'); // delovi stižu kao tekst, ne kao bajtovi\n  let tekst = '';\n  for await (const deo of req) {\n    tekst += deo;\n  }\n  return tekst;\n}\n\nfunction posaljiJson(res, status, podaci) {\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });\n  res.end(JSON.stringify(podaci));\n}\n\nfunction proveriUredjaj(podaci) {\n  if (typeof podaci?.naziv !== 'string' || podaci.naziv === '') {\n    return 'naziv mora biti neprazan tekst';\n  }\n  if (typeof podaci.aktivan !== 'boolean') {\n    return 'aktivan mora biti true ili false';\n  }\n  return null; // podaci su dozvoljeni\n}\n\nhttp.createServer(async (req, res) => {\n  if (req.method !== 'POST' || req.url !== '/uredjaji') {\n    posaljiJson(res, 404, { greska: 'Ruta nije pronađena' });\n    return;\n  }\n\n  const tekst = await procitajTekst(req);\n\n  let podaci;\n  try {\n    podaci = JSON.parse(tekst);\n  } catch {\n    posaljiJson(res, 400, { greska: 'Neispravan JSON' });\n    return;\n  }\n\n  const greska = proveriUredjaj(podaci);\n  if (greska) {\n    posaljiJson(res, 400, { greska });\n    return;\n  }\n\n  const uredjaj = new Uredjaj(sledeciId++, podaci.naziv, podaci.aktivan);\n  uredjaji.push(uredjaj);\n  posaljiJson(res, 201, uredjaj);\n}).listen(3000);",
               "title": "server/post-json.js"
             },
             {
@@ -9486,13 +9639,13 @@
               "id": "k607b4q",
               "kind": "kod",
               "language": "text",
-              "text": "# u drugom terminalu, dok server radi:\n# prvi zahtev ostaje bez odgovora (Ctrl+C): primer namerno još ne šalje uspeh\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Senzor\"}'\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":'",
+              "text": "# u drugom terminalu, dok server radi:\n# ispravan uređaj: 201 i JSON novog uređaja\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Senzor\",\"aktivan\":true}'\n# ispravan JSON, ali nedozvoljeni podaci: 400\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"\",\"aktivan\":\"da\"}'\n# neispravan JSON: 400\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":'",
               "title": "Proba"
             },
             {
               "id": "k607b5",
               "kind": "tekst",
-              "text": "Primer je namerno nepotpun: treba dodati limit veličine i slanje uspešnog odgovora, a kod grešaka prekinuti dalju obradu. To je **problem koji sledeći koraci treba da reše**. Kompletan parser nećemo pisati u kursu; cilj je da razumemo posao koji biblioteka preuzima.\n\n**Razlika koju treba zapamtiti:** **Parsiranje** odgovara na pitanje „da li je ovo ispravan JSON?“; **validacija** odgovara na pitanje „da li su dobijeni podaci dozvoljeni i smisleni za našu aplikaciju?“"
+              "text": "Primeru i dalje nedostaje **ograničenje veličine tela**: klijent može da pošalje ogroman zahtev, a server bi ga ceo učitao u memoriju. Kompletan parser nećemo pisati u kursu; cilj je da razumemo posao koji biblioteka preuzima.\n\n**Razlika koju treba zapamtiti:** **Parsiranje** odgovara na pitanje „da li je ovo ispravan JSON?“; **validacija** odgovara na pitanje „da li su dobijeni podaci dozvoljeni i smisleni za našu aplikaciju?“"
             },
             {
               "id": "k607b6",
@@ -9506,44 +9659,53 @@
               "id": "k607q1",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Gde biste poslali podatke za kreiranje uređaja: u putanji, query stringu ili telu POST zahteva? Zašto?",
-              "answer": "Tipično u telu. Putanja identifikuje kolekciju, a telo opisuje podatke koje šaljemo. Uloga različitih delova zahteva je različita."
+              "text": "Server iz koraka je upravo pokrenut. Predvidite odgovor na svaki zahtev, redom:\n\n```bash\ncurl -s -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Senzor\",\"aktivan\":true}'\ncurl -s -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Lampa\",\"aktivan\":false,\"id\":99}'\ncurl -s -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Ventilator\",\"aktivan\":\"da\"}'\n```",
+              "answer": "```text\n{\"id\":1,\"naziv\":\"Senzor\",\"aktivan\":true}\n{\"id\":2,\"naziv\":\"Lampa\",\"aktivan\":false}\n{\"greska\":\"aktivan mora biti true ili false\"}\n```",
+              "analysis": "`id` dodeljuje server. Model `Uredjaj` uzima samo `naziv` i `aktivan`, pa se poslati `\"id\":99` ignoriše. Treći zahtev ima ispravan JSON, ali `\"da\"` nije `true` ni `false`, pa validacija vraća `400`.",
+              "extra": "Koji `id` dobija sledeći ispravan uređaj?",
+              "extraAnswer": "Dobija `id` 3. Odbijeni zahtev nije potrošio broj, jer se `sledeciId++` izvršava tek posle validacije."
             },
             {
               "id": "k607q2",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Ako server uspešno parsira objekat u kome je naziv broj, znači li to da zahtev zadovoljava pravila aplikacije?",
-              "answer": "Ne. To je ispravan JSON, ali poslovno možda nevažeći, jer naziv treba da bude neprazan string. Razlikovati parsiranje od validacije."
+              "text": "Za svako telo zahteva odredite da li `JSON.parse` uspeva i da li podaci prolaze validaciju:\n\n```text\n{\"naziv\":\"Senzor\",\"aktivan\":true}\n{\"naziv\":\"Senzor\",\"aktivan\":\"true\"}\n{\"naziv\":\"Senzor\" \"aktivan\":true}\n{'naziv':'Senzor','aktivan':true}\nnull\n```",
+              "answer": "1. Parsiranje uspeva, validacija prolazi: `201`.\n2. Parsiranje uspeva, validacija pada, jer je `\"true\"` tekst: `400`.\n3. Parsiranje pada, jer nedostaje zarez: `400 Neispravan JSON`.\n4. Parsiranje pada, jer JSON traži dvostruke navodnike: `400 Neispravan JSON`.\n5. Parsiranje uspeva, jer je `null` ispravan JSON, ali validacija pada: `400`.",
+              "analysis": "Parsiranje proverava sintaksu, a validacija pravila naše aplikacije. Oba slučaja daju `400`, ali sa različitom porukom.\n\nPeti slučaj objašnjava `podaci?.naziv` u kodu. Bez `?.` izraz `null.naziv` baca `TypeError`, pa bi telo `null` srušilo server umesto da dobije `400`.",
+              "extra": "Da li bi bilo zgodnije da server sam pretvori `\"true\"` u `true`?",
+              "extraAnswer": "Ne. API je obećao boolean, a tiho pretvaranje sakriva greške klijenta. Uz to, u JavaScript-u je i tekst `\"false\"` istinit: `if (\"false\")` izvršava granu."
             },
             {
               "id": "k607q3",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Zašto je čitanje tela u ugrađenom HTTP serveru složenije od čitanja parametra upita?",
-              "answer": "U osnovnom Node API-ju telo je tok bajtova; treba ga sakupiti, parsirati, ograničiti veličinu i obraditi greške. Taj posao kasnije preuzima gotov parser, ali ga treba razumeti."
+              "text": "Tri načina da klijent pošalje novi uređaj:\n\n```bash\ncurl -X POST \"http://localhost:3000/uredjaji/Senzor\"\ncurl -X POST \"http://localhost:3000/uredjaji?naziv=Senzor&aktivan=true\"\ncurl -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Senzor\",\"aktivan\":true}'\n```\n\nKoji odgovara ovom koraku i šta naš server odgovara na prva dva?",
+              "answer": "Treći. Prva dva dobijaju `404` „Ruta nije pronađena“, jer server prihvata samo `req.url` jednak `/uredjaji`.",
+              "analysis": "Putanja označava resurs, u ovom slučaju kolekciju `/uredjaji`. Parametar upita služi za filtriranje pri čitanju (`GET /uredjaji?tip=senzor`). Podaci novog resursa idu u telo. Telo u JSON-u čuva i tipove: `true` ostaje boolean, dok je iz upita sve tekst.",
+              "extra": "Šta bi `url.searchParams.get('aktivan')` vratio za drugi zahtev?",
+              "extraAnswer": "Tekst `'true'`, ne boolean `true`. Validacija iz ovog koraka bi ga odbila."
             }
           ],
           "prompts": [
             {
-              "prompt": "Gde biste poslali podatke za kreiranje uređaja: u putanji, query stringu ili telu POST zahteva? Zašto?",
-              "answer": "Tipično u telu. Putanja identifikuje kolekciju, a telo opisuje podatke koje šaljemo. Uloga različitih delova zahteva je različita."
+              "prompt": "Server iz koraka je upravo pokrenut. Predvidite odgovor na svaki zahtev, redom:\n\n```bash\ncurl -s -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Senzor\",\"aktivan\":true}'\ncurl -s -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Lampa\",\"aktivan\":false,\"id\":99}'\ncurl -s -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Ventilator\",\"aktivan\":\"da\"}'\n```",
+              "answer": "```text\n{\"id\":1,\"naziv\":\"Senzor\",\"aktivan\":true}\n{\"id\":2,\"naziv\":\"Lampa\",\"aktivan\":false}\n{\"greska\":\"aktivan mora biti true ili false\"}\n```"
             },
             {
-              "prompt": "Ako server uspešno parsira objekat u kome je naziv broj, znači li to da zahtev zadovoljava pravila aplikacije?",
-              "answer": "Ne. To je ispravan JSON, ali poslovno možda nevažeći, jer naziv treba da bude neprazan string. Razlikovati parsiranje od validacije."
+              "prompt": "Za svako telo zahteva odredite da li `JSON.parse` uspeva i da li podaci prolaze validaciju:\n\n```text\n{\"naziv\":\"Senzor\",\"aktivan\":true}\n{\"naziv\":\"Senzor\",\"aktivan\":\"true\"}\n{\"naziv\":\"Senzor\" \"aktivan\":true}\n{'naziv':'Senzor','aktivan':true}\nnull\n```",
+              "answer": "1. Parsiranje uspeva, validacija prolazi: `201`.\n2. Parsiranje uspeva, validacija pada, jer je `\"true\"` tekst: `400`.\n3. Parsiranje pada, jer nedostaje zarez: `400 Neispravan JSON`.\n4. Parsiranje pada, jer JSON traži dvostruke navodnike: `400 Neispravan JSON`.\n5. Parsiranje uspeva, jer je `null` ispravan JSON, ali validacija pada: `400`."
             },
             {
-              "prompt": "Zašto je čitanje tela u ugrađenom HTTP serveru složenije od čitanja parametra upita?",
-              "answer": "U osnovnom Node API-ju telo je tok bajtova; treba ga sakupiti, parsirati, ograničiti veličinu i obraditi greške. Taj posao kasnije preuzima gotov parser, ali ga treba razumeti."
+              "prompt": "Tri načina da klijent pošalje novi uređaj:\n\n```bash\ncurl -X POST \"http://localhost:3000/uredjaji/Senzor\"\ncurl -X POST \"http://localhost:3000/uredjaji?naziv=Senzor&aktivan=true\"\ncurl -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Senzor\",\"aktivan\":true}'\n```\n\nKoji odgovara ovom koraku i šta naš server odgovara na prva dva?",
+              "answer": "Treći. Prva dva dobijaju `404` „Ruta nije pronađena“, jer server prihvata samo `req.url` jednak `/uredjaji`."
             }
           ],
           "path": "client/lekcije/40-post-json.js",
           "snippetTitle": "JSON ulazni podaci i POST zahtev",
           "snippetLanguage": "javascript",
-          "snippet": "import http from 'node:http';\n\nasync function procitajTelo(req, res) {\n  const delovi = [];\n  for await (const deo of req) {\n    delovi.push(deo);\n  }\n\n  try {\n    const uredjaj = JSON.parse(Buffer.concat(delovi).toString('utf8'));\n    console.log(uredjaj.naziv);\n  } catch {\n    res.writeHead(400, { 'Content-Type': 'application/json' });\n    res.end(JSON.stringify({ greska: 'Neispravan JSON' }));\n  }\n}\n\nhttp.createServer((req, res) => {\n  if (req.method === 'POST') {\n    procitajTelo(req, res);\n    return;\n  }\n  res.writeHead(404);\n  res.end();\n}).listen(3000);",
-          "fragment": "// JSON ulazni podaci i POST zahtev\n// Pokretanje: node server/post-json.js\n// Kontrolna soba: telo zahteva je tekst; pravila sobe proveravaju smisao, ne samo sintaksu.\n\nimport http from 'node:http';\n\nasync function procitajTelo(req, res) {\n  const delovi = [];\n  for await (const deo of req) {\n    delovi.push(deo);\n  }\n\n  try {\n    const uredjaj = JSON.parse(Buffer.concat(delovi).toString('utf8'));\n    console.log(uredjaj.naziv);\n  } catch {\n    res.writeHead(400, { 'Content-Type': 'application/json' });\n    res.end(JSON.stringify({ greska: 'Neispravan JSON' }));\n  }\n}\n\nhttp.createServer((req, res) => {\n  if (req.method === 'POST') {\n    procitajTelo(req, res);\n    return;\n  }\n  res.writeHead(404);\n  res.end();\n}).listen(3000);\n",
-          "original": "// JSON ulazni podaci i POST zahtev\n// Pokretanje: node server/post-json.js\n// Kontrolna soba: telo zahteva je tekst; pravila sobe proveravaju smisao, ne samo sintaksu.\n\nimport http from 'node:http';\n\nasync function procitajTelo(req, res) {\n  const delovi = [];\n  for await (const deo of req) {\n    delovi.push(deo);\n  }\n\n  try {\n    const uredjaj = JSON.parse(Buffer.concat(delovi).toString('utf8'));\n    console.log(uredjaj.naziv);\n  } catch {\n    res.writeHead(400, { 'Content-Type': 'application/json' });\n    res.end(JSON.stringify({ greska: 'Neispravan JSON' }));\n  }\n}\n\nhttp.createServer((req, res) => {\n  if (req.method === 'POST') {\n    procitajTelo(req, res);\n    return;\n  }\n  res.writeHead(404);\n  res.end();\n}).listen(3000);\n",
+          "snippet": "import http from 'node:http';\n\nclass Uredjaj {\n  constructor(id, naziv, aktivan) {\n    this.id = id;\n    this.naziv = naziv;\n    this.aktivan = aktivan;\n  }\n}\n\nconst uredjaji = [];\nlet sledeciId = 1;\n\nasync function procitajTekst(req) {\n  req.setEncoding('utf8'); // delovi stižu kao tekst, ne kao bajtovi\n  let tekst = '';\n  for await (const deo of req) {\n    tekst += deo;\n  }\n  return tekst;\n}\n\nfunction posaljiJson(res, status, podaci) {\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });\n  res.end(JSON.stringify(podaci));\n}\n\nfunction proveriUredjaj(podaci) {\n  if (typeof podaci?.naziv !== 'string' || podaci.naziv === '') {\n    return 'naziv mora biti neprazan tekst';\n  }\n  if (typeof podaci.aktivan !== 'boolean') {\n    return 'aktivan mora biti true ili false';\n  }\n  return null; // podaci su dozvoljeni\n}\n\nhttp.createServer(async (req, res) => {\n  if (req.method !== 'POST' || req.url !== '/uredjaji') {\n    posaljiJson(res, 404, { greska: 'Ruta nije pronađena' });\n    return;\n  }\n\n  const tekst = await procitajTekst(req);\n\n  let podaci;\n  try {\n    podaci = JSON.parse(tekst);\n  } catch {\n    posaljiJson(res, 400, { greska: 'Neispravan JSON' });\n    return;\n  }\n\n  const greska = proveriUredjaj(podaci);\n  if (greska) {\n    posaljiJson(res, 400, { greska });\n    return;\n  }\n\n  const uredjaj = new Uredjaj(sledeciId++, podaci.naziv, podaci.aktivan);\n  uredjaji.push(uredjaj);\n  posaljiJson(res, 201, uredjaj);\n}).listen(3000);",
+          "fragment": "// JSON ulazni podaci i POST zahtev\n// Pokretanje: node server/post-json.js\n// Kontrolna soba: telo zahteva je tekst; pravila sobe proveravaju smisao, ne samo sintaksu.\n\nimport http from 'node:http';\n\nclass Uredjaj {\n  constructor(id, naziv, aktivan) {\n    this.id = id;\n    this.naziv = naziv;\n    this.aktivan = aktivan;\n  }\n}\n\nconst uredjaji = [];\nlet sledeciId = 1;\n\nasync function procitajTekst(req) {\n  req.setEncoding('utf8'); // delovi stižu kao tekst, ne kao bajtovi\n  let tekst = '';\n  for await (const deo of req) {\n    tekst += deo;\n  }\n  return tekst;\n}\n\nfunction posaljiJson(res, status, podaci) {\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });\n  res.end(JSON.stringify(podaci));\n}\n\nfunction proveriUredjaj(podaci) {\n  if (typeof podaci?.naziv !== 'string' || podaci.naziv === '') {\n    return 'naziv mora biti neprazan tekst';\n  }\n  if (typeof podaci.aktivan !== 'boolean') {\n    return 'aktivan mora biti true ili false';\n  }\n  return null; // podaci su dozvoljeni\n}\n\nhttp.createServer(async (req, res) => {\n  if (req.method !== 'POST' || req.url !== '/uredjaji') {\n    posaljiJson(res, 404, { greska: 'Ruta nije pronađena' });\n    return;\n  }\n\n  const tekst = await procitajTekst(req);\n\n  let podaci;\n  try {\n    podaci = JSON.parse(tekst);\n  } catch {\n    posaljiJson(res, 400, { greska: 'Neispravan JSON' });\n    return;\n  }\n\n  const greska = proveriUredjaj(podaci);\n  if (greska) {\n    posaljiJson(res, 400, { greska });\n    return;\n  }\n\n  const uredjaj = new Uredjaj(sledeciId++, podaci.naziv, podaci.aktivan);\n  uredjaji.push(uredjaj);\n  posaljiJson(res, 201, uredjaj);\n}).listen(3000);\n",
+          "original": "// JSON ulazni podaci i POST zahtev\n// Pokretanje: node server/post-json.js\n// Kontrolna soba: telo zahteva je tekst; pravila sobe proveravaju smisao, ne samo sintaksu.\n\nimport http from 'node:http';\n\nclass Uredjaj {\n  constructor(id, naziv, aktivan) {\n    this.id = id;\n    this.naziv = naziv;\n    this.aktivan = aktivan;\n  }\n}\n\nconst uredjaji = [];\nlet sledeciId = 1;\n\nasync function procitajTekst(req) {\n  req.setEncoding('utf8'); // delovi stižu kao tekst, ne kao bajtovi\n  let tekst = '';\n  for await (const deo of req) {\n    tekst += deo;\n  }\n  return tekst;\n}\n\nfunction posaljiJson(res, status, podaci) {\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });\n  res.end(JSON.stringify(podaci));\n}\n\nfunction proveriUredjaj(podaci) {\n  if (typeof podaci?.naziv !== 'string' || podaci.naziv === '') {\n    return 'naziv mora biti neprazan tekst';\n  }\n  if (typeof podaci.aktivan !== 'boolean') {\n    return 'aktivan mora biti true ili false';\n  }\n  return null; // podaci su dozvoljeni\n}\n\nhttp.createServer(async (req, res) => {\n  if (req.method !== 'POST' || req.url !== '/uredjaji') {\n    posaljiJson(res, 404, { greska: 'Ruta nije pronađena' });\n    return;\n  }\n\n  const tekst = await procitajTekst(req);\n\n  let podaci;\n  try {\n    podaci = JSON.parse(tekst);\n  } catch {\n    posaljiJson(res, 400, { greska: 'Neispravan JSON' });\n    return;\n  }\n\n  const greska = proveriUredjaj(podaci);\n  if (greska) {\n    posaljiJson(res, 400, { greska });\n    return;\n  }\n\n  const uredjaj = new Uredjaj(sledeciId++, podaci.naziv, podaci.aktivan);\n  uredjaji.push(uredjaj);\n  posaljiJson(res, 201, uredjaj);\n}).listen(3000);\n",
           "originalLanguage": "javascript"
         },
         {
@@ -9588,36 +9750,45 @@
               "id": "k608q1",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Osmislite interfejs koji bi zamenio ručni if za svaku metodu i putanju. Kako bi izgledala registracija handlera?",
-              "answer": "Nešto poput get('/uredjaji/:id', pronadji) ili register('GET', obrazac, funkcija). Nije bitno pogoditi sintaksu nekog okvira; važno je identifikovati odgovornosti rutera."
+              "text": "Server ima lanac uslova:\n\n```javascript\nif (req.method === 'GET' && pathname === '/uredjaji') { /* lista */ }\nelse if (req.method === 'POST' && pathname === '/uredjaji') { /* dodaj */ }\nelse if (req.method === 'GET' && /^\\/uredjaji\\/(\\d+)$/.test(pathname)) { /* jedan */ }\nelse if (req.method === 'DELETE' && /^\\/uredjaji\\/(\\d+)$/.test(pathname)) { /* obriši */ }\n```\n\nZapišite isto kao registraciju ruta u stilu pseudokoda iz koraka.",
+              "answer": "```javascript\nserver.get('/uredjaji', listaUredjaja);\nserver.post('/uredjaji', dodajUredjaj);\nserver.get('/uredjaji/:id', pronadjiUredjaj);\nserver.delete('/uredjaji/:id', obrisiUredjaj);\n```",
+              "analysis": "Svaka linija spaja metodu i obrazac putanje sa handlerom. `:id` zamenjuje regularni izraz: ruter prepoznaje segment i predaje ga handleru, i dalje kao tekst. Handler više ne proverava metodu i putanju, nego radi samo svoju operaciju.",
+              "extra": "Registrujemo `server.get('/uredjaji/:id', ...)` pa `server.get('/uredjaji/novi', ...)`. Šta dobija `GET /uredjaji/novi` ako ruter proverava rute redom?",
+              "extraAnswer": "Prvu rutu, sa `id` jednakim `'novi'`, jer `:id` prihvata bilo koji segment. Konkretnija ruta mora da bude registrovana pre opštije."
             },
             {
               "id": "k608q2",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Trideset ruta mora da zabeleži metodu i URL. Da li biste kopirali console.log trideset puta ili ga izdvojili? Kako se izvršavanje vraća ruti?",
-              "answer": "Izdvojiti zajednički korak u lancu obrade. Nakon logovanja proslediti kontrolu sledećem koraku. To je motivacija za middleware."
+              "text": "Zajednička obrada je registrovana ovim redom:\n\n```javascript\nserver.use(logujZahtev);\nserver.post('/uredjaji', dodajUredjaj); // čita req.telo\nserver.use(procitajJson);               // puni req.telo\n```\n\nŠta `dodajUredjaj` vidi u `req.telo`?",
+              "answer": "`undefined`. Parser tela se izvršava tek posle handlera, pa telo još nije pročitano.",
+              "analysis": "Lanac obrade ide redom kojim je registrovan. Parser mora da stoji pre svakog handlera koji čita telo:\n\n```javascript\nserver.use(logujZahtev);\nserver.use(procitajJson);\nserver.post('/uredjaji', dodajUredjaj);\n```",
+              "extra": "Šta vidi klijent ako `logujZahtev` izgleda ovako?\n\n```javascript\nfunction logujZahtev(req, res, dalje) {\n  console.log(req.method, req.url);\n}\n```",
+              "extraAnswer": "Ništa, zahtev visi. Korak niti šalje odgovor niti predaje zahtev dalje. Nedostaje poziv `dalje()` posle logovanja."
             },
             {
               "id": "k608q3",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Koja je cena sopstvenog rutera, čak i kada početna implementacija izgleda jednostavno?",
-              "answer": "Moramo sami da rešavamo parametre, konflikt ruta, greške, parser, kompatibilnost i testiranje. Biblioteka umanjuje taj infrastrukturni trošak, ali uvodi zavisnost i apstrakciju."
+              "text": "Pokušamo da pokrenemo pseudokod iz koraka uz `node:http`:\n\n```javascript\nimport http from 'node:http';\n\nconst server = http.createServer();\nserver.get('/uredjaji', listaUredjaja);\n```\n\nŠta se desi?",
+              "answer": "`TypeError: server.get is not a function`.",
+              "analysis": "`http.Server` nema ruter: zna samo da za svaki zahtev pozove jedan handler. `server.get(...)` je interfejs koji bismo želeli, a takav alat nude Web okviri. Node.js i dalje izvršava server, a okvir dodaje rutiranje i zajedničku obradu.",
+              "extra": "Šta bismo morali sami da napišemo da bi `server.get` radio?",
+              "extraAnswer": "Spisak ruta (metoda, obrazac, handler), prepoznavanje obrasca sa izdvajanjem `:id`, lanac zajedničke obrade sa `dalje()` i podrazumevani `404`. Uz to dolaze i greške, testovi i održavanje. To je cena sopstvenog rutera."
             }
           ],
           "prompts": [
             {
-              "prompt": "Osmislite interfejs koji bi zamenio ručni if za svaku metodu i putanju. Kako bi izgledala registracija handlera?",
-              "answer": "Nešto poput get('/uredjaji/:id', pronadji) ili register('GET', obrazac, funkcija). Nije bitno pogoditi sintaksu nekog okvira; važno je identifikovati odgovornosti rutera."
+              "prompt": "Server ima lanac uslova:\n\n```javascript\nif (req.method === 'GET' && pathname === '/uredjaji') { /* lista */ }\nelse if (req.method === 'POST' && pathname === '/uredjaji') { /* dodaj */ }\nelse if (req.method === 'GET' && /^\\/uredjaji\\/(\\d+)$/.test(pathname)) { /* jedan */ }\nelse if (req.method === 'DELETE' && /^\\/uredjaji\\/(\\d+)$/.test(pathname)) { /* obriši */ }\n```\n\nZapišite isto kao registraciju ruta u stilu pseudokoda iz koraka.",
+              "answer": "```javascript\nserver.get('/uredjaji', listaUredjaja);\nserver.post('/uredjaji', dodajUredjaj);\nserver.get('/uredjaji/:id', pronadjiUredjaj);\nserver.delete('/uredjaji/:id', obrisiUredjaj);\n```"
             },
             {
-              "prompt": "Trideset ruta mora da zabeleži metodu i URL. Da li biste kopirali console.log trideset puta ili ga izdvojili? Kako se izvršavanje vraća ruti?",
-              "answer": "Izdvojiti zajednički korak u lancu obrade. Nakon logovanja proslediti kontrolu sledećem koraku. To je motivacija za middleware."
+              "prompt": "Zajednička obrada je registrovana ovim redom:\n\n```javascript\nserver.use(logujZahtev);\nserver.post('/uredjaji', dodajUredjaj); // čita req.telo\nserver.use(procitajJson);               // puni req.telo\n```\n\nŠta `dodajUredjaj` vidi u `req.telo`?",
+              "answer": "`undefined`. Parser tela se izvršava tek posle handlera, pa telo još nije pročitano."
             },
             {
-              "prompt": "Koja je cena sopstvenog rutera, čak i kada početna implementacija izgleda jednostavno?",
-              "answer": "Moramo sami da rešavamo parametre, konflikt ruta, greške, parser, kompatibilnost i testiranje. Biblioteka umanjuje taj infrastrukturni trošak, ali uvodi zavisnost i apstrakciju."
+              "prompt": "Pokušamo da pokrenemo pseudokod iz koraka uz `node:http`:\n\n```javascript\nimport http from 'node:http';\n\nconst server = http.createServer();\nserver.get('/uredjaji', listaUredjaja);\n```\n\nŠta se desi?",
+              "answer": "`TypeError: server.get is not a function`."
             }
           ],
           "path": "client/lekcije/41-ruter.js",
@@ -9647,6 +9818,23 @@
               "text": "Web API predstavlja ugovor kojim klijent komunicira sa serverom. **Resurs** je nešto čime server upravlja, na primer uređaj. U uobičajenom HTTP API dizajnu koristimo imenice u putanjama, a HTTP metode za nameru operacije. CRUD označava četiri operacije nad podacima (create, read, update, delete), ali **REST nije isto što i CRUD**: REST obuhvata i arhitektonska ograničenja, poput stateless zahteva i uniformnog interfejsa.\n\n| Zahtev | Značenje | Uobičajen uspešan status |\n|---|---|---|\n| `GET /uredjaji` | Lista uređaja | `200 OK` |\n| `GET /uredjaji/7` | Jedan uređaj | `200 OK` |\n| `POST /uredjaji` | Kreiranje uređaja | `201 Created` |\n| `PUT /uredjaji/7` | Zamena reprezentacije uređaja | `200 OK` ili `204 No Content` |\n| `DELETE /uredjaji/7` | Brisanje uređaja | `204 No Content` |\n\n`GET` treba da bude **bezbedna (safe)** metoda u HTTP smislu: klijent ne traži izmenu stanja resursa. `PUT` i `DELETE` su **idempotentne** po nameravanoj semantici: ponavljanje istog zahteva ima isti nameravani efekat na stanje resursa kao jedan zahtev. To **ne znači** da su status ili odgovor pri svakom ponavljanju isti. `POST` nije opšte idempotentan. `204` nema telo odgovora. Zašto je ova razlika presudna kad se odgovor izgubi i klijent pošalje zahtev ponovo, tema je časa o API komandama."
             },
             {
+              "id": "k611b2a",
+              "kind": "tekst",
+              "text": "**Primer: CRUD, a nije REST.** Ovaj API podržava sve četiri CRUD operacije nad proizvodima:"
+            },
+            {
+              "id": "k611b2b",
+              "kind": "kod",
+              "language": "text",
+              "text": "POST /createProduct\nPOST /getProduct\nPOST /updateProduct\nPOST /deleteProduct",
+              "title": "CRUD API u RPC stilu"
+            },
+            {
+              "id": "k611b2c",
+              "kind": "tekst",
+              "text": "Proizvodi se kreiraju, čitaju, menjaju i brišu, pa ovo **jeste CRUD**. Ipak, **nije REST**:\n\n- **Putanje su glagoli, a ne resursi.** Proizvod nema svoju adresu: ne postoji `/products/7`, nego se ID šalje u telu zahteva. Putanja kaže šta radimo, a ne nad čim.\n- **Sve ide preko iste metode.** Svaki zahtev je `POST`, pa HTTP metoda više ne nosi nameru. Browser, keš i HTTP biblioteka ne znaju da `getProduct` samo čita: odgovor se ne kešira, a zahtev ne sme bezbedno da se ponovi posle prekida, jer `POST` nije ni bezbedan ni idempotentan.\n- **Nema uniformnog interfejsa.** Svaki API izmišlja svoje glagole (`getProduct`, `fetchItem`, `loadUser`…), pa klijent mora da pročita dokumentaciju za svaku rutu posebno. U REST-u isti obrazac važi za svaki resurs: `GET` čita, `DELETE` briše.\n\nOvakav stil se zove **RPC** (Remote Procedure Call): klijent preko HTTP-a poziva funkcije servera. RPC sam po sebi nije greška, ali nije REST.\n\n| CRUD operacija | RPC stil (nije REST) | REST |\n|---|---|---|\n| Create | `POST /createProduct` | `POST /products` |\n| Read | `POST /getProduct` (ID u telu) | `GET /products/7` |\n| Update | `POST /updateProduct` | `PUT /products/7` |\n| Delete | `POST /deleteProduct` | `DELETE /products/7` |"
+            },
+            {
               "id": "k611b3",
               "kind": "highlight",
               "role": "kljucna",
@@ -9658,36 +9846,45 @@
               "id": "k611q1",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Kako biste predstavili listanje, kreiranje i brisanje uređaja uz resursno orijentisan API?",
-              "answer": "GET /uredjaji, POST /uredjaji, DELETE /uredjaji/:id. Ne moramo praviti glagolske putanje poput /obrisiUredjaj."
+              "text": "Kako biste predstavili listanje, kreiranje i brisanje uređaja uz resursno orijentisan API? Prepišite ove rute:\n\n```text\nGET  /procitajUredjaje\nPOST /dodajUredjaj\nPOST /obrisiUredjaj?id=7\n```",
+              "answer": "```text\nGET    /uredjaji\nPOST   /uredjaji\nDELETE /uredjaji/7\n```",
+              "analysis": "Putanja imenuje resurs, a metoda kaže šta radimo s njim. Svaki uređaj ima svoju adresu (`/uredjaji/7`), pa isti obrazac važi za čitanje, izmenu i brisanje.",
+              "extra": "Koji su uobičajeni uspešni statusi za ova tri zahteva?",
+              "extraAnswer": "`200 OK` za listu, `201 Created` za kreiranje, `204 No Content` za brisanje (bez tela odgovora)."
             },
             {
               "id": "k611q2",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Ako dvaput pošaljemo isti DELETE, da li idempotentnost zahteva da oba puta dobijemo 204?",
-              "answer": "Ne. Idempotentnost se odnosi na nameravani efekat na stanje resursa. Posle prvog brisanja drugi zahtev može vratiti 404, a stanje je i dalje isto kao posle jednog brisanja."
+              "text": "Isti zahtev pošaljemo dvaput:\n\n```bash\ncurl -i -X DELETE http://localhost:3000/uredjaji/7\ncurl -i -X DELETE http://localhost:3000/uredjaji/7\n```\n\nPrvi vraća `204`, drugi `404`. Da li to krši idempotentnost?",
+              "answer": "Ne. Idempotentnost se odnosi na efekat na stanje: posle oba zahteva uređaj 7 ne postoji, isto kao posle jednog. Statusi smeju da se razlikuju.",
+              "analysis": "Zato je `DELETE` bezbedno ponoviti kada se odgovor izgubi: drugi pokušaj ne briše ništa novo.",
+              "extra": "Šta se dobija ako dvaput pošaljemo isti `POST /uredjaji` sa telom `{\"naziv\":\"Senzor\",\"aktivan\":true}`?",
+              "extraAnswer": "Dva uređaja, sa `id` 1 i 2. `POST` nije idempotentan: svaki poziv pravi novi resurs."
             },
             {
               "id": "k611q3",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Da li REST i CRUD znače isto?",
-              "answer": "Ne. CRUD su tipične operacije nad podacima, a REST je arhitektonski stil sa širim ograničenjima, uključujući uniformni interfejs i odsustvo serverskog stanja sesije između zahteva."
+              "text": "Stranica ima link za brisanje, a server ga obrađuje ovako:\n\n```html\n<a href=\"/uredjaji/7/obrisi\">Obriši</a>\n```\n\n```javascript\nif (req.method === 'GET' && pathname === '/uredjaji/7/obrisi') {\n  obrisi(7);\n  res.writeHead(204);\n  res.end();\n}\n```\n\nŠta može poći naopako?",
+              "answer": "`GET` treba da bude bezbedan, a ovde menja stanje. Pretraživač koji indeksira stranicu prati linkove `GET` zahtevima i obriše uređaj. Isto može da se desi i kada browser unapred učita link.",
+              "analysis": "Alati podrazumevaju da `GET` samo čita, pa ga šalju bez pitanja korisnika. Brisanje treba da ide preko `DELETE /uredjaji/7`.",
+              "extra": "Da li bi `POST /uredjaji/7/obrisi` rešio problem? Da li bi to bio REST?",
+              "extraAnswer": "Rešio bi bezbednost, jer alati ne šalju `POST` sami. Ali putanja i dalje sadrži glagol: to je RPC stil, kao `POST /deleteProduct`. REST oblik je `DELETE /uredjaji/7`."
             }
           ],
           "prompts": [
             {
-              "prompt": "Kako biste predstavili listanje, kreiranje i brisanje uređaja uz resursno orijentisan API?",
-              "answer": "GET /uredjaji, POST /uredjaji, DELETE /uredjaji/:id. Ne moramo praviti glagolske putanje poput /obrisiUredjaj."
+              "prompt": "Kako biste predstavili listanje, kreiranje i brisanje uređaja uz resursno orijentisan API? Prepišite ove rute:\n\n```text\nGET  /procitajUredjaje\nPOST /dodajUredjaj\nPOST /obrisiUredjaj?id=7\n```",
+              "answer": "```text\nGET    /uredjaji\nPOST   /uredjaji\nDELETE /uredjaji/7\n```"
             },
             {
-              "prompt": "Ako dvaput pošaljemo isti DELETE, da li idempotentnost zahteva da oba puta dobijemo 204?",
-              "answer": "Ne. Idempotentnost se odnosi na nameravani efekat na stanje resursa. Posle prvog brisanja drugi zahtev može vratiti 404, a stanje je i dalje isto kao posle jednog brisanja."
+              "prompt": "Isti zahtev pošaljemo dvaput:\n\n```bash\ncurl -i -X DELETE http://localhost:3000/uredjaji/7\ncurl -i -X DELETE http://localhost:3000/uredjaji/7\n```\n\nPrvi vraća `204`, drugi `404`. Da li to krši idempotentnost?",
+              "answer": "Ne. Idempotentnost se odnosi na efekat na stanje: posle oba zahteva uređaj 7 ne postoji, isto kao posle jednog. Statusi smeju da se razlikuju."
             },
             {
-              "prompt": "Da li REST i CRUD znače isto?",
-              "answer": "Ne. CRUD su tipične operacije nad podacima, a REST je arhitektonski stil sa širim ograničenjima, uključujući uniformni interfejs i odsustvo serverskog stanja sesije između zahteva."
+              "prompt": "Stranica ima link za brisanje, a server ga obrađuje ovako:\n\n```html\n<a href=\"/uredjaji/7/obrisi\">Obriši</a>\n```\n\n```javascript\nif (req.method === 'GET' && pathname === '/uredjaji/7/obrisi') {\n  obrisi(7);\n  res.writeHead(204);\n  res.end();\n}\n```\n\nŠta može poći naopako?",
+              "answer": "`GET` treba da bude bezbedan, a ovde menja stanje. Pretraživač koji indeksira stranicu prati linkove `GET` zahtevima i obriše uređaj. Isto može da se desi i kada browser unapred učita link."
             }
           ],
           "path": "client/lekcije/44-rest.js",
@@ -9719,17 +9916,12 @@
             {
               "id": "k614b3",
               "kind": "tekst",
-              "text": "### Minimalni plan provere\n\n1. `GET /uredjaji` vraća kolekciju.\n2. `POST /uredjaji` sa ispravnim JSON-om kreira resurs i vraća 201.\n3. `GET /uredjaji/:id` vraća kreirani uređaj.\n4. `PUT /uredjaji/:id` zamenjuje podatke.\n5. `DELETE /uredjaji/:id` uklanja resurs i vraća 204.\n6. Nepostojeći ID vraća 404, a neispravan ulaz 400.\n7. Ponovljeni GET ne menja listu uređaja.\n\n**Zaokruživanje:** Node.js izvršava server, HTTP definiše komunikaciju, ruter i zajednička obrada organizuju obradu zahteva, a poslovna logika odlučuje šta aplikacija radi. Naredna tema: browser šalje zahtev pomoću `fetch`, prikazuje odgovor i rešava problem asinhronog izvršavanja."
+              "text": "### Plan provere\n\nRute su već opisane u tabeli iz koraka „Resursi, REST i CRUD“. Ovde proveravamo da li ih API poštuje:\n\n1. **Rute i statusi:** prođite kroz rute iz te tabele. Kreiranje vraća `201`, brisanje `204` bez tela.\n2. **Bezbednost:** pošaljite dva puta `GET /uredjaji`. Lista mora ostati ista.\n3. **Idempotentnost:** kreirajte uređaj, pa dva puta pošaljite `DELETE` za njegov ID. Prvi vraća `204`, drugi `404`, a stanje je isto kao posle jednog brisanja.\n4. **Greške:** nepostojeći ID vraća `404`, a neispravan ulaz `400`.\n5. **Ograničenje:** restartujte server. Kreirani uređaj je nestao.\n\n**Zaokruživanje:** Node.js izvršava server, HTTP definiše komunikaciju, ruter i zajednička obrada organizuju obradu zahteva, a poslovna logika odlučuje šta aplikacija radi. Naredna tema: browser šalje zahtev pomoću `fetch`, prikazuje odgovor i rešava problem asinhronog izvršavanja."
             },
             {
               "id": "k614b6",
               "kind": "tekst",
               "text": "**Greška klijenta nije greška servera.** Neispravan ulaz je 4xx: 400 za nedozvoljen oblik ID-a ili tela, 404 za ispravan ID resursa koji ne postoji. Neočekivan izuzetak je 500; detalji ostaju u logu servera, a klijent dobija kontrolisan odgovor bez internih detalja."
-            },
-            {
-              "id": "k614b4",
-              "kind": "tekst",
-              "text": "Završni zadatak, ako ostane vremena: `POST /uredjaji` sa telom `{ \"naziv\": \"\", \"aktivan\": \"da\" }`. JSON je sintaksno ispravan i parser ga prihvata. Aplikacija utvrđuje da je `naziv` prazan, a `aktivan` pogrešnog tipa; vraća 400 i ništa ne upisuje. Parser sam po sebi ne zna poslovna pravila."
             },
             {
               "id": "k614b5",
@@ -9743,43 +9935,52 @@
               "id": "k614q1",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Nacrtajte ceo put zahteva POST /uredjaji i označite gde su Node.js, HTTP, ruter, zajednička obrada i handler.",
-              "answer": "Klijent šalje HTTP zahtev, Node HTTP server ga prima, zajednička obrada (na primer JSON parser) priprema telo, ruter bira handler, handler validira i poziva logiku, server šalje HTTP odgovor. Sve to radi unutar Node procesa."
+              "text": "Pratimo jedan zahtev:\n\n```bash\ncurl -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Senzor\",\"aktivan\":true}'\n```\n\nKojim redom prolazi kroz delove servera? Gde nastaje `400` za telo `{\"naziv\":`, a gde za `{\"naziv\":\"\",\"aktivan\":\"da\"}`?",
+              "answer": "```mermaid\nflowchart LR\n  K[\"curl\"] -->|\"POST /uredjaji\"| N[\"Node HTTP server\"]\n  N --> Z[\"zajednička obrada: JSON parser\"]\n  Z --> R[\"ruter: POST + /uredjaji\"]\n  R --> H[\"handler: validacija, model Uredjaj\"]\n  H -->|\"201 + JSON\"| K\n```\n\n`{\"naziv\":` zaustavlja parser u zajedničkoj obradi. `{\"naziv\":\"\",\"aktivan\":\"da\"}` prolazi parser i zaustavlja ga validacija u handleru.",
+              "analysis": "Sve se dešava u jednom Node procesu. HTTP je jezik razgovora sa klijentom, ruter bira handler, a handler sprovodi pravila aplikacije. Zato isti status `400` može da nastane na dva različita mesta.",
+              "extra": "Gde bi nastao `404` za `POST /proizvodi`?",
+              "extraAnswer": "U ruteru: nijedna ruta ne odgovara, pa handler nikad nije pozvan."
             },
             {
               "id": "k614q2",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "API radi, ali posle restarta nema novog uređaja. Da li je greška u ruteru, HTTP-u ili modelu čuvanja podataka?",
-              "answer": "U očekivanom ograničenju čuvanja u memoriji. To je motivacija za povezivanje sa bazom u sledećim temama."
+              "text": "Napravimo uređaj, restartujemo server i zatražimo listu:\n\n```bash\ncurl -s -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Senzor\",\"aktivan\":true}'\n# Ctrl+C u terminalu servera, pa ponovo npm start\ncurl -s http://localhost:3000/uredjaji\n```\n\nŠta vraća poslednji zahtev i gde je greška?",
+              "answer": "`[]`. Greške u ruteru ni u HTTP-u nema: podaci su bili samo u memoriji procesa, a restart ih briše.",
+              "analysis": "Niz `uredjaji` postoji dok proces radi. To je očekivano ograničenje ovog primera i motivacija za bazu podataka u narednim temama.",
+              "extra": "Koji `id` dobija prvi uređaj posle restarta i zašto to može biti problem?",
+              "extraAnswer": "Ponovo `1`, jer i `sledeciId` kreće iz početka. Klijent koji je zapamtio uređaj 1 sada pokazuje na drugi uređaj."
             },
             {
               "id": "k613q2",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Kako razlikovati loš korisnički zahtev od neočekivane greške servera?",
-              "answer": "Korisničku grešku tipično označiti 4xx, nepredviđenu grešku 5xx. Detalji neočekivane greške ostaju u logu servera; klijent dobija kontrolisan odgovor bez internih detalja."
+              "text": "Handler hvata neočekivanu grešku ovako:\n\n```javascript\n} catch (greska) {\n  res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });\n  res.end(JSON.stringify({ greska: greska.stack }));\n}\n```\n\nŠta nije u redu?",
+              "answer": "Status `500` je ispravan, ali telo šalje klijentu `stack` greške: putanje fajlova, imena funkcija i detalje implementacije.",
+              "analysis": "Detalji pripadaju logu servera, a klijent dobija kontrolisanu poruku:\n\n```javascript\n} catch (greska) {\n  console.error(greska);\n  res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });\n  res.end(JSON.stringify({ greska: 'Greška na serveru' }));\n}\n```",
+              "extra": "Izaberite status: (a) telo `{\"naziv\":`, (b) `GET /uredjaji/42` kada uređaj 42 ne postoji, (c) handler baci izuzetak koji nismo predvideli.",
+              "extraAnswer": "(a) `400`, (b) `404`, (c) `500`. Prva dva su greške klijenta (4xx), treće je greška servera (5xx)."
             }
           ],
           "prompts": [
             {
-              "prompt": "Nacrtajte ceo put zahteva POST /uredjaji i označite gde su Node.js, HTTP, ruter, zajednička obrada i handler.",
-              "answer": "Klijent šalje HTTP zahtev, Node HTTP server ga prima, zajednička obrada (na primer JSON parser) priprema telo, ruter bira handler, handler validira i poziva logiku, server šalje HTTP odgovor. Sve to radi unutar Node procesa."
+              "prompt": "Pratimo jedan zahtev:\n\n```bash\ncurl -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Senzor\",\"aktivan\":true}'\n```\n\nKojim redom prolazi kroz delove servera? Gde nastaje `400` za telo `{\"naziv\":`, a gde za `{\"naziv\":\"\",\"aktivan\":\"da\"}`?",
+              "answer": "```mermaid\nflowchart LR\n  K[\"curl\"] -->|\"POST /uredjaji\"| N[\"Node HTTP server\"]\n  N --> Z[\"zajednička obrada: JSON parser\"]\n  Z --> R[\"ruter: POST + /uredjaji\"]\n  R --> H[\"handler: validacija, model Uredjaj\"]\n  H -->|\"201 + JSON\"| K\n```\n\n`{\"naziv\":` zaustavlja parser u zajedničkoj obradi. `{\"naziv\":\"\",\"aktivan\":\"da\"}` prolazi parser i zaustavlja ga validacija u handleru."
             },
             {
-              "prompt": "API radi, ali posle restarta nema novog uređaja. Da li je greška u ruteru, HTTP-u ili modelu čuvanja podataka?",
-              "answer": "U očekivanom ograničenju čuvanja u memoriji. To je motivacija za povezivanje sa bazom u sledećim temama."
+              "prompt": "Napravimo uređaj, restartujemo server i zatražimo listu:\n\n```bash\ncurl -s -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Senzor\",\"aktivan\":true}'\n# Ctrl+C u terminalu servera, pa ponovo npm start\ncurl -s http://localhost:3000/uredjaji\n```\n\nŠta vraća poslednji zahtev i gde je greška?",
+              "answer": "`[]`. Greške u ruteru ni u HTTP-u nema: podaci su bili samo u memoriji procesa, a restart ih briše."
             },
             {
-              "prompt": "Kako razlikovati loš korisnički zahtev od neočekivane greške servera?",
-              "answer": "Korisničku grešku tipično označiti 4xx, nepredviđenu grešku 5xx. Detalji neočekivane greške ostaju u logu servera; klijent dobija kontrolisan odgovor bez internih detalja."
+              "prompt": "Handler hvata neočekivanu grešku ovako:\n\n```javascript\n} catch (greska) {\n  res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });\n  res.end(JSON.stringify({ greska: greska.stack }));\n}\n```\n\nŠta nije u redu?",
+              "answer": "Status `500` je ispravan, ali telo šalje klijentu `stack` greške: putanje fajlova, imena funkcija i detalje implementacije."
             }
           ],
           "path": "client/lekcije/47-provera.js",
           "snippetTitle": "Provera celog API-ja",
           "snippetLanguage": "javascript",
-          "snippet": "const provere = [\n  'GET /uredjaji vraća kolekciju',\n  'POST /uredjaji sa ispravnim JSON-om vraća 201',\n  'GET /uredjaji/:id vraća kreirani uređaj',\n  'PUT /uredjaji/:id zamenjuje podatke',\n  'DELETE /uredjaji/:id vraća 204',\n  'nepostojeći ID vraća 404, neispravan ulaz 400',\n  'ponovljeni GET ne menja listu',\n];\nconsole.log(provere.length);",
-          "fragment": "// Provera celog API-ja\n// Kontrolna soba: uređaji u memoriji nestaju restartom; to je razlog za bazu, ne kvar rutera.\n\nconst provere = [\n  'GET /uredjaji vraća kolekciju',\n  'POST /uredjaji sa ispravnim JSON-om vraća 201',\n  'GET /uredjaji/:id vraća kreirani uređaj',\n  'PUT /uredjaji/:id zamenjuje podatke',\n  'DELETE /uredjaji/:id vraća 204',\n  'nepostojeći ID vraća 404, neispravan ulaz 400',\n  'ponovljeni GET ne menja listu',\n];\nconsole.log(provere.length);\n",
+          "snippet": "",
+          "fragment": "",
           "original": "// Provera celog API-ja\n// Kontrolna soba: uređaji u memoriji nestaju restartom; to je razlog za bazu, ne kvar rutera.\n\nconst provere = [\n  'GET /uredjaji vraća kolekciju',\n  'POST /uredjaji sa ispravnim JSON-om vraća 201',\n  'GET /uredjaji/:id vraća kreirani uređaj',\n  'PUT /uredjaji/:id zamenjuje podatke',\n  'DELETE /uredjaji/:id vraća 204',\n  'nepostojeći ID vraća 404, neispravan ulaz 400',\n  'ponovljeni GET ne menja listu',\n];\nconsole.log(provere.length);\n",
           "originalLanguage": "javascript"
         }
@@ -10646,7 +10847,7 @@
           "keyIdea": "Isečak piše Err i za status koji nije uspeh i za izostanak odgovora. Nastavnik tu liniju može da izmeni.",
           "path": "client/js/displej.js",
           "snippetTitle": "Nema statusa",
-          "snippetLanguage": "text",
+          "snippetLanguage": "javascript",
           "snippet": "catch { displej.textContent = \"Err\"; }",
           "fragment": "catch { displej.textContent = \"Err\"; }",
           "original": "catch {\n  displej.textContent = \"Err\";\n}",
@@ -11151,7 +11352,7 @@
           "keyIdea": "Drugi klik za vreme čekanja i dalje radi.",
           "path": "client/js/displej.js",
           "snippetTitle": "Drugi klik",
-          "snippetLanguage": "text",
+          "snippetLanguage": "javascript",
           "snippet": "procitaj(); procitaj();",
           "fragment": "procitaj(); procitaj();",
           "original": "procitaj();\nprocitaj();",
@@ -11650,7 +11851,7 @@
           "keyIdea": "Komanda postavlja ventilator na uključeno ili isključeno.",
           "path": "server/ventilator.js",
           "snippetTitle": "Željeno stanje",
-          "snippetLanguage": "text",
+          "snippetLanguage": "json",
           "snippet": "{ \"ukljucen\": true }",
           "fragment": "{ \"ukljucen\": true }",
           "original": "ukljucen: true",
@@ -11786,7 +11987,7 @@
           "keyIdea": "Server prima tačno jedno polje ukljucen.",
           "path": "server/ventilator.js",
           "snippetTitle": "Jedno polje",
-          "snippetLanguage": "text",
+          "snippetLanguage": "javascript",
           "snippet": "Object.keys(telo)",
           "fragment": "Object.keys(telo)",
           "original": "typeof telo.ukljucen === \"boolean\"",
@@ -12252,7 +12453,7 @@
           "keyIdea": "Telo mimo forme, sa tekstom umesto boolean vrednosti, dobija HTTP 400.",
           "path": "server/ventilator.js",
           "snippetTitle": "400",
-          "snippetLanguage": "text",
+          "snippetLanguage": "json",
           "snippet": "{ \"ukljucen\": \"da\" }",
           "fragment": "{ \"ukljucen\": \"da\" }",
           "original": "return { status: 400 };",
@@ -12390,7 +12591,7 @@
           "keyIdea": "Dva slanja prebacivanja menjaju ishod.",
           "path": "server/ventilator.js",
           "snippetTitle": "Prebacivanje",
-          "snippetLanguage": "text",
+          "snippetLanguage": "javascript",
           "snippet": "ukljucen = !ukljucen",
           "fragment": "ukljucen = !ukljucen",
           "original": "ukljucen = !ukljucen;",
@@ -14713,7 +14914,7 @@
           "keyIdea": "Očitavanje nosi vrednost i trenutak.",
           "path": "server/soba.js",
           "snippetTitle": "Trenutak",
-          "snippetLanguage": "text",
+          "snippetLanguage": "javascript",
           "snippet": "{ temperatura: 24, trenutak }",
           "fragment": "{ temperatura: 24, trenutak }",
           "original": "trenutak",
@@ -14782,7 +14983,7 @@
           "keyIdea": "Displej pokazuje starost. Broj nije sam od sebe sadašnjost.",
           "path": "client/js/displej.js",
           "snippetTitle": "Starost",
-          "snippetLanguage": "text",
+          "snippetLanguage": "javascript",
           "snippet": "starost.textContent = trenutak",
           "fragment": "starost.textContent = trenutak",
           "original": "starost.textContent = trenutak;",
@@ -15090,7 +15291,7 @@
           "keyIdea": "Sa proverom, noviji broj ostaje. Bez provere, stariji pregazi ekran.",
           "path": "client/js/displej.js",
           "snippetTitle": "Stariji gubi",
-          "snippetLanguage": "text",
+          "snippetLanguage": "javascript",
           "snippet": "pristigliTrenutak < poznatiTrenutak",
           "fragment": "pristigliTrenutak < poznatiTrenutak",
           "original": "if (pristigli < poznati) return;",
@@ -15159,7 +15360,7 @@
           "keyIdea": "Odgovor komande ne osvežava temperaturu sobe prekidača.",
           "path": "client/js/displej.js",
           "snippetTitle": "Komanda nije čitanje",
-          "snippetLanguage": "text",
+          "snippetLanguage": "javascript",
           "snippet": "{ ukljucen: true }",
           "fragment": "{ ukljucen: true }",
           "original": "// PUT ne nosi trenutak čitanja",
@@ -16210,7 +16411,7 @@
           "keyIdea": "Uloga ostaje u mapi na kutiji.",
           "path": "server/sesija.js",
           "snippetTitle": "Mapa",
-          "snippetLanguage": "text",
+          "snippetLanguage": "javascript",
           "snippet": "mapa.set(kljuc, uloga)",
           "fragment": "mapa.set(kljuc, uloga)",
           "original": "ULOGA_PO_KLJUCU.get(kljuc)",
@@ -16515,7 +16716,7 @@
           "keyIdea": "Komanda posmatrača dobija 403. Režim se ne menja.",
           "path": "server/sesija.js",
           "snippetTitle": "403",
-          "snippetLanguage": "text",
+          "snippetLanguage": "javascript",
           "snippet": "uloga === \"posmatrac\"",
           "fragment": "uloga === \"posmatrac\"",
           "original": "return { status: 403 };",
@@ -16584,7 +16785,7 @@
           "keyIdea": "Tek posle uloge kutija gleda telo: loš unos je 400.",
           "path": "server/ventilator.js",
           "snippetTitle": "400 posle uloge",
-          "snippetLanguage": "text",
+          "snippetLanguage": "json",
           "snippet": "{ \"ukljucen\": \"da\" }",
           "fragment": "{ \"ukljucen\": \"da\" }",
           "original": "if (!teloJeRezim(telo)) return 400;",
@@ -16653,7 +16854,7 @@
           "keyIdea": "Izvučen ventilator je 500 i posle provere uloge.",
           "path": "server/ventilator.js",
           "snippetTitle": "500 posle uloge",
-          "snippetLanguage": "text",
+          "snippetLanguage": "javascript",
           "snippet": "prikljucen === false",
           "fragment": "prikljucen === false",
           "original": "return { status: 500 };",
@@ -17868,7 +18069,7 @@
           "keyIdea": "Slepo ponavljanje komande koja prebacuje režim može da poništi upis.",
           "path": "server/ventilator.js",
           "snippetTitle": "Ponovi prebacivanje",
-          "snippetLanguage": "text",
+          "snippetLanguage": "javascript",
           "snippet": "ukljucen = !ukljucen",
           "fragment": "ukljucen = !ukljucen",
           "original": "ukljucen = !ukljucen;",
@@ -17937,7 +18138,7 @@
           "keyIdea": "Ponovljeno postavljanje na uključeno ostavlja isti željeni efekat.",
           "path": "server/ventilator.js",
           "snippetTitle": "Ponovi postavljanje",
-          "snippetLanguage": "text",
+          "snippetLanguage": "json",
           "snippet": "{ \"ukljucen\": true }",
           "fragment": "{ \"ukljucen\": true }",
           "prompt": "Šta drugi put ostavi, ako je prvi prošao?",
@@ -18170,7 +18371,7 @@
           "keyIdea": "Statička provera nije runtime validacija.",
           "path": "server/ventilator.js",
           "snippetTitle": "Runtime",
-          "snippetLanguage": "text",
+          "snippetLanguage": "javascript",
           "snippet": "teloJeRezim(telo)",
           "fragment": "teloJeRezim(telo)",
           "original": "if (!teloJeRezim(telo)) return 400;",
