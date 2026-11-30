@@ -62,9 +62,12 @@ export function nasledjeniBlokovi(korak) {
   return sastaviBlokove(korak, { prazne: true });
 }
 
-function jezikFajla(korak) {
+function jezikFajla(korak, tekst) {
+  // isecakJezik opisuje isečak (npr. "text" za komandu `npm start`); kada
+  // kartica prikazuje delić fajla umesto isečka, jezik određuje ekstenzija.
+  const prikazujeIsecak = tekst === String(korak?.isecak ?? "");
   const zadat = String(korak?.isecakJezik || "").trim();
-  if (JEZICI.has(zadat)) return zadat;
+  if (prikazujeIsecak && JEZICI.has(zadat)) return zadat;
   const ime = imeFajla(korak?.putanja);
   const ekstenzija = ime.includes(".") ? ime.split(".").pop().toLowerCase() : "";
   const poEkstenziji = {
@@ -87,7 +90,7 @@ export function blokFajla(korak) {
   const blok = {
     id: "fajl",
     vrsta: "kod",
-    jezik: jezikFajla(korak),
+    jezik: jezikFajla(korak, tekst),
     veza: "fajl",
     tekst,
   };

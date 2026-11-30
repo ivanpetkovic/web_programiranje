@@ -319,3 +319,17 @@ test("korak sa svojim kodom ne dobija automatsku karticu fajla", () => {
   assert.equal(blokoviKoraka(korak).some((blok) => blok.veza === "fajl"), false);
   assert.equal(blokoviKoraka(korak, { prazne: true }).some((blok) => blok.veza === "fajl"), false);
 });
+
+test("kartica sa delićem fajla boji se po ekstenziji, ne po jeziku komande", () => {
+  const korak = {
+    putanja: "client/lekcije/35-moduli.js",
+    isecak: "npm start",
+    isecakJezik: "text",
+    delic: "export function pozdrav(ime) {\n  return ime;\n}\n",
+    blokovi: [{ id: "t", vrsta: "tekst", tekst: "Uvod" }],
+  };
+  assert.equal(blokFajla(korak).jezik, "javascript");
+  const beleska = { putanja: "client/displej.js", isecak: "displej ostaje 24", isecakJezik: "text", delic: "displej ostaje 24" };
+  assert.equal(blokFajla(beleska).tekst, "displej ostaje 24");
+  assert.equal(blokFajla(beleska).jezik, "text");
+});
