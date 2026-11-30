@@ -99,6 +99,9 @@ export function blokFajla(korak) {
 function saBlokomFajla(korak, blokovi, opcije) {
   if (opcije.fajl === false || opcije.figura) return blokovi;
   if (blokovi.some((blok) => blok?.veza === "fajl")) return blokovi;
+  // Korak koji već ima svoj kod ne dobija automatsku karticu fajla:
+  // ona bi samo ponovila taj kod spojen u jedan fajl kursa.
+  if (blokovi.some((blok) => blok?.vrsta === "kod")) return blokovi;
   const fajl = blokFajla(korak);
   if (!fajl) return blokovi;
   if (blokovi.some((blok) => blok?.vrsta === "kod" && String(blok.tekst ?? "") === fajl.tekst)) return blokovi;
