@@ -8964,7 +8964,14 @@
               "kind": "kod",
               "language": "javascript",
               "text": "console.log('JavaScript radi i bez browsera');\nconsole.log(typeof document); // u standardnom Node.js procesu: 'undefined'",
-              "title": "Primer"
+              "title": "server/van-browsera.js"
+            },
+            {
+              "id": "k601b3p",
+              "kind": "kod",
+              "language": "text",
+              "text": "node server/van-browsera.js",
+              "title": "Pokretanje"
             },
             {
               "id": "k601b4",
@@ -9026,8 +9033,8 @@
           "snippetTitle": "JavaScript izvan browsera",
           "snippetLanguage": "javascript",
           "snippet": "console.log('JavaScript radi i bez browsera');\nconsole.log(typeof document);",
-          "fragment": "// JavaScript izvan browsera\n// Kontrolna soba: dugme i prikaz ostaju u browseru; Node proces nema document.\n\nconsole.log('JavaScript radi i bez browsera');\nconsole.log(typeof document);\n",
-          "original": "// JavaScript izvan browsera\n// Kontrolna soba: dugme i prikaz ostaju u browseru; Node proces nema document.\n\nconsole.log('JavaScript radi i bez browsera');\nconsole.log(typeof document);\n",
+          "fragment": "// JavaScript izvan browsera\n// Pokretanje: node server/van-browsera.js\n// Kontrolna soba: dugme i prikaz ostaju u browseru; Node proces nema document.\n\nconsole.log('JavaScript radi i bez browsera');\nconsole.log(typeof document);\n",
+          "original": "// JavaScript izvan browsera\n// Pokretanje: node server/van-browsera.js\n// Kontrolna soba: dugme i prikaz ostaju u browseru; Node proces nema document.\n\nconsole.log('JavaScript radi i bez browsera');\nconsole.log(typeof document);\n",
           "originalLanguage": "javascript"
         },
         {
@@ -9149,14 +9156,21 @@
               "kind": "kod",
               "language": "javascript",
               "text": "import http from 'node:http';\n\nconst server = http.createServer((req, res) => {\n  res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });\n  res.end('Zdravo sa servera');\n});\n\nserver.listen(3000, () => {\n  console.log('Server: http://localhost:3000');\n});",
-              "title": "Primer"
+              "title": "server/http-server.js"
+            },
+            {
+              "id": "k603b3p",
+              "kind": "kod",
+              "language": "text",
+              "text": "node server/http-server.js",
+              "title": "Pokretanje"
             },
             {
               "id": "k603b4",
               "kind": "kod",
               "title": "Proba",
               "language": "text",
-              "text": "curl -i http://localhost:3000"
+              "text": "# u drugom terminalu, dok server radi:\ncurl -i http://localhost:3000"
             },
             {
               "id": "k603b5",
@@ -9218,8 +9232,8 @@
           "snippetTitle": "Od programa do HTTP servera",
           "snippetLanguage": "javascript",
           "snippet": "import http from 'node:http';\n\nconst server = http.createServer((req, res) => {\n  res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });\n  res.end('Zdravo sa servera');\n});\n\nserver.listen(3000, () => {\n  console.log('Server: http://localhost:3000');\n});",
-          "fragment": "// Od programa do HTTP servera\n// Kontrolna soba: server šalje HTTP odgovor; browser tek posle toga menja prikaz.\n\nimport http from 'node:http';\n\nconst server = http.createServer((req, res) => {\n  res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });\n  res.end('Zdravo sa servera');\n});\n\nserver.listen(3000, () => {\n  console.log('Server: http://localhost:3000');\n});\n",
-          "original": "// Od programa do HTTP servera\n// Kontrolna soba: server šalje HTTP odgovor; browser tek posle toga menja prikaz.\n\nimport http from 'node:http';\n\nconst server = http.createServer((req, res) => {\n  res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });\n  res.end('Zdravo sa servera');\n});\n\nserver.listen(3000, () => {\n  console.log('Server: http://localhost:3000');\n});\n",
+          "fragment": "// Od programa do HTTP servera\n// Pokretanje: node server/http-server.js\n// Kontrolna soba: server šalje HTTP odgovor; browser tek posle toga menja prikaz.\n\nimport http from 'node:http';\n\nconst server = http.createServer((req, res) => {\n  res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });\n  res.end('Zdravo sa servera');\n});\n\nserver.listen(3000, () => {\n  console.log('Server: http://localhost:3000');\n});\n",
+          "original": "// Od programa do HTTP servera\n// Pokretanje: node server/http-server.js\n// Kontrolna soba: server šalje HTTP odgovor; browser tek posle toga menja prikaz.\n\nimport http from 'node:http';\n\nconst server = http.createServer((req, res) => {\n  res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });\n  res.end('Zdravo sa servera');\n});\n\nserver.listen(3000, () => {\n  console.log('Server: http://localhost:3000');\n});\n",
           "originalLanguage": "javascript"
         },
         {
@@ -9244,8 +9258,22 @@
               "id": "k604b3",
               "kind": "kod",
               "language": "javascript",
-              "text": "const url = new URL(req.url, 'http://localhost');\nconsole.log(req.method);             // npr. 'GET'\nconsole.log(url.pathname);           // '/uredjaji'\nconsole.log(url.searchParams.get('tip')); // npr. 'senzor'",
-              "title": "Primer"
+              "text": "import http from 'node:http';\n\nhttp.createServer((req, res) => {\n  const url = new URL(req.url, 'http://localhost');\n  console.log(req.method);             // npr. 'GET'\n  console.log(url.pathname);           // '/uredjaji'\n  console.log(url.searchParams.get('tip')); // npr. 'senzor'\n  res.end('primljeno');\n}).listen(3000);",
+              "title": "server/zahtev.js"
+            },
+            {
+              "id": "k604b3p",
+              "kind": "kod",
+              "language": "text",
+              "text": "node server/zahtev.js",
+              "title": "Pokretanje"
+            },
+            {
+              "id": "k604b3q",
+              "kind": "kod",
+              "language": "text",
+              "text": "# u drugom terminalu, dok server radi:\ncurl -i \"http://localhost:3000/uredjaji?tip=senzor\"",
+              "title": "Proba"
             },
             {
               "id": "k604b4",
@@ -9300,8 +9328,8 @@
           "snippetTitle": "Anatomija HTTP zahteva i odgovora",
           "snippetLanguage": "text",
           "snippet": "GET /uredjaji?tip=senzor HTTP/1.1",
-          "fragment": "// Anatomija HTTP zahteva i odgovora\n// Pokretanje: node server/zahtev.js, pa u browseru http://localhost:3000/uredjaji?tip=senzor\n// Kontrolna soba: status i telo opisuju ishod; prikaz sobe i dalje nastaje u browseru.\n\nimport http from 'node:http';\n\nhttp.createServer((req, res) => {\n  const url = new URL(req.url, 'http://localhost');\n  console.log(req.method);\n  console.log(url.pathname);\n  console.log(url.searchParams.get('tip'));\n  res.end('primljeno');\n}).listen(3000);\n",
-          "original": "// Anatomija HTTP zahteva i odgovora\n// Pokretanje: node server/zahtev.js, pa u browseru http://localhost:3000/uredjaji?tip=senzor\n// Kontrolna soba: status i telo opisuju ishod; prikaz sobe i dalje nastaje u browseru.\n\nimport http from 'node:http';\n\nhttp.createServer((req, res) => {\n  const url = new URL(req.url, 'http://localhost');\n  console.log(req.method);\n  console.log(url.pathname);\n  console.log(url.searchParams.get('tip'));\n  res.end('primljeno');\n}).listen(3000);\n",
+          "fragment": "// Anatomija HTTP zahteva i odgovora\n// Pokretanje: node server/zahtev.js\n// Kontrolna soba: status i telo opisuju ishod; prikaz sobe i dalje nastaje u browseru.\n\nimport http from 'node:http';\n\nhttp.createServer((req, res) => {\n  const url = new URL(req.url, 'http://localhost');\n  console.log(req.method);\n  console.log(url.pathname);\n  console.log(url.searchParams.get('tip'));\n  res.end('primljeno');\n}).listen(3000);\n",
+          "original": "// Anatomija HTTP zahteva i odgovora\n// Pokretanje: node server/zahtev.js\n// Kontrolna soba: status i telo opisuju ishod; prikaz sobe i dalje nastaje u browseru.\n\nimport http from 'node:http';\n\nhttp.createServer((req, res) => {\n  const url = new URL(req.url, 'http://localhost');\n  console.log(req.method);\n  console.log(url.pathname);\n  console.log(url.searchParams.get('tip'));\n  res.end('primljeno');\n}).listen(3000);\n",
           "originalLanguage": "javascript"
         },
         {
@@ -9326,8 +9354,22 @@
               "id": "k605b3",
               "kind": "kod",
               "language": "javascript",
-              "text": "import http from 'node:http';\n\nhttp.createServer((req, res) => {\n  const { pathname } = new URL(req.url, 'http://localhost');\n  res.setHeader('Content-Type', 'application/json; charset=utf-8');\n\n  if (req.method === 'GET' && pathname === '/uredjaji') {\n    res.end(JSON.stringify([{ id: 1, naziv: 'Termometar' }]));\n    return;\n  }\n\n  res.writeHead(404);\n  res.end(JSON.stringify({ greska: 'Ruta nije pronađena' }));\n}).listen(3000);",
-              "title": "Primer"
+              "text": "import http from 'node:http';\n\nconst uredjaji = [{ id: 1, naziv: 'Termometar' }];\n\nhttp.createServer((req, res) => {\n  const { pathname } = new URL(req.url, 'http://localhost');\n  res.setHeader('Content-Type', 'application/json; charset=utf-8');\n\n  if (req.method === 'GET' && pathname === '/uredjaji') {\n    res.end(JSON.stringify(uredjaji));\n    return;\n  }\n\n  const poklapanje = /^\\/uredjaji\\/(\\d+)$/.exec(pathname);\n  if (req.method === 'GET' && poklapanje) {\n    const uredjaj = uredjaji.find((u) => u.id === Number(poklapanje[1]));\n    if (!uredjaj) {\n      res.writeHead(404);\n      res.end(JSON.stringify({ greska: 'Uređaj ne postoji' }));\n      return;\n    }\n    res.end(JSON.stringify(uredjaj));\n    return;\n  }\n\n  res.writeHead(404);\n  res.end(JSON.stringify({ greska: 'Ruta nije pronađena' }));\n}).listen(3000);",
+              "title": "server/prva-ruta.js"
+            },
+            {
+              "id": "k605b3p",
+              "kind": "kod",
+              "language": "text",
+              "text": "node server/prva-ruta.js",
+              "title": "Pokretanje"
+            },
+            {
+              "id": "k605b3q",
+              "kind": "kod",
+              "language": "text",
+              "text": "# u drugom terminalu, dok server radi:\ncurl -i http://localhost:3000/uredjaji\ncurl -i http://localhost:3000/uredjaji/1\ncurl -i http://localhost:3000/uredjaji/2",
+              "title": "Proba"
             },
             {
               "id": "k605b4",
@@ -9343,8 +9385,8 @@
               "id": "k606b3",
               "kind": "kod",
               "language": "javascript",
-              "text": "const putanja = new URL(req.url, 'http://localhost').pathname;\nconst poklapanje = /^\\/uredjaji\\/(\\d+)$/.exec(putanja);\n\nif (req.method === 'GET' && poklapanje) {\n  const id = Number(poklapanje[1]);\n  // Sledi pronalaženje uređaja i slanje odgovora.\n}",
-              "title": "Primer"
+              "text": "const poklapanje = /^\\/uredjaji\\/(\\d+)$/.exec(pathname);\nif (req.method === 'GET' && poklapanje) {\n  const uredjaj = uredjaji.find((u) => u.id === Number(poklapanje[1]));\n  if (!uredjaj) {\n    res.writeHead(404);\n    res.end(JSON.stringify({ greska: 'Uređaj ne postoji' }));\n    return;\n  }\n  res.end(JSON.stringify(uredjaj));\n  return;\n}",
+              "title": "server/prva-ruta.js, grana za /uredjaji/:id"
             },
             {
               "id": "k606b4",
@@ -9430,8 +9472,22 @@
               "id": "k607b4",
               "kind": "kod",
               "language": "javascript",
-              "text": "// Deo async funkcije za obradu POST zahteva:\nconst delovi = [];\nfor await (const deo of req) {\n  delovi.push(deo);\n}\n\ntry {\n  const uredjaj = JSON.parse(Buffer.concat(delovi).toString('utf8'));\n  console.log(uredjaj.naziv);\n} catch {\n  res.writeHead(400, { 'Content-Type': 'application/json' });\n  res.end(JSON.stringify({ greska: 'Neispravan JSON' }));\n}",
-              "title": "Primer"
+              "text": "import http from 'node:http';\n\nasync function procitajTelo(req, res) {\n  const delovi = [];\n  for await (const deo of req) {\n    delovi.push(deo);\n  }\n\n  try {\n    const uredjaj = JSON.parse(Buffer.concat(delovi).toString('utf8'));\n    console.log(uredjaj.naziv);\n  } catch {\n    res.writeHead(400, { 'Content-Type': 'application/json' });\n    res.end(JSON.stringify({ greska: 'Neispravan JSON' }));\n  }\n}\n\nhttp.createServer((req, res) => {\n  if (req.method === 'POST') {\n    procitajTelo(req, res);\n    return;\n  }\n  res.writeHead(404);\n  res.end();\n}).listen(3000);",
+              "title": "server/post-json.js"
+            },
+            {
+              "id": "k607b4p",
+              "kind": "kod",
+              "language": "text",
+              "text": "node server/post-json.js",
+              "title": "Pokretanje"
+            },
+            {
+              "id": "k607b4q",
+              "kind": "kod",
+              "language": "text",
+              "text": "# u drugom terminalu, dok server radi:\n# prvi zahtev ostaje bez odgovora (Ctrl+C): primer namerno još ne šalje uspeh\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Senzor\"}'\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":'",
+              "title": "Proba"
             },
             {
               "id": "k607b5",
@@ -9485,9 +9541,9 @@
           "path": "client/lekcije/40-post-json.js",
           "snippetTitle": "JSON ulazni podaci i POST zahtev",
           "snippetLanguage": "javascript",
-          "snippet": "async function procitajTelo(req, res) {\n  const delovi = [];\n  for await (const deo of req) {\n    delovi.push(deo);\n  }\n\n  try {\n    const uredjaj = JSON.parse(Buffer.concat(delovi).toString('utf8'));\n    console.log(uredjaj.naziv);\n  } catch {\n    res.writeHead(400, { 'Content-Type': 'application/json' });\n    res.end(JSON.stringify({ greska: 'Neispravan JSON' }));\n  }\n}",
-          "fragment": "// JSON ulazni podaci i POST zahtev\n// Kontrolna soba: telo zahteva je tekst; pravila sobe proveravaju smisao, ne samo sintaksu.\n\nasync function procitajTelo(req, res) {\n  const delovi = [];\n  for await (const deo of req) {\n    delovi.push(deo);\n  }\n\n  try {\n    const uredjaj = JSON.parse(Buffer.concat(delovi).toString('utf8'));\n    console.log(uredjaj.naziv);\n  } catch {\n    res.writeHead(400, { 'Content-Type': 'application/json' });\n    res.end(JSON.stringify({ greska: 'Neispravan JSON' }));\n  }\n}\n",
-          "original": "// JSON ulazni podaci i POST zahtev\n// Kontrolna soba: telo zahteva je tekst; pravila sobe proveravaju smisao, ne samo sintaksu.\n\nasync function procitajTelo(req, res) {\n  const delovi = [];\n  for await (const deo of req) {\n    delovi.push(deo);\n  }\n\n  try {\n    const uredjaj = JSON.parse(Buffer.concat(delovi).toString('utf8'));\n    console.log(uredjaj.naziv);\n  } catch {\n    res.writeHead(400, { 'Content-Type': 'application/json' });\n    res.end(JSON.stringify({ greska: 'Neispravan JSON' }));\n  }\n}\n",
+          "snippet": "import http from 'node:http';\n\nasync function procitajTelo(req, res) {\n  const delovi = [];\n  for await (const deo of req) {\n    delovi.push(deo);\n  }\n\n  try {\n    const uredjaj = JSON.parse(Buffer.concat(delovi).toString('utf8'));\n    console.log(uredjaj.naziv);\n  } catch {\n    res.writeHead(400, { 'Content-Type': 'application/json' });\n    res.end(JSON.stringify({ greska: 'Neispravan JSON' }));\n  }\n}\n\nhttp.createServer((req, res) => {\n  if (req.method === 'POST') {\n    procitajTelo(req, res);\n    return;\n  }\n  res.writeHead(404);\n  res.end();\n}).listen(3000);",
+          "fragment": "// JSON ulazni podaci i POST zahtev\n// Pokretanje: node server/post-json.js\n// Kontrolna soba: telo zahteva je tekst; pravila sobe proveravaju smisao, ne samo sintaksu.\n\nimport http from 'node:http';\n\nasync function procitajTelo(req, res) {\n  const delovi = [];\n  for await (const deo of req) {\n    delovi.push(deo);\n  }\n\n  try {\n    const uredjaj = JSON.parse(Buffer.concat(delovi).toString('utf8'));\n    console.log(uredjaj.naziv);\n  } catch {\n    res.writeHead(400, { 'Content-Type': 'application/json' });\n    res.end(JSON.stringify({ greska: 'Neispravan JSON' }));\n  }\n}\n\nhttp.createServer((req, res) => {\n  if (req.method === 'POST') {\n    procitajTelo(req, res);\n    return;\n  }\n  res.writeHead(404);\n  res.end();\n}).listen(3000);\n",
+          "original": "// JSON ulazni podaci i POST zahtev\n// Pokretanje: node server/post-json.js\n// Kontrolna soba: telo zahteva je tekst; pravila sobe proveravaju smisao, ne samo sintaksu.\n\nimport http from 'node:http';\n\nasync function procitajTelo(req, res) {\n  const delovi = [];\n  for await (const deo of req) {\n    delovi.push(deo);\n  }\n\n  try {\n    const uredjaj = JSON.parse(Buffer.concat(delovi).toString('utf8'));\n    console.log(uredjaj.naziv);\n  } catch {\n    res.writeHead(400, { 'Content-Type': 'application/json' });\n    res.end(JSON.stringify({ greska: 'Neispravan JSON' }));\n  }\n}\n\nhttp.createServer((req, res) => {\n  if (req.method === 'POST') {\n    procitajTelo(req, res);\n    return;\n  }\n  res.writeHead(404);\n  res.end();\n}).listen(3000);\n",
           "originalLanguage": "javascript"
         },
         {
