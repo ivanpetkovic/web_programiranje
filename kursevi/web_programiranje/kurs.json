@@ -9522,13 +9522,110 @@
             {
               "id": "k607b3",
               "kind": "tekst",
-              "text": "**Primer:** ceo put od JSON teksta do modela `Uredjaj`. Nije produkcioni parser: nema, na primer, ograničenje veličine tela."
+              "text": "**Primer gradimo u četiri dela:** model podataka, čitanje tela, server koji vraća JSON i, na kraju, validacija. Posle toga sledi ceo fajl koji pokrećemo. To nije produkcioni parser: nema, na primer, ograničenje veličine tela."
+            },
+            {
+              "id": "k607d1",
+              "kind": "tekst",
+              "text": "**1. Model:** klasa `Uredjaj`. Pre nego što primimo bilo šta od klijenta, odlučujemo kako uređaj izgleda u našoj aplikaciji: ima `id`, `naziv` i `aktivan`. Klasa to zapisuje na jednom mestu, pa svaki uređaj na serveru ima ista tri polja."
+            },
+            {
+              "id": "k607d2",
+              "kind": "kod",
+              "language": "javascript",
+              "text": "class Uredjaj {\n  constructor(id, naziv, aktivan) {\n    this.id = id;\n    this.naziv = naziv;\n    this.aktivan = aktivan;\n  }\n}\n\nconst uredjaji = [];\nlet sledeciId = 1;",
+              "title": "server/post-json.js: model"
+            },
+            {
+              "id": "k607d3",
+              "kind": "tekst",
+              "text": "- `uredjaji` je niz u memoriji procesa: restart servera ga briše.\n- `sledeciId` broji uređaje. `id` dodeljuje server, a ne klijent, pa se `id` ne ponavlja i klijent ne može da ga izmisli.\n- `JSON.stringify(new Uredjaj(1, 'Senzor', true))` daje `{\"id\":1,\"naziv\":\"Senzor\",\"aktivan\":true}`. To je oblik koji klijent dobija nazad."
+            },
+            {
+              "id": "k607d4",
+              "kind": "tekst",
+              "text": "**2. Čitanje tela:** funkcija `procitajTekst`. Telo zahteva ne stiže kao gotov objekat. `req` je **tok podataka**: delovi stižu jedan za drugim, onako kako ih mreža donese. Funkcija ih sakuplja u jedan tekst."
+            },
+            {
+              "id": "k607d5",
+              "kind": "kod",
+              "language": "javascript",
+              "text": "async function procitajTekst(req) {\n  req.setEncoding('utf8'); // delovi stižu kao tekst, ne kao bajtovi\n  let tekst = '';\n  for await (const deo of req) {\n    tekst += deo;\n  }\n  return tekst;\n}",
+              "title": "server/post-json.js: čitanje tela"
+            },
+            {
+              "id": "k607d6",
+              "kind": "tekst",
+              "text": "Red po red:\n\n- `async function` znači da funkcija ne vraća rezultat odmah, nego tek kada telo stigne do kraja. Ko je poziva, piše `await procitajTekst(req)` i čeka. O `async` i `await` detaljno govori sledeća tema; ovde je dovoljno da `await` čeka da telo stigne.\n- `req.setEncoding('utf8')` traži da delovi stižu kao tekst, a ne kao bajtovi.\n- `for await (const deo of req)` uzima deo po deo, kako stižu. Petlja se završava kada klijent pošalje ceo zahtev.\n- `tekst += deo` spaja delove. Za telo `{\"naziv\":\"Senzor\",\"aktivan\":true}` funkcija vraća upravo taj tekst.\n\nFunkcija ne parsira JSON. Ona samo sakuplja tekst, a šta taj tekst znači, odlučuje server."
+            },
+            {
+              "id": "k607b4r",
+              "kind": "tekst",
+              "text": "Linija sa `setEncoding` nije ukras: slovo kao `š` u UTF-8 zauzima dva bajta i može da se prepolovi između dva dela. Bez nje bi se svaki deo posebno pretvarao u tekst i od `Šta` bi nastalo `��ta`."
+            },
+            {
+              "id": "k607d7",
+              "kind": "tekst",
+              "text": "**3. Server koji vraća JSON.** Svaki JSON odgovor traži iste tri stvari: status, zaglavlje `Content-Type` i telo pretvoreno u tekst. Funkcija `posaljiJson` ih radi zajedno, pa nijednu ne možemo da zaboravimo."
+            },
+            {
+              "id": "k607d8",
+              "kind": "kod",
+              "language": "javascript",
+              "text": "function posaljiJson(res, status, podaci) {\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });\n  res.end(JSON.stringify(podaci));\n}\n\nhttp.createServer(async (req, res) => {\n  if (req.method !== 'POST' || req.url !== '/uredjaji') {\n    posaljiJson(res, 404, { greska: 'Ruta nije pronađena' });\n    return;\n  }\n\n  const tekst = await procitajTekst(req);\n\n  let podaci;\n  try {\n    podaci = JSON.parse(tekst);\n  } catch {\n    posaljiJson(res, 400, { greska: 'Neispravan JSON' });\n    return;\n  }\n\n  const uredjaj = new Uredjaj(sledeciId++, podaci.naziv, podaci.aktivan);\n  uredjaji.push(uredjaj);\n  posaljiJson(res, 201, uredjaj);\n}).listen(3000);",
+              "title": "server/post-json.js: server, još bez validacije"
+            },
+            {
+              "id": "k607d9",
+              "kind": "tekst",
+              "text": "Handler ide redom:\n\n1. Ako zahtev nije `POST /uredjaji`, vraća `404`.\n2. `await procitajTekst(req)` čeka ceo tekst tela.\n3. `JSON.parse` pretvara tekst u običan JavaScript objekat (**deserijalizacija**). Neispravan JSON baca izuzetak, a `catch` vraća `400`.\n4. `new Uredjaj(...)` pravi model od polja `naziv` i `aktivan`. Ostala polja se ignorišu: ako klijent pošalje i `\"id\": 99`, model ga ne uzima.\n5. `posaljiJson(res, 201, uredjaj)` pretvara model nazad u tekst (**serijalizacija**) i šalje `201 Created`:"
+            },
+            {
+              "id": "k607b4t",
+              "kind": "kod",
+              "language": "text",
+              "text": "HTTP/1.1 201 Created\nContent-Type: application/json; charset=utf-8\n\n{\"id\":1,\"naziv\":\"Senzor\",\"aktivan\":true}",
+              "title": "Odgovor servera"
+            },
+            {
+              "id": "k607d10",
+              "kind": "tekst",
+              "text": "**Šta ova verzija još propušta?** Prihvata svaki ispravan JSON, čak i besmislene podatke:\n\n- Telo `{\"naziv\":\"\",\"aktivan\":\"da\"}` dobija `201`, pa server čuva uređaj bez naziva, sa `aktivan` jednakim tekstu `\"da\"`.\n- Telo `null` je ispravan JSON, ali `podaci.naziv` tada baca `TypeError` i **ruši ceo server**.\n\nParsiranje je proverilo samo da je tekst ispravan JSON. Da li su podaci smisleni za našu aplikaciju, proverava posebna funkcija."
+            },
+            {
+              "id": "k607d11",
+              "kind": "tekst",
+              "text": "**4. Validacija:** funkcija `proveriUredjaj`. Pravila za uređaj izdvajamo u posebnu funkciju. Ona prima parsirani objekat i vraća `null` ako su podaci dozvoljeni, a inače tekst greške za klijenta."
+            },
+            {
+              "id": "k607d12",
+              "kind": "kod",
+              "language": "javascript",
+              "text": "function proveriUredjaj(podaci) {\n  if (typeof podaci?.naziv !== 'string' || podaci.naziv === '') {\n    return 'naziv mora biti neprazan tekst';\n  }\n  if (typeof podaci.aktivan !== 'boolean') {\n    return 'aktivan mora biti true ili false';\n  }\n  return null; // podaci su dozvoljeni\n}",
+              "title": "server/post-json.js: validacija"
+            },
+            {
+              "id": "k607d13",
+              "kind": "kod",
+              "language": "javascript",
+              "text": "  // ... posle JSON.parse, pre pravljenja modela:\n  const greska = proveriUredjaj(podaci);\n  if (greska) {\n    posaljiJson(res, 400, { greska });\n    return;\n  }\n\n  const uredjaj = new Uredjaj(sledeciId++, podaci.naziv, podaci.aktivan);",
+              "title": "server/post-json.js: poziv u handleru"
+            },
+            {
+              "id": "k607d14",
+              "kind": "tekst",
+              "text": "Šta funkcija proverava:\n\n- `typeof podaci?.naziv !== 'string' || podaci.naziv === ''`: naziv mora biti tekst i ne sme biti prazan. `?.` štiti od tela `null`: `null?.naziv` daje `undefined` umesto `TypeError`, pa server odgovara sa `400` umesto da padne.\n- `typeof podaci.aktivan !== 'boolean'`: prihvata samo `true` i `false`. Tekst `\"da\"` ili `\"true\"` se odbija.\n- Vraća prvu grešku koju nađe, pa klijent dobija tačnu poruku šta da ispravi, na primer `{\"greska\":\"aktivan mora biti true ili false\"}`.\n\nZašto posebna funkcija:\n\n- Handler ostaje kratak: čita, parsira, proverava, pravi model i odgovara.\n- Sva pravila za uređaj su na jednom mestu. Kada dodamo izmenu uređaja (`PUT`), koristimo istu funkciju.\n- Može se isprobati bez servera: `proveriUredjaj({ naziv: 'Senzor', aktivan: 'da' })` vraća `'aktivan mora biti true ili false'`.\n\nValidacija stoji **posle** parsiranja i **pre** pravljenja modela. Zato `Uredjaj` dobija samo proverene vrednosti, a odbijeni zahtev ne troši `sledeciId`."
+            },
+            {
+              "id": "k607d15",
+              "kind": "tekst",
+              "text": "**Ceo fajl:** sva četiri dela zajedno. Ovaj fajl pokrećemo i isprobavamo."
             },
             {
               "id": "k607b4",
               "kind": "kod",
               "language": "javascript",
-              "text": "import http from 'node:http';\n\nclass Uredjaj {\n  constructor(id, naziv, aktivan) {\n    this.id = id;\n    this.naziv = naziv;\n    this.aktivan = aktivan;\n  }\n}\n\nconst uredjaji = [];\nlet sledeciId = 1;\n\nasync function procitajTekst(req) {\n  req.setEncoding('utf8'); // delovi stižu kao tekst, ne kao bajtovi\n  let tekst = '';\n  for await (const deo of req) {\n    tekst += deo;\n  }\n  return tekst;\n}\n\nfunction posaljiJson(res, status, podaci) {\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });\n  res.end(JSON.stringify(podaci));\n}\n\nhttp.createServer(async (req, res) => {\n  if (req.method !== 'POST' || req.url !== '/uredjaji') {\n    posaljiJson(res, 404, { greska: 'Ruta nije pronađena' });\n    return;\n  }\n\n  // 1. čitanje: delovi tela postaju jedan tekst\n  const tekst = await procitajTekst(req);\n\n  // 2. parsiranje: JSON tekst postaje običan JavaScript objekat\n  let podaci;\n  try {\n    podaci = JSON.parse(tekst);\n  } catch {\n    posaljiJson(res, 400, { greska: 'Neispravan JSON' });\n    return;\n  }\n\n  // 3. validacija: da li su podaci dozvoljeni za našu aplikaciju?\n  const nazivJeIspravan = typeof podaci?.naziv === 'string' && podaci.naziv !== '';\n  const aktivanJeIspravan = typeof podaci?.aktivan === 'boolean';\n  if (!nazivJeIspravan || !aktivanJeIspravan) {\n    posaljiJson(res, 400, { greska: 'naziv mora biti neprazan tekst, a aktivan true ili false' });\n    return;\n  }\n\n  // 4. model: samo proverene vrednosti, id dodeljuje server\n  const uredjaj = new Uredjaj(sledeciId++, podaci.naziv, podaci.aktivan);\n  uredjaji.push(uredjaj);\n  posaljiJson(res, 201, uredjaj);\n}).listen(3000);",
+              "text": "import http from 'node:http';\n\nclass Uredjaj {\n  constructor(id, naziv, aktivan) {\n    this.id = id;\n    this.naziv = naziv;\n    this.aktivan = aktivan;\n  }\n}\n\nconst uredjaji = [];\nlet sledeciId = 1;\n\nasync function procitajTekst(req) {\n  req.setEncoding('utf8'); // delovi stižu kao tekst, ne kao bajtovi\n  let tekst = '';\n  for await (const deo of req) {\n    tekst += deo;\n  }\n  return tekst;\n}\n\nfunction posaljiJson(res, status, podaci) {\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });\n  res.end(JSON.stringify(podaci));\n}\n\nfunction proveriUredjaj(podaci) {\n  if (typeof podaci?.naziv !== 'string' || podaci.naziv === '') {\n    return 'naziv mora biti neprazan tekst';\n  }\n  if (typeof podaci.aktivan !== 'boolean') {\n    return 'aktivan mora biti true ili false';\n  }\n  return null; // podaci su dozvoljeni\n}\n\nhttp.createServer(async (req, res) => {\n  if (req.method !== 'POST' || req.url !== '/uredjaji') {\n    posaljiJson(res, 404, { greska: 'Ruta nije pronađena' });\n    return;\n  }\n\n  const tekst = await procitajTekst(req);\n\n  let podaci;\n  try {\n    podaci = JSON.parse(tekst);\n  } catch {\n    posaljiJson(res, 400, { greska: 'Neispravan JSON' });\n    return;\n  }\n\n  const greska = proveriUredjaj(podaci);\n  if (greska) {\n    posaljiJson(res, 400, { greska });\n    return;\n  }\n\n  const uredjaj = new Uredjaj(sledeciId++, podaci.naziv, podaci.aktivan);\n  uredjaji.push(uredjaj);\n  posaljiJson(res, 201, uredjaj);\n}).listen(3000);",
               "title": "server/post-json.js"
             },
             {
@@ -9544,23 +9641,6 @@
               "language": "text",
               "text": "# u drugom terminalu, dok server radi:\n# ispravan uređaj: 201 i JSON novog uređaja\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Senzor\",\"aktivan\":true}'\n# ispravan JSON, ali nedozvoljeni podaci: 400\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"\",\"aktivan\":\"da\"}'\n# neispravan JSON: 400\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":'",
               "title": "Proba"
-            },
-            {
-              "id": "k607b4s",
-              "kind": "tekst",
-              "text": "**Od JSON teksta do modela i nazad.** Za zahtev `POST /uredjaji` sa telom `{\"naziv\":\"Senzor\",\"aktivan\":true}` server prolazi kroz četiri koraka, obeležena i u kodu:\n\n1. **Čitanje:** delovi tela se spajaju u jedan tekst `'{\"naziv\":\"Senzor\",\"aktivan\":true}'`.\n2. **Parsiranje (deserijalizacija):** `JSON.parse` pretvara tekst u običan JavaScript objekat. Neispravan JSON vraća `400`.\n3. **Validacija:** `naziv` mora biti neprazan tekst, a `aktivan` mora biti `true` ili `false`. Telo `{\"naziv\":\"\",\"aktivan\":\"da\"}` je ispravan JSON, ali nedozvoljeni podaci, pa i ono vraća `400`.\n4. **Model:** tek proverene vrednosti prelaze u objekat klase `Uredjaj`. Model uzima samo dozvoljena polja, a `id` dodeljuje server: ako klijent pošalje i `\"id\": 99`, to se ignoriše.\n\nOdgovor ide obrnutim putem: `JSON.stringify` pretvara model nazad u tekst (serijalizacija), a server šalje `201 Created`:"
-            },
-            {
-              "id": "k607b4t",
-              "kind": "kod",
-              "language": "text",
-              "text": "HTTP/1.1 201 Created\nContent-Type: application/json; charset=utf-8\n\n{\"id\":1,\"naziv\":\"Senzor\",\"aktivan\":true}",
-              "title": "Odgovor servera"
-            },
-            {
-              "id": "k607b4r",
-              "kind": "tekst",
-              "text": "`req.setEncoding('utf8')` traži da delovi tela stižu kao **tekst**, pa ih spajamo običnim `+=`. Ova linija nije ukras: slovo kao `š` u UTF-8 zauzima dva bajta i može da se prepolovi između dva dela. Bez `setEncoding` svaki deo bi se posebno pretvarao u tekst i od `Šta` bi nastalo `��ta`."
             },
             {
               "id": "k607b5",
@@ -9580,7 +9660,7 @@
               "kind": "pitanje",
               "form": "tekst",
               "text": "Server iz koraka je upravo pokrenut. Predvidite odgovor na svaki zahtev, redom:\n\n```bash\ncurl -s -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Senzor\",\"aktivan\":true}'\ncurl -s -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Lampa\",\"aktivan\":false,\"id\":99}'\ncurl -s -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Ventilator\",\"aktivan\":\"da\"}'\n```",
-              "answer": "```text\n{\"id\":1,\"naziv\":\"Senzor\",\"aktivan\":true}\n{\"id\":2,\"naziv\":\"Lampa\",\"aktivan\":false}\n{\"greska\":\"naziv mora biti neprazan tekst, a aktivan true ili false\"}\n```",
+              "answer": "```text\n{\"id\":1,\"naziv\":\"Senzor\",\"aktivan\":true}\n{\"id\":2,\"naziv\":\"Lampa\",\"aktivan\":false}\n{\"greska\":\"aktivan mora biti true ili false\"}\n```",
               "analysis": "`id` dodeljuje server. Model `Uredjaj` uzima samo `naziv` i `aktivan`, pa se poslati `\"id\":99` ignoriše. Treći zahtev ima ispravan JSON, ali `\"da\"` nije `true` ni `false`, pa validacija vraća `400`.",
               "extra": "Koji `id` dobija sledeći ispravan uređaj?",
               "extraAnswer": "Dobija `id` 3. Odbijeni zahtev nije potrošio broj, jer se `sledeciId++` izvršava tek posle validacije."
@@ -9609,7 +9689,7 @@
           "prompts": [
             {
               "prompt": "Server iz koraka je upravo pokrenut. Predvidite odgovor na svaki zahtev, redom:\n\n```bash\ncurl -s -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Senzor\",\"aktivan\":true}'\ncurl -s -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Lampa\",\"aktivan\":false,\"id\":99}'\ncurl -s -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Ventilator\",\"aktivan\":\"da\"}'\n```",
-              "answer": "```text\n{\"id\":1,\"naziv\":\"Senzor\",\"aktivan\":true}\n{\"id\":2,\"naziv\":\"Lampa\",\"aktivan\":false}\n{\"greska\":\"naziv mora biti neprazan tekst, a aktivan true ili false\"}\n```"
+              "answer": "```text\n{\"id\":1,\"naziv\":\"Senzor\",\"aktivan\":true}\n{\"id\":2,\"naziv\":\"Lampa\",\"aktivan\":false}\n{\"greska\":\"aktivan mora biti true ili false\"}\n```"
             },
             {
               "prompt": "Za svako telo zahteva odredite da li `JSON.parse` uspeva i da li podaci prolaze validaciju:\n\n```text\n{\"naziv\":\"Senzor\",\"aktivan\":true}\n{\"naziv\":\"Senzor\",\"aktivan\":\"true\"}\n{\"naziv\":\"Senzor\" \"aktivan\":true}\n{'naziv':'Senzor','aktivan':true}\nnull\n```",
@@ -9623,9 +9703,9 @@
           "path": "client/lekcije/40-post-json.js",
           "snippetTitle": "JSON ulazni podaci i POST zahtev",
           "snippetLanguage": "javascript",
-          "snippet": "import http from 'node:http';\n\nclass Uredjaj {\n  constructor(id, naziv, aktivan) {\n    this.id = id;\n    this.naziv = naziv;\n    this.aktivan = aktivan;\n  }\n}\n\nconst uredjaji = [];\nlet sledeciId = 1;\n\nasync function procitajTekst(req) {\n  req.setEncoding('utf8'); // delovi stižu kao tekst, ne kao bajtovi\n  let tekst = '';\n  for await (const deo of req) {\n    tekst += deo;\n  }\n  return tekst;\n}\n\nfunction posaljiJson(res, status, podaci) {\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });\n  res.end(JSON.stringify(podaci));\n}\n\nhttp.createServer(async (req, res) => {\n  if (req.method !== 'POST' || req.url !== '/uredjaji') {\n    posaljiJson(res, 404, { greska: 'Ruta nije pronađena' });\n    return;\n  }\n\n  // 1. čitanje: delovi tela postaju jedan tekst\n  const tekst = await procitajTekst(req);\n\n  // 2. parsiranje: JSON tekst postaje običan JavaScript objekat\n  let podaci;\n  try {\n    podaci = JSON.parse(tekst);\n  } catch {\n    posaljiJson(res, 400, { greska: 'Neispravan JSON' });\n    return;\n  }\n\n  // 3. validacija: da li su podaci dozvoljeni za našu aplikaciju?\n  const nazivJeIspravan = typeof podaci?.naziv === 'string' && podaci.naziv !== '';\n  const aktivanJeIspravan = typeof podaci?.aktivan === 'boolean';\n  if (!nazivJeIspravan || !aktivanJeIspravan) {\n    posaljiJson(res, 400, { greska: 'naziv mora biti neprazan tekst, a aktivan true ili false' });\n    return;\n  }\n\n  // 4. model: samo proverene vrednosti, id dodeljuje server\n  const uredjaj = new Uredjaj(sledeciId++, podaci.naziv, podaci.aktivan);\n  uredjaji.push(uredjaj);\n  posaljiJson(res, 201, uredjaj);\n}).listen(3000);",
-          "fragment": "// JSON ulazni podaci i POST zahtev\n// Pokretanje: node server/post-json.js\n// Kontrolna soba: telo zahteva je tekst; pravila sobe proveravaju smisao, ne samo sintaksu.\n\nimport http from 'node:http';\n\nclass Uredjaj {\n  constructor(id, naziv, aktivan) {\n    this.id = id;\n    this.naziv = naziv;\n    this.aktivan = aktivan;\n  }\n}\n\nconst uredjaji = [];\nlet sledeciId = 1;\n\nasync function procitajTekst(req) {\n  req.setEncoding('utf8'); // delovi stižu kao tekst, ne kao bajtovi\n  let tekst = '';\n  for await (const deo of req) {\n    tekst += deo;\n  }\n  return tekst;\n}\n\nfunction posaljiJson(res, status, podaci) {\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });\n  res.end(JSON.stringify(podaci));\n}\n\nhttp.createServer(async (req, res) => {\n  if (req.method !== 'POST' || req.url !== '/uredjaji') {\n    posaljiJson(res, 404, { greska: 'Ruta nije pronađena' });\n    return;\n  }\n\n  // 1. čitanje: delovi tela postaju jedan tekst\n  const tekst = await procitajTekst(req);\n\n  // 2. parsiranje: JSON tekst postaje običan JavaScript objekat\n  let podaci;\n  try {\n    podaci = JSON.parse(tekst);\n  } catch {\n    posaljiJson(res, 400, { greska: 'Neispravan JSON' });\n    return;\n  }\n\n  // 3. validacija: da li su podaci dozvoljeni za našu aplikaciju?\n  const nazivJeIspravan = typeof podaci?.naziv === 'string' && podaci.naziv !== '';\n  const aktivanJeIspravan = typeof podaci?.aktivan === 'boolean';\n  if (!nazivJeIspravan || !aktivanJeIspravan) {\n    posaljiJson(res, 400, { greska: 'naziv mora biti neprazan tekst, a aktivan true ili false' });\n    return;\n  }\n\n  // 4. model: samo proverene vrednosti, id dodeljuje server\n  const uredjaj = new Uredjaj(sledeciId++, podaci.naziv, podaci.aktivan);\n  uredjaji.push(uredjaj);\n  posaljiJson(res, 201, uredjaj);\n}).listen(3000);\n",
-          "original": "// JSON ulazni podaci i POST zahtev\n// Pokretanje: node server/post-json.js\n// Kontrolna soba: telo zahteva je tekst; pravila sobe proveravaju smisao, ne samo sintaksu.\n\nimport http from 'node:http';\n\nclass Uredjaj {\n  constructor(id, naziv, aktivan) {\n    this.id = id;\n    this.naziv = naziv;\n    this.aktivan = aktivan;\n  }\n}\n\nconst uredjaji = [];\nlet sledeciId = 1;\n\nasync function procitajTekst(req) {\n  req.setEncoding('utf8'); // delovi stižu kao tekst, ne kao bajtovi\n  let tekst = '';\n  for await (const deo of req) {\n    tekst += deo;\n  }\n  return tekst;\n}\n\nfunction posaljiJson(res, status, podaci) {\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });\n  res.end(JSON.stringify(podaci));\n}\n\nhttp.createServer(async (req, res) => {\n  if (req.method !== 'POST' || req.url !== '/uredjaji') {\n    posaljiJson(res, 404, { greska: 'Ruta nije pronađena' });\n    return;\n  }\n\n  // 1. čitanje: delovi tela postaju jedan tekst\n  const tekst = await procitajTekst(req);\n\n  // 2. parsiranje: JSON tekst postaje običan JavaScript objekat\n  let podaci;\n  try {\n    podaci = JSON.parse(tekst);\n  } catch {\n    posaljiJson(res, 400, { greska: 'Neispravan JSON' });\n    return;\n  }\n\n  // 3. validacija: da li su podaci dozvoljeni za našu aplikaciju?\n  const nazivJeIspravan = typeof podaci?.naziv === 'string' && podaci.naziv !== '';\n  const aktivanJeIspravan = typeof podaci?.aktivan === 'boolean';\n  if (!nazivJeIspravan || !aktivanJeIspravan) {\n    posaljiJson(res, 400, { greska: 'naziv mora biti neprazan tekst, a aktivan true ili false' });\n    return;\n  }\n\n  // 4. model: samo proverene vrednosti, id dodeljuje server\n  const uredjaj = new Uredjaj(sledeciId++, podaci.naziv, podaci.aktivan);\n  uredjaji.push(uredjaj);\n  posaljiJson(res, 201, uredjaj);\n}).listen(3000);\n",
+          "snippet": "import http from 'node:http';\n\nclass Uredjaj {\n  constructor(id, naziv, aktivan) {\n    this.id = id;\n    this.naziv = naziv;\n    this.aktivan = aktivan;\n  }\n}\n\nconst uredjaji = [];\nlet sledeciId = 1;\n\nasync function procitajTekst(req) {\n  req.setEncoding('utf8'); // delovi stižu kao tekst, ne kao bajtovi\n  let tekst = '';\n  for await (const deo of req) {\n    tekst += deo;\n  }\n  return tekst;\n}\n\nfunction posaljiJson(res, status, podaci) {\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });\n  res.end(JSON.stringify(podaci));\n}\n\nfunction proveriUredjaj(podaci) {\n  if (typeof podaci?.naziv !== 'string' || podaci.naziv === '') {\n    return 'naziv mora biti neprazan tekst';\n  }\n  if (typeof podaci.aktivan !== 'boolean') {\n    return 'aktivan mora biti true ili false';\n  }\n  return null; // podaci su dozvoljeni\n}\n\nhttp.createServer(async (req, res) => {\n  if (req.method !== 'POST' || req.url !== '/uredjaji') {\n    posaljiJson(res, 404, { greska: 'Ruta nije pronađena' });\n    return;\n  }\n\n  const tekst = await procitajTekst(req);\n\n  let podaci;\n  try {\n    podaci = JSON.parse(tekst);\n  } catch {\n    posaljiJson(res, 400, { greska: 'Neispravan JSON' });\n    return;\n  }\n\n  const greska = proveriUredjaj(podaci);\n  if (greska) {\n    posaljiJson(res, 400, { greska });\n    return;\n  }\n\n  const uredjaj = new Uredjaj(sledeciId++, podaci.naziv, podaci.aktivan);\n  uredjaji.push(uredjaj);\n  posaljiJson(res, 201, uredjaj);\n}).listen(3000);",
+          "fragment": "// JSON ulazni podaci i POST zahtev\n// Pokretanje: node server/post-json.js\n// Kontrolna soba: telo zahteva je tekst; pravila sobe proveravaju smisao, ne samo sintaksu.\n\nimport http from 'node:http';\n\nclass Uredjaj {\n  constructor(id, naziv, aktivan) {\n    this.id = id;\n    this.naziv = naziv;\n    this.aktivan = aktivan;\n  }\n}\n\nconst uredjaji = [];\nlet sledeciId = 1;\n\nasync function procitajTekst(req) {\n  req.setEncoding('utf8'); // delovi stižu kao tekst, ne kao bajtovi\n  let tekst = '';\n  for await (const deo of req) {\n    tekst += deo;\n  }\n  return tekst;\n}\n\nfunction posaljiJson(res, status, podaci) {\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });\n  res.end(JSON.stringify(podaci));\n}\n\nfunction proveriUredjaj(podaci) {\n  if (typeof podaci?.naziv !== 'string' || podaci.naziv === '') {\n    return 'naziv mora biti neprazan tekst';\n  }\n  if (typeof podaci.aktivan !== 'boolean') {\n    return 'aktivan mora biti true ili false';\n  }\n  return null; // podaci su dozvoljeni\n}\n\nhttp.createServer(async (req, res) => {\n  if (req.method !== 'POST' || req.url !== '/uredjaji') {\n    posaljiJson(res, 404, { greska: 'Ruta nije pronađena' });\n    return;\n  }\n\n  const tekst = await procitajTekst(req);\n\n  let podaci;\n  try {\n    podaci = JSON.parse(tekst);\n  } catch {\n    posaljiJson(res, 400, { greska: 'Neispravan JSON' });\n    return;\n  }\n\n  const greska = proveriUredjaj(podaci);\n  if (greska) {\n    posaljiJson(res, 400, { greska });\n    return;\n  }\n\n  const uredjaj = new Uredjaj(sledeciId++, podaci.naziv, podaci.aktivan);\n  uredjaji.push(uredjaj);\n  posaljiJson(res, 201, uredjaj);\n}).listen(3000);\n",
+          "original": "// JSON ulazni podaci i POST zahtev\n// Pokretanje: node server/post-json.js\n// Kontrolna soba: telo zahteva je tekst; pravila sobe proveravaju smisao, ne samo sintaksu.\n\nimport http from 'node:http';\n\nclass Uredjaj {\n  constructor(id, naziv, aktivan) {\n    this.id = id;\n    this.naziv = naziv;\n    this.aktivan = aktivan;\n  }\n}\n\nconst uredjaji = [];\nlet sledeciId = 1;\n\nasync function procitajTekst(req) {\n  req.setEncoding('utf8'); // delovi stižu kao tekst, ne kao bajtovi\n  let tekst = '';\n  for await (const deo of req) {\n    tekst += deo;\n  }\n  return tekst;\n}\n\nfunction posaljiJson(res, status, podaci) {\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });\n  res.end(JSON.stringify(podaci));\n}\n\nfunction proveriUredjaj(podaci) {\n  if (typeof podaci?.naziv !== 'string' || podaci.naziv === '') {\n    return 'naziv mora biti neprazan tekst';\n  }\n  if (typeof podaci.aktivan !== 'boolean') {\n    return 'aktivan mora biti true ili false';\n  }\n  return null; // podaci su dozvoljeni\n}\n\nhttp.createServer(async (req, res) => {\n  if (req.method !== 'POST' || req.url !== '/uredjaji') {\n    posaljiJson(res, 404, { greska: 'Ruta nije pronađena' });\n    return;\n  }\n\n  const tekst = await procitajTekst(req);\n\n  let podaci;\n  try {\n    podaci = JSON.parse(tekst);\n  } catch {\n    posaljiJson(res, 400, { greska: 'Neispravan JSON' });\n    return;\n  }\n\n  const greska = proveriUredjaj(podaci);\n  if (greska) {\n    posaljiJson(res, 400, { greska });\n    return;\n  }\n\n  const uredjaj = new Uredjaj(sledeciId++, podaci.naziv, podaci.aktivan);\n  uredjaji.push(uredjaj);\n  posaljiJson(res, 201, uredjaj);\n}).listen(3000);\n",
           "originalLanguage": "javascript"
         },
         {
