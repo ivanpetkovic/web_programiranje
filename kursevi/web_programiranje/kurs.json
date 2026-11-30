@@ -9389,6 +9389,17 @@
               "title": "server/prva-ruta.js, grana za /uredjaji/:id"
             },
             {
+              "id": "k606b3r",
+              "kind": "tekst",
+              "text": "**Kako se čita regularni izraz.** Regularni izraz je **šablon** za tekst: opisuje kakav tekst prihvatamo, a JavaScript proverava da li mu konkretna putanja odgovara. Šablon `/^\\/uredjaji\\/(\\d+)$/` čita se s leva na desno, deo po deo:\n\n| Deo šablona | Šta znači | Na putanji `/uredjaji/7` |\n|---|---|---|\n| `/` … `/` | granice šablona, kao navodnici kod stringa; nisu deo putanje | — |\n| `^` | ovde počinje tekst; ispred ne sme da stoji ništa | početak |\n| `\\/` | jedna kosa crta; `\\` je potrebna jer bi sama `/` zatvorila šablon | `/` |\n| `uredjaji` | doslovno ova slova, ovim redom | `uredjaji` |\n| `\\/` | još jedna kosa crta | `/` |\n| `\\d` | jedna cifra, od 0 do 9 | `7` |\n| `+` | ono ispred (cifra) jednom ili više puta | `7`; prošlo bi i `42` |\n| `(` … `)` | zagrade izdvajaju poklopljeni deo da bismo ga posle pročitali | `7` |\n| `$` | ovde se tekst završava; posle ne sme da stoji ništa | kraj |\n\n`exec(pathname)` vraća `null` ako se putanja ne poklapa sa šablonom. Ako se poklapa, vraća niz: na mestu `0` je cela poklopljena putanja, a na mestu `1` deo iz zagrada. Za `/uredjaji/7` to je `['/uredjaji/7', '7']`, pa je `poklapanje[1]` jednako `'7'`, i to kao **tekst**, ne kao broj.\n\n| Putanja | Šta vraća `exec` | Zašto |\n|---|---|---|\n| `/uredjaji/7` | `['/uredjaji/7', '7']` | svaki deo šablona je pronađen |\n| `/uredjaji/42` | `['/uredjaji/42', '42']` | `\\d+` prihvata više cifara |\n| `/uredjaji/abc` | `null` | `abc` nisu cifre |\n| `/uredjaji/` | `null` | `+` traži bar jednu cifru |\n| `/uredjaji/7/status` | `null` | posle cifara mora biti kraj (`$`) |\n| `/api/uredjaji/7` | `null` | ispred `/uredjaji` mora biti početak (`^`) |"
+            },
+            {
+              "id": "k606b3s",
+              "kind": "highlight",
+              "role": "obicna",
+              "text": "Regularne izraze ne morate da pišete. Dovoljno je da ovakav šablon umete da pročitate i da proverite šta propušta, na primer kada ga predloži LLM."
+            },
+            {
               "id": "k606b4",
               "kind": "tekst",
               "text": "Parametar iz putanje stiže kao tekst (`'7'`), pa ga pre poređenja pretvaramo u broj. Ispravan oblik ID-a za nepostojeći uređaj je 404, a ne greška rute."
