@@ -9544,7 +9544,7 @@
             {
               "id": "k607d4",
               "kind": "tekst",
-              "text": "**2. Čitanje tela:** funkcija `procitajTekst`. Telo zahteva ne stiže kao gotov objekat. `req` je **tok podataka**: delovi stižu jedan za drugim, onako kako ih mreža donese. Funkcija ih sakuplja u jedan tekst."
+              "text": "**2. Čitanje tela:** funkcija `procitajTekst`. Kada se handler pozove, `req.method`, `req.url` i `req.headers` su već tu. Samo **telo** zahteva stiže kao tok podataka: delovi stižu jedan za drugim, onako kako ih mreža donese. Telo postoji kod zahteva koji šalju podatke (`POST`, `PUT`), bez obzira na format: JSON, forma ili fajl. `GET` obično nema telo, pa tu nema šta da se sakuplja.\n\n| Zahtev | Delova tela |\n|---|---|\n| `GET /uredjaji?tip=senzor` | 0, nema tela |\n| `POST` sa JSON-om od 33 bajta | obično 1 |\n| isti JSON, koji klijent pošalje u dva dela | 2 |\n| `POST` sa slikom od 1 MB | oko 20, svaki najviše 64 KB |\n\nGranice delova niko ne bira namerno: zavise od toga kako klijent piše telo, kako ga mreža prenese i koliko Node.js pročita odjednom. Zato pojedinačni deo nema značenje i može da se završi čak i usred slova. Funkcija `procitajTekst` prvo sakupi ceo tekst, a tek onda ga parsiramo."
             },
             {
               "id": "k607d5",
