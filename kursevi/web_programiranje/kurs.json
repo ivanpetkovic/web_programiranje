@@ -9752,7 +9752,7 @@
             {
               "id": "k614b3",
               "kind": "tekst",
-              "text": "### Minimalni plan provere\n\n1. `GET /uredjaji` vraća kolekciju.\n2. `POST /uredjaji` sa ispravnim JSON-om kreira resurs i vraća 201.\n3. `GET /uredjaji/:id` vraća kreirani uređaj.\n4. `PUT /uredjaji/:id` zamenjuje podatke.\n5. `DELETE /uredjaji/:id` uklanja resurs i vraća 204.\n6. Nepostojeći ID vraća 404, a neispravan ulaz 400.\n7. Ponovljeni GET ne menja listu uređaja.\n\n**Zaokruživanje:** Node.js izvršava server, HTTP definiše komunikaciju, ruter i zajednička obrada organizuju obradu zahteva, a poslovna logika odlučuje šta aplikacija radi. Naredna tema: browser šalje zahtev pomoću `fetch`, prikazuje odgovor i rešava problem asinhronog izvršavanja."
+              "text": "### Plan provere\n\nRute su već opisane u tabeli iz koraka „Resursi, REST i CRUD“. Ovde proveravamo da li ih API poštuje:\n\n1. **Rute i statusi:** prođite kroz rute iz te tabele. Kreiranje vraća `201`, brisanje `204` bez tela.\n2. **Bezbednost:** pošaljite dva puta `GET /uredjaji`. Lista mora ostati ista.\n3. **Idempotentnost:** kreirajte uređaj, pa dva puta pošaljite `DELETE` za njegov ID. Prvi vraća `204`, drugi `404`, a stanje je isto kao posle jednog brisanja.\n4. **Greške:** nepostojeći ID vraća `404`, a neispravan ulaz `400`.\n5. **Ograničenje:** restartujte server. Kreirani uređaj je nestao.\n\n**Zaokruživanje:** Node.js izvršava server, HTTP definiše komunikaciju, ruter i zajednička obrada organizuju obradu zahteva, a poslovna logika odlučuje šta aplikacija radi. Naredna tema: browser šalje zahtev pomoću `fetch`, prikazuje odgovor i rešava problem asinhronog izvršavanja."
             },
             {
               "id": "k614b6",
@@ -9811,8 +9811,8 @@
           "path": "client/lekcije/47-provera.js",
           "snippetTitle": "Provera celog API-ja",
           "snippetLanguage": "javascript",
-          "snippet": "const provere = [\n  'GET /uredjaji vraća kolekciju',\n  'POST /uredjaji sa ispravnim JSON-om vraća 201',\n  'GET /uredjaji/:id vraća kreirani uređaj',\n  'PUT /uredjaji/:id zamenjuje podatke',\n  'DELETE /uredjaji/:id vraća 204',\n  'nepostojeći ID vraća 404, neispravan ulaz 400',\n  'ponovljeni GET ne menja listu',\n];\nconsole.log(provere.length);",
-          "fragment": "// Provera celog API-ja\n// Kontrolna soba: uređaji u memoriji nestaju restartom; to je razlog za bazu, ne kvar rutera.\n\nconst provere = [\n  'GET /uredjaji vraća kolekciju',\n  'POST /uredjaji sa ispravnim JSON-om vraća 201',\n  'GET /uredjaji/:id vraća kreirani uređaj',\n  'PUT /uredjaji/:id zamenjuje podatke',\n  'DELETE /uredjaji/:id vraća 204',\n  'nepostojeći ID vraća 404, neispravan ulaz 400',\n  'ponovljeni GET ne menja listu',\n];\nconsole.log(provere.length);\n",
+          "snippet": "",
+          "fragment": "",
           "original": "// Provera celog API-ja\n// Kontrolna soba: uređaji u memoriji nestaju restartom; to je razlog za bazu, ne kvar rutera.\n\nconst provere = [\n  'GET /uredjaji vraća kolekciju',\n  'POST /uredjaji sa ispravnim JSON-om vraća 201',\n  'GET /uredjaji/:id vraća kreirani uređaj',\n  'PUT /uredjaji/:id zamenjuje podatke',\n  'DELETE /uredjaji/:id vraća 204',\n  'nepostojeći ID vraća 404, neispravan ulaz 400',\n  'ponovljeni GET ne menja listu',\n];\nconsole.log(provere.length);\n",
           "originalLanguage": "javascript"
         }
