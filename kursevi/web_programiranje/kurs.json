@@ -9663,6 +9663,23 @@
               "text": "Web API predstavlja ugovor kojim klijent komunicira sa serverom. **Resurs** je nešto čime server upravlja, na primer uređaj. U uobičajenom HTTP API dizajnu koristimo imenice u putanjama, a HTTP metode za nameru operacije. CRUD označava četiri operacije nad podacima (create, read, update, delete), ali **REST nije isto što i CRUD**: REST obuhvata i arhitektonska ograničenja, poput stateless zahteva i uniformnog interfejsa.\n\n| Zahtev | Značenje | Uobičajen uspešan status |\n|---|---|---|\n| `GET /uredjaji` | Lista uređaja | `200 OK` |\n| `GET /uredjaji/7` | Jedan uređaj | `200 OK` |\n| `POST /uredjaji` | Kreiranje uređaja | `201 Created` |\n| `PUT /uredjaji/7` | Zamena reprezentacije uređaja | `200 OK` ili `204 No Content` |\n| `DELETE /uredjaji/7` | Brisanje uređaja | `204 No Content` |\n\n`GET` treba da bude **bezbedna (safe)** metoda u HTTP smislu: klijent ne traži izmenu stanja resursa. `PUT` i `DELETE` su **idempotentne** po nameravanoj semantici: ponavljanje istog zahteva ima isti nameravani efekat na stanje resursa kao jedan zahtev. To **ne znači** da su status ili odgovor pri svakom ponavljanju isti. `POST` nije opšte idempotentan. `204` nema telo odgovora. Zašto je ova razlika presudna kad se odgovor izgubi i klijent pošalje zahtev ponovo, tema je časa o API komandama."
             },
             {
+              "id": "k611b2a",
+              "kind": "tekst",
+              "text": "**Primer: CRUD, a nije REST.** Ovaj API podržava sve četiri CRUD operacije nad proizvodima:"
+            },
+            {
+              "id": "k611b2b",
+              "kind": "kod",
+              "language": "text",
+              "text": "POST /createProduct\nPOST /getProduct\nPOST /updateProduct\nPOST /deleteProduct",
+              "title": "CRUD API u RPC stilu"
+            },
+            {
+              "id": "k611b2c",
+              "kind": "tekst",
+              "text": "Proizvodi se kreiraju, čitaju, menjaju i brišu, pa ovo **jeste CRUD**. Ipak, **nije REST**:\n\n- **Putanje su glagoli, a ne resursi.** Proizvod nema svoju adresu: ne postoji `/products/7`, nego se ID šalje u telu zahteva. Putanja kaže šta radimo, a ne nad čim.\n- **Sve ide preko iste metode.** Svaki zahtev je `POST`, pa HTTP metoda više ne nosi nameru. Browser, keš i HTTP biblioteka ne znaju da `getProduct` samo čita: odgovor se ne kešira, a zahtev ne sme bezbedno da se ponovi posle prekida, jer `POST` nije ni bezbedan ni idempotentan.\n- **Nema uniformnog interfejsa.** Svaki API izmišlja svoje glagole (`getProduct`, `fetchItem`, `loadUser`…), pa klijent mora da pročita dokumentaciju za svaku rutu posebno. U REST-u isti obrazac važi za svaki resurs: `GET` čita, `DELETE` briše.\n\nOvakav stil se zove **RPC** (Remote Procedure Call): klijent preko HTTP-a poziva funkcije servera. RPC sam po sebi nije greška, ali nije REST.\n\n| CRUD operacija | RPC stil (nije REST) | REST |\n|---|---|---|\n| Create | `POST /createProduct` | `POST /products` |\n| Read | `POST /getProduct` (ID u telu) | `GET /products/7` |\n| Update | `POST /updateProduct` | `PUT /products/7` |\n| Delete | `POST /deleteProduct` | `DELETE /products/7` |"
+            },
+            {
               "id": "k611b3",
               "kind": "highlight",
               "role": "kljucna",
