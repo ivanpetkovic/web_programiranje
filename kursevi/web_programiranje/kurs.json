@@ -8964,7 +8964,14 @@
               "kind": "kod",
               "language": "javascript",
               "text": "console.log('JavaScript radi i bez browsera');\nconsole.log(typeof document); // u standardnom Node.js procesu: 'undefined'",
-              "title": "Primer"
+              "title": "server/van-browsera.js"
+            },
+            {
+              "id": "k601b3p",
+              "kind": "kod",
+              "language": "text",
+              "text": "node server/van-browsera.js",
+              "title": "Pokretanje"
             },
             {
               "id": "k601b4",
@@ -9026,8 +9033,8 @@
           "snippetTitle": "JavaScript izvan browsera",
           "snippetLanguage": "javascript",
           "snippet": "console.log('JavaScript radi i bez browsera');\nconsole.log(typeof document);",
-          "fragment": "// JavaScript izvan browsera\n// Kontrolna soba: dugme i prikaz ostaju u browseru; Node proces nema document.\n\nconsole.log('JavaScript radi i bez browsera');\nconsole.log(typeof document);\n",
-          "original": "// JavaScript izvan browsera\n// Kontrolna soba: dugme i prikaz ostaju u browseru; Node proces nema document.\n\nconsole.log('JavaScript radi i bez browsera');\nconsole.log(typeof document);\n",
+          "fragment": "// JavaScript izvan browsera\n// Pokretanje: node server/van-browsera.js\n// Kontrolna soba: dugme i prikaz ostaju u browseru; Node proces nema document.\n\nconsole.log('JavaScript radi i bez browsera');\nconsole.log(typeof document);\n",
+          "original": "// JavaScript izvan browsera\n// Pokretanje: node server/van-browsera.js\n// Kontrolna soba: dugme i prikaz ostaju u browseru; Node proces nema document.\n\nconsole.log('JavaScript radi i bez browsera');\nconsole.log(typeof document);\n",
           "originalLanguage": "javascript"
         },
         {
