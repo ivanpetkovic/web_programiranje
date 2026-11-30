@@ -122,7 +122,6 @@ test("doprinos fajla je sekcija koda i prati delic", () => {
     original: "ne diraj\n",
     blokovi: [
       { id: "t", vrsta: "tekst", tekst: "Uvod" },
-      { id: "c", vrsta: "kod", naslov: "Izrazi", jezik: "javascript", tekst: "2 + 3" },
     ],
   };
   const lista = blokoviKoraka(korak);
@@ -305,4 +304,18 @@ test("diskusija se sklapa iz priče i oba oblika pitanja", () => {
   dokument.teme = [tema];
   dokument.trajanjeTema = 1;
   assert.deepEqual(proveriSemu(sema, uEngleski(dokument)).greske, []);
+});
+
+test("korak sa svojim kodom ne dobija automatsku karticu fajla", () => {
+  const korak = {
+    putanja: "client/lekcije/35-moduli.js",
+    isecakJezik: "text",
+    delic: "export function pozdrav(ime) {\n  return ime;\n}\n",
+    blokovi: [
+      { id: "t", vrsta: "tekst", tekst: "Uvod" },
+      { id: "c", vrsta: "kod", naslov: "poruke.js", jezik: "javascript", tekst: "export function pozdrav() {}" },
+    ],
+  };
+  assert.equal(blokoviKoraka(korak).some((blok) => blok.veza === "fajl"), false);
+  assert.equal(blokoviKoraka(korak, { prazne: true }).some((blok) => blok.veza === "fajl"), false);
 });

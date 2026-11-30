@@ -165,13 +165,21 @@ test("šema prima mermaid sekciju", () => {
 
 test("fajl koraka izlazi kao obična ograda, bez posebnog delića", () => {
   const kurs = izEngleskog(JSON.parse(fs.readFileSync(new URL("../kursevi/web_programiranje/kurs.json", import.meta.url), "utf8")));
+  const korak = kurs.teme[1].steps[0];
+  const md = markdownKoraka(korak);
+  assert.equal(markdownJeIspravan(md), true);
+  assert.match(md, /\*\*index\.html\*\*\n\n```html\n<!DOCTYPE html>/);
+  assert.equal(md.includes("Kopiraj"), false);
+  assert.equal(md.toLowerCase().includes("delic"), false);
+});
+
+test("korak sa svojim kodom izvozi taj kod, bez ponovljenog fajla kursa", () => {
+  const kurs = izEngleskog(JSON.parse(fs.readFileSync(new URL("../kursevi/web_programiranje/kurs.json", import.meta.url), "utf8")));
   const korak = kurs.teme[2].steps[0];
   const md = markdownKoraka(korak);
   assert.equal(markdownJeIspravan(md), true);
-  assert.match(md, /\*\*01-izvrsavanje\.js\*\*\n\n```javascript\n\/\/ Šta je JavaScript/);
   assert.match(md, /console\.log\(2 \+ 3\);/);
-  assert.equal(md.includes("Kopiraj"), false);
-  assert.equal(md.toLowerCase().includes("delic"), false);
+  assert.equal(md.includes("**01-izvrsavanje.js**"), false);
 });
 
 test("postojeći korak kursa ostaje ispravan markdown", () => {
