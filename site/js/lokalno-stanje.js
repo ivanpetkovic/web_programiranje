@@ -1,3 +1,4 @@
+import { t } from "./i18n.js";
 import { PODRAZUMEVANA_TEMA_KODA, temaKodaIz } from "./teme-koda.js";
 
 export const KLJUC_STANJA = "web-programiranje:stanje";
@@ -17,7 +18,7 @@ export function podrazumevanoStanje() {
     verzija: VERZIJA_STANJA,
     mesto: { tema: null, uvod: false },
     napredak: {},
-    podesavanja: { mod: null, font: "1", stabloSklopljeno: false, pozadinaKoda: PODRAZUMEVANA_TEMA_KODA },
+    podesavanja: { mod: null, font: "1", stabloSklopljeno: false, pozadinaKoda: PODRAZUMEVANA_TEMA_KODA, jezik: "sr" },
     paleta: null,
     beleske: [],
   };
@@ -52,8 +53,9 @@ function normalizujNapredak(sirovo) {
 }
 
 function normalizujPodesavanja(sirovo) {
-  const izlaz = { mod: null, font: "1", stabloSklopljeno: false, pozadinaKoda: PODRAZUMEVANA_TEMA_KODA };
+  const izlaz = { mod: null, font: "1", stabloSklopljeno: false, pozadinaKoda: PODRAZUMEVANA_TEMA_KODA, jezik: "sr" };
   if (!objekat(sirovo)) return izlaz;
+  if (["sr", "en"].includes(sirovo.jezik)) izlaz.jezik = sirovo.jezik;
   if (MODOVI.includes(sirovo.mod)) izlaz.mod = sirovo.mod;
   if (SKALE_FONTA.includes(sirovo.font)) izlaz.font = sirovo.font;
   if (typeof sirovo.stabloSklopljeno === "boolean") izlaz.stabloSklopljeno = sirovo.stabloSklopljeno;
@@ -186,10 +188,10 @@ export function uveziStanje(tekst) {
   try {
     sirovo = JSON.parse(String(tekst));
   } catch {
-    return { ok: false, greska: "Fajl nije JSON." };
+    return { ok: false, greska: t("Fajl nije JSON.") };
   }
   if (!objekat(sirovo) || sirovo.verzija !== VERZIJA_STANJA) {
-    return { ok: false, greska: "Fajl nije sačuvano stanje." };
+    return { ok: false, greska: t("Fajl nije sačuvano stanje.") };
   }
   return { ok: true, stanje: normalizujStanje(sirovo) };
 }

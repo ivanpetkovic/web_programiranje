@@ -1,3 +1,4 @@
+import { t } from "./i18n.js";
 import { izEngleskog, uEngleski } from "./kljucevi-kursa.js";
 import { proveriSemu } from "./sema.js";
 
@@ -18,16 +19,16 @@ export function procitajTekst(tekst) {
   try {
     kurs = JSON.parse(tekst);
   } catch {
-    return { ok: false, greska: "Neispravan JSON.", kurs: null, napomena: "" };
+    return { ok: false, greska: t("Neispravan JSON."), kurs: null, napomena: "" };
   }
   uskladiStareKljuceve(kurs);
   kurs = uEngleski(kurs);
   if (!kurs || typeof kurs !== "object" || Array.isArray(kurs) || !Array.isArray(kurs.topics)) {
-    return { ok: false, greska: "Dokument nema spisak tema.", kurs: null, napomena: "" };
+    return { ok: false, greska: t("Dokument nema spisak tema."), kurs: null, napomena: "" };
   }
-  const napomena = kurs.themeCount !== kurs.topics.length ? "Trajanje je usklađeno sa brojem tema." : "";
+  const napomena = kurs.themeCount !== kurs.topics.length ? t("Trajanje je usklađeno sa brojem tema.") : "";
   kurs.themeCount = kurs.topics.length;
-  if (!semaKursa) return { ok: false, greska: "Šema kursa nije učitana.", kurs: null, napomena: "" };
+  if (!semaKursa) return { ok: false, greska: t("Šema kursa nije učitana."), kurs: null, napomena: "" };
   const provera = proveriSemu(semaKursa, kurs);
   if (!provera.ok) return { ok: false, greska: provera.greske[0], kurs: null, napomena: "" };
   return { ok: true, greska: "", napomena, kurs: izEngleskog(kurs) };
@@ -46,7 +47,7 @@ export function prazanKurs() {
     ustanova: "",
     ustanovaRed: "",
     ustanovaBok: "",
-    naslov: "Novi kurs",
+    naslov: t("Novi kurs"),
     slika: "",
     oznaka: "",
     grb: "",
@@ -58,7 +59,7 @@ export function prazanKurs() {
 
 export function praznaTema() {
   return {
-    naslov: "Nova tema",
+    naslov: t("Nova tema"),
     podnaslov: "",
     ishod: "",
     minuta: 90,
@@ -78,7 +79,7 @@ export function praznaTema() {
 export function prazanKorak() {
   const opcije = [praznaOpcija("A", false), praznaOpcija("B", true)];
   return {
-    naslov: "Novi korak",
+    naslov: t("Novi korak"),
     nivo: "Osnovno",
     minuta: 4,
     tekst: "",

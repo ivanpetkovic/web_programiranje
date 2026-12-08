@@ -9,7 +9,7 @@ const KLJUC = "web-programiranje:stanje";
 
 // Mere iz maketa.png (1672 × 941), relativno prema gornjem levom uglu panela.
 const MAKETA = {
-  panel: [1334, 76, 330, 539],
+  panel: [1334, 76, 330, 596],
   glave: [[19, 19, 292, 35], [19, 135, 292, 35], [19, 248, 292, 35], [19, 400, 292, 24]],
   plocice: [[21, 66, 67, 40], [94, 66, 67, 40], [166, 66, 67, 40], [239, 66, 67, 40]],
   segment: [19, 184, 292, 40],

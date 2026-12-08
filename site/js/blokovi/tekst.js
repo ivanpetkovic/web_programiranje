@@ -1,3 +1,4 @@
+import { t } from "../i18n.js";
 import { Blok } from "./blok.js";
 import { odzastitiOgrade, zastitiOgrade } from "./md.js";
 
@@ -16,7 +17,7 @@ export class Tekst extends Blok {
   }
 
   natpis() {
-    return "Tekst";
+    return t("Tekst");
   }
 
   ikona() {
@@ -24,6 +25,6 @@ export class Tekst extends Blok {
   }
 
   static meni() {
-    return [{ vrsta: "tekst", natpis: "Tekst", ikona: "text", polja: {} }];
+    return [{ vrsta: "tekst", natpis: t("Tekst"), ikona: "text", polja: {} }];
   }
 }

@@ -20,9 +20,9 @@ test("studio strana je na srpskom i nudi učitaj, preuzmi i sačuvaj", () => {
 });
 
 test("strana čita kurs.json, šalje PUT i drži nacrt studio:kurs", () => {
-  assert.match(strana, /const KLJUC = "studio:kurs"/);
-  assert.match(strana, /fetch\("\/kurs\.json"/);
-  assert.equal(strana.split('fetch("/api/kurs"').length - 1, 1);
+  assert.match(strana, /const KLJUC = jezik\(\) === "en" \? "studio:kurs:en" : "studio:kurs"/);
+  assert.match(strana, /fetch\(jezik\(\) === "en" \? "\/kurs\.en\.json" : "\/kurs\.json"/);
+  assert.equal(strana.split('fetch(jezik() === "en" ? "/api/kurs?lang=en" : "/api/kurs"').length - 1, 1);
   assert.match(strana, /Potvrdi/);
 
   const preuzmi = strana.slice(strana.indexOf("function preuzmiDatoteku"), strana.indexOf("async function sacuvaj"));
@@ -33,7 +33,7 @@ test("strana čita kurs.json, šalje PUT i drži nacrt studio:kurs", () => {
   assert.equal(strana.includes("kurs.xml"), false);
   assert.match(strana, /fetch\("\/kurs\.json\.schema"/);
   assert.match(strana, /postaviSemuKursa/);
-  assert.match(strana, /polje\("Slika", kurs\.slika/);
+  assert.match(strana, /polje\(t\("Slika"\), kurs\.slika/);
   assert.equal(preuzmi.includes("/api/kurs"), false);
 
   const ucitaj = strana.slice(strana.indexOf("async function ucitajFajl"), strana.indexOf("function procitajNacrt"));

@@ -1,22 +1,23 @@
+import { t, jezik } from "./i18n.js";
 import { izveziStanje, uveziStanje } from "./lokalno-stanje.js";
 import { napraviPadajucu } from "./padajuca.js";
 
 export const PALETE_SAJTA = [
-  ["mornar", "Plava"],
-  ["ugalj", "Ugalj"],
-  ["pesak", "Pesak"],
-  ["terakota", "Terakota"],
+  ["mornar", t("Plava")],
+  ["ugalj", t("Ugalj")],
+  ["pesak", t("Pesak")],
+  ["terakota", t("Terakota")],
 ];
 
 export const VELICINE = [
-  ["0.875", "A−", "Sitniji tekst"],
-  ["1", "A", "Normalan tekst"],
-  ["1.125", "A+", "Krupniji tekst"],
+  ["0.875", "A−", t("Sitniji tekst")],
+  ["1", "A", t("Normalan tekst")],
+  ["1.125", "A+", t("Krupniji tekst")],
 ];
 
 export const NACINI = [
-  ["predavanja", "Predavanja", "monitor"],
-  ["samostalni", "Samostalni rad", "book-open-text"],
+  ["predavanja", t("Predavanja"), "monitor"],
+  ["samostalni", t("Samostalni rad"), "book-open-text"],
 ];
 
 export const IME_FAJLA_STANJA = "web-programiranje-stanje.json";
@@ -61,7 +62,7 @@ function odeljak(ime, id) {
 export function nacrtajKarticeModa({ modSada, naIzbor, prefiks }) {
   const omot = el("div", "kartice-moda");
   omot.setAttribute("role", "group");
-  omot.setAttribute("aria-label", "Način korišćenja");
+  omot.setAttribute("aria-label", t("Način korišćenja"));
   const dugmad = NACINI.map(([id, natpis, ikona]) => {
     const dugme = el("button", "kartica-moda");
     dugme.type = "button";
@@ -81,15 +82,37 @@ export function nacrtajKarticeModa({ modSada, naIzbor, prefiks }) {
   };
 }
 
+
+function nacrtajBiracJezika(ctx, prefiks) {
+  const jezikOdeljak = odeljak("jezik", `${prefiks}-jezik-naslov`);
+  const oznaka = el("label", "jezik-naslov", t("Jezik / Language"));
+  oznaka.id = `${prefiks}-jezik-naslov`;
+  oznaka.htmlFor = `${prefiks}-jezik`;
+  const biracJezika = el("select", "birac-jezika");
+  biracJezika.id = `${prefiks}-jezik`;
+  for (const [id, ime] of [["sr", "Srpski"], ["en", "English"]]) {
+    const opcija = el("option", "", ime);
+    opcija.value = id;
+    biracJezika.append(opcija);
+  }
+  biracJezika.value = jezik();
+  biracJezika.addEventListener("change", () => ctx.postaviJezik(biracJezika.value));
+  jezikOdeljak.append(oznaka, biracJezika);
+
+  return jezikOdeljak;
+}
+
 export function nacrtajOdeljke(ctx) {
   const { prefiks } = ctx;
   const koren = el("div", "opcije-odeljci");
 
+  const jezikOdeljak = nacrtajBiracJezika(ctx, prefiks);
+
   const paleta = odeljak("paleta", `${prefiks}-paleta-naslov`);
-  paleta.append(glava("palette", "Paleta", "Izaberite temu boja aplikacije.", `${prefiks}-paleta-naslov`));
+  paleta.append(glava("palette", t("Paleta"), t("Izaberite temu boja aplikacije."), `${prefiks}-paleta-naslov`));
   const plocice = el("div", "palete");
   plocice.setAttribute("role", "group");
-  plocice.setAttribute("aria-label", "Paleta");
+  plocice.setAttribute("aria-label", t("Paleta"));
   const dugmadPalete = PALETE_SAJTA.map(([id, ime]) => {
     const dugme = el("button", "paleta-plocica");
     dugme.type = "button";
@@ -109,10 +132,10 @@ export function nacrtajOdeljke(ctx) {
   paleta.append(plocice);
 
   const font = odeljak("font", `${prefiks}-font-naslov`);
-  font.append(glava("a-large-small", "Veličina fonta", "Podesite veličinu teksta na desktopu.", `${prefiks}-font-naslov`));
+  font.append(glava("a-large-small", t("Veličina fonta"), t("Podesite veličinu teksta na desktopu."), `${prefiks}-font-naslov`));
   const segment = el("div", "segment-fonta");
   segment.setAttribute("role", "group");
-  segment.setAttribute("aria-label", "Veličina fonta");
+  segment.setAttribute("aria-label", t("Veličina fonta"));
   const dugmadFonta = VELICINE.map(([skala, natpis, opis]) => {
     const dugme = el("button", "", natpis);
     dugme.type = "button";
@@ -125,31 +148,31 @@ export function nacrtajOdeljke(ctx) {
   font.append(segment);
 
   const nacin = odeljak("nacin", `${prefiks}-nacin-naslov`);
-  nacin.append(glava("layers", "Način korišćenja", "Odredite način na koji koristite aplikaciju.", `${prefiks}-nacin-naslov`));
+  nacin.append(glava("layers", t("Način korišćenja"), t("Odredite način na koji koristite aplikaciju."), `${prefiks}-nacin-naslov`));
   const kartice = nacrtajKarticeModa({ modSada: ctx.modSada, naIzbor: ctx.postaviMod, prefiks });
   nacin.append(kartice.koren);
 
   const stanje = odeljak("stanje", `${prefiks}-stanje-naslov`);
-  const glavaStanja = glava("database", "Lokalno stanje", "", `${prefiks}-stanje-naslov`);
+  const glavaStanja = glava("database", t("Lokalno stanje"), "", `${prefiks}-stanje-naslov`);
   const bedzStanja = el("span", "bedz-stanja");
   bedzStanja.setAttribute("role", "status");
   const bedzIkona = slot("check");
-  const bedzTekst = el("span", "", "Sačuvano lokalno");
+  const bedzTekst = el("span", "", t("Sačuvano lokalno"));
   bedzStanja.append(bedzIkona, bedzTekst);
   glavaStanja.append(bedzStanja);
-  const opisStanja = el("p", "opcije-opis opis-stanja", "Napredak, beleške i podešavanja čuvaju se samo u ovom browseru, ne na serveru.");
+  const opisStanja = el("p", "opcije-opis opis-stanja", t("Napredak, beleške i podešavanja čuvaju se samo u ovom browseru, ne na serveru."));
   const dugmadStanja = el("div", "dugmad-stanja");
   const ucitaj = el("button", "dugme-stanja");
   ucitaj.type = "button";
-  ucitaj.append(slot("upload"), el("span", "", "Load"));
-  ucitaj.setAttribute("aria-label", "Load: učitaj stanje iz fajla");
+  ucitaj.append(slot("upload"), el("span", "", t("Load")));
+  ucitaj.setAttribute("aria-label", t("Load: učitaj stanje iz fajla"));
   const sacuvaj = el("button", "dugme-stanja");
   sacuvaj.type = "button";
-  sacuvaj.append(slot("download"), el("span", "", "Save"));
-  sacuvaj.setAttribute("aria-label", "Save: sačuvaj stanje u fajl");
+  sacuvaj.append(slot("download"), el("span", "", t("Save")));
+  sacuvaj.setAttribute("aria-label", t("Save: sačuvaj stanje u fajl"));
   const obrisi = el("button", "dugme-stanja dugme-opasno");
   obrisi.type = "button";
-  obrisi.append(slot("trash"), el("span", "", "Obriši progres"));
+  obrisi.append(slot("trash"), el("span", "", t("Obriši progres")));
   const fajl = el("input");
   fajl.type = "file";
   fajl.accept = "application/json,.json";
@@ -181,7 +204,7 @@ export function nacrtajOdeljke(ctx) {
     }
     ctx.lokalno.zameni(ishod.stanje);
     ctx.primeniStanje();
-    javi("Stanje je učitano.");
+    javi(t("Stanje je učitano."));
   });
   sacuvaj.addEventListener("click", () => {
     javi("");
@@ -197,12 +220,12 @@ export function nacrtajOdeljke(ctx) {
   });
   obrisi.addEventListener("click", () => {
     javi("");
-    if (!window.confirm("Obrisati napredak, beleške i podešavanja sačuvane u ovom browseru? Radne verzije editora ostaju.")) return;
+    if (!window.confirm(t("Obrisati napredak, beleške i podešavanja sačuvane u ovom browseru? Radne verzije editora ostaju."))) return;
     ctx.obrisiProgres();
   });
 
   const razdelnik = () => el("hr", "opcije-razdelnik");
-  koren.append(paleta, razdelnik(), font, razdelnik(), nacin, razdelnik(), stanje);
+  koren.append(paleta, razdelnik(), font, razdelnik(), nacin, razdelnik(), stanje, razdelnik(), jezikOdeljak);
 
   function osvezi() {
     const sadaPaleta = ctx.paletaSada();
@@ -216,7 +239,7 @@ export function nacrtajOdeljke(ctx) {
     bedzIkona.replaceChildren();
     const znak = ctx.ikonica?.(bedzIkona.dataset.ikona);
     if (znak) bedzIkona.append(znak);
-    bedzTekst.textContent = ok ? "Sačuvano lokalno" : "Nije sačuvano";
+    bedzTekst.textContent = ok ? t("Sačuvano lokalno") : t("Nije sačuvano");
   }
 
   ctx.lokalno.naPromenu(osvezi);
@@ -262,6 +285,7 @@ export function napraviPrviIzbor(ctx) {
       dijalog.close();
     },
   });
+  mesto.before(nacrtajBiracJezika(ctx, "prvi-izbor"));
   mesto.replaceChildren(kartice.koren);
   kartice.osvezi();
   dijalog.addEventListener("cancel", () => {

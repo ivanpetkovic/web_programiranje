@@ -1,3 +1,4 @@
+import { t, jezik, promeniJezik, prevediGresku } from "./i18n.js";
 import { napraviPogled, postaviPogled } from "./cm-editor.js";
 import { popuniKod } from "./sintaksa.js";
 import { izEngleskog } from "./kljucevi-kursa.js";
@@ -148,6 +149,9 @@ const otvoreneTeme = new Set();
 const sklopljeneTeme = new Set();
 const izborKoraka = new Map();
 const lokalno = napraviStanje(localStorage);
+if (lokalno.stanje().podesavanja.jezik !== jezik()) {
+  lokalno.promeni(stanje => postaviPodesavanje(stanje, "jezik", jezik()));
+}
 const urediSadrzaj = napraviStanjeUredjivanja(dokument);
 let pojmovi = [];
 let aktivnaDefinicija = null;
@@ -218,7 +222,7 @@ let stranaRucno = false;
 let primerId = PODRAZUMEVANI_PRIMER;
 let stanjePrimera = null;
 let temeLekcijaSpisak = temeLekcija(lectures);
-let spisakPrimera = [{ id: PODRAZUMEVANI_PRIMER, naslov: "Kontrolna soba" }, ...temeLekcijaSpisak];
+let spisakPrimera = [{ id: PODRAZUMEVANI_PRIMER, naslov: t("Kontrolna soba") }, ...temeLekcijaSpisak];
 let poslednjiFokusKoraka = "";
 let primerZahtev = 0;
 let meniPrimera = 0;
@@ -252,12 +256,12 @@ function popuniStalneIkonice() {
     if (slot.classList.contains("ikona-slot")) slot.replaceChildren(znak);
     else slot.prepend(znak);
   }
-  saIkonom(document.querySelector("#tab-koraci"), "file-text", "Gradivo");
-  saIkonom(document.querySelector("#tab-diskusija"), "messages-square", "Diskusija");
-  saIkonom(document.querySelector("#tab-editor"), "code-xml", "Editor");
-  if (mobilFtTema) saIkonom(mobilFtTema, "calendar-days", "Tema");
-  if (mobilFtPretraga) saIkonom(mobilFtPretraga, "search", "Pretraga");
-  if (mobilFtPodesavanja) saIkonom(mobilFtPodesavanja, "menu", "Podešavanja");
+  saIkonom(document.querySelector("#tab-koraci"), "file-text", t("Gradivo"));
+  saIkonom(document.querySelector("#tab-diskusija"), "messages-square", t("Diskusija"));
+  saIkonom(document.querySelector("#tab-editor"), "code-xml", t("Editor"));
+  if (mobilFtTema) saIkonom(mobilFtTema, "calendar-days", t("Tema"));
+  if (mobilFtPretraga) saIkonom(mobilFtPretraga, "search", t("Pretraga"));
+  if (mobilFtPodesavanja) saIkonom(mobilFtPodesavanja, "menu", t("Podešavanja"));
   osveziOpcije();
 }
 
@@ -671,7 +675,7 @@ function crtajNav() {
     uvodDugme.setAttribute("aria-current", "page");
     uvodDugme.classList.add("tema-aktivna");
   }
-  uvodDugme.append(teloTeme("Uvod", "Pre prve teme"), statusKrug(false, uvod), bedzTeme(dokument.uvod), strelaTeme(false, "chevron-right"));
+  uvodDugme.append(teloTeme(t("Uvod"), t("Pre prve teme")), statusKrug(false, uvod), bedzTeme(dokument.uvod), strelaTeme(false, "chevron-right"));
   uvodDugme.addEventListener("click", () => otvoriUvod());
   nav.append(uvodDugme);
   for (const item of lectures) {
@@ -689,7 +693,7 @@ function crtajNav() {
     if (aktivna) dugme.setAttribute("aria-current", "page");
     dugme.setAttribute("aria-expanded", String(otvoren));
     dugme.append(
-      teloTeme(`Tema ${item.n} — ${item.title}`, item.podnaslov),
+      teloTeme(t`Tema ${item.n} — ${item.title}`, item.podnaslov),
       statusKrug(zavrsena, aktivna && !zavrsena),
       bedzTeme(item),
       strelaTeme(otvoren),
@@ -933,7 +937,7 @@ function osveziMobilGlavaSkrol() {
 }
 
 function osveziMobilTemu(item) {
-  const broj = `Tema ${item.n} od ${dokument.trajanjeTema}`;
+  const broj = t`Tema ${item.n} od ${dokument.trajanjeTema}`;
   const naslov = item.title;
   const pod = item.podnaslov || "";
   for (const [idBroj, idNaslov, idPod] of [["#mobil-tema-broj", "#mobil-tema-naslov", "#mobil-tema-podnaslov"]]) {
@@ -963,9 +967,9 @@ function osveziMobilNavTraka(item, i) {
   if (brojNed) brojNed.textContent = `${item.n}.`;
   if (naslovNed) naslovNed.textContent = item.title;
   if (glavaKor) glavaKor.textContent = `${i + 1} / ${item.steps.length}`;
-  if (metaNedSheet) metaNedSheet.textContent = `${dokument.trajanjeTema} tema`;
-  if (metaKorSheet) metaKorSheet.textContent = `${item.steps.length} koraka`;
-  if (naslovKorSheet) naslovKorSheet.textContent = `Koraci — Tema ${item.n}`;
+  if (metaNedSheet) metaNedSheet.textContent = t`${dokument.trajanjeTema} tema`;
+  if (metaKorSheet) metaKorSheet.textContent = t`${item.steps.length} koraka`;
+  if (naslovKorSheet) naslovKorSheet.textContent = t`Koraci — Tema ${item.n}`;
   const korNazad = document.querySelector("#mobil-kor-nazad");
   const korNapred = document.querySelector("#mobil-kor-napred");
   if (korNazad) korNazad.disabled = i === 0;
@@ -1107,7 +1111,7 @@ function prikaziNav() {
     }
   }
   navPreklop.setAttribute("aria-expanded", String(navOtvoren));
-  navPreklop.setAttribute("aria-label", navOtvoren ? "Sakrij navigaciju" : "Prikaži navigaciju");
+  navPreklop.setAttribute("aria-label", navOtvoren ? t("Sakrij navigaciju") : t("Prikaži navigaciju"));
   prikaziMobilFooter();
 }
 
@@ -1132,12 +1136,12 @@ function fragmentTeksta(tekst) {
     frag.append(document.createTextNode(izvor));
     return frag;
   }
-  const donji = izvor.toLocaleLowerCase("sr");
+  const donji = izvor.toLocaleLowerCase(jezik());
   const zauzeto = Array(izvor.length).fill(false);
   const pogodci = [];
   const sortirani = [...pojmovi].sort((a, b) => b.ime.length - a.ime.length);
   for (const pojam of sortirani) {
-    const cilj = pojam.ime.toLocaleLowerCase("sr");
+    const cilj = pojam.ime.toLocaleLowerCase(jezik());
     let od = 0;
     while (od <= donji.length - cilj.length) {
       const at = donji.indexOf(cilj, od);
@@ -1459,7 +1463,7 @@ function prikazStrukture(blok) {
   } catch {
     const prazno = document.createElement("p");
     prazno.className = "meta";
-    prazno.textContent = "Dijagram se ne crta.";
+    prazno.textContent = t("Dijagram se ne crta.");
     figura.append(prazno);
   }
   kartica.append(glava, figura);
@@ -1507,15 +1511,15 @@ function nacrtajTekstBloka(tekst, naslovTekst, ikona = "file-text", jezik = "") 
 }
 
 function placeholderSekcije(blok) {
-  if (blok.vrsta === "pitanje") return "Tekst pitanja.";
-  if (blok.vrsta === "tekst") return "Markdown: pasusi, **podebljano**, `kod`, spiskovi, ```mermaid.";
-  if (blok.vrsta === "highlight" && blok.uloga === "kljucna") return "Jedna kratka ključna ideja.";
-  if (blok.vrsta === "highlight") return "Tekst highlighta.";
-  if (blok.vrsta === "dijagram") return "Tekstualni dijagram.";
-  if (blok.vrsta === "mermaid") return "Mermaid izvor, na primer flowchart LR.";
-  if (blok.vrsta === "struktura") return "JSON crteža: kod, okviri i lifo.";
-  if (blok.vrsta === "raspored") return "Legenda ispod crteža prototipskog lanca.";
-  return "Kod ove sekcije.";
+  if (blok.vrsta === "pitanje") return t("Tekst pitanja.");
+  if (blok.vrsta === "tekst") return t("Markdown: pasusi, **podebljano**, `kod`, spiskovi, ```mermaid.");
+  if (blok.vrsta === "highlight" && blok.uloga === "kljucna") return t("Jedna kratka ključna ideja.");
+  if (blok.vrsta === "highlight") return t("Tekst highlighta.");
+  if (blok.vrsta === "dijagram") return t("Tekstualni dijagram.");
+  if (blok.vrsta === "mermaid") return t("Mermaid izvor, na primer flowchart LR.");
+  if (blok.vrsta === "struktura") return t("JSON crteža: kod, okviri i lifo.");
+  if (blok.vrsta === "raspored") return t("Legenda ispod crteža prototipskog lanca.");
+  return t("Kod ove sekcije.");
 }
 
 function prazneOpcije() {
@@ -1534,44 +1538,44 @@ function uredjivacPitanja(blok, vezi, oznaka = "") {
   const izbor = blok.oblik === "izbor";
   const pitanje = napraviEditorTeksta(
     bezRucneNumeracije(blok.tekst || ""),
-    { redovi: izbor ? 6 : 4, placeholder: "Pitanje" },
-    { opis: "tekst pitanja" }
+    { redovi: izbor ? 6 : 4, placeholder: t("Pitanje") },
+    { opis: t("tekst pitanja") }
   );
   const odgovor = izbor
     ? null
     : napraviEditorTeksta(
         blok.odgovor || "",
-        { redovi: 4, placeholder: "Odgovor koji otvara sijalica." },
-        { opis: "odgovor" }
+        { redovi: 4, placeholder: t("Odgovor koji otvara sijalica.") },
+        { opis: t("odgovor") }
       );
   const opcije = izbor
     ? napraviEditorOpcija(Array.isArray(blok.opcije) && blok.opcije.length >= 2 ? blok.opcije : prazneOpcije(), {
-        opis: "odgovore pitanja",
+        opis: t("odgovore pitanja"),
       })
     : null;
   const analiza = napraviEditorTeksta(
     blok.analiza || "",
-    { redovi: 4, placeholder: "Obrazloženje pitalice za nastavnika." },
-    { opis: "obrazloženje" }
+    { redovi: 4, placeholder: t("Obrazloženje pitalice za nastavnika.") },
+    { opis: t("obrazloženje") }
   );
   const dodatno = napraviEditorTeksta(
     blok.dodatno || "",
-    { redovi: 3, placeholder: "Dodatno pitanje, posle glavnog objašnjenja." },
-    { opis: "dodatno pitanje" }
+    { redovi: 3, placeholder: t("Dodatno pitanje, posle glavnog objašnjenja.") },
+    { opis: t("dodatno pitanje") }
   );
   const dodatniOdgovor = napraviEditorTeksta(
     blok.dodatniOdgovor || "",
-    { redovi: 4, placeholder: "Odgovor na dodatno pitanje." },
-    { opis: "odgovor na dodatno" }
+    { redovi: 4, placeholder: t("Odgovor na dodatno pitanje.") },
+    { opis: t("odgovor na dodatno") }
   );
   const wrap = document.createElement("div");
   wrap.className = "uredjivi-editor-pitalica";
-  wrap.append(natpisPolja(oznaka ? `Pitanje ${oznaka}` : "Pitanje", pitanje.telo));
-  if (odgovor) wrap.append(natpisPolja("Odgovor", odgovor.telo));
+  wrap.append(natpisPolja(oznaka ? t`Pitanje ${oznaka}` : t("Pitanje"), pitanje.telo));
+  if (odgovor) wrap.append(natpisPolja(t("Odgovor"), odgovor.telo));
   if (opcije) wrap.append(opcije.telo);
-  wrap.append(natpisPolja("Obrazloženje", analiza.telo));
-  wrap.append(natpisPolja("Dodatno pitanje", dodatno.telo));
-  wrap.append(natpisPolja("Odgovor na dodatno", dodatniOdgovor.telo));
+  wrap.append(natpisPolja(t("Obrazloženje"), analiza.telo));
+  wrap.append(natpisPolja(t("Dodatno pitanje"), dodatno.telo));
+  wrap.append(natpisPolja(t("Odgovor na dodatno"), dodatniOdgovor.telo));
   const upisiPitanje = (vrednost) => {
     blok.tekst = bezRucneNumeracije(vrednost);
   };
@@ -1657,17 +1661,17 @@ function uredjivacKoda(blok, vezi) {
   const naslovPolje = poljeKratko(naslov, (vrednost) => {
     naslov = vrednost;
   });
-  naslovPolje.placeholder = "Naslov, nije obavezan";
-  naslovPolje.setAttribute("aria-label", "Naslov koda");
+  naslovPolje.placeholder = t("Naslov, nije obavezan");
+  naslovPolje.setAttribute("aria-label", t("Naslov koda"));
   const kodPolje = poljeTeksta(tekst, { redovi: 6, kod: true, placeholder: placeholderSekcije(blok) }, (vrednost) => {
     tekst = vrednost;
   });
   const omot = document.createElement("div");
   omot.className = "sekcija-polja";
-  omot.append(natpisPolja("Naslov", naslovPolje), kodPolje);
+  omot.append(natpisPolja(t("Naslov"), naslovPolje), kodPolje);
   return {
     telo: omot,
-    opis: "Kod",
+    opis: t("Kod"),
     promenjeno: () => naslov !== pocetniNaslov || tekst !== pocetniTekst,
     primeni() {
       const cist = naslov.trim();
@@ -1724,7 +1728,7 @@ function prikazTekstSekcije(blok, dijagrami, prviTekst) {
   if (prviTekst && !urediSadrzaj.aktivan) {
     const gradivoUputa = document.createElement("p");
     gradivoUputa.className = "meta gradivo-uputa";
-    gradivoUputa.textContent = "Tekst lekcije za samostalno učenje. Na času prvo tab Diskusija.";
+    gradivoUputa.textContent = t("Tekst lekcije za samostalno učenje. Na času prvo tab Diskusija.");
     prikaz.append(gradivoUputa);
   }
   if (blok.tekst) prikaz.append(...cvoroviProze(blok.tekst, dijagrami));
@@ -1740,7 +1744,7 @@ function prikazTekstSekcije(blok, dijagrami, prviTekst) {
 function prikazHighlighta(blok, dijagrami) {
   const kljucna = blok.uloga === "kljucna";
   const telo = document.createElement("div");
-  const tekst = blok.tekst || (urediSadrzaj.aktivan && kljucna ? "Upišite jednu jasnu misao koju student pamti posle ovog koraka." : "");
+  const tekst = blok.tekst || (urediSadrzaj.aktivan && kljucna ? t("Upišite jednu jasnu misao koju student pamti posle ovog koraka.") : "");
   if (!blok.tekst && urediSadrzaj.aktivan) telo.className = "kljucna-prazno";
   if (tekst) telo.append(...cvoroviProze(tekst, dijagrami));
   else if (urediSadrzaj.aktivan) telo.textContent = placeholderSekcije(blok);
@@ -1838,7 +1842,7 @@ function prikazPitanja(blok, oznaka = "", dijagrami = []) {
     if (oznaka) pitanje.append(document.createTextNode(" "));
     const prazno = document.createElement("span");
     prazno.className = "meta";
-    prazno.textContent = "Novo pitanje";
+    prazno.textContent = t("Novo pitanje");
     pitanje.append(prazno);
   }
   const mozeOtvoriti = izbor ? true : Boolean(odgovor || blok.analiza);
@@ -1867,7 +1871,7 @@ function prikazPitanja(blok, oznaka = "", dijagrami = []) {
     okidac.id = domId;
     okidac.className = "pitanje-okidac";
     okidac.setAttribute("aria-expanded", String(otvoreno));
-    okidac.setAttribute("aria-label", otvoreno ? "Sakrij odgovor" : "Prikaži odgovor");
+    okidac.setAttribute("aria-label", otvoreno ? t("Sakrij odgovor") : t("Prikaži odgovor"));
     red.append(okidac);
     red.addEventListener("click", (e) => {
       if (e.target.closest(".pojam-crta")) return;
@@ -1924,7 +1928,7 @@ function prikazPitanja(blok, oznaka = "", dijagrami = []) {
     telo.className = odgovor ? "odgovor-tekst" : "odgovor-tekst meta";
     if (mozeOtvoriti) red.querySelector(".pitanje-okidac")?.setAttribute("aria-controls", telo.id);
     if (odgovor) telo.append(...cvoroviSaOgradama(odgovor, dijagrami));
-    else telo.textContent = "Nema odgovora.";
+    else telo.textContent = t("Nema odgovora.");
     pitanjeUnutra.append(telo);
   }
   if (vidi && blok.analiza) {
@@ -1934,14 +1938,14 @@ function prikazPitanja(blok, oznaka = "", dijagrami = []) {
     natpis.className = "obrazlozenje-natpis";
     saIkonom(natpis, "book-open", "");
     const rec = document.createElement("strong");
-    rec.textContent = "Obrazloženje";
+    rec.textContent = t("Obrazloženje");
     natpis.append(rec);
     okvir.append(natpis, ...cvoroviSaOgradama(blok.analiza, dijagrami));
     pitanjeUnutra.append(okvir);
   } else if (izbor && vidi && urediSadrzaj.aktivan) {
     const prazno = document.createElement("p");
     prazno.className = "meta";
-    prazno.textContent = "Nema obrazloženja — dodajte ga kroz Uredi.";
+    prazno.textContent = t("Nema obrazloženja — dodajte ga kroz Uredi.");
     pitanjeUnutra.append(prazno);
   }
   if (vidi && blok.dodatno) pitanjeUnutra.append(prikazDodatnog(blok, kljuc, dijagrami));
@@ -1983,7 +1987,7 @@ function prikazDodatnog(blok, kljuc, dijagrami = []) {
     okidac.id = domId;
     okidac.className = "pitanje-okidac";
     okidac.setAttribute("aria-expanded", String(otvoreno));
-    okidac.setAttribute("aria-label", otvoreno ? "Sakrij odgovor" : "Prikaži odgovor");
+    okidac.setAttribute("aria-label", otvoreno ? t("Sakrij odgovor") : t("Prikaži odgovor"));
     red.append(okidac);
     red.addEventListener("click", (e) => {
       if (e.target.closest(".pojam-crta")) return;
@@ -2007,7 +2011,7 @@ function prikazDodatnog(blok, kljuc, dijagrami = []) {
     telo.className = odgovor ? "odgovor-tekst" : "odgovor-tekst meta";
     red.querySelector(".pitanje-okidac")?.setAttribute("aria-controls", telo.id);
     if (odgovor) telo.append(...cvoroviSaOgradama(odgovor, dijagrami));
-    else telo.textContent = "Nema odgovora.";
+    else telo.textContent = t("Nema odgovora.");
     omot.append(telo);
   }
   return omot;
@@ -2060,7 +2064,7 @@ function teloSekcije(sirovi, blok, dijagrami, prviTekst, vezi, prefiks, crtez, o
   if (blok.vrsta === "kod" && !natpis) {
     const znak = kartica.querySelector("header span");
     znak?.setAttribute("role", "img");
-    znak?.setAttribute("aria-label", "Kod");
+    znak?.setAttribute("aria-label", t("Kod"));
   }
   if (blok.vrsta === "kod") {
     const boja = document.createElement("div");
@@ -2088,11 +2092,11 @@ function prekidacPozadineKoda() {
   const grupa = document.createElement("div");
   grupa.className = "kod-boja";
   const natpis = document.createElement("label");
-  natpis.append(document.createTextNode("Boje"));
+  natpis.append(document.createTextNode(t("Boje")));
   const izbor = document.createElement("select");
-  izbor.setAttribute("aria-label", "Tema bojenja koda");
+  izbor.setAttribute("aria-label", t("Tema bojenja koda"));
   const sada = temaKodaSada();
-  for (const [tamna, naslov] of [[false, "Svetle"], [true, "Tamne"]]) {
+  for (const [tamna, naslov] of [[false, t("Svetle")], [true, t("Tamne")]]) {
     const grupaOpcija = document.createElement("optgroup");
     grupaOpcija.label = naslov;
     for (const tema of TEME_KODA.filter((stavka) => stavka.tamna === tamna)) {
@@ -2160,8 +2164,8 @@ function kontroleSekcije(sirovi, lista, blok, omot, { polje, vrste, prefiks }) {
   const rucica = document.createElement("button");
   rucica.type = "button";
   rucica.className = "sekcija-rucica";
-  rucica.setAttribute("aria-label", "Prevuci sekciju");
-  rucica.title = "Prevuci sekciju";
+  rucica.setAttribute("aria-label", t("Prevuci sekciju"));
+  rucica.title = t("Prevuci sekciju");
   const grip = ikonica("grip-vertical");
   if (grip) rucica.append(grip);
   veziPrevlacenje(rucica, omot, lista, blok, polje);
@@ -2170,8 +2174,8 @@ function kontroleSekcije(sirovi, lista, blok, omot, { polje, vrste, prefiks }) {
   plus.className = "sekcija-plus";
   plus.setAttribute("aria-haspopup", "menu");
   plus.setAttribute("aria-expanded", "false");
-  plus.setAttribute("aria-label", "Ubaci sekciju ispod");
-  plus.title = "Ubaci sekciju ispod";
+  plus.setAttribute("aria-label", t("Ubaci sekciju ispod"));
+  plus.title = t("Ubaci sekciju ispod");
   const znakPlus = ikonica("plus");
   if (znakPlus) plus.append(znakPlus);
   const ubaci = (vrsta) => {
@@ -2188,8 +2192,8 @@ function kontroleSekcije(sirovi, lista, blok, omot, { polje, vrste, prefiks }) {
   jos.className = "sekcija-jos";
   jos.setAttribute("aria-haspopup", "menu");
   jos.setAttribute("aria-expanded", "false");
-  jos.setAttribute("aria-label", "Opcije sekcije");
-  jos.title = "Opcije sekcije";
+  jos.setAttribute("aria-label", t("Opcije sekcije"));
+  jos.title = t("Opcije sekcije");
   const tacke = ikonica("ellipsis");
   if (tacke) jos.append(tacke);
   const panel = document.createElement("div");
@@ -2224,11 +2228,11 @@ function kontroleSekcije(sirovi, lista, blok, omot, { polje, vrste, prefiks }) {
   };
   const prikaziKoren = () => {
     postavi([
-      stavkaSaIkonom("pencil", "Uredi", otvoriUredjivanje),
-      stavkaSaIkonom("refresh-cw", "Promeni tip", () => prikaziVrste("Promeni tip", "tip")),
-      stavkaSaIkonom("list-plus", "Ubaci ispred", () => prikaziVrste("Ubaci ispred", "pre")),
-      stavkaSaIkonom("list-plus", "Ubaci iza", () => prikaziVrste("Ubaci iza", "posle")),
-      stavkaSaIkonom("trash", "Obriši", () => {
+      stavkaSaIkonom("pencil", t("Uredi"), otvoriUredjivanje),
+      stavkaSaIkonom("refresh-cw", t("Promeni tip"), () => prikaziVrste(t("Promeni tip"), "tip")),
+      stavkaSaIkonom("list-plus", t("Ubaci ispred"), () => prikaziVrste(t("Ubaci ispred"), "pre")),
+      stavkaSaIkonom("list-plus", t("Ubaci iza"), () => prikaziVrste(t("Ubaci iza"), "posle")),
+      stavkaSaIkonom("trash", t("Obriši"), () => {
         void izmeniTekuciKorak((tema, korakIndeks) => {
           const korak = tema.steps[korakIndeks];
           materijalizuj(korak, lista, polje);
@@ -2250,7 +2254,7 @@ function kontroleSekcije(sirovi, lista, blok, omot, { polje, vrste, prefiks }) {
   });
   const akcije = document.createElement("div");
   akcije.className = "sekcija-akcije";
-  akcije.append(dugmeUredi(`Uredi: ${natpisSekcije(blok)}`, otvoriUredjivanje), josOmot);
+  akcije.append(dugmeUredi(t`Uredi: ${natpisSekcije(blok)}`, otvoriUredjivanje), josOmot);
   return [rucice, akcije];
 }
 
@@ -2291,7 +2295,7 @@ function meniDodajSekciju(lista, opcije = {}) {
   dugme.className = "dodaj-sekciju";
   dugme.setAttribute("aria-haspopup", "menu");
   dugme.setAttribute("aria-expanded", "false");
-  saIkonom(dugme, "plus", "Dodaj sekciju");
+  saIkonom(dugme, "plus", t("Dodaj sekciju"));
   const omot = meniVrsta(dugme, (vrsta) => {
     void izmeniTekuciKorak((tema, korakIndeks) => {
       const id = ubaciSekciju(tema.steps[korakIndeks], lista, null, vrsta, "kraj", polje);
@@ -2363,31 +2367,31 @@ function osveziTrakuUredjivanja() {
   }
   trakaUredjivanja.replaceChildren();
   const natpis = document.createElement("p");
-  natpis.textContent = "Režim uređivanja";
+  natpis.textContent = t("Režim uređivanja");
   const zauzeto = urediSadrzaj.sacuvava;
   const tema = uvod ? null : sirovaTema(cas);
   const imaKorak = Boolean(tema?.steps?.length);
   const indeks = tema ? Math.min(indeksKoraka(), tema.steps.length - 1) : 0;
-  const unazad = dugmeTrake("undo-2", "Opozovi", () => {
+  const unazad = dugmeTrake("undo-2", t("Opozovi"), () => {
     void korakIstorije(true);
   }, zauzeto || !urediSadrzaj.istorija.mozeUnazad());
-  const napred = dugmeTrake("redo-2", "Ponovi", () => {
+  const napred = dugmeTrake("redo-2", t("Ponovi"), () => {
     void korakIstorije(false);
   }, zauzeto || !urediSadrzaj.istorija.mozeNapred());
-  const koraci = grupaTrake("Koraci", [
-    dugmeTrake("chevron-left", "Premesti ulevo", () => {
+  const koraci = grupaTrake(t("Koraci"), [
+    dugmeTrake("chevron-left", t("Premesti ulevo"), () => {
       void izmeniTekuciKorak((sirova, i) => pomeriKorak(sirova, i, -1));
     }, zauzeto || !imaKorak || indeks === 0),
-    dugmeTrake("chevron-right", "Premesti udesno", () => {
+    dugmeTrake("chevron-right", t("Premesti udesno"), () => {
       void izmeniTekuciKorak((sirova, i) => pomeriKorak(sirova, i, 1));
     }, zauzeto || !imaKorak || indeks >= tema.steps.length - 1),
-    dugmeTrake("trash", "Obriši korak", () => {
+    dugmeTrake("trash", t("Obriši korak"), () => {
       void izmeniTekuciKorak((sirova, i) => obrisiKorak(sirova, i));
     }, zauzeto || !tema || tema.steps.length < 2),
-    dugmeTrake("plus", "Dodaj korak", () => {
+    dugmeTrake("plus", t("Dodaj korak"), () => {
       void izmeniTekuciKorak((sirova) => dodajKorakNaKraj(sirova));
     }, zauzeto || !imaKorak),
-    dugmeTrake("list-plus", "Ubaci korak", () => {
+    dugmeTrake("list-plus", t("Ubaci korak"), () => {
       void izmeniTekuciKorak((sirova, i) => ubaciKorak(sirova, i));
     }, zauzeto || !imaKorak),
   ]);
@@ -2438,19 +2442,19 @@ function pokaziToastGreske(poruka, izvestaj) {
   const kopiraj = document.createElement("button");
   kopiraj.type = "button";
   kopiraj.className = "toast-kopiraj";
-  kopiraj.setAttribute("aria-label", "Kopiraj detalje greške");
-  kopiraj.title = "Kopiraj detalje greške";
+  kopiraj.setAttribute("aria-label", t("Kopiraj detalje greške"));
+  kopiraj.title = t("Kopiraj detalje greške");
   saIkonom(kopiraj, "copy", "");
-  if (!kopiraj.querySelector(".ikona")) kopiraj.textContent = "Kopiraj";
+  if (!kopiraj.querySelector(".ikona")) kopiraj.textContent = t("Kopiraj");
   kopiraj.addEventListener("click", async (dogadjaj) => {
     dogadjaj.stopPropagation();
     const uspelo = await kopirajUMedjuspremnik(izvestaj);
     if (!uspelo) {
-      kopiraj.setAttribute("aria-label", "Kopiranje nije uspelo");
+      kopiraj.setAttribute("aria-label", t("Kopiranje nije uspelo"));
       return;
     }
-    kopiraj.setAttribute("aria-label", "Detalji su kopirani");
-    kopiraj.title = "Detalji su kopirani";
+    kopiraj.setAttribute("aria-label", t("Detalji su kopirani"));
+    kopiraj.title = t("Detalji su kopirani");
     saIkonom(kopiraj, "check", "");
   });
   toast.addEventListener("click", () => zatvoriToast());
@@ -2460,7 +2464,7 @@ function pokaziToastGreske(poruka, izvestaj) {
 }
 
 function zapamtiGresku(greska) {
-  const poruka = greska?.message || "Greška pri čuvanju.";
+  const poruka = greska?.message || t("Greška pri čuvanju.");
   urediSadrzaj.greska = poruka;
   pokaziToastGreske(poruka, greska?.detalji || poruka);
 }
@@ -2663,7 +2667,7 @@ function nacrtajSkokKoraka(item, i) {
   if (!item?.steps || item.steps.length < 2) return null;
   const nav = document.createElement("nav");
   nav.className = "skok-koraka";
-  nav.setAttribute("aria-label", "Susedni koraci");
+  nav.setAttribute("aria-label", t("Susedni koraci"));
   nav.append(
     dugmeSkoka(i > 0 ? item.steps[i - 1] : null, i - 1, "nazad"),
     dugmeSkoka(i < item.steps.length - 1 ? item.steps[i + 1] : null, i + 1, "dalje"),
@@ -2673,7 +2677,7 @@ function nacrtajSkokKoraka(item, i) {
 
 function dugmeSkoka(korak, indeks, smer) {
   const nazad = smer === "nazad";
-  const natpis = nazad ? "Prethodni" : "Sledeći";
+  const natpis = nazad ? t("Prethodni") : t("Sledeći");
   const dugme = document.createElement("button");
   dugme.type = "button";
   dugme.className = nazad ? "skok-koraka-dugme skok-koraka-nazad" : "skok-koraka-dugme skok-koraka-dalje";
@@ -2787,7 +2791,7 @@ function nacrtajBirac(item, i) {
   const prethodni = document.createElement("button");
   prethodni.type = "button";
   prethodni.className = "birac-nazad";
-  prethodni.setAttribute("aria-label", "Prethodni korak");
+  prethodni.setAttribute("aria-label", t("Prethodni korak"));
   const levo = ikonica("chevron-left");
   if (levo) prethodni.append(levo);
   prethodni.disabled = i === 0;
@@ -2800,7 +2804,7 @@ function nacrtajBirac(item, i) {
   identitet.className = "birac-identitet";
   const broj = document.createElement("p");
   broj.className = "korak";
-  broj.textContent = `Korak ${i + 1} od ${item.steps.length}`;
+  broj.textContent = t`Korak ${i + 1} od ${item.steps.length}`;
   const naslovBiraca = document.createElement("p");
   naslovBiraca.className = "birac-naslov";
   naslovBiraca.textContent = korak.naslov;
@@ -2813,7 +2817,7 @@ function nacrtajBirac(item, i) {
   sviKoraci.setAttribute("aria-haspopup", "listbox");
   sviKoraci.setAttribute("aria-expanded", "false");
   sviKoraci.setAttribute("aria-controls", "birac-meni");
-  saIkonom(sviKoraci, "menu", "Svi koraci");
+  saIkonom(sviKoraci, "menu", t("Svi koraci"));
   const dole = ikonica("chevron-down");
   if (dole) sviKoraci.append(dole);
   const meni = document.createElement("ul");
@@ -2860,7 +2864,7 @@ function nacrtajBirac(item, i) {
   daljeKorak.type = "button";
   daljeKorak.className = "sledeci-korak";
   daljeKorak.classList.add("birac-dalje");
-  daljeKorak.setAttribute("aria-label", "Sledeći korak");
+  daljeKorak.setAttribute("aria-label", t("Sledeći korak"));
   const desno = ikonica("chevron-right");
   if (desno) daljeKorak.append(desno);
   daljeKorak.disabled = i === item.steps.length - 1;
@@ -2876,7 +2880,7 @@ function nacrtajBirac(item, i) {
   const krugovi = document.createElement("div");
   krugovi.className = "birac-krugovi";
   krugovi.setAttribute("role", "group");
-  krugovi.setAttribute("aria-label", "Koraci");
+  krugovi.setAttribute("aria-label", t("Koraci"));
   item.steps.forEach((korakNed, ki) => {
     const domacin = document.createElement("button");
     domacin.type = "button";
@@ -2917,7 +2921,7 @@ function nacrtajBirac(item, i) {
   traka.append(identitet, sredina, navigacija);
   const temaOznaka = document.createElement("p");
   temaOznaka.className = "birac-tema";
-  temaOznaka.textContent = `Tema ${item.n}`;
+  temaOznaka.textContent = t`Tema ${item.n}`;
   naslovCasa.textContent = item.title;
   birac.append(temaOznaka, naslovCasa, traka);
   return birac;
@@ -2947,19 +2951,19 @@ function nacrtajUvod() {
   nacrtajZaglavlje();
   trakaCasa.osvezi({ uvod: true, teme: lectures, cas, i: 0, koraci: [] });
   popuniStalneIkonice();
-  naslovCasa.textContent = podaci.naslov || "Uvod";
+  naslovCasa.textContent = podaci.naslov || t("Uvod");
   osveziMobilTemu(lectures[0]);
   osveziMobilNavTraka(lectures[0], 0);
   const brojMobil = document.querySelector("#mobil-tema-broj");
   const naslovMobil = document.querySelector("#mobil-tema-naslov");
   const podMobil = document.querySelector("#mobil-tema-podnaslov");
-  if (brojMobil) brojMobil.textContent = "Uvod";
-  if (naslovMobil) naslovMobil.textContent = podaci.naslov || "Pre prve teme";
-  if (podMobil) podMobil.textContent = "Cilj, očekivanje, osnov i pregled tema";
+  if (brojMobil) brojMobil.textContent = t("Uvod");
+  if (naslovMobil) naslovMobil.textContent = podaci.naslov || t("Pre prve teme");
+  if (podMobil) podMobil.textContent = t("Cilj, očekivanje, osnov i pregled tema");
   const brojNed = document.querySelector("#mobil-ned-broj");
   const naslovNed = document.querySelector("#mobil-ned-naslov");
   if (brojNed) brojNed.textContent = "—";
-  if (naslovNed) naslovNed.textContent = "Uvod";
+  if (naslovNed) naslovNed.textContent = t("Uvod");
   const glavaKor = document.querySelector("#mobil-kor-glava");
   if (glavaKor) glavaKor.textContent = "";
   document.querySelector("#definicija").hidden = true;
@@ -2969,14 +2973,14 @@ function nacrtajUvod() {
   omot.className = "uvod";
   const cilj = document.createElement("p");
   cilj.textContent = podaci.cilj || "";
-  omot.append(stavkaUvod("Cilj predmeta", cilj));
+  omot.append(stavkaUvod(t("Cilj predmeta"), cilj));
   const ocekivanje = document.createElement("ul");
   for (const rec of podaci.ocekivanje || []) {
     const li = document.createElement("li");
     li.textContent = rec;
     ocekivanje.append(li);
   }
-  omot.append(stavkaUvod("Šta se očekuje", ocekivanje));
+  omot.append(stavkaUvod(t("Šta se očekuje"), ocekivanje));
   const osnov = document.createElement("ul");
   osnov.className = "uvod-osnov";
   for (const izvor of podaci.osnov || []) {
@@ -2993,7 +2997,7 @@ function nacrtajUvod() {
     li.append(ime, document.createTextNode(` ${izvor.recenica || ""}`));
     osnov.append(li);
   }
-  const osnovBlok = stavkaUvod("Na čemu je kurs zasnovan", osnov);
+  const osnovBlok = stavkaUvod(t("Na čemu je kurs zasnovan"), osnov);
   if (podaci.napomenaOsnova) {
     const napomena = document.createElement("p");
     napomena.className = "meta";
@@ -3017,11 +3021,11 @@ function nacrtajUvod() {
     li.append(dugme);
     pregled.append(li);
   });
-  omot.append(stavkaUvod("Pregled tema", pregled));
+  omot.append(stavkaUvod(t("Pregled tema"), pregled));
   const dalje = document.createElement("button");
   dalje.type = "button";
   dalje.className = "sledeci-korak uvod-dalje";
-  dalje.textContent = "Prva tema";
+  dalje.textContent = t("Prva tema");
   dalje.addEventListener("click", () => otvoriTemu(1));
   omot.append(dalje);
   casEl.append(omot);
@@ -3084,7 +3088,7 @@ function renderLecture() {
   if (korak.nivo) {
     const stub = ikonica("chart-column");
     if (stub) nivo.append(stub);
-    nivo.append(document.createTextNode(korak.nivo));
+    nivo.append(document.createTextNode(t(korak.nivo)));
   }
   const minuta = document.createElement("span");
   minuta.className = "meta";
@@ -3098,7 +3102,7 @@ function renderLecture() {
   const naslovPrikaz = document.createElement("h2");
   naslovPrikaz.append(fragmentTeksta(korak.naslov));
   const naslovKoraka = omotUredjivog(urediSadrzaj, kljucPolja(cas, i, "naslov"), naslovPrikaz, () =>
-    napraviEditorKratkog(korak.naslov, { opis: "naslov koraka" }, (vrednost) => {
+    napraviEditorKratkog(korak.naslov, { opis: t("naslov koraka") }, (vrednost) => {
       if (sirovi) sirovi.naslov = vrednost;
     })
   );
@@ -3158,15 +3162,15 @@ function natpisPolja(natpis, polje) {
 function nacrtajDiskusijuKoraka(item, i, korak, sirovi) {
   const omot = document.createElement("div");
   omot.className = "diskusija-korak";
-  omot.setAttribute("aria-label", "Pitalice koraka");
+  omot.setAttribute("aria-label", t("Pitalice koraka"));
   const naslov = document.createElement("h2");
   naslov.append(document.createTextNode(korak.naslov));
   if (!korak.prica && String(korak.tekst || "").trim()) {
     const kaGradivu = document.createElement("button");
     kaGradivu.type = "button";
     kaGradivu.className = "ka-gradivu";
-    kaGradivu.setAttribute("aria-label", "Otvori gradivo");
-    kaGradivu.title = "Gradivo";
+    kaGradivu.setAttribute("aria-label", t("Otvori gradivo"));
+    kaGradivu.title = t("Gradivo");
     const knjiga = ikonica("book-open");
     if (knjiga) kaGradivu.append(knjiga);
     kaGradivu.addEventListener("click", () => {
@@ -3196,7 +3200,7 @@ function nacrtajDiskusijuKoraka(item, i, korak, sirovi) {
     ponovi.type = "button";
     ponovi.id = "ponovi-pitanje";
     ponovi.className = "ponovi-pitanje";
-    ponovi.textContent = "Ponovi pitanja";
+    ponovi.textContent = t("Ponovi pitanja");
     ponovi.addEventListener("click", () => {
       for (const pitanje of lista.filter((blok) => blok.vrsta === "pitanje")) {
         const kljuc = `${cas}:${i}:${pitanje.id}`;
@@ -3240,12 +3244,12 @@ function nacrtajDiskusijuTeme(item) {
   const izvorOpcija = rezerva && tema?.rezerva ? tema.rezerva : tema;
   const blok = document.createElement("section");
   blok.className = "diskusija";
-  blok.setAttribute("aria-label", "Duga pitalica");
+  blok.setAttribute("aria-label", t("Duga pitalica"));
   const naslov = document.createElement("h2");
-  naslov.textContent = model.naslov === "Diskusija" ? "Diskusija cele teme" : model.naslov;
+  naslov.textContent = model.naslov === t("Diskusija") ? t("Diskusija cele teme") : model.naslov;
   const fazaEl = document.createElement("p");
   fazaEl.className = "log";
-  fazaEl.textContent = `Faza: ${model.faza}`;
+  fazaEl.textContent = t`Faza: ${model.faza}`;
   const problemPrikaz = document.createElement("p");
   problemPrikaz.textContent = model.problem;
   const problem = omotUredjivog(
@@ -3254,12 +3258,12 @@ function nacrtajDiskusijuTeme(item) {
     problemPrikaz,
     () => {
       if (!izvorOpcija) {
-        return { telo: document.createElement("div"), opis: "problem diskusije", promenjeno: () => false, primeni() {} };
+        return { telo: document.createElement("div"), opis: t("problem diskusije"), promenjeno: () => false, primeni() {} };
       }
       const editor = napraviEditorTeksta(
         izvorOpcija.problem ?? "",
-        { redovi: 4, placeholder: "Problem za diskusiju teme." },
-        { opis: "problem diskusije" }
+        { redovi: 4, placeholder: t("Problem za diskusiju teme.") },
+        { opis: t("problem diskusije") }
       );
       return veziTekst(editor, (vrednost) => {
         izvorOpcija.problem = vrednost;
@@ -3296,9 +3300,9 @@ function nacrtajDiskusijuTeme(item) {
     options,
     () => {
       if (!izvorOpcija?.options) {
-        return { telo: document.createElement("div"), opis: "odgovore diskusije", promenjeno: () => false, primeni() {} };
+        return { telo: document.createElement("div"), opis: t("odgovore diskusije"), promenjeno: () => false, primeni() {} };
       }
-      const editor = napraviEditorOpcija(izvorOpcija.options, { opis: "odgovore diskusije" });
+      const editor = napraviEditorOpcija(izvorOpcija.options, { opis: t("odgovore diskusije") });
       return {
         ...editor,
         primeni() {
@@ -3313,14 +3317,14 @@ function nacrtajDiskusijuTeme(item) {
   const tisina = document.createElement("p");
   tisina.className = "log";
   tisina.hidden = !model.tisina;
-  tisina.textContent = "Sajt ćuti o tome šta drži. Parovi porede razloge uživo.";
+  tisina.textContent = t("Sajt ćuti o tome šta drži. Parovi porede razloge uživo.");
   const tabla = document.createElement("textarea");
   tabla.className = "pretpostavke";
   tabla.rows = 3;
   tabla.hidden = !model.pretpostavka.vidljiva;
-  tabla.placeholder = "Pretpostavke koje su se čule";
+  tabla.placeholder = t("Pretpostavke koje su se čule");
   tabla.value = model.pretpostavka.tekst;
-  tabla.setAttribute("aria-label", "Pretpostavke");
+  tabla.setAttribute("aria-label", t("Pretpostavke"));
   tabla.addEventListener("input", () => {
     const kljuc = kljucDiskusije();
     diskusije.set(kljuc, potez(diskusije.get(kljuc), { tip: "pretpostavka", tekst: tabla.value }));
@@ -3328,9 +3332,9 @@ function nacrtajDiskusijuTeme(item) {
   const zakljucak = document.createElement("textarea");
   zakljucak.rows = 2;
   zakljucak.hidden = !model.zakljucak.vidljiv;
-  zakljucak.placeholder = "Jedna zajednička rečenica";
+  zakljucak.placeholder = t("Jedna zajednička rečenica");
   zakljucak.value = model.zakljucak.tekst;
-  zakljucak.setAttribute("aria-label", "Zaključak");
+  zakljucak.setAttribute("aria-label", t("Zaključak"));
   zakljucak.addEventListener("input", () => {
     const kljuc = kljucDiskusije();
     diskusije.set(kljuc, potez(diskusije.get(kljuc), { tip: "zakljucak", tekst: zakljucak.value }));
@@ -3339,7 +3343,7 @@ function nacrtajDiskusijuTeme(item) {
   radnje.className = "row";
   const dalje = document.createElement("button");
   dalje.type = "button";
-  dalje.textContent = "Dalje";
+  dalje.textContent = t("Dalje");
   dalje.disabled = !model.dalje;
   dalje.addEventListener("click", () => zapamtiDiskusiju({ tip: "dalje" }));
   radnje.append(dalje);
@@ -3347,7 +3351,7 @@ function nacrtajDiskusijuTeme(item) {
     const otvoriRezervu = document.createElement("button");
     otvoriRezervu.type = "button";
     otvoriRezervu.id = "otvori-rezervu";
-    otvoriRezervu.textContent = "Otvori rezervu";
+    otvoriRezervu.textContent = t("Otvori rezervu");
     otvoriRezervu.addEventListener("click", () => {
       rezervaPoCasu.set(cas, true);
       renderLecture();
@@ -3675,13 +3679,13 @@ async function upisiServere(tela) {
     if (token !== upisRedni) return;
     if (!odgovor.ok && `${sesija.strana}/${sesija.otvoreno[sesija.strana]}` === putanja) {
       const telo = await odgovor.json().catch(() => ({}));
-      editorErr.textContent = telo.greska || PORUKA;
+      editorErr.textContent = prevediGresku(telo.greska || PORUKA);
     }
   }
 }
 
-const NAPOMENA_TELEFON = "Na telefonu se ovaj fajl samo čita. Server radi na računaru.";
-const NAPOMENA_START = "Izmene ostaju u editoru. Proces ovaj fajl čita samo kad krene.";
+const NAPOMENA_TELEFON = t("Na telefonu se ovaj fajl samo čita. Server radi na računaru.");
+const NAPOMENA_START = t("Izmene ostaju u editoru. Proces ovaj fajl čita samo kad krene.");
 
 function serverNaTelefonu(putanja) {
   return usko() && Boolean(putanja) && putanja.startsWith("server/");
@@ -3746,13 +3750,13 @@ function nacrtajPrikaz(rezultat, sacuvano, dogadaj) {
   if (dogadaj.tip === "unos") prikazaniTekst = dogadaj.tekst;
   else if (rezultat.osvezi || !pogled) postaviEditor(editor);
   if (!rezultat.zivo) {
-    if (!sacuvano) editorErr.textContent = "Pregledač nije sačuvao radnu verziju.";
+    if (!sacuvano) editorErr.textContent = t("Pregledač nije sačuvao radnu verziju.");
     return;
   }
   sklopiIframe(mapaPregleda(rezultat.prikaz.klijent));
   if (!primerAktivan()) upisiServere(rezultat.prikaz.server);
   editorErr.textContent = "";
-  if (!sacuvano) editorErr.textContent = "Pregledač nije sačuvao radnu verziju.";
+  if (!sacuvano) editorErr.textContent = t("Pregledač nije sačuvao radnu verziju.");
   if (dogadaj.tip === "otvori" || (dogadaj.tip === "strana" && sesija.strana === "server")) pokaziEditor();
 }
 
@@ -3808,14 +3812,14 @@ function osveziSpisakTema() {
   temeLekcijaSpisak = temeLekcija(lectures);
   const kontrolna = spisakPrimera.find((primer) => primer.id === PODRAZUMEVANI_PRIMER) || {
     id: PODRAZUMEVANI_PRIMER,
-    naslov: "Kontrolna soba",
+    naslov: t("Kontrolna soba"),
   };
   const ostali = spisakPrimera.filter((primer) => primer.id !== PODRAZUMEVANI_PRIMER && !jeTemaLekcije(primer.id));
-  spisakPrimera = [kontrolna, ...temeLekcijaSpisak, ...ostali];
+  spisakPrimera = [{ ...kontrolna, naslov: t(kontrolna.naslov) }, ...temeLekcijaSpisak, ...ostali.map(primer => ({ ...primer, naslov: t(primer.naslov) }))];
 }
 
 function naslovPrimera(id) {
-  return spisakPrimera.find((primer) => primer.id === id)?.naslov || "Kontrolna soba";
+  return spisakPrimera.find((primer) => primer.id === id)?.naslov || t("Kontrolna soba");
 }
 
 function natpisPutanje(put) {
@@ -3951,7 +3955,7 @@ function osveziDugmePrimera() {
   dugme.append(tekst);
   const dole = ikonica("chevron-down");
   if (dole) dugme.append(dole);
-  dugme.setAttribute("aria-label", `Primer: ${naslovPrimera(primerId)}`);
+  dugme.setAttribute("aria-label", t`Primer: ${naslovPrimera(primerId)}`);
 }
 
 function nacrtajMeniPrimera() {
@@ -3962,7 +3966,7 @@ function nacrtajMeniPrimera() {
     const dugme = document.createElement("button");
     dugme.type = "button";
     dugme.setAttribute("role", "option");
-    dugme.textContent = primer.naslov;
+    dugme.textContent = t(primer.naslov);
     if (primer.id === primerId) dugme.setAttribute("aria-selected", "true");
     dugme.addEventListener("click", () => {
       izaberiPrimer(primer.id);
@@ -3980,10 +3984,10 @@ async function ucitajSpisakPrimera() {
     if (Array.isArray(telo.primeri) && telo.primeri.length) {
       const kontrolna = telo.primeri.find((primer) => primer.id === PODRAZUMEVANI_PRIMER) || {
         id: PODRAZUMEVANI_PRIMER,
-        naslov: "Kontrolna soba",
+        naslov: t("Kontrolna soba"),
       };
       const ostali = telo.primeri.filter((primer) => primer.id !== PODRAZUMEVANI_PRIMER && !jeTemaLekcije(primer.id));
-      spisakPrimera = [kontrolna, ...temeLekcijaSpisak, ...ostali];
+      spisakPrimera = [{ ...kontrolna, naslov: t(kontrolna.naslov) }, ...temeLekcijaSpisak, ...ostali.map(primer => ({ ...primer, naslov: t(primer.naslov) }))];
     }
   } catch {
     /* meni ostaje na poslednjem spisku, podrazumevano samo kontrolna soba */
@@ -4016,7 +4020,7 @@ async function izaberiPrimer(id) {
     telo = await odgovor.json().catch(() => null);
     if (!odgovor.ok || !telo || !Array.isArray(telo.fajlovi)) throw new Error("nema");
   } catch {
-    if (token === primerZahtev) editorErr.textContent = "Primer nije učitan.";
+    if (token === primerZahtev) editorErr.textContent = t("Primer nije učitan.");
     return;
   }
   if (token !== primerZahtev) return;
@@ -4113,23 +4117,24 @@ function connectDovod() {
     const data = JSON.parse(event.data);
     displejMasine.crtaj(data.temperatura);
     blades.classList.toggle("spin", data.ukljucen && data.prikljucen);
-    kabl.textContent = data.prikljucen ? "Kabl je u kutiji" : "Kabl je izvučen";
+    kabl.dataset.prikljucen = String(data.prikljucen);
+    kabl.textContent = data.prikljucen ? t("Kabl je u kutiji") : t("Kabl je izvučen");
   };
 }
 
 async function readRoom() {
   const path = cas >= 9 ? "/api/soba?svezina=1" : "/api/soba";
   const provera = svezina.getAttribute("aria-pressed") === "true";
-  if (cas >= 6) stanjeCitanja.textContent = "čekanje";
+  if (cas >= 6) stanjeCitanja.textContent = t("čekanje");
   try {
     const response = await fetch(path);
     const data = response.ok ? await response.json() : null;
     if (response.ok && !prihvatiOcitavanje(provera, poslednjiTrenutak, data && data.trenutak)) {
-      if (cas >= 6) stanjeCitanja.textContent = "podatak";
+      if (cas >= 6) stanjeCitanja.textContent = t("podatak");
       return;
     }
     if (!response.ok) {
-      if (cas >= 6) stanjeCitanja.textContent = "greška";
+      if (cas >= 6) stanjeCitanja.textContent = t("greška");
       kutijaMsg.textContent = `HTTP ${response.status}`;
       return;
     }
@@ -4137,12 +4142,12 @@ async function readRoom() {
       poslednjiTrenutak = data.trenutak;
       starost.textContent = data.trenutak;
     }
-    if (cas >= 6) stanjeCitanja.textContent = "podatak";
+    if (cas >= 6) stanjeCitanja.textContent = t("podatak");
     if (cas >= 8) nacrtajIstoriju(data.istorija);
     kutijaMsg.textContent = "HTTP 200";
   } catch {
-    if (cas >= 6) stanjeCitanja.textContent = "greška";
-    kutijaMsg.textContent = "nema statusa";
+    if (cas >= 6) stanjeCitanja.textContent = t("greška");
+    kutijaMsg.textContent = t("nema statusa");
   }
 }
 
@@ -4163,7 +4168,7 @@ polling.addEventListener("click", () => {
 });
 
 kabl.addEventListener("click", async () => {
-  const prikljucen = kabl.textContent.includes("izvučen");
+  const prikljucen = kabl.dataset.prikljucen === "false";
   await fetch("/api/prikljucen", {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -4177,7 +4182,7 @@ async function chooseSession(koja) {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ koja }),
   });
-  kutijaMsg.textContent = response.ok || response.status === 204 ? `sesija: ${koja}` : `HTTP ${response.status}`;
+  kutijaMsg.textContent = response.ok || response.status === 204 ? t`sesija: ${t(koja)}` : `HTTP ${response.status}`;
 }
 
 document.querySelector("#ses-pos").addEventListener("click", () => chooseSession("posmatrac"));
@@ -4208,7 +4213,7 @@ const dugmeStabla = document.querySelector("#sklopi-stablo");
 
 function postaviStablo(sklopljeno) {
   document.querySelector("#file-layout").classList.toggle("sklopljeno", sklopljeno);
-  const natpis = sklopljeno ? "Rasklopi stablo fajlova" : "Sklopi stablo fajlova";
+  const natpis = sklopljeno ? t("Rasklopi stablo fajlova") : t("Sklopi stablo fajlova");
   dugmeStabla.setAttribute("aria-expanded", String(!sklopljeno));
   dugmeStabla.setAttribute("aria-label", natpis);
   dugmeStabla.title = natpis;
@@ -4496,6 +4501,10 @@ function zakucajTemu(id) {
 }
 
 function primeniStanje() {
+  if (lokalno.stanje().podesavanja.jezik !== jezik()) {
+    promeniJezik(lokalno.stanje().podesavanja.jezik, lokalno);
+    return;
+  }
   const stanje = lokalno.stanje();
   const koren = document.documentElement;
   if (stanje.paleta) koren.dataset.tema = stanje.paleta;
@@ -4520,6 +4529,7 @@ const kontekstOpcija = {
   modSada,
   postaviMod,
   primeniStanje,
+  postaviJezik: novi => promeniJezik(novi, lokalno),
   obrisiProgres() {
     lokalno.obrisi();
     primeniStanje();
@@ -4564,7 +4574,7 @@ const beleske = napraviBeleske({
   postojiKorak: (tema, korak) => korak < (lectures.find((item) => item.n === tema)?.steps.length ?? 0),
   naslovTeme(tema) {
     const item = lectures.find((sada) => sada.n === tema);
-    return item ? `Tema ${tema} – ${item.title}` : `Tema ${tema}`;
+    return item ? t`Tema ${tema} – ${item.title}` : t`Tema ${tema}`;
   },
   otvoriKorak: otvoriBelesku,
 });
@@ -4886,7 +4896,7 @@ if (!primeniHash()) {
 }
 async function pripremiUredjivanje() {
   try {
-    const odgovor = await fetch(`/kurs.json?sveze=${Date.now()}`, { cache: "no-store" });
+    const odgovor = await fetch(`/kurs${jezik() === "en" ? ".en" : ""}.json?sveze=${Date.now()}`, { cache: "no-store" });
     if (!odgovor.ok) return;
     const sveze = izEngleskog(await odgovor.json());
     for (const kljuc of Object.keys(dokument)) {
@@ -4900,8 +4910,9 @@ async function pripremiUredjivanje() {
 }
 
 Promise.all([
-  fetch("/recnik")
-    .then((odgovor) => odgovor.text())
+  fetch(`/recnik?lang=${jezik()}`)
+    .then(odgovor => odgovor.ok ? odgovor : fetch(new URL(jezik() === "en" ? "../../kursevi/web_programiranje/GLOSSARY.en.md" : "../../kursevi/web_programiranje/GLOSSARY.md", import.meta.url)))
+    .then((odgovor) => odgovor.ok ? odgovor.text() : "")
     .catch(() => ""),
   ucitajIkonice(),
   pripremiUredjivanje(),

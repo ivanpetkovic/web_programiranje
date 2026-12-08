@@ -1,3 +1,4 @@
+import { t } from "./i18n.js";
 const INK = "#241f1a";
 const MUTED = "#5e584e";
 const TIHA = "#a39e94";
@@ -8,8 +9,8 @@ const KUTIJA = "#fffcf7";
 const SANS = "system-ui, sans-serif";
 const KOD = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 
-const OPIS_LANCA = "Prototipski lanac, bez Function.prototype. Funkcije su levo, prototipovi u sredini, instance desno. ana i marko vode na Korisnik.prototype, o1 i o2 na Object.prototype. Korisnik.prototype vodi na Osoba.prototype, Osoba.prototype na Object.prototype, Object.prototype na null. Svaka funkcija ima svojstvo prototype, a svaki prototip svojstvo constructor.";
-const OPIS_FUNKCIJE = "Isti prototipski lanac, a levo od konstruktorskih funkcija stoji Function.prototype. Korisnik, Osoba i Object vode na Function.prototype tišom isprekidanom strelicom. Instance ostaju desno od prototipova.";
+const OPIS_LANCA = t("Prototipski lanac, bez Function.prototype. Funkcije su levo, prototipovi u sredini, instance desno. ana i marko vode na Korisnik.prototype, o1 i o2 na Object.prototype. Korisnik.prototype vodi na Osoba.prototype, Osoba.prototype na Object.prototype, Object.prototype na null. Svaka funkcija ima svojstvo prototype, a svaki prototip svojstvo constructor.");
+const OPIS_FUNKCIJE = t("Isti prototipski lanac, a levo od konstruktorskih funkcija stoji Function.prototype. Korisnik, Osoba i Object vode na Function.prototype tišom isprekidanom strelicom. Instance ostaju desno od prototipova.");
 
 let broj = 0;
 
@@ -63,9 +64,9 @@ function lanac(strelica, deo, pomak) {
   const inst = { prednje: protoDesno + 156, zadnje: protoDesno + 200 };
 
   deo.push(`<rect x="${FUN.x - 12}" y="44" width="${FUN.w + 24}" height="530" fill="${TRAKA}"/>`);
-  deo.push(natpis(funSredina, 30, "Funkcije", { size: 15, weight: 700 }));
-  deo.push(natpis(protoSredina, 30, "Prototipovi", { size: 15, weight: 700 }));
-  deo.push(natpis((inst.prednje + inst.zadnje) / 2, 30, "Instance", { size: 15, weight: 700 }));
+  deo.push(natpis(funSredina, 30, t("Funkcije"), { size: 15, weight: 700 }));
+  deo.push(natpis(protoSredina, 30, t("Prototipovi"), { size: 15, weight: 700 }));
+  deo.push(natpis((inst.prednje + inst.zadnje) / 2, 30, t("Instance"), { size: 15, weight: 700 }));
 
   const par = (red, zadnjeIme, prednjeIme) => {
     const zadnje = { x: inst.zadnje, y: red - 20 };

@@ -1,3 +1,4 @@
+import { t } from "./i18n.js";
 import { ikonica } from "./ikonice.js";
 import { popuniKod } from "./sintaksa.js";
 import { novaPitanja } from "./kviz-banka.js";
@@ -8,9 +9,9 @@ import { deloviReda } from "./proza.js";
 const MAKSIMUMI = [
   { id: "3", maksimum: 3, natpis: "3" },
   { id: "10", maksimum: 10, natpis: "10" },
-  { id: "po-temi-1", poTemi: 1, natpis: "1 po temi" },
-  { id: "po-temi-3", poTemi: 3, natpis: "3 po temi" },
-  { id: "sve", natpis: "Neograničeno" },
+  { id: "po-temi-1", poTemi: 1, natpis: t("1 po temi") },
+  { id: "po-temi-3", poTemi: 3, natpis: t("3 po temi") },
+  { id: "sve", natpis: t("Neograničeno") },
 ];
 
 function el(oznaka, klasa, tekst) {
@@ -57,7 +58,7 @@ export function napraviKviz(ctx) {
   function otvori() {
     povratak = document.activeElement;
     runda = null;
-    naslov.textContent = "Kviz";
+    naslov.textContent = t("Kviz");
     nacrtajPodesavanja();
     if (!dijalog.open) dijalog.showModal();
     dugme?.setAttribute("aria-expanded", "true");
@@ -77,12 +78,12 @@ export function napraviKviz(ctx) {
     const imaTemu = Boolean(sada && pokriveno.includes(sada.tema));
     if (!imaTemu) stanje.opseg = "sve";
     telo.replaceChildren();
-    const raspon = pokriveno.length ? opisTema(pokriveno) : "nijednu temu";
-    const uvod = el("p", "kviz-napomena", `Kviz pokriva teme ${raspon}. Pitanja su iz koraka i nova: zamke, šta kod ispiše, i ispravka koda. Svako pitanje ima odgovor.`);
+    const raspon = pokriveno.length ? opisTema(pokriveno) : t("nijednu temu");
+    const uvod = el("p", "kviz-napomena", t`Kviz pokriva teme ${raspon}. Pitanja su iz koraka i nova: zamke, šta kod ispiše, i ispravka koda. Svako pitanje ima odgovor.`);
     telo.append(uvod);
 
     telo.append(grupaOpsega(sada, imaTemu, pokriveno));
-    telo.append(grupa("Najviše pitanja", MAKSIMUMI.map((stavka) => ({
+    telo.append(grupa(t("Najviše pitanja"), MAKSIMUMI.map((stavka) => ({
       pritisnuto: stanje.maksimumId === stavka.id,
       natpis: stavka.natpis,
       onClick: () => {
@@ -101,13 +102,13 @@ export function napraviKviz(ctx) {
       const napomena = telo.querySelector("[data-kviz-ocena]");
       if (napomena) napomena.textContent = tekstOcene();
     });
-    ocenjivanje.append(kvacica, el("span", "", "Oceni kviz"));
+    ocenjivanje.append(kvacica, el("span", "", t("Oceni kviz")));
     telo.append(ocenjivanje);
     const napomenaOcene = el("p", "kviz-napomena", tekstOcene());
     napomenaOcene.dataset.kvizOcena = "";
     telo.append(napomenaOcene);
 
-    const kreni = el("button", "kviz-kreni", "Počni");
+    const kreni = el("button", "kviz-kreni", t("Počni"));
     kreni.type = "button";
     kreni.addEventListener("click", () => pokreni(sada));
     telo.append(kreni);
@@ -115,8 +116,8 @@ export function napraviKviz(ctx) {
   }
 
   function grupaOpsega(sada, imaTemu, pokriveno) {
-    const natpisTeme = imaTemu ? `Ova tema: ${sada.naslov}` : "Ova tema";
-    const omot = grupa("Obim", [
+    const natpisTeme = imaTemu ? t`Ova tema: ${sada.naslov}` : t("Ova tema");
+    const omot = grupa(t("Obim"), [
       {
         pritisnuto: stanje.opseg === "tema",
         natpis: natpisTeme,
@@ -128,7 +129,7 @@ export function napraviKviz(ctx) {
       },
       {
         pritisnuto: stanje.opseg === "sve",
-        natpis: "Celo gradivo sa kvizom",
+        natpis: t("Celo gradivo sa kvizom"),
         onClick: () => {
           stanje.opseg = "sve";
           nacrtajPodesavanja();
@@ -137,9 +138,9 @@ export function napraviKviz(ctx) {
     ]);
     if (!imaTemu) {
       const razlog = sada
-        ? "Ova tema još nema kviz."
-        : "Uvod nema kviz. Može celo gradivo koje je pokriveno.";
-      omot.append(el("p", "kviz-napomena", `${razlog} Pokrivene teme: ${pokriveno.join(", ")}.`));
+        ? t("Ova tema još nema kviz.")
+        : t("Uvod nema kviz. Može celo gradivo koje je pokriveno.");
+      omot.append(el("p", "kviz-napomena", t`${razlog} Pokrivene teme: ${pokriveno.join(", ")}.`));
     }
     return omot;
   }
@@ -183,12 +184,12 @@ export function napraviKviz(ctx) {
 
   function tekstOcene() {
     if (neograniceno()) {
-      return "Neograničen broj pitanja nema ocenu. Tačan odgovor i objašnjenje vide se čim izabereš opciju.";
+      return t("Neograničen broj pitanja nema ocenu. Tačan odgovor i objašnjenje vide se čim izabereš opciju.");
     }
     if (!stanje.ocenjivanje) {
-      return "Bez ocene, tačan odgovor i objašnjenje vide se čim izabereš opciju. Otvorena pitanja ulaze u izbor.";
+      return t("Bez ocene, tačan odgovor i objašnjenje vide se čim izabereš opciju. Otvorena pitanja ulaze u izbor.");
     }
-    return "Ocena važi za ABC pitanja i ispravke koda. Kod se poredi bez belina. Kad je ocena uključena, otvorena pitanja ne ulaze u izbor.";
+    return t("Ocena važi za ABC pitanja i ispravke koda. Kod se poredi bez belina. Kad je ocena uključena, otvorena pitanja ne ulaze u izbor.");
   }
 
   function pokreni(sada) {
@@ -196,7 +197,7 @@ export function napraviKviz(ctx) {
     const izabrana = izaberiPitanja(pitanja(), izbor);
     if (!izabrana.length) {
       telo.querySelector(".kviz-prazno")?.remove();
-      telo.append(el("p", "kviz-prazno", "Nema pitanja za ovaj izbor."));
+      telo.append(el("p", "kviz-prazno", t("Nema pitanja za ovaj izbor.")));
       return;
     }
     runda = {
@@ -212,14 +213,14 @@ export function napraviKviz(ctx) {
 
   function nacrtajPitanje() {
     const pitanje = runda.pitanja[runda.indeks];
-    naslov.textContent = runda.ocenjivanje ? "Kviz" : "Kviz bez ocene";
+    naslov.textContent = runda.ocenjivanje ? t("Kviz") : t("Kviz bez ocene");
     telo.replaceChildren();
     const meta = el("p", "kviz-meta");
     meta.append(`${runda.indeks + 1} / ${runda.pitanja.length}`);
     meta.append(el("span", "", natpisMesta(pitanje)));
     meta.append(el("span", "kviz-bedz", natpisVrste(pitanje.vrsta)));
-    if (pitanje.zamka) meta.append(el("span", "kviz-bedz kviz-zamka", "Zamka"));
-    if (!mozeOcena(pitanje)) meta.append(el("span", "kviz-bedz", "Bez ocene"));
+    if (pitanje.zamka) meta.append(el("span", "kviz-bedz kviz-zamka", t("Zamka")));
+    if (!mozeOcena(pitanje)) meta.append(el("span", "kviz-bedz", t("Bez ocene")));
     telo.append(meta);
 
     telo.append(omotTeksta(pitanje.tekst, pitanje.oznaka));
@@ -228,12 +229,12 @@ export function napraviKviz(ctx) {
 
     if (pitanje.vrsta === "izbor") telo.append(prikazIzbora(pitanje));
     else if (pitanje.vrsta === "ispravka") telo.append(prikazIspravke(pitanje));
-    else telo.append(el("p", "kviz-napomena", "Otvoreno pitanje ne ulazi u ocenu. Odgovor iz gradiva može da se otvori."));
+    else telo.append(el("p", "kviz-napomena", t("Otvoreno pitanje ne ulazi u ocenu. Odgovor iz gradiva može da se otvori.")));
 
     const otkriveno = runda.otkriveno.has(pitanje.id) || runda.predato;
     if (otkriveno) telo.append(prikazOdgovora(pitanje));
     else if (!runda.ocenjivanje) {
-      const otvoriOdgovor = el("button", "kviz-sporedno", "Prikaži odgovor");
+      const otvoriOdgovor = el("button", "kviz-sporedno", t("Prikaži odgovor"));
       otvoriOdgovor.type = "button";
       otvoriOdgovor.addEventListener("click", () => {
         runda.otkriveno.add(pitanje.id);
@@ -243,7 +244,7 @@ export function napraviKviz(ctx) {
     }
 
     const navigacija = el("div", "kviz-navigacija");
-    const nazad = el("button", "kviz-sporedno", "Nazad");
+    const nazad = el("button", "kviz-sporedno", t("Nazad"));
     nazad.type = "button";
     nazad.disabled = runda.indeks === 0;
     nazad.addEventListener("click", () => {
@@ -251,7 +252,7 @@ export function napraviKviz(ctx) {
       runda.indeks -= 1;
       nacrtajPitanje();
     });
-    const dalje = el("button", "kviz-kreni", runda.indeks === runda.pitanja.length - 1 ? (runda.ocenjivanje ? "Predaj" : "Završi") : "Dalje");
+    const dalje = el("button", "kviz-kreni", runda.indeks === runda.pitanja.length - 1 ? (runda.ocenjivanje ? t("Predaj") : t("Završi")) : t("Dalje"));
     dalje.type = "button";
     dalje.addEventListener("click", () => {
       upamtiTekucuIspravku();
@@ -305,7 +306,7 @@ export function napraviKviz(ctx) {
     polje.className = "kviz-polje";
     polje.spellcheck = false;
     polje.rows = 8;
-    polje.setAttribute("aria-label", "Ispravljen kod");
+    polje.setAttribute("aria-label", t("Ispravljen kod"));
     polje.value = runda.odgovori[pitanje.id] ?? pitanje.polazno ?? "";
     if (runda.predato) polje.readOnly = true;
     const upisi = () => {
@@ -313,7 +314,7 @@ export function napraviKviz(ctx) {
     };
     polje.addEventListener("input", upisi);
     polje.addEventListener("change", upisi);
-    omot.append(el("p", "kviz-napomena", "Ispravi kod. Pri oceni beline se odbacuju: razmaci, tabovi i novi redovi."));
+    omot.append(el("p", "kviz-napomena", t("Ispravi kod. Pri oceni beline se odbacuju: razmaci, tabovi i novi redovi.")));
     omot.append(polje);
     return omot;
   }
@@ -334,29 +335,29 @@ export function napraviKviz(ctx) {
       const izabrana = (pitanje.opcije || []).find((opcija) => opcija.key === uneto);
       if (saTvojim && !izabrana?.ok) {
         cvorovi.push(izabrana
-          ? redOdgovora("kviz-tvoj", `Tvoj odgovor: ${izabrana.key}. `, izabrana.text)
-          : el("p", "kviz-tvoj", "Nisi izabrao odgovor."));
+          ? redOdgovora("kviz-tvoj", t`Tvoj odgovor: ${izabrana.key}. `, izabrana.text)
+          : el("p", "kviz-tvoj", t("Nisi izabrao odgovor.")));
       }
       for (const tacna of (pitanje.opcije || []).filter((opcija) => opcija.ok)) {
-        cvorovi.push(redOdgovora("kviz-tacan", `Tačan odgovor: ${tacna.key}. `, tacna.text));
+        cvorovi.push(redOdgovora("kviz-tacan", t`Tačan odgovor: ${tacna.key}. `, tacna.text));
       }
     } else if (pitanje.vrsta === "ispravka") {
       const uneto = typeof runda.odgovori[pitanje.id] === "string" ? runda.odgovori[pitanje.id] : "";
       const poklapa = bezBelih(uneto).length > 0 && bezBelih(uneto) === bezBelih(pitanje.resenje);
       if (saTvojim && !poklapa) {
         if (bezBelih(uneto)) {
-          cvorovi.push(el("p", "meta", "Tvoj kod"));
+          cvorovi.push(el("p", "meta", t("Tvoj kod")));
           cvorovi.push(blokKoda(uneto, pitanje.jezik));
-        } else cvorovi.push(el("p", "kviz-tvoj", "Nisi uneo ispravku."));
+        } else cvorovi.push(el("p", "kviz-tvoj", t("Nisi uneo ispravku.")));
       }
-      cvorovi.push(el("p", "meta", "Rešenje"));
+      cvorovi.push(el("p", "meta", t("Rešenje")));
       cvorovi.push(blokKoda(pitanje.resenje || "", pitanje.jezik));
     } else if (pitanje.odgovor) {
-      cvorovi.push(el("p", "meta", "Odgovor iz gradiva"));
+      cvorovi.push(el("p", "meta", t("Odgovor iz gradiva")));
       cvorovi.push(prozaBlok(pitanje.odgovor));
     }
     if (pitanje.analiza) {
-      cvorovi.push(el("p", "meta", "Obrazloženje"));
+      cvorovi.push(el("p", "meta", t("Obrazloženje")));
       cvorovi.push(prozaBlok(pitanje.analiza));
     }
     return cvorovi;
@@ -366,7 +367,7 @@ export function napraviKviz(ctx) {
     const ocena = oceni(pitanje, runda.odgovori[pitanje.id]);
     const okvir = el("div", "kviz-odgovor");
     if (ocena.ocenjivo) {
-      okvir.append(el("p", ocena.tacno ? "kviz-tacno" : "kviz-netacno", ocena.tacno ? "Tačno." : "Nije tačno."));
+      okvir.append(el("p", ocena.tacno ? "kviz-tacno" : "kviz-netacno", ocena.tacno ? t("Tačno.") : t("Nije tačno.")));
     }
     const cvorovi = cvoroviResenja(pitanje);
     if (cvorovi.length) okvir.append(...cvorovi);
@@ -393,15 +394,15 @@ export function napraviKviz(ctx) {
     upamtiTekucuIspravku();
     runda.predato = true;
     const zbirno = zbir(runda.pitanja, runda.odgovori);
-    naslov.textContent = runda.ocenjivanje ? "Rezultat" : "Pregled";
+    naslov.textContent = runda.ocenjivanje ? t("Rezultat") : t("Pregled");
     telo.replaceChildren();
     if (runda.ocenjivanje) {
-      const ocena = el("p", "kviz-skor", `${zbirno.tacnih} od ${zbirno.ocenjivih}`);
+      const ocena = el("p", "kviz-skor", t`${zbirno.tacnih} od ${zbirno.ocenjivih}`);
       ocena.setAttribute("role", "status");
       telo.append(ocena);
-      telo.append(el("p", "kviz-napomena", "U zbir ulaze samo ABC pitanja i ispravke koda."));
+      telo.append(el("p", "kviz-napomena", t("U zbir ulaze samo ABC pitanja i ispravke koda.")));
     } else {
-      telo.append(el("p", "kviz-napomena", "Kviz nije ocenjen. Ispod je pregled odgovora."));
+      telo.append(el("p", "kviz-napomena", t("Kviz nije ocenjen. Ispod je pregled odgovora.")));
     }
     const spisak = el("ol", "kviz-spisak");
     runda.pitanja.forEach((pitanje, indeks) => {
@@ -419,22 +420,22 @@ export function napraviKviz(ctx) {
         nacrtajPitanje();
       });
       stavka.append(glava);
-      if (ocena.ocenjivo) stavka.append(el("p", "meta", ocena.tacno ? "Tačno" : "Nije tačno"));
-      else stavka.append(el("p", "meta", "Bez ocene"));
+      if (ocena.ocenjivo) stavka.append(el("p", "meta", ocena.tacno ? t("Tačno") : t("Nije tačno")));
+      else stavka.append(el("p", "meta", t("Bez ocene")));
       const resenje = prikazResenja(pitanje);
       if (resenje) stavka.append(resenje);
       spisak.append(stavka);
     });
     telo.append(spisak);
     const navigacija = el("div", "kviz-navigacija");
-    const ponovo = el("button", "kviz-kreni", "Novi izbor");
+    const ponovo = el("button", "kviz-kreni", t("Novi izbor"));
     ponovo.type = "button";
     ponovo.addEventListener("click", () => {
       runda = null;
-      naslov.textContent = "Kviz";
+      naslov.textContent = t("Kviz");
       nacrtajPodesavanja();
     });
-    const kraj = el("button", "kviz-sporedno", "Zatvori");
+    const kraj = el("button", "kviz-sporedno", t("Zatvori"));
     kraj.type = "button";
     kraj.addEventListener("click", zatvori);
     navigacija.append(ponovo, kraj);
@@ -445,13 +446,13 @@ export function napraviKviz(ctx) {
     const lekcija = lekcije().find((stavka) => stavka.n === pitanje.tema);
     const korak = lekcija?.steps?.[pitanje.korak];
     const ime = korak?.naslov ? ` · ${korak.naslov}` : "";
-    return `Tema ${pitanje.tema}, korak ${pitanje.korak + 1}${ime}`;
+    return t`Tema ${pitanje.tema}, korak ${pitanje.korak + 1}${ime}`;
   }
 
   function natpisVrste(vrsta) {
-    if (vrsta === "ispravka") return "Ispravka koda";
+    if (vrsta === "ispravka") return t("Ispravka koda");
     if (vrsta === "tekst") return "Iz gradiva";
-    return "Izbor";
+    return t("Izbor");
   }
 
   function dodajDelove(cvor, tekst) {

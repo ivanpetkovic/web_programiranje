@@ -1,3 +1,4 @@
+import { t } from "./i18n.js";
 import { EditorState, RangeSetBuilder, StateField } from "@codemirror/state";
 import { Decoration, EditorView, keymap, lineNumbers } from "@codemirror/view";
 import { defaultHighlightStyle, syntaxHighlighting } from "@codemirror/language";
@@ -59,7 +60,7 @@ function ekstenzije(put, samoCitaj, linije, onPromena) {
     syntaxHighlighting(tamnaTema() ? oneDarkHighlightStyle : defaultHighlightStyle, { fallback: true }),
     jezik(put),
     EditorView.lineWrapping,
-    EditorView.contentAttributes.of({ "aria-label": "Sadržaj fajla" }),
+    EditorView.contentAttributes.of({ "aria-label": t("Sadržaj fajla") }),
     EditorView.theme({
       "&": { backgroundColor: "var(--code)", color: "var(--ink)", width: "100%", maxWidth: "100%", height: "100%" },
       ".cm-scroller": { fontFamily: "ui-monospace, SFMono-Regular, monospace", overflow: "auto", width: "100%", maxWidth: "100%" },

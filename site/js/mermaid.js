@@ -1,3 +1,4 @@
+import { t } from "./i18n.js";
 const OTVORI = /^[ \t]*```[ \t]*mermaid[ \t]*$/im;
 const ZATVORI = /^[ \t]*```[ \t]*$/;
 const OPASNO = /<script\b|javascript:|on(?:error|load|click|mouse\w+|focus|toggle)\s*=/i;
@@ -132,7 +133,7 @@ export function nacrtajMermaid(dom, izvor) {
     if (tokeni.get(dom) !== token || !dom.isConnected) return;
     if (!tekst.trim()) {
       dom.removeAttribute("aria-busy");
-      dom.replaceChildren(recenica("Nema izvora."));
+      dom.replaceChildren(recenica(t("Nema izvora.")));
       return;
     }
     const id = `mmd${broj += 1}`;
@@ -145,7 +146,7 @@ export function nacrtajMermaid(dom, izvor) {
       if (tokeni.get(dom) !== token || !dom.isConnected) return;
       if (!svgJeBezbedan(svg)) throw new Error("svg");
       dom.removeAttribute("aria-busy");
-      dom.setAttribute("aria-label", "Dijagram");
+      dom.setAttribute("aria-label", t("Dijagram"));
       dom.innerHTML = svg;
     } catch (greska) {
       ocistiPrivremeno(id);
@@ -156,8 +157,8 @@ export function nacrtajMermaid(dom, izvor) {
       pre.textContent = tekst;
       const detalj = String(greska?.message || "").split("\n").map((red) => red.trim()).find(Boolean) || "";
       const poruka = detalj && detalj !== "svg" && detalj !== "nema" && detalj.length <= 160
-        ? `Dijagram se ne crta. ${detalj}`
-        : "Dijagram se ne crta.";
+        ? t`Dijagram se ne crta. ${detalj}`
+        : t("Dijagram se ne crta.");
       dom.replaceChildren(recenica(poruka), pre);
     }
   });

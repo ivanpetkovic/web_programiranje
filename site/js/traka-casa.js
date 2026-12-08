@@ -1,11 +1,12 @@
+import { t } from "./i18n.js";
 import { napraviPadajucu } from "./padajuca.js";
 
 export function natpisTemeTrake(tema) {
-  return tema ? `Tema ${tema.n} – ${tema.title}` : "Uvod";
+  return tema ? t`Tema ${tema.n} – ${tema.title}` : t("Uvod");
 }
 
 export function natpisKorakaTrake(i, ukupno, naslov) {
-  return `Korak ${i + 1} od ${ukupno} – ${naslov}`;
+  return t`Korak ${i + 1} od ${ukupno} – ${naslov}`;
 }
 
 function opcija(tekst, { izabrana, tekuca, naIzbor }) {
@@ -69,7 +70,7 @@ export function napraviTrakuCasa({ naUvod, naTemu, naKorak }) {
       temaNatpis.textContent = natpisTemeTrake(otvorena);
       temaDugme.title = temaNatpis.textContent;
       temaLista.replaceChildren(
-        opcija("Uvod", { izabrana: uvod, tekuca: uvod ? "page" : "", naIzbor: izaberi(padTeme, naUvod) }),
+        opcija(t("Uvod"), { izabrana: uvod, tekuca: uvod ? "page" : "", naIzbor: izaberi(padTeme, naUvod) }),
         ...teme.map((tema) =>
           opcija(natpisTemeTrake(tema), {
             izabrana: !uvod && tema.n === cas,

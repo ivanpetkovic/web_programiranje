@@ -1,13 +1,14 @@
+import { t } from "./i18n.js";
 export function ucitajKurs(dokument) {
   const teme = dokument && Array.isArray(dokument.teme) ? dokument.teme : null;
   if (!teme || dokument.trajanjeTema !== teme.length) {
-    return { ok: false, greska: "Trajanje se ne slaže sa brojem tema.", teme: null };
+    return { ok: false, greska: t("Trajanje se ne slaže sa brojem tema."), teme: null };
   }
   return { ok: true, greska: "", kurs: dokument, teme };
 }
 
 export function natpisTeme(kurs, n) {
-  return `Tema ${n} od ${kurs.trajanjeTema}`;
+  return t`Tema ${n} od ${kurs.trajanjeTema}`;
 }
 
 export function procenat(n, trajanje) {

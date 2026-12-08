@@ -1,22 +1,23 @@
+import { t } from "./i18n.js";
 import { mermaidFigura } from "./figura.js";
 import { bezRucneNumeracije, oznakaPitanja } from "./pitanje-broj.js";
 
 export const DIJAGRAM_KUTIJE_244 = [
   "flowchart LR",
-  "  b1[\"border 2px\"] --- p1[\"padding 20px\"] --- c[\"sadržaj 200px\"] --- p2[\"padding 20px\"] --- b2[\"border 2px\"]",
+  t("  b1[\"border 2px\"] --- p1[\"padding 20px\"] --- c[\"sadržaj 200px\"] --- p2[\"padding 20px\"] --- b2[\"border 2px\"]"),
 ].join("\n");
 
 const PREPRAVKE = {
-  "postojece-1-1-2": "Poruka ide u paketima i komunikacioni put nije rezervisan. Šta od toga još nije HTTP?",
-  "postojece-2-3-2": "CSS model kutije, grana content-box: width 200px, padding 20px i border 2px. Na dijagramu je taj zbir, 244 px. Šta u njemu nije uračunato?",
-  "postojece-2-4-0": "Odakle je broj 24 u ovom pasusu?",
-  "postojece-2-4-1": "Zašto broj 24 u ovom pasusu ne dokazuje merenje?",
-  "postojece-2-5-0": "Klik na ovo dugme, dok još nema handlera. Šta se desi?",
-  "postojece-2-7-2": "Šta iz crvene boje, uz ove deklaracije, ne sledi?",
-  "postojece-2-12-0": "U dev alatima se izvrši element.textContent = \"10\", a fajl i dalje kaže 24. Šta je time promenjeno?",
+  "postojece-1-1-2": t("Poruka ide u paketima i komunikacioni put nije rezervisan. Šta od toga još nije HTTP?"),
+  "postojece-2-3-2": t("CSS model kutije, grana content-box: width 200px, padding 20px i border 2px. Na dijagramu je taj zbir, 244 px. Šta u njemu nije uračunato?"),
+  "postojece-2-4-0": t("Odakle je broj 24 u ovom pasusu?"),
+  "postojece-2-4-1": t("Zašto broj 24 u ovom pasusu ne dokazuje merenje?"),
+  "postojece-2-5-0": t("Klik na ovo dugme, dok još nema handlera. Šta se desi?"),
+  "postojece-2-7-2": t("Šta iz crvene boje, uz ove deklaracije, ne sledi?"),
+  "postojece-2-12-0": t("U dev alatima se izvrši element.textContent = \"10\", a fajl i dalje kaže 24. Šta je time promenjeno?"),
 };
 
-const OZNAKA_ULOGE = /\s*\[(?:OBAVEZNO|REZERVA)\]/gi;
+const OZNAKA_ULOGE = /\s*\[(?:OBAVEZNO|REZERVA|REQUIRED|RESERVE)\]/gi;
 
 export function bezBelih(kod) {
   return String(kod ?? "").replace(/\s+/g, "");
@@ -48,7 +49,7 @@ function dijagramKoraka(korak) {
     return DIJAGRAM_KUTIJE_244;
   }
   const natpisi = (korak?.figura?.cvorovi || []).map((cvor) => cvor.natpis).join(" ");
-  if (korak?.figura?.vrsta === "put" && /veza/i.test(natpisi)) return mermaidFigura(korak.figura);
+  if (korak?.figura?.vrsta === "put" && /veza|link/i.test(natpisi)) return mermaidFigura(korak.figura);
   return "";
 }
 
@@ -65,7 +66,7 @@ export function izPostojeceg(tema, korak, indeks, pitanje, okvir = {}) {
     izvor: "postojece",
     zamka: false,
     oznaka: oznakaPitanja(korak + 1, indeks + 1),
-    tekst: tekst || "Izaberi odgovor.",
+    tekst: tekst || t("Izaberi odgovor."),
     analiza: pitanje?.analiza || "",
   };
   if (!osnova.tekst.includes("```") && okvir.kod) osnova.kod = okvir.kod;
@@ -112,7 +113,7 @@ export function opisTema(teme) {
   }
   const tekstovi = delovi.map(([od, doo]) => (od === doo ? `${od}` : `${od}–${doo}`));
   if (tekstovi.length < 2) return tekstovi[0] || "";
-  return `${tekstovi.slice(0, -1).join(", ")} i ${tekstovi.at(-1)}`;
+  return t`${tekstovi.slice(0, -1).join(", ")} i ${tekstovi.at(-1)}`;
 }
 
 export function temeSaKvizom(nova) {

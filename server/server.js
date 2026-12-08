@@ -361,8 +361,9 @@ function stranicaKlijenta(odgovor, url) {
   posaljiFajl(odgovor, fajl);
 }
 
-function recnik(odgovor) {
-  fs.readFile(RECENIK, (greska, sadrzaj) => {
+function recnik(odgovor, url) {
+  const fajl = url.searchParams.get("lang") === "en" ? path.join(path.dirname(KURS), "GLOSSARY.en.md") : RECENIK;
+  fs.readFile(fajl, (greska, sadrzaj) => {
     if (greska) {
       odgovor.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
       odgovor.end("nema");
@@ -373,7 +374,7 @@ function recnik(odgovor) {
   });
 }
 
-async function sacuvajKurs(zahtev, odgovor) {
+async function sacuvajKurs(zahtev, odgovor, url) {
   const tekst = await procitajTelo(zahtev, GRANICA_KURSA);
   let kurs;
   try {
@@ -386,9 +387,10 @@ async function sacuvajKurs(zahtev, odgovor) {
   const greske = greskeDokumenta(kurs);
   if (greske.length) return posaljiJson(odgovor, 400, { greska: "dokument nije kurs", detalji: greske });
   const telo = `${JSON.stringify(kurs, null, 2)}\n`;
-  const privremeno = path.join(path.dirname(KURS), ".kurs-studio.tmp");
+  const cilj = url.searchParams.get("lang") === "en" ? path.join(path.dirname(KURS), "kurs.en.json") : KURS;
+  const privremeno = path.join(path.dirname(KURS), url.searchParams.get("lang") === "en" ? ".kurs.en-studio.tmp" : ".kurs-studio.tmp");
   fs.writeFileSync(privremeno, telo);
-  fs.renameSync(privremeno, KURS);
+  fs.renameSync(privremeno, cilj);
   return posaljiJson(odgovor, 200, { ok: true });
 }
 
@@ -438,7 +440,7 @@ function stranicaSajta(odgovor, url) {
 
 async function razvrstaj(zahtev, odgovor) {
   const url = new URL(zahtev.url, `http://${zahtev.headers.host}`);
-  if (zahtev.method === "PUT" && url.pathname === "/api/kurs") return sacuvajKurs(zahtev, odgovor);
+  if (zahtev.method === "PUT" && url.pathname === "/api/kurs") return sacuvajKurs(zahtev, odgovor, url);
   if (zahtev.method === "GET" && (url.pathname === "/studio" || url.pathname === "/studio/")) {
     return posaljiFajl(odgovor, path.join(SAJT, "studio.html"));
   }
@@ -456,8 +458,9 @@ async function razvrstaj(zahtev, odgovor) {
   if (zahtev.method === "POST" && url.pathname === "/api/uloge") return postaviUloge(zahtev, odgovor);
   if (zahtev.method === "POST" && url.pathname === "/api/baza") return postaviBazu(zahtev, odgovor);
   if (zahtev.method === "GET" && url.pathname === "/dovod") return otvoriDovod(zahtev, odgovor);
-  if (zahtev.method === "GET" && url.pathname === "/recnik") return recnik(odgovor);
+  if (zahtev.method === "GET" && url.pathname === "/recnik") return recnik(odgovor, url);
   if (zahtev.method === "GET" && url.pathname === "/fonts/digital-7-mono.ttf") return posaljiFajl(odgovor, FONT);
+  if (zahtev.method === "GET" && url.pathname === "/kurs.en.json") return posaljiFajl(odgovor, path.join(path.dirname(KURS), "kurs.en.json"));
   if (zahtev.method === "GET" && url.pathname === "/kurs.json") return posaljiFajl(odgovor, KURS);
   if (zahtev.method === "GET" && url.pathname.startsWith("/kursevi/")) return stranicaKurseva(odgovor, url);
   if (zahtev.method === "GET" && url.pathname.startsWith("/client/")) return stranicaKlijenta(odgovor, url);

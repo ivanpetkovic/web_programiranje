@@ -165,7 +165,7 @@ test("gradivo, jedna kolona i birač", () => {
   assert.equal(main.includes("Napredak kroz korake"), false);
   assert.equal(main.includes("progressbar"), false);
   assert.equal(main.includes("((i + 1) / item.steps.length) * 100"), false);
-  assert.match(main, /aria-label", "Koraci"/);
+  assert.match(main, /aria-label", t\("Koraci"\)/);
   assert.match(main, /const domacin = document\.createElement\("button"\)/);
   assert.match(main, /domacin\.className = "birac-krug-domacin"/);
   assert.match(main, /item\.steps\.forEach\(\(korakNed, ki\) => \{[\s\S]*krug\.className = ki <= i \? "birac-krug birac-krug-dosegnut" : "birac-krug birac-krug-buduci"/);
@@ -181,15 +181,15 @@ test("gradivo, jedna kolona i birač", () => {
   assert.match(main, /korakPoCasu\.set\(cas, ki\)/);
   assert.match(main, /naslovBiraca\.textContent = korak\.naslov/);
   assert.match(main, /Korak \$\{i \+ 1\} od \$\{item\.steps\.length\}/);
-  assert.match(main, /saIkonom\(sviKoraci, "menu", "Svi koraci"\)/);
+  assert.match(main, /saIkonom\(sviKoraci, "menu", t\("Svi koraci"\)\)/);
   assert.match(main, /ikonica\("chevron-left"\)/);
   assert.match(main, /ikonica\("chevron-right"\)/);
   const teloBiraca = main.slice(main.indexOf("function nacrtajBirac"), main.indexOf("function nacrtajZaglavlje"));
   assert.equal(teloBiraca.includes('createTextNode("Sledeći")'), false);
-  assert.match(teloBiraca, /setAttribute\("aria-label", "Sledeći korak"\)/);
+  assert.match(teloBiraca, /setAttribute\("aria-label", t\("Sledeći korak"\)\)/);
   assert.match(teloBiraca, /className = "birac-navigacija"/);
   assert.match(teloBiraca, /navigacija\.append\(prethodni, daljeKorak\)/);
-  assert.match(teloBiraca, /temaOznaka\.textContent = `Tema \$\{item\.n\}`/);
+  assert.match(teloBiraca, /temaOznaka\.textContent = t`Tema \$\{item\.n\}`/);
   assert.match(teloBiraca, /naslovCasa\.textContent = item\.title/);
   assert.match(css, /\.birac-kontrola\[data-raspored="srednje"\] \.birac-identitet,\s*\n\.birac-kontrola\[data-raspored="usko"\] \.birac-identitet,\s*\n\.birac-kontrola\[data-raspored="tesno"\] \.birac-identitet\s*\{[^}]*flex-direction:\s*column/);
   assert.match(css, /\.birac-kontrola\[data-raspored="usko"\] \.birac-sredina\s*\{[^}]*flex-direction:\s*column/);
@@ -227,12 +227,12 @@ test("boje razlike prate token palete", () => {
 
 test("pločice palete u Opcijama zakucaju paletu i ne pomeraju čas", () => {
   for (const [id, natpis] of [["mornar", "Plava"], ["ugalj", "Ugalj"], ["pesak", "Pesak"], ["terakota", "Terakota"]]) {
-    assert.match(opcije, new RegExp(`\\["${id}", "${natpis}"\\]`));
+    assert.match(opcije, new RegExp(`\\["${id}", t\\("${natpis}"\\)\\]`));
     assert.equal(fs.existsSync(new URL(`../site/icons/teme/${id}.png`, import.meta.url)), true, id);
   }
   assert.match(opcije, /slika\.src = `\/icons\/teme\/\$\{id\}\.png`/);
   assert.match(opcije, /dugme\.setAttribute\("aria-label", ime\);\s*dugme\.title = ime;/);
-  assert.match(opcije, /glava\("palette", "Paleta", "Izaberite temu boja aplikacije\."/);
+  assert.match(opcije, /glava\("palette", t\("Paleta"\), t\("Izaberite temu boja aplikacije\."\)/);
   assert.match(main, /return window\.matchMedia\("\(prefers-color-scheme: light\)"\)\.matches \? "pesak" : "ugalj"/);
   const telo = main.slice(main.indexOf("function zakucajTemu"), main.indexOf("function primeniStanje"));
   assert.match(telo, /dataset\.tema = id/);

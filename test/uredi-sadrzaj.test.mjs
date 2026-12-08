@@ -23,8 +23,8 @@ import {
 
 test("opozovi i ponovi su ikonice, a Potvrdi ne otvara prozor", () => {
   const main = fs.readFileSync(new URL("../site/js/main.js", import.meta.url), "utf8");
-  assert.match(main, /dugmeTrake\("undo-2", "Opozovi"/);
-  assert.match(main, /dugmeTrake\("redo-2", "Ponovi"/);
+  assert.match(main, /dugmeTrake\("undo-2", t\("Opozovi"\)/);
+  assert.match(main, /dugmeTrake\("redo-2", t\("Ponovi"\)/);
   assert.equal(main.includes('textContent = "Opozovi"'), false);
   assert.equal(main.includes('textContent = "Ponovi"'), false);
   assert.equal(main.includes("window.confirm"), false);
@@ -109,18 +109,18 @@ test("znak stanja je kvačica, loader ili crveni X", () => {
   });
   const main = fs.readFileSync(new URL("../site/js/main.js", import.meta.url), "utf8");
   assert.equal(main.includes('textContent = urediSadrzaj.poruka || "kurs.json"'), false);
-  assert.match(main, /textContent = "Režim uređivanja"/);
+  assert.match(main, /textContent = t\("Režim uređivanja"\)/);
   assert.equal(main.includes("Potvrdi, opozovi i koraci upisuju kurs.json."), false);
   assert.match(main, /oznaka.textContent = natpis/);
-  assert.match(main, /dugmeTrake\("chevron-left", "Premesti ulevo"/);
-  assert.match(main, /dugmeTrake\("chevron-right", "Premesti udesno"/);
+  assert.match(main, /dugmeTrake\("chevron-left", t\("Premesti ulevo"\)/);
+  assert.match(main, /dugmeTrake\("chevron-right", t\("Premesti udesno"\)/);
   assert.match(main, /dugme\.title = natpis/);
-  assert.match(main, /dugmeTrake\("trash", "Obriši korak"/);
-  assert.match(main, /dugmeTrake\("plus", "Dodaj korak"/);
-  assert.match(main, /dugmeTrake\("list-plus", "Ubaci korak"/);
+  assert.match(main, /dugmeTrake\("trash", t\("Obriši korak"\)/);
+  assert.match(main, /dugmeTrake\("plus", t\("Dodaj korak"\)/);
+  assert.match(main, /dugmeTrake\("list-plus", t\("Ubaci korak"\)/);
   assert.equal(main.includes('dugmeTrake("trash", "Obriši pitanje"'), false);
-  assert.match(main, /aria-label", "Opcije sekcije"/);
-  assert.match(main, /stavkaSaIkonom\("pencil", "Uredi"/);
+  assert.match(main, /aria-label", t\("Opcije sekcije"\)/);
+  assert.match(main, /stavkaSaIkonom\("pencil", t\("Uredi"\)/);
   assert.match(main, /"Promeni tip"/);
   assert.match(main, /"Ubaci ispred"/);
   assert.match(main, /"Ubaci iza"/);
@@ -235,8 +235,8 @@ test("mali eksperiment i dijagram čuvaju jezik i format", () => {
 
 test("lekcija otvara olovku na malom eksperimentu i dijagramu", () => {
   const main = fs.readFileSync(new URL("../site/js/main.js", import.meta.url), "utf8");
-  assert.match(main, /aria-label", "Prevuci sekciju"/);
-  assert.match(main, /aria-label", "Opcije sekcije"/);
+  assert.match(main, /aria-label", t\("Prevuci sekciju"\)/);
+  assert.match(main, /aria-label", t\("Opcije sekcije"\)/);
   assert.match(main, /"Promeni tip"/);
   assert.match(main, /"Ubaci ispred"/);
   assert.match(main, /"Ubaci iza"/);

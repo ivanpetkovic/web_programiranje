@@ -1,3 +1,4 @@
+import { t } from "./i18n.js";
 import { mermaidFigura, tekstoviFigure } from "./figura.js";
 import { crtajSvg } from "./mermaid.js";
 
@@ -96,7 +97,7 @@ export function nacrtajFiguru(mesto, figura) {
       mesto.classList.remove("ceka");
       const greska = document.createElement("p");
       greska.className = "err";
-      greska.textContent = "Crtež nije nacrtan.";
+      greska.textContent = t("Crtež nije nacrtan.");
       mesto.replaceChildren(greska);
     });
 }

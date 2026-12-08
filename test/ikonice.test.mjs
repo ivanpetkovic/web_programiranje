@@ -99,14 +99,14 @@ test("zaglavlje, spisak i kartica nose ikonice", () => {
 });
 
 test("tabovi, traka i isečak zadržavaju natpise", () => {
-  assert.match(main, /saIkonom\(document\.querySelector\("#tab-koraci"\), "file-text", "Gradivo"\)/);
-  assert.match(main, /saIkonom\(document\.querySelector\("#tab-diskusija"\), "messages-square", "Diskusija"\)/);
-  assert.match(main, /saIkonom\(document\.querySelector\("#tab-editor"\), "code-xml", "Editor"\)/);
+  assert.match(main, /saIkonom\(document\.querySelector\("#tab-koraci"\), "file-text", t\("Gradivo"\)\)/);
+  assert.match(main, /saIkonom\(document\.querySelector\("#tab-diskusija"\), "messages-square", t\("Diskusija"\)\)/);
+  assert.match(main, /saIkonom\(document\.querySelector\("#tab-editor"\), "code-xml", t\("Editor"\)\)/);
   assert.equal(html.includes(">Koraci<"), false);
   assert.match(main, /ikonica\("chart-column"\)/);
   assert.match(main, /beleske\.poveziDugmeKoraka\(sacuvajKorak\)/);
   const beleske = fs.readFileSync(new URL("../site/js/beleske.js", import.meta.url), "utf8");
-  assert.match(beleske, /slot\(ima \? "bookmark-filled" : "bookmark"\), el\("span", "", "Sačuvaj korak"\)/);
+  assert.match(beleske, /slot\(ima \? "bookmark-filled" : "bookmark"\), el\("span", "", t\("Sačuvaj korak"\)\)/);
   assert.match(main, /okvir\.className = kljucna \? "kljucna" : "highlight"/);
   assert.match(main, /if \(!kljucna\) \{\s*const naslov = document\.createElement\("strong"\);/);
   assert.equal(main.includes('saIkonom(kljucnaNaslov, "lightbulb", "Ključna ideja")'), false);
@@ -124,7 +124,7 @@ test("obrazloženje pitanja nosi knjigu i podebljan natpis", () => {
   const prikaz = main.slice(main.indexOf("function prikazPitanja"), main.indexOf("function prikazDodatnog"));
   assert.match(prikaz, /saIkonom\(natpis, "book-open", ""\)/);
   assert.match(prikaz, /createElement\("strong"\)/);
-  assert.match(prikaz, /rec\.textContent = "Obrazloženje"/);
+  assert.match(prikaz, /rec\.textContent = t\("Obrazloženje"\)/);
   assert.match(css, /\.odgovor-tekst \.obrazlozenje-natpis\s*\{[^}]*font-weight:\s*700/);
   assert.match(css, /\.odgovor-tekst \.obrazlozenje-natpis \.ikona/);
 });
@@ -175,7 +175,7 @@ test("pitanje, stablo, olovka i panel", () => {
   assert.match(html, /<p id="pregled-adresa"><\/p>/);
   assert.match(main, /adresaPregleda\(location\.origin/);
   assert.match(main, /serverTabVidljiv\(cas\)/);
-  assert.match(main, /saIkonom\(sviKoraci, "menu", "Svi koraci"\)/);
+  assert.match(main, /saIkonom\(sviKoraci, "menu", t\("Svi koraci"\)\)/);
   assert.equal(html.includes('id="mrvice"'), false);
   assert.equal(html.includes('id="podnaslov-casa"'), false);
   assert.equal(html.includes('id="preduslov"'), false);
@@ -191,7 +191,7 @@ test("pitanje, stablo, olovka i panel", () => {
 
 test("ponovi pitanja nema ikonicu", () => {
   const crtez = main.slice(main.indexOf("ponovi.id"), main.indexOf("ponovi.addEventListener"));
-  assert.match(crtez, /ponovi\.textContent = "Ponovi pitanja"/);
+  assert.match(crtez, /ponovi\.textContent = t\("Ponovi pitanja"\)/);
   assert.equal(crtez.includes("saIkonom"), false);
   assert.equal(crtez.includes("refresh-cw"), false);
   assert.equal(crtez.includes("ikonica"), false);

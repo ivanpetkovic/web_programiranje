@@ -1,3 +1,4 @@
+import { t } from "../i18n.js";
 import { Blok } from "./blok.js";
 import {
   citat,
@@ -35,7 +36,7 @@ export class Pitanje extends Blok {
   static vrsta = "pitanje";
 
   static prepoznaje(markdown) {
-    return /^\*\*Pitanje\*\*/.test(String(markdown ?? "").trim());
+    return /^\*\*(?:Pitanje|Question)\*\*/.test(String(markdown ?? "").trim());
   }
 
   static uvoz(markdown) {
@@ -50,13 +51,13 @@ export class Pitanje extends Blok {
     for (const grupa of podeliNaGrupe(String(markdown ?? "").trim())) {
       if (grupa.startsWith(">")) {
         const { naslov, telo } = naslovITelo(skiniCitat(grupa));
-        if (naslov === "Zašto") zasto = razloziZasto(telo);
-        else if (naslov === "Obrazloženje") analiza = odzastitiOgrade(telo);
-        else if (naslov === "Dodatno") dodatno = odzastitiOgrade(telo);
-        else if (naslov === "Odgovor na dodatno") dodatniOdgovor = odzastitiOgrade(telo);
+        if (["Zašto", "Why"].includes(naslov)) zasto = razloziZasto(telo);
+        else if (["Obrazloženje", "Explanation"].includes(naslov)) analiza = odzastitiOgrade(telo);
+        else if (["Dodatno", "Follow-up"].includes(naslov)) dodatno = odzastitiOgrade(telo);
+        else if (["Odgovor na dodatno", "Follow-up answer"].includes(naslov)) dodatniOdgovor = odzastitiOgrade(telo);
         continue;
       }
-      let telo = grupa.trim().replace(/^\*\*Pitanje\*\*\s*/, "").trim();
+      let telo = grupa.trim().replace(/^\*\*(?:Pitanje|Question)\*\*\s*/, "").trim();
       if (!telo) continue;
       const linije = telo.split("\n");
       const prvaOpcija = linije.findIndex((linija) => /^- \S+\. /.test(linija));
@@ -66,7 +67,7 @@ export class Pitanje extends Blok {
         opcije = linije.slice(prvaOpcija).map(parsirajOpciju).filter(Boolean);
         continue;
       }
-      const odgovorNa = linije.findIndex((linija) => linija.trim() === "**Odgovor**");
+      const odgovorNa = linije.findIndex((linija) => ["**Odgovor**", "**Answer**"].includes(linija.trim()));
       if (odgovorNa >= 0) {
         oblik = "tekst";
         tekst = linije.slice(0, odgovorNa).join("\n").trim();
@@ -100,7 +101,7 @@ export class Pitanje extends Blok {
   izvoz() {
     if (!this.imaSadrzaj()) return "";
     const blok = this.podaci;
-    const delovi = ["**Pitanje**", "", zastitiOgrade(blok.tekst || "").trim()];
+    const delovi = [t("**Pitanje**"), "", zastitiOgrade(blok.tekst || "").trim()];
     if (blok.oblik === "izbor") {
       const opcije = Array.isArray(blok.opcije) ? blok.opcije : [];
       if (opcije.length) {
@@ -115,18 +116,18 @@ export class Pitanje extends Blok {
       const zasto = opcije
         .filter((opcija) => imaTekst(opcija.why))
         .map((opcija) => `> - **${jedanRed(opcija.key)}.** ${jedanRed(opcija.why)}`);
-      if (zasto.length) delovi.push("", "> **Zašto**", ">", ...zasto);
+      if (zasto.length) delovi.push("", t("> **Zašto**"), ">", ...zasto);
     } else if (imaTekst(blok.odgovor)) {
-      delovi.push("", "**Odgovor**", "", zastitiOgrade(blok.odgovor).trim());
+      delovi.push("", t("**Odgovor**"), "", zastitiOgrade(blok.odgovor).trim());
     }
-    if (imaTekst(blok.analiza)) delovi.push("", citat("Obrazloženje", blok.analiza));
-    if (imaTekst(blok.dodatno)) delovi.push("", citat("Dodatno", blok.dodatno));
-    if (imaTekst(blok.dodatniOdgovor)) delovi.push("", citat("Odgovor na dodatno", blok.dodatniOdgovor));
+    if (imaTekst(blok.analiza)) delovi.push("", citat(t("Obrazloženje"), blok.analiza));
+    if (imaTekst(blok.dodatno)) delovi.push("", citat(t("Dodatno"), blok.dodatno));
+    if (imaTekst(blok.dodatniOdgovor)) delovi.push("", citat(t("Odgovor na dodatno"), blok.dodatniOdgovor));
     return delovi.join("\n");
   }
 
   natpis() {
-    return this.podaci.oblik === "izbor" ? "Pitanje, izbor" : "Pitanje, tekst";
+    return this.podaci.oblik === "izbor" ? t("Pitanje, izbor") : t("Pitanje, tekst");
   }
 
   ikona() {
@@ -135,10 +136,10 @@ export class Pitanje extends Blok {
 
   static meni() {
     return [
-      { vrsta: "pitanje", natpis: "Pitanje, tekst", ikona: "message-circle", polja: { oblik: "tekst" } },
+      { vrsta: "pitanje", natpis: t("Pitanje, tekst"), ikona: "message-circle", polja: { oblik: "tekst" } },
       {
         vrsta: "pitanje",
-        natpis: "Pitanje, izbor",
+        natpis: t("Pitanje, izbor"),
         ikona: "circle-dot",
         polja: {
           oblik: "izbor",

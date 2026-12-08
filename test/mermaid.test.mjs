@@ -65,8 +65,8 @@ test("čas i studio crtaju vendored mermaid iz bloka u prozi", () => {
   assert.match(main, /prikazMermaida\(blok, dijagrami, crtez\)/);
   assert.match(main, /nacrtajMermaid\(omot, izvor\)/);
   assert.match(main, /osveziMermaid\(\)/);
-  assert.match(strana, /poljeSaDijagramom\("Tekst"/);
-  assert.match(strana, /poljeSaDijagramom\("Ključna ideja"/);
+  assert.match(strana, /poljeSaDijagramom\(t\("Tekst"\)/);
+  assert.match(strana, /poljeSaDijagramom\(t\("Ključna ideja"\)/);
   assert.match(strana, /```mermaid/);
   assert.match(biblioteka, /globalThis\["mermaid"\]/);
   assert.match(biblioteka, /version:"11\.17\.2"/);

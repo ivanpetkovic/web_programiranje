@@ -1,3 +1,4 @@
+import { t } from "../i18n.js";
 import { Blok } from "./blok.js";
 import { naslovPodebljan, ograda, procitajOgradu } from "./md.js";
 
@@ -22,7 +23,7 @@ export class Struktura extends Blok {
     const ogradaBloka = procitajOgradu(markdown);
     return new this({
       vrsta: "struktura",
-      naslov: naslovPodebljan(ogradaBloka?.pre || "") || "Strukturni dijagram",
+      naslov: naslovPodebljan(ogradaBloka?.pre || "") || t("Strukturni dijagram"),
       tekst: ogradaBloka?.telo || "",
     });
   }
@@ -31,12 +32,12 @@ export class Struktura extends Blok {
     const tekst = String(this.podaci.tekst ?? "").trim();
     if (!tekst) return "";
     const telo = ograda("struktura", tekst);
-    const naslov = this.podaci.naslov || "Strukturni dijagram";
+    const naslov = this.podaci.naslov || t("Strukturni dijagram");
     return `**${naslov.replace(/\*/g, "")}**\n\n${telo}`;
   }
 
   natpis() {
-    return this.podaci.naslov || "Strukturni dijagram";
+    return this.podaci.naslov || t("Strukturni dijagram");
   }
 
   ikona() {
@@ -46,9 +47,9 @@ export class Struktura extends Blok {
   static meni() {
     return [{
       vrsta: "struktura",
-      natpis: "Strukturni dijagram",
+      natpis: t("Strukturni dijagram"),
       ikona: "layers",
-      polja: { naslov: "Strukturni dijagram", tekst: JSON.stringify(PRIMER, null, 2) },
+      polja: { naslov: t("Strukturni dijagram"), tekst: JSON.stringify(PRIMER, null, 2) },
     }];
   }
 }

@@ -1,6 +1,7 @@
+import { t } from "./i18n.js";
 import { tekstPrikaza } from "./radna.js";
 
-export const PORUKA = "Delić nije primenjen.";
+export const PORUKA = t("Delić nije primenjen.");
 
 const SKRIPTOVI = new Set([
   "client/js/korak.js",

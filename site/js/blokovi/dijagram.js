@@ -1,3 +1,4 @@
+import { t } from "../i18n.js";
 import { Blok } from "./blok.js";
 import { naslovPodebljan, ograda, procitajOgradu } from "./md.js";
 
@@ -12,7 +13,7 @@ export class Dijagram extends Blok {
 
   static uvoz(markdown) {
     const ogradaBloka = procitajOgradu(markdown);
-    const naslov = naslovPodebljan(ogradaBloka?.pre || "") || "Tekstualni dijagram";
+    const naslov = naslovPodebljan(ogradaBloka?.pre || "") || t("Tekstualni dijagram");
     return new this({
       vrsta: "dijagram",
       naslov,
@@ -23,12 +24,12 @@ export class Dijagram extends Blok {
   izvoz() {
     const tekst = String(this.podaci.tekst ?? "");
     if (!tekst.trim()) return "";
-    const naslov = this.podaci.naslov || "Tekstualni dijagram";
+    const naslov = this.podaci.naslov || t("Tekstualni dijagram");
     return `**${naslov.replace(/\*/g, "")}**\n\n${ograda("text", tekst)}`;
   }
 
   natpis() {
-    return this.podaci.naslov || "Tekstualni dijagram";
+    return this.podaci.naslov || t("Tekstualni dijagram");
   }
 
   ikona() {
@@ -36,6 +37,6 @@ export class Dijagram extends Blok {
   }
 
   static meni() {
-    return [{ vrsta: "dijagram", natpis: "Tekstualni dijagram", ikona: "file-text", polja: { naslov: "Tekstualni dijagram" } }];
+    return [{ vrsta: "dijagram", natpis: t("Tekstualni dijagram"), ikona: "file-text", polja: { naslov: t("Tekstualni dijagram") } }];
   }
 }

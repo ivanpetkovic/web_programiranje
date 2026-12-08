@@ -3110,3 +3110,10 @@ body.rezim-uredjivanja .uredi-opcija-ukloni { justify-self: start; font-size: 1.
   #naslov-casa { display: block; }
   .cas-glava { position: static; background: transparent; padding-bottom: 0; }
 }
+
+/* Language is part of the same Options panel on desktop and mobile. */
+.opcije-jezik { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.birac-jezika { max-width: 140px; padding: 6px; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid currentColor; border-radius: 6px; }
+#opcije-panel { max-height: calc(100dvh - 90px); overflow-y: auto; }
+.opcije-jezik { margin-top: 12px; }
+.jezik-naslov { font-size: 14px; font-weight: 700; }

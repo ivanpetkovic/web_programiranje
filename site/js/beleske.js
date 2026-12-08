@@ -1,3 +1,4 @@
+import { t, jezik } from "./i18n.js";
 import { nadjiBelesku, postaviBelesku, ukloniBelesku } from "./lokalno-stanje.js";
 import { ikonica } from "./ikonice.js";
 import { napraviPadajucu } from "./padajuca.js";
@@ -5,11 +6,12 @@ import { napraviPadajucu } from "./padajuca.js";
 export const NAJVISE_KOMENTARA = 500;
 
 export function brojBeleski(n) {
+  if (jezik() === "en") return n === 1 ? t`${n} beleška` : t`${n} beleške`;
   const desetica = n % 100;
   const jedinica = n % 10;
-  if (jedinica === 1 && desetica !== 11) return `${n} beleška`;
-  if (jedinica >= 2 && jedinica <= 4 && (desetica < 12 || desetica > 14)) return `${n} beleške`;
-  return `${n} beležaka`;
+  if (jedinica === 1 && desetica !== 11) return t`${n} beleška`;
+  if (jedinica >= 2 && jedinica <= 4 && (desetica < 12 || desetica > 14)) return t`${n} beleške`;
+  return t`${n} beležaka`;
 }
 
 export function najnovije(beleske, koliko = 5) {
@@ -28,7 +30,7 @@ export function poTemama(beleske) {
 }
 
 export function natpisBeleske(beleska) {
-  return `Korak ${beleska.korak + 1} – ${beleska.naslov}`;
+  return t`Korak ${beleska.korak + 1} – ${beleska.naslov}`;
 }
 
 function el(oznaka, klasa, tekst) {
@@ -80,7 +82,7 @@ export function napraviBeleske(ctx) {
   function nacrtajListu() {
     const beleske = lokalno.stanje().beleske;
     const glava = el("div", "beleske-glava");
-    glava.append(slot("bookmark", "beleske-glava-ikona"), el("h3", "beleske-naslov", "Sačuvane beleške"));
+    glava.append(slot("bookmark", "beleske-glava-ikona"), el("h3", "beleske-naslov", t("Sačuvane beleške")));
     glava.append(el("span", "beleske-broj", beleske.length ? brojBeleski(beleske.length) : ""));
     const redovi = el("ul", "beleske-redovi");
     for (const beleska of najnovije(beleske, 5)) {
@@ -103,8 +105,8 @@ export function napraviBeleske(ctx) {
     }
     const sadrzaj = [glava];
     if (beleske.length) sadrzaj.push(redovi);
-    else sadrzaj.push(el("p", "beleske-prazno", "Nema sačuvanih beleški"));
-    const sve = dugme("beleske-sve padajuca-stavka", "external-link", "Prikaži sve beleške");
+    else sadrzaj.push(el("p", "beleske-prazno", t("Nema sačuvanih beleški")));
+    const sve = dugme("beleske-sve padajuca-stavka", "external-link", t("Prikaži sve beleške"));
     sve.append(el("span", "beleske-sve-strelica", "→"));
     sve.addEventListener("click", () => {
       padajuca.zatvori(false);
@@ -117,7 +119,7 @@ export function napraviBeleske(ctx) {
   function nacrtajSve() {
     const beleske = lokalno.stanje().beleske;
     if (!beleske.length) {
-      telo.replaceChildren(el("p", "beleske-prazno", "Nema sačuvanih beleški"));
+      telo.replaceChildren(el("p", "beleske-prazno", t("Nema sačuvanih beleški")));
       return;
     }
     const grupe = poTemama(beleske).map(({ tema, beleske: spisak }) => {
@@ -145,10 +147,10 @@ export function napraviBeleske(ctx) {
     } else {
       const naslov = el("span", "sve-beleske-korak sve-beleske-nema");
       naslov.append(slot("sticky-note"), el("span", "", natpisBeleske(beleska)));
-      glava.append(naslov, el("span", "oznaka-nema", "Korak više ne postoji"));
+      glava.append(naslov, el("span", "oznaka-nema", t("Korak više ne postoji")));
     }
-    const ukloni = dugme("sve-beleske-ukloni", "trash", "Ukloni");
-    ukloni.setAttribute("aria-label", `Ukloni belešku: ${natpisBeleske(beleska)}`);
+    const ukloni = dugme("sve-beleske-ukloni", "trash", t("Ukloni"));
+    ukloni.setAttribute("aria-label", t`Ukloni belešku: ${natpisBeleske(beleska)}`);
     ukloni.addEventListener("click", () => {
       const sledeca = li.nextElementSibling || li.previousElementSibling;
       const grupa = li.closest(".sve-beleske-grupa");
@@ -161,11 +163,11 @@ export function napraviBeleske(ctx) {
     glava.append(ukloni);
     const polje = el("textarea", "sve-beleske-komentar");
     polje.id = `sve-beleske-komentar-${beleska.tema}-${beleska.korak}`;
-    polje.setAttribute("aria-label", `Komentar: ${natpisBeleske(beleska)}`);
+    polje.setAttribute("aria-label", t`Komentar: ${natpisBeleske(beleska)}`);
     polje.maxLength = NAJVISE_KOMENTARA;
     polje.rows = 2;
     polje.value = beleska.komentar;
-    polje.placeholder = "Šta nije jasno u ovom koraku?";
+    polje.placeholder = t("Šta nije jasno u ovom koraku?");
     polje.addEventListener("change", () => {
       const sada = nadjiBelesku(lokalno.stanje(), beleska.tema, beleska.korak);
       if (!sada) return;
@@ -194,17 +196,17 @@ export function napraviBeleske(ctx) {
     const koren = el("div", "beleska-uredjivac");
     koren.id = "beleska-uredjivac";
     koren.setAttribute("role", "dialog");
-    koren.setAttribute("aria-label", "Beleška koraka");
+    koren.setAttribute("aria-label", t("Beleška koraka"));
     koren.hidden = true;
-    const oznaka = el("label", "beleska-uredjivac-oznaka", "Šta nije jasno u ovom koraku?");
+    const oznaka = el("label", "beleska-uredjivac-oznaka", t("Šta nije jasno u ovom koraku?"));
     const polje = el("textarea", "beleska-uredjivac-polje");
     polje.id = "beleska-komentar";
     oznaka.htmlFor = polje.id;
     polje.maxLength = NAJVISE_KOMENTARA;
     polje.rows = 3;
     const dugmad = el("div", "beleska-uredjivac-dugmad");
-    const sacuvaj = dugme("beleska-sacuvaj", "bookmark-filled", "Sačuvaj");
-    const ukloni = dugme("beleska-ukloni", "trash", "Ukloni");
+    const sacuvaj = dugme("beleska-sacuvaj", "bookmark-filled", t("Sačuvaj"));
+    const ukloni = dugme("beleska-ukloni", "trash", t("Ukloni"));
     dugmad.append(sacuvaj, ukloni);
     koren.append(oznaka, polje, dugmad);
     document.body.append(koren);
@@ -282,7 +284,7 @@ export function napraviBeleske(ctx) {
     const ima = Boolean(sada && nadjiBelesku(lokalno.stanje(), sada.tema, sada.korak));
     dugmeKoraka.setAttribute("aria-pressed", String(ima));
     dugmeKoraka.classList.toggle("ima-belesku", ima);
-    dugmeKoraka.replaceChildren(slot(ima ? "bookmark-filled" : "bookmark"), el("span", "", "Sačuvaj korak"));
+    dugmeKoraka.replaceChildren(slot(ima ? "bookmark-filled" : "bookmark"), el("span", "", t("Sačuvaj korak")));
   }
 
   lokalno.naPromenu(() => {

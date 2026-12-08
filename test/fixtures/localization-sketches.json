@@ -1,0 +1,1147 @@
+[
+  {
+    "path": [
+      "topics",
+      0,
+      "lessonTerms",
+      0,
+      "code"
+    ],
+    "source": "Tekst → Veza → Drugi tekst",
+    "translation": "Text → Link → Other text",
+    "reason": "Non-executable text diagram; only human labels change, while technical tokens and values stay the same."
+  },
+  {
+    "path": [
+      "topics",
+      0,
+      "lessonTerms",
+      1,
+      "code"
+    ],
+    "source": "bajt, bajt, bajt → dokument",
+    "translation": "byte, byte, byte → document",
+    "reason": "Non-executable text diagram; only human labels change, while technical tokens and values stay the same."
+  },
+  {
+    "path": [
+      "topics",
+      0,
+      "lessonTerms",
+      2,
+      "code"
+    ],
+    "source": "kadar koji zakasni → odbaci",
+    "translation": "late frame → discard",
+    "reason": "Non-executable text diagram; only human labels change, while technical tokens and values stay the same."
+  },
+  {
+    "path": [
+      "topics",
+      0,
+      "lessonTerms",
+      6,
+      "code"
+    ],
+    "source": "dokument ostaje\nzahtev menja deo",
+    "translation": "document stays\nrequest changes a part",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      0,
+      "lessonTerms",
+      7,
+      "code"
+    ],
+    "source": "oznaka → preporuka",
+    "translation": "label → recommendation",
+    "reason": "Non-executable text diagram; only human labels change, while technical tokens and values stay the same."
+  },
+  {
+    "path": [
+      "topics",
+      0,
+      "steps",
+      6,
+      "standaloneExample",
+      "text"
+    ],
+    "source": "https://example.test/soba\nime → DNS → IP\nTLS → HTTP → HTML → DOM → render",
+    "translation": "https://example.test/soba\nname → DNS → IP\nTLS → HTTP → HTML → DOM → render",
+    "reason": "Non-executable text diagram; only human labels change, while technical tokens and values stay the same."
+  },
+  {
+    "path": [
+      "topics",
+      0,
+      "extraExamples",
+      6,
+      "code"
+    ],
+    "source": "Pretpostavka: \"Ako TCP uspe, ventilator je uključen.\"",
+    "translation": "Assumption: \"If TCP succeeds, the fan is on.\"",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      5,
+      "steps",
+      2,
+      "blocks",
+      4,
+      "text"
+    ],
+    "source": "# u drugom terminalu, dok server radi:\ncurl -i http://localhost:3000",
+    "translation": "# in another terminal, while the server is running:\ncurl -i http://localhost:3000",
+    "reason": "Only shell-comment instructions change; shell commands, arguments, payloads, and paths remain byte-identical."
+  },
+  {
+    "path": [
+      "topics",
+      5,
+      "steps",
+      3,
+      "blocks",
+      4,
+      "text"
+    ],
+    "source": "# u drugom terminalu, dok server radi:\ncurl -i \"http://localhost:3000/uredjaji?tip=senzor\"",
+    "translation": "# in another terminal, while the server is running:\ncurl -i \"http://localhost:3000/uredjaji?tip=senzor\"",
+    "reason": "Only shell-comment instructions change; shell commands, arguments, payloads, and paths remain byte-identical."
+  },
+  {
+    "path": [
+      "topics",
+      5,
+      "steps",
+      4,
+      "blocks",
+      4,
+      "text"
+    ],
+    "source": "# u drugom terminalu, dok server radi:\ncurl -i http://localhost:3000/uredjaji\ncurl -i http://localhost:3000/uredjaji/1\ncurl -i http://localhost:3000/uredjaji/2",
+    "translation": "# in another terminal, while the server is running:\ncurl -i http://localhost:3000/uredjaji\ncurl -i http://localhost:3000/uredjaji/1\ncurl -i http://localhost:3000/uredjaji/2",
+    "reason": "Only shell-comment instructions change; shell commands, arguments, payloads, and paths remain byte-identical."
+  },
+  {
+    "path": [
+      "topics",
+      5,
+      "steps",
+      5,
+      "blocks",
+      22,
+      "text"
+    ],
+    "source": "# u drugom terminalu, dok server radi:\n# ispravan uređaj: 201 i JSON novog uređaja\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Senzor\",\"aktivan\":true}'\n# ispravan JSON, ali nedozvoljeni podaci: 400\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"\",\"aktivan\":\"da\"}'\n# neispravan JSON: 400\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":'",
+    "translation": "# in another terminal, while the server is running:\n# valid device: 201 and JSON for the new device\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Senzor\",\"aktivan\":true}'\n# valid JSON but invalid data: 400\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"\",\"aktivan\":\"da\"}'\n# invalid JSON: 400\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":'",
+    "reason": "Only shell-comment instructions change; shell commands, arguments, payloads, and paths remain byte-identical."
+  },
+  {
+    "path": [
+      "topics",
+      5,
+      "steps",
+      7,
+      "snippet"
+    ],
+    "source": "// GET /uredjaji            lista, 200\n// GET /uredjaji/7         jedan, 200\n// POST /uredjaji          kreiranje, 201\n// PUT /uredjaji/7         zamena, 200 ili 204\n// DELETE /uredjaji/7      brisanje, 204",
+    "translation": "// GET /uredjaji            list, 200\n// GET /uredjaji/7         one item, 200\n// POST /uredjaji          create, 201\n// PUT /uredjaji/7         replace, 200 or 204\n// DELETE /uredjaji/7      delete, 204",
+    "reason": "Instructional comment-only sketch; there is no executable source in this string."
+  },
+  {
+    "path": [
+      "topics",
+      5,
+      "steps",
+      7,
+      "fragment"
+    ],
+    "source": "// Resursi, REST i CRUD\n// Kontrolna soba: putanja imenuje resurs sobe, metoda imenuje nameru, status imenuje ishod.\n\n// GET /uredjaji            lista, 200\n// GET /uredjaji/7         jedan, 200\n// POST /uredjaji          kreiranje, 201\n// PUT /uredjaji/7         zamena, 200 ili 204\n// DELETE /uredjaji/7      brisanje, 204\n",
+    "translation": "// Resources, REST, and CRUD\n// Control Room: the path names the room resource, the method names the intent, and the status names the outcome.\n\n// GET /uredjaji            list, 200\n// GET /uredjaji/7         one item, 200\n// POST /uredjaji          create, 201\n// PUT /uredjaji/7         replace, 200 or 204\n// DELETE /uredjaji/7      delete, 204\n",
+    "reason": "Instructional comment-only sketch; there is no executable source in this string."
+  },
+  {
+    "path": [
+      "topics",
+      5,
+      "steps",
+      7,
+      "original"
+    ],
+    "source": "// Resursi, REST i CRUD\n// Kontrolna soba: putanja imenuje resurs sobe, metoda imenuje nameru, status imenuje ishod.\n\n// GET /uredjaji            lista, 200\n// GET /uredjaji/7         jedan, 200\n// POST /uredjaji          kreiranje, 201\n// PUT /uredjaji/7         zamena, 200 ili 204\n// DELETE /uredjaji/7      brisanje, 204\n",
+    "translation": "// Resources, REST, and CRUD\n// Control Room: the path names the room resource, the method names the intent, and the status names the outcome.\n\n// GET /uredjaji            list, 200\n// GET /uredjaji/7         one item, 200\n// POST /uredjaji          create, 201\n// PUT /uredjaji/7         replace, 200 or 204\n// DELETE /uredjaji/7      delete, 204\n",
+    "reason": "Instructional comment-only sketch; there is no executable source in this string."
+  },
+  {
+    "path": [
+      "topics",
+      6,
+      "steps",
+      0,
+      "snippet"
+    ],
+    "source": "čeka | cifre | greška",
+    "translation": "waiting | digits | error",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      6,
+      "steps",
+      0,
+      "fragment"
+    ],
+    "source": "čeka | cifre | greška",
+    "translation": "waiting | digits | error",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      7,
+      "steps",
+      7,
+      "snippet"
+    ],
+    "source": "odgovor: { ukljucen: true }",
+    "translation": "response: { ukljucen: true }",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      7,
+      "steps",
+      7,
+      "fragment"
+    ],
+    "source": "odgovor: { ukljucen: true }",
+    "translation": "response: { ukljucen: true }",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      7,
+      "steps",
+      7,
+      "original"
+    ],
+    "source": "// cifre ostaju",
+    "translation": "// digits stay unchanged",
+    "reason": "Instructional comment-only sketch; there is no executable source in this string."
+  },
+  {
+    "path": [
+      "topics",
+      7,
+      "steps",
+      12,
+      "snippet"
+    ],
+    "source": "200 i 200",
+    "translation": "200 and 200",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      7,
+      "steps",
+      12,
+      "fragment"
+    ],
+    "source": "200 i 200",
+    "translation": "200 and 200",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      7,
+      "steps",
+      12,
+      "original"
+    ],
+    "source": "// 200 nije smisao ponavljanja",
+    "translation": "// 200 does not define repetition semantics",
+    "reason": "Instructional comment-only sketch; there is no executable source in this string."
+  },
+  {
+    "path": [
+      "topics",
+      8,
+      "steps",
+      7,
+      "original"
+    ],
+    "source": "// nema BEGIN",
+    "translation": "// no BEGIN",
+    "reason": "Instructional comment-only sketch; there is no executable source in this string."
+  },
+  {
+    "path": [
+      "topics",
+      8,
+      "steps",
+      11,
+      "original"
+    ],
+    "source": "// nema lozinke u JSON-u",
+    "translation": "// no password in JSON",
+    "reason": "Instructional comment-only sketch; there is no executable source in this string."
+  },
+  {
+    "path": [
+      "topics",
+      8,
+      "steps",
+      12,
+      "snippet"
+    ],
+    "source": "zahtev → upit → rezultat → odgovor",
+    "translation": "request → query → result → response",
+    "reason": "Non-executable text diagram; only human labels change, while technical tokens and values stay the same."
+  },
+  {
+    "path": [
+      "topics",
+      8,
+      "steps",
+      12,
+      "fragment"
+    ],
+    "source": "zahtev → upit → rezultat → odgovor",
+    "translation": "request → query → result → response",
+    "reason": "Non-executable text diagram; only human labels change, while technical tokens and values stay the same."
+  },
+  {
+    "path": [
+      "topics",
+      8,
+      "extraExamples",
+      2,
+      "code"
+    ],
+    "source": "PostgreSQL u kontejneru\npodaci samo u writable sloju kontejnera\nbrisanje kontejnera",
+    "translation": "PostgreSQL in a container\ndata only in the container writable layer\ncontainer deletion",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      8,
+      "extraExamples",
+      7,
+      "code"
+    ],
+    "source": "LLM tvrdnja: \"Podaci su sigurni jer je PostgreSQL u Docker kontejneru.\"",
+    "translation": "LLM claim: \"The data is safe because PostgreSQL is in a Docker container.\"",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      9,
+      "steps",
+      0,
+      "snippet"
+    ],
+    "source": "displej ostaje 24",
+    "translation": "display stays at 24",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      9,
+      "steps",
+      0,
+      "fragment"
+    ],
+    "source": "displej ostaje 24",
+    "translation": "display stays at 24",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      9,
+      "steps",
+      0,
+      "original"
+    ],
+    "source": "// cifre čekaju čitanje",
+    "translation": "// digits await a read",
+    "reason": "Instructional comment-only sketch; there is no executable source in this string."
+  },
+  {
+    "path": [
+      "topics",
+      9,
+      "steps",
+      4,
+      "standaloneExample",
+      "text"
+    ],
+    "source": "A: {t:24, version:10} // stiže poslednji\nB: {t:25, version:11} // stiže prvi\n// ekran čuva najveću poznatu verziju",
+    "translation": "A: {t:24, version:10} // arrives last\nB: {t:25, version:11} // arrives first\n// the screen keeps the highest known version",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      9,
+      "steps",
+      4,
+      "diagram",
+      "text"
+    ],
+    "source": "zahtev A ─────────── odgovor v10\n  zahtev B ─ odgovor v11",
+    "translation": "request A ─────────── response v10\n  request B ─ response v11",
+    "reason": "Non-executable text diagram; only human labels change, while technical tokens and values stay the same."
+  },
+  {
+    "path": [
+      "topics",
+      9,
+      "steps",
+      7,
+      "original"
+    ],
+    "source": "// PUT ne nosi trenutak čitanja",
+    "translation": "// PUT does not contain the reading time",
+    "reason": "Instructional comment-only sketch; there is no executable source in this string."
+  },
+  {
+    "path": [
+      "topics",
+      9,
+      "steps",
+      8,
+      "snippet"
+    ],
+    "source": "soba mašina dobije broj",
+    "translation": "the machine room receives a number",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      9,
+      "steps",
+      8,
+      "fragment"
+    ],
+    "source": "soba mašina dobije broj",
+    "translation": "the machine room receives a number",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      9,
+      "steps",
+      8,
+      "original"
+    ],
+    "source": "// soba prekidača ignoriše push",
+    "translation": "// the switch room ignores push",
+    "reason": "Instructional comment-only sketch; there is no executable source in this string."
+  },
+  {
+    "path": [
+      "topics",
+      9,
+      "steps",
+      10,
+      "snippet"
+    ],
+    "source": "displej i dalje čita",
+    "translation": "the display still reads",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      9,
+      "steps",
+      10,
+      "fragment"
+    ],
+    "source": "displej i dalje čita",
+    "translation": "the display still reads",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      9,
+      "steps",
+      10,
+      "original"
+    ],
+    "source": "// nema novog servera",
+    "translation": "// no new server",
+    "reason": "Instructional comment-only sketch; there is no executable source in this string."
+  },
+  {
+    "path": [
+      "topics",
+      9,
+      "steps",
+      11,
+      "snippet"
+    ],
+    "source": "dugme Pročitaj",
+    "translation": "Read button",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      9,
+      "steps",
+      11,
+      "fragment"
+    ],
+    "source": "dugme Pročitaj",
+    "translation": "Read button",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      9,
+      "steps",
+      12,
+      "snippet"
+    ],
+    "source": "uvek upiši pristigli broj",
+    "translation": "always write the received number",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      9,
+      "steps",
+      12,
+      "fragment"
+    ],
+    "source": "uvek upiši pristigli broj",
+    "translation": "always write the received number",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      9,
+      "steps",
+      13,
+      "snippet"
+    ],
+    "source": "Cache-Control nije jedan rok za sve",
+    "translation": "Cache-Control is not one lifetime for everything",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      9,
+      "steps",
+      13,
+      "fragment"
+    ],
+    "source": "Cache-Control nije jedan rok za sve",
+    "translation": "Cache-Control is not one lifetime for everything",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      9,
+      "steps",
+      13,
+      "original"
+    ],
+    "source": "// dva resursa, dva roka",
+    "translation": "// two resources, two lifetimes",
+    "reason": "Instructional comment-only sketch; there is no executable source in this string."
+  },
+  {
+    "path": [
+      "topics",
+      10,
+      "lessonTerms",
+      1,
+      "code"
+    ],
+    "source": "nema cookie → 401\nposmatrac → 403\noperater → 200",
+    "translation": "no cookie → 401\nobserver → 403\noperator → 200",
+    "reason": "Non-executable text diagram; only human labels change, while technical tokens and values stay the same."
+  },
+  {
+    "path": [
+      "topics",
+      10,
+      "steps",
+      5,
+      "snippet"
+    ],
+    "source": "nema cookie",
+    "translation": "no cookie",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      10,
+      "steps",
+      5,
+      "fragment"
+    ],
+    "source": "nema cookie",
+    "translation": "no cookie",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      10,
+      "steps",
+      11,
+      "original"
+    ],
+    "source": "// CORS nije uloga",
+    "translation": "// CORS is not a role",
+    "reason": "Instructional comment-only sketch; there is no executable source in this string."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "lessonTerms",
+      0,
+      "code"
+    ],
+    "source": "ekran: uključeno\nodgovor: još nema\n→ čitaj log i sobu",
+    "translation": "screen: on\nresponse: not yet received\n→ read logs and room state",
+    "reason": "Non-executable text diagram; only human labels change, while technical tokens and values stay the same."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "steps",
+      0,
+      "snippet"
+    ],
+    "source": "browser → Node → baza → log",
+    "translation": "browser → Node → database → log",
+    "reason": "Non-executable text diagram; only human labels change, while technical tokens and values stay the same."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "steps",
+      0,
+      "fragment"
+    ],
+    "source": "browser → Node → baza → log",
+    "translation": "browser → Node → database → log",
+    "reason": "Non-executable text diagram; only human labels change, while technical tokens and values stay the same."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "steps",
+      1,
+      "snippet"
+    ],
+    "source": "ekran: uključeno\nodgovor: nema",
+    "translation": "screen: on\nresponse: absent",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "steps",
+      1,
+      "fragment"
+    ],
+    "source": "ekran: uključeno\nodgovor: nema",
+    "translation": "screen: on\nresponse: absent",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "steps",
+      1,
+      "original"
+    ],
+    "source": "// odgovor još nema",
+    "translation": "// no response yet",
+    "reason": "Instructional comment-only sketch; there is no executable source in this string."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "steps",
+      2,
+      "snippet"
+    ],
+    "source": "nije stiglo | prošlo je | nije prošlo",
+    "translation": "not received | succeeded | failed",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "steps",
+      2,
+      "fragment"
+    ],
+    "source": "nije stiglo | prošlo je | nije prošlo",
+    "translation": "not received | succeeded | failed",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "steps",
+      2,
+      "original"
+    ],
+    "source": "nije stiglo",
+    "translation": "not received",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "steps",
+      3,
+      "standaloneExample",
+      "text"
+    ],
+    "source": "PUT /api/ventilator {\"ukljucen\":true}\nSERVER: COMMIT\nMREŽA: odgovor se izgubi\nKLIJENT: timeout",
+    "translation": "PUT /api/ventilator {\"ukljucen\":true}\nSERVER: COMMIT\nNETWORK: response is lost\nCLIENT: timeout",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "steps",
+      3,
+      "diagram",
+      "text"
+    ],
+    "source": "browser → Node → BEGIN → UPDATE → COMMIT\n              odgovor ✕ ────────▶ browser",
+    "translation": "browser → Node → BEGIN → UPDATE → COMMIT\n              response ✕ ────────▶ browser",
+    "reason": "Non-executable text diagram; only human labels change, while technical tokens and values stay the same."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "steps",
+      4,
+      "snippet"
+    ],
+    "source": "log + novo čitanje",
+    "translation": "logs + a new read",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "steps",
+      4,
+      "fragment"
+    ],
+    "source": "log + novo čitanje",
+    "translation": "logs + a new read",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "steps",
+      4,
+      "original"
+    ],
+    "source": "čitaj log\nGET /api/soba",
+    "translation": "read logs\nGET /api/soba",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "steps",
+      10,
+      "snippet"
+    ],
+    "source": "127.0.0.1 i javna adresa",
+    "translation": "127.0.0.1 and a public address",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "steps",
+      10,
+      "fragment"
+    ],
+    "source": "127.0.0.1 i javna adresa",
+    "translation": "127.0.0.1 and a public address",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "steps",
+      10,
+      "original"
+    ],
+    "source": "// dijagram, ne deploy",
+    "translation": "// diagram, not deployment",
+    "reason": "Instructional comment-only sketch; there is no executable source in this string."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "steps",
+      12,
+      "snippet"
+    ],
+    "source": "500 ili nema statusa",
+    "translation": "500 or no status",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "steps",
+      12,
+      "fragment"
+    ],
+    "source": "500 ili nema statusa",
+    "translation": "500 or no status",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "steps",
+      12,
+      "original"
+    ],
+    "source": "// jedan zahtev",
+    "translation": "// one request",
+    "reason": "Instructional comment-only sketch; there is no executable source in this string."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "steps",
+      13,
+      "snippet"
+    ],
+    "source": "gde je pravo, gde je stanje, šta ćutanje ne dokazuje",
+    "translation": "where permission is checked, where state lives, what silence does not prove",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "steps",
+      13,
+      "fragment"
+    ],
+    "source": "gde je pravo, gde je stanje, šta ćutanje ne dokazuje",
+    "translation": "where permission is checked, where state lives, what silence does not prove",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "steps",
+      13,
+      "original"
+    ],
+    "source": "gde je pravo\ngde je stanje\nšta ćutanje ne dokazuje",
+    "translation": "where permission is checked\nwhere state lives\nwhat silence does not prove",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "steps",
+      14,
+      "snippet"
+    ],
+    "source": "jedna temperatura, jedan ventilator",
+    "translation": "one temperature, one fan",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "steps",
+      14,
+      "fragment"
+    ],
+    "source": "jedna temperatura, jedan ventilator",
+    "translation": "one temperature, one fan",
+    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "steps",
+      14,
+      "original"
+    ],
+    "source": "// nema drugog glasanja",
+    "translation": "// no second vote",
+    "reason": "Instructional comment-only sketch; there is no executable source in this string."
+  },
+  {
+    "path": [
+      "topics",
+      11,
+      "extraExamples",
+      4,
+      "code"
+    ],
+    "source": "Server: BEGIN → UPDATE → INSERT → COMMIT\nMreža: odgovor se izgubi\nKlijent: timeout",
+    "translation": "Server: BEGIN → UPDATE → INSERT → COMMIT\nNetwork: response is lost\nClient: timeout",
+    "reason": "Non-executable text diagram; only human labels change, while technical tokens and values stay the same."
+  },
+  {
+    "path": [
+      "topics",
+      0,
+      "steps",
+      4,
+      "blocks",
+      7,
+      "text"
+    ],
+    "source": "Browser ── HTTP zahtev ──▶ server\nBrowser ◀─ HTTP odgovor ─── server",
+    "translation": "Browser ── HTTP request ──▶ server\nBrowser ◀─ HTTP response ─── server",
+    "reason": "Non-executable dijagram diagram labels/caption; node IDs, drawing schema, code arrays, property names and links are unchanged."
+  },
+  {
+    "path": [
+      "topics",
+      3,
+      "steps",
+      0,
+      "blocks",
+      14,
+      "text"
+    ],
+    "source": "Okruženje prikazi()\n    │\n    │ x ne postoji\n    ▼\nGlobalno okruženje\n    │\n    │ x = 10\n    ▼\nPronađeno!",
+    "translation": "prikazi() environment\n    │\n    │ x is absent\n    ▼\nGlobal environment\n    │\n    │ x = 10\n    ▼\nFound!",
+    "reason": "Non-executable dijagram diagram labels/caption; node IDs, drawing schema, code arrays, property names and links are unchanged."
+  },
+  {
+    "path": [
+      "topics",
+      3,
+      "steps",
+      0,
+      "blocks",
+      17,
+      "text"
+    ],
+    "source": "┌─────────────────────┐\n│ prikazi()           │ ← trenutno se izvršava\n├─────────────────────┤\n│ pozovi()            │ ← čeka završetak prikazi()\n├─────────────────────┤\n│ Globalni kontekst   │\n└─────────────────────┘",
+    "translation": "┌─────────────────────┐\n│ prikazi()           │ ← currently executing\n├─────────────────────┤\n│ pozovi()            │ ← waiting for prikazi() to finish\n├─────────────────────┤\n│ Global context      │\n└─────────────────────┘",
+    "reason": "Non-executable dijagram diagram labels/caption; node IDs, drawing schema, code arrays, property names and links are unchanged."
+  },
+  {
+    "path": [
+      "topics",
+      3,
+      "steps",
+      4,
+      "blocks",
+      5,
+      "text"
+    ],
+    "source": "korisnik\n  sopstveno svojstvo: ime\n  pozdrav nije pronađen\n  pretraga se nastavlja u prototipu\n\nzajednicko\n  svojstvo: pozdrav()\n  svojstvo je pronađeno\n\nObject.prototype\n  dalje u lancu, ako je potrebno\n\nnull\n  kraj lanca",
+    "translation": "korisnik\n  own property: ime\n  pozdrav was not found\n  search continues in the prototype\n\nzajednicko\n  property: pozdrav()\n  property found\n\nObject.prototype\n  further along the chain, if needed\n\nnull\n  end of the chain",
+    "reason": "Non-executable dijagram diagram labels/caption; node IDs, drawing schema, code arrays, property names and links are unchanged."
+  },
+  {
+    "path": [
+      "topics",
+      3,
+      "steps",
+      4,
+      "blocks",
+      13,
+      "text"
+    ],
+    "source": "Isprekidana strelica `__proto__` je interna veza `[[Prototype]]`. `Object.getPrototypeOf` je čita. Strelica `prototype` polazi od funkcije ka prototipu. Strelica `constructor` polazi od prototipa ka funkciji.",
+    "translation": "The dashed `__proto__` arrow is the internal `[[Prototype]]` link. `Object.getPrototypeOf` reads it. The `prototype` arrow leads from a function to its prototype. The `constructor` arrow leads from a prototype to its function.",
+    "reason": "Non-executable raspored diagram labels/caption; node IDs, drawing schema, code arrays, property names and links are unchanged."
+  },
+  {
+    "path": [
+      "topics",
+      3,
+      "steps",
+      4,
+      "blocks",
+      14,
+      "text"
+    ],
+    "source": "Tiša isprekidana strelica je `__proto__` funkcije ka `Function.prototype`. Stoji levo od konstruktorskih funkcija.",
+    "translation": "The lighter dashed arrow is the function’s `__proto__` link to `Function.prototype`. It is to the left of the constructor functions.",
+    "reason": "Non-executable raspored diagram labels/caption; node IDs, drawing schema, code arrays, property names and links are unchanged."
+  },
+  {
+    "path": [
+      "topics",
+      3,
+      "steps",
+      6,
+      "blocks",
+      10,
+      "text"
+    ],
+    "source": "flowchart TD\n  vrednosti[\"Vrednosti i tipovi\"] --> objekti[\"Objekti i reference\"]\n  vrednosti --> izrazi[\"Izrazi i operatori\"]\n  izrazi --> tok[\"Kontrola toka\"]\n  objekti --> funkcije[\"Funkcije\"]\n  funkcije --> nizovi[\"Nizovi\"]\n  objekti --> sintaksa[\"Destrukturiranje\"]\n  funkcije --> opseg[\"Leksički opseg\"]\n  opseg --> kontekst[\"Execution context i hoisting\"]\n  opseg --> closure[\"Closure\"]\n  funkcije --> metodi[\"Metode i this\"]\n  objekti --> prototip[\"Prototipi i klase\"]\n  metodi --> prototip\n  kontekst --> greske[\"Greške i izuzeci\"]\n  funkcije --> moduli[\"Moduli i okruženje\"]\n  objekti --> moduli",
+    "translation": "flowchart TD\n  vrednosti[\"Values and types\"] --> objekti[\"Objects and references\"]\n  vrednosti --> izrazi[\"Expressions and operators\"]\n  izrazi --> tok[\"Control flow\"]\n  objekti --> funkcije[\"Functions\"]\n  funkcije --> nizovi[\"Arrays\"]\n  objekti --> sintaksa[\"Destructuring\"]\n  funkcije --> opseg[\"Lexical scope\"]\n  opseg --> kontekst[\"Execution context and hoisting\"]\n  opseg --> closure[\"Closure\"]\n  funkcije --> metodi[\"Methods and this\"]\n  objekti --> prototip[\"Prototypes and classes\"]\n  metodi --> prototip\n  kontekst --> greske[\"Errors and exceptions\"]\n  funkcije --> moduli[\"Modules and the environment\"]\n  objekti --> moduli",
+    "reason": "Non-executable mermaid diagram labels/caption; node IDs, drawing schema, code arrays, property names and links are unchanged."
+  },
+  {
+    "path": [
+      "topics",
+      4,
+      "steps",
+      7,
+      "blocks",
+      3,
+      "text"
+    ],
+    "source": "              stanje (podaci)\n              /            \\\n   prikaz broja stavki    prikaz liste proizvoda",
+    "translation": "              state (data)\n              /            \\\n   item-count display    product-list display",
+    "reason": "Non-executable dijagram diagram labels/caption; node IDs, drawing schema, code arrays, property names and links are unchanged."
+  },
+  {
+    "path": [
+      "topics",
+      4,
+      "steps",
+      7,
+      "blocks",
+      9,
+      "text"
+    ],
+    "source": "novo stanje ──▶ render(stanje) ──▶ ažurirani DOM",
+    "translation": "new state ──▶ render(stanje) ──▶ updated DOM",
+    "reason": "Non-executable dijagram diagram labels/caption; node IDs, drawing schema, code arrays, property names and links are unchanged."
+  },
+  {
+    "path": [
+      "topics",
+      4,
+      "steps",
+      8,
+      "blocks",
+      6,
+      "text"
+    ],
+    "source": "                     porudžbina\n                    /    |     \\\n              broj stavki |    ukupan iznos\n                     lista artikala",
+    "translation": "                     order\n                    /    |     \\\n              item count |    total amount\n                     item list",
+    "reason": "Non-executable dijagram diagram labels/caption; node IDs, drawing schema, code arrays, property names and links are unchanged."
+  },
+  {
+    "path": [
+      "topics",
+      4,
+      "steps",
+      11,
+      "blocks",
+      1,
+      "text"
+    ],
+    "source": "korisnička akcija\n       ↓\nda li je događaj stigao do handlera?\n       ↓\nda li je izvršena odgovarajuća akcija?\n       ↓\nda li je stanje zaista promenjeno?\n       ↓\nda li je pozvan render i ažuriran pravi DOM element?\n       ↓\nda li je prikaz vidljiv i ispravan?",
+    "translation": "user action\n       ↓\ndid the event reach the handler?\n       ↓\nwas the appropriate action performed?\n       ↓\ndid the state actually change?\n       ↓\nwas render called and the correct DOM element updated?\n       ↓\nis the display visible and correct?",
+    "reason": "Non-executable dijagram diagram labels/caption; node IDs, drawing schema, code arrays, property names and links are unchanged."
+  },
+  {
+    "path": [
+      "topics",
+      3,
+      "steps",
+      0,
+      "blocks",
+      12,
+      "text"
+    ],
+    "source": "{\n  \"kod\": [\n    \"const x = 10;\",\n    \"\",\n    \"function prikazi() {\",\n    {\n      \"t\": \"  console.log(x);\",\n      \"boja\": \"plava\",\n      \"ka\": \"prikazi\"\n    },\n    \"}\",\n    \"\",\n    \"function pozovi() {\",\n    {\n      \"t\": \"  const x = 20;\",\n      \"boja\": \"oker\",\n      \"ka\": \"pozovi\"\n    },\n    \"  prikazi();\",\n    \"}\",\n    \"\",\n    {\n      \"t\": \"pozovi();\",\n      \"boja\": \"zelena\",\n      \"ka\": \"global\"\n    }\n  ],\n  \"okviri\": [\n    {\n      \"id\": \"prikazi\",\n      \"boja\": \"plava\",\n      \"redovi\": [\n        \"okruženje prikazi\",\n        \"spolja: globalno\"\n      ]\n    },\n    {\n      \"id\": \"pozovi\",\n      \"boja\": \"oker\",\n      \"redovi\": [\n        \"okruženje pozovi\",\n        \"x = 20\",\n        \"spolja: globalno\"\n      ]\n    },\n    {\n      \"id\": \"global\",\n      \"boja\": \"zelena\",\n      \"redovi\": [\n        \"globalno okruženje\",\n        \"x = 10\"\n      ]\n    }\n  ]\n}",
+    "translation": "{\n  \"kod\": [\n    \"const x = 10;\",\n    \"\",\n    \"function prikazi() {\",\n    {\n      \"t\": \"  console.log(x);\",\n      \"boja\": \"plava\",\n      \"ka\": \"prikazi\"\n    },\n    \"}\",\n    \"\",\n    \"function pozovi() {\",\n    {\n      \"t\": \"  const x = 20;\",\n      \"boja\": \"oker\",\n      \"ka\": \"pozovi\"\n    },\n    \"  prikazi();\",\n    \"}\",\n    \"\",\n    {\n      \"t\": \"pozovi();\",\n      \"boja\": \"zelena\",\n      \"ka\": \"global\"\n    }\n  ],\n  \"okviri\": [\n    {\n      \"id\": \"prikazi\",\n      \"boja\": \"plava\",\n      \"redovi\": [\n        \"prikazi environment\",\n        \"outer: global\"\n      ]\n    },\n    {\n      \"id\": \"pozovi\",\n      \"boja\": \"oker\",\n      \"redovi\": [\n        \"pozovi environment\",\n        \"x = 20\",\n        \"outer: global\"\n      ]\n    },\n    {\n      \"id\": \"global\",\n      \"boja\": \"zelena\",\n      \"redovi\": [\n        \"global environment\",\n        \"x = 10\"\n      ]\n    }\n  ]\n}",
+    "reason": "Non-executable struktura diagram labels/caption; node IDs, drawing schema, code arrays, property names and links are unchanged."
+  },
+  {
+    "path": [
+      "topics",
+      3,
+      "steps",
+      1,
+      "blocks",
+      4,
+      "text"
+    ],
+    "source": "{\n  \"lifo\": true,\n  \"kod\": [\n    \"function kvadrat(x) {\",\n    {\n      \"t\": \"  return x * x;\",\n      \"boja\": \"plava\",\n      \"ka\": \"kvadrat\"\n    },\n    \"}\",\n    \"\",\n    \"function izracunaj(a) {\",\n    {\n      \"t\": \"  const rezultat = kvadrat(a);\",\n      \"boja\": \"oker\",\n      \"ka\": \"izracunaj\"\n    },\n    \"  return rezultat + 1;\",\n    \"}\",\n    \"\",\n    {\n      \"t\": \"izracunaj(3);\",\n      \"boja\": \"zelena\",\n      \"ka\": \"global\"\n    }\n  ],\n  \"okviri\": [\n    {\n      \"id\": \"kvadrat\",\n      \"boja\": \"plava\",\n      \"redovi\": [\n        \"kvadrat(3)\",\n        \"x = 3\",\n        \"spolja: globalno\"\n      ]\n    },\n    {\n      \"id\": \"izracunaj\",\n      \"boja\": \"oker\",\n      \"redovi\": [\n        \"izracunaj(3)\",\n        \"a = 3\",\n        \"spolja: globalno\"\n      ]\n    },\n    {\n      \"id\": \"global\",\n      \"boja\": \"zelena\",\n      \"redovi\": [\n        \"globalni kontekst\",\n        \"kvadrat, izracunaj\"\n      ]\n    }\n  ]\n}",
+    "translation": "{\n  \"lifo\": true,\n  \"kod\": [\n    \"function kvadrat(x) {\",\n    {\n      \"t\": \"  return x * x;\",\n      \"boja\": \"plava\",\n      \"ka\": \"kvadrat\"\n    },\n    \"}\",\n    \"\",\n    \"function izracunaj(a) {\",\n    {\n      \"t\": \"  const rezultat = kvadrat(a);\",\n      \"boja\": \"oker\",\n      \"ka\": \"izracunaj\"\n    },\n    \"  return rezultat + 1;\",\n    \"}\",\n    \"\",\n    {\n      \"t\": \"izracunaj(3);\",\n      \"boja\": \"zelena\",\n      \"ka\": \"global\"\n    }\n  ],\n  \"okviri\": [\n    {\n      \"id\": \"kvadrat\",\n      \"boja\": \"plava\",\n      \"redovi\": [\n        \"kvadrat(3)\",\n        \"x = 3\",\n        \"outer: global\"\n      ]\n    },\n    {\n      \"id\": \"izracunaj\",\n      \"boja\": \"oker\",\n      \"redovi\": [\n        \"izracunaj(3)\",\n        \"a = 3\",\n        \"outer: global\"\n      ]\n    },\n    {\n      \"id\": \"global\",\n      \"boja\": \"zelena\",\n      \"redovi\": [\n        \"global context\",\n        \"kvadrat, izracunaj\"\n      ]\n    }\n  ]\n}",
+    "reason": "Non-executable struktura diagram labels/caption; node IDs, drawing schema, code arrays, property names and links are unchanged."
+  },
+  {
+    "path": [
+      "topics",
+      3,
+      "steps",
+      1,
+      "blocks",
+      16,
+      "text"
+    ],
+    "source": "{\n  \"delovi\": [\n    {\n      \"naslov\": \"Opseg važenja\",\n      \"kod\": [\n        \"function kvadrat(x) {\",\n        {\n          \"t\": \"  return x * x;\",\n          \"boja\": \"plava\",\n          \"ka\": \"kv\"\n        },\n        \"}\",\n        \"\",\n        \"function izracunaj(a) {\",\n        {\n          \"t\": \"  const rezultat = kvadrat(a);\",\n          \"boja\": \"oker\",\n          \"ka\": \"iz\"\n        },\n        \"  return rezultat + 1;\",\n        \"}\",\n        \"\",\n        {\n          \"t\": \"izracunaj(3);\",\n          \"boja\": \"zelena\",\n          \"ka\": \"gl\"\n        }\n      ],\n      \"okviri\": [\n        {\n          \"id\": \"kv\",\n          \"boja\": \"plava\",\n          \"redovi\": [\n            \"opseg kvadrat\",\n            \"x\"\n          ]\n        },\n        {\n          \"id\": \"iz\",\n          \"boja\": \"oker\",\n          \"redovi\": [\n            \"opseg izracunaj\",\n            \"a, rezultat\"\n          ]\n        },\n        {\n          \"id\": \"gl\",\n          \"boja\": \"zelena\",\n          \"redovi\": [\n            \"globalni opseg\",\n            \"kvadrat, izracunaj\"\n          ]\n        }\n      ]\n    },\n    {\n      \"naslov\": \"Opseg izvršavanja\",\n      \"podnaslov\": \"dok radi kvadrat(3)\",\n      \"kod\": [\n        \"function kvadrat(x) {\",\n        {\n          \"t\": \"  return x * x;\",\n          \"boja\": \"plava\",\n          \"ka\": \"kv\"\n        },\n        \"}\",\n        \"\",\n        \"function izracunaj(a) {\",\n        \"  const rezultat = kvadrat(a);\",\n        \"  return rezultat + 1;\",\n        \"}\",\n        \"\",\n        {\n          \"t\": \"izracunaj(3);\",\n          \"boja\": \"zelena\",\n          \"ka\": \"gl\"\n        }\n      ],\n      \"okviri\": [\n        {\n          \"id\": \"kv\",\n          \"boja\": \"plava\",\n          \"redovi\": [\n            \"x = 3\"\n          ]\n        },\n        {\n          \"id\": \"gl\",\n          \"boja\": \"zelena\",\n          \"redovi\": [\n            \"globalna imena\"\n          ]\n        }\n      ]\n    }\n  ]\n}",
+    "translation": "{\n  \"delovi\": [\n    {\n      \"naslov\": \"Scope\",\n      \"kod\": [\n        \"function kvadrat(x) {\",\n        {\n          \"t\": \"  return x * x;\",\n          \"boja\": \"plava\",\n          \"ka\": \"kv\"\n        },\n        \"}\",\n        \"\",\n        \"function izracunaj(a) {\",\n        {\n          \"t\": \"  const rezultat = kvadrat(a);\",\n          \"boja\": \"oker\",\n          \"ka\": \"iz\"\n        },\n        \"  return rezultat + 1;\",\n        \"}\",\n        \"\",\n        {\n          \"t\": \"izracunaj(3);\",\n          \"boja\": \"zelena\",\n          \"ka\": \"gl\"\n        }\n      ],\n      \"okviri\": [\n        {\n          \"id\": \"kv\",\n          \"boja\": \"plava\",\n          \"redovi\": [\n            \"kvadrat scope\",\n            \"x\"\n          ]\n        },\n        {\n          \"id\": \"iz\",\n          \"boja\": \"oker\",\n          \"redovi\": [\n            \"izracunaj scope\",\n            \"a, rezultat\"\n          ]\n        },\n        {\n          \"id\": \"gl\",\n          \"boja\": \"zelena\",\n          \"redovi\": [\n            \"global scope\",\n            \"kvadrat, izracunaj\"\n          ]\n        }\n      ]\n    },\n    {\n      \"naslov\": \"Execution scope\",\n      \"podnaslov\": \"while kvadrat(3) runs\",\n      \"kod\": [\n        \"function kvadrat(x) {\",\n        {\n          \"t\": \"  return x * x;\",\n          \"boja\": \"plava\",\n          \"ka\": \"kv\"\n        },\n        \"}\",\n        \"\",\n        \"function izracunaj(a) {\",\n        \"  const rezultat = kvadrat(a);\",\n        \"  return rezultat + 1;\",\n        \"}\",\n        \"\",\n        {\n          \"t\": \"izracunaj(3);\",\n          \"boja\": \"zelena\",\n          \"ka\": \"gl\"\n        }\n      ],\n      \"okviri\": [\n        {\n          \"id\": \"kv\",\n          \"boja\": \"plava\",\n          \"redovi\": [\n            \"x = 3\"\n          ]\n        },\n        {\n          \"id\": \"gl\",\n          \"boja\": \"zelena\",\n          \"redovi\": [\n            \"global names\"\n          ]\n        }\n      ]\n    }\n  ]\n}",
+    "reason": "Non-executable struktura diagram labels/caption; node IDs, drawing schema, code arrays, property names and links are unchanged."
+  }
+]

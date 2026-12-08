@@ -47,7 +47,7 @@ Na uvodu se vidi samo izbor teme. Liste rade i tastaturom: strelica nadole otvar
 
 ### Jedna kolona
 
-Na 860 px i uže traka časa se ne crta. Tabovi su u glavi časa, ispod reda za navigaciju, a izbor teme i koraka ide kroz mobilnu navigaciju. Opcije su u sheetu Podešavanja (`#mobil-podesavanja`) sa iste četiri sekcije, bez mera makete.
+Na 860 px i uže traka časa se ne crta. Tabovi su u glavi časa, ispod reda za navigaciju, a izbor teme i koraka ide kroz mobilnu navigaciju. Opcije su u sheetu Podešavanja (`#mobil-podesavanja`) sa istim odeljcima, bez mera makete.
 
 ### Birač u glavi časa
 
@@ -65,7 +65,7 @@ Na bloku koda je izbor Boje. Ostalo je pet službenih tema highlight.js 11.12.0:
 
 Maketa panela i spiska beleški je `mocks/opcije-i-beleske.png`. Snimak iznad je sajt na istom viewportu (1672 × 941) u paleti Pesak. Kod je u `site/js/opcije.js`.
 
-Panel se otvara dugmetom Opcije. Zatvaraju ga Escape, klik van panela i ponovni klik na dugme; fokus se vraća na dugme. Panel ima 330 × 539 px, vrh na 76 px i desnu ivicu 8 px od ivice prozora. Sve mere su u `px`, pa A+ i predavanja ne menjaju panel. Boje dolaze iz palete; nova su samo tri tokena po paleti: `--uspeh`, `--upozorenje` i `--opasnost`, svaki sa kontrastom bar 4.5:1 prema `--paper`.
+Panel se otvara dugmetom Opcije. Zatvaraju ga Escape, klik van panela i ponovni klik na dugme; fokus se vraća na dugme. Panel ima 330 × 596 px, vrh na 76 px i desnu ivicu 8 px od ivice prozora. Sve mere su u `px`, pa A+ i predavanja ne menjaju panel. Boje dolaze iz palete; nova su samo tri tokena po paleti: `--uspeh`, `--upozorenje` i `--opasnost`, svaki sa kontrastom bar 4.5:1 prema `--paper`.
 
 ### Odeljci
 
@@ -74,7 +74,7 @@ Panel se otvara dugmetom Opcije. Zatvaraju ga Escape, klik van panela i ponovni 
 | Paleta | Četiri pločice sa slikama iz `site/icons/teme/`: Plava (`mornar`), Ugalj, Pesak i Terakota. Izbor zakuca paletu, upiše je u `paleta` i ostavlja panel otvoren. Izabrana pločica ima kvačicu. |
 | Veličina fonta | Segment A− / A / A+ (`0.875`, `1`, `1.125`). Upisuje `podesavanja.font`. |
 | Način korišćenja | Kartice Predavanja (`monitor`) i Samostalni rad (`book-open-text`). Promena ostavlja isti korak. Upisuje `podesavanja.mod`. |
-| Lokalno stanje | Bedž Sačuvano lokalno, ili Nije sačuvano kad `localStorage` odbije upis. Load uvozi fajl stanja, Save preuzima `web-programiranje-stanje.json`, Obriši progres posle potvrde briše napredak, beleške i podešavanja bez ponovnog učitavanja strane. Radne verzije ostaju. |
+| Lokalno stanje | Bedž Sačuvano lokalno, ili Nije sačuvano kad `localStorage` odbije upis. Uvezi (Load na engleskom) uvozi fajl stanja, Izvezi (Save) preuzima `web-programiranje-stanje.json`, Obriši progres posle potvrde briše napredak, beleške i podešavanja bez ponovnog učitavanja strane. Radne verzije ostaju. |
 
 Pogrešan fajl na Load ne menja stanje; ispod dugmadi piše da fajl nije sačuvano stanje.
 
@@ -121,7 +121,7 @@ Sve što sajt pamti o studentu stoji u jednom zapisu u `localStorage`, pod klju�
   "verzija": 1,
   "mesto": { "tema": 3, "uvod": false },
   "napredak": { "3": { "vidjeni": [0, 1, 2], "poslednji": 2 } },
-  "podesavanja": { "mod": "predavanja", "font": "1", "stabloSklopljeno": false, "pozadinaKoda": "1c-light" },
+  "podesavanja": { "mod": "predavanja", "font": "1", "stabloSklopljeno": false, "pozadinaKoda": "1c-light", "jezik": "sr" },
   "paleta": "pesak",
   "beleske": [
     { "tema": 3, "korak": 2, "naslov": "Primitivna vrednost i referenca", "komentar": "Razlika u čuvanju u memoriji", "izmenjeno": "2026-11-04T08:00:00.000Z" }
@@ -177,3 +177,9 @@ Pre ovog zapisa sajt je pisao pet ključeva. Kad zapisa nema, `ucitajStanje` ih 
 | `stabloSklopljeno` | `podesavanja.stabloSklopljeno` |
 
 Kad zapis već postoji, stari ključevi se ne čitaju.
+
+## Jezik kursa
+
+Opcije i mobilna Podešavanja nude Srpski i English. Izbor je `podesavanja.jezik` (`sr` ili `en`, podrazumevano `sr`) u istom lokalnom zapisu; izvozi se i uvozi zajedno sa stanjem. Promena ponovo učitava isti korak i tab, a `?lang=en` ili `?lang=sr` čuva izbor i kad upis u skladište nije moguć. Brisanje stanja vraća srpski. Napredak, beleške i radne verzije zajednički su za oba jezika; komentar korisnika i kod ostaju kakvi jesu.
+
+Srpski dokument ostaje `kursevi/web_programiranje/kurs.json`, engleski je `kurs.en.json`. Ključevi, identifikatori, putanje, redosled i programski kod su isti. UI rečnici su `site/locales/sr.json` i `en.json`; dodatni kviz je `kviz.en.json`. Engleski Studio i uređivanje časa pišu samo engleski dokument (`/api/kurs?lang=en`) i koriste zaseban nacrt Studija.

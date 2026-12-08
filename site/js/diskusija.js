@@ -1,4 +1,5 @@
-export const FAZE = ["Izbor", "Poređenje", "Pretpostavke", "Analiza", "Ponovni izbor"];
+import { t } from "./i18n.js";
+export const FAZE = [t("Izbor"), t("Poređenje"), t("Pretpostavke"), t("Analiza"), t("Ponovni izbor")];
 
 export function praznoStanje() {
   return { faza: 0, podvuceno: "", pretpostavka: "", zakljucak: "" };
@@ -31,7 +32,7 @@ export function prikaz(stanje, pitalica, rezervaOtvorena) {
   const izvor = rezerva ? pitalica.rezerva : { problem: pitalica.problem, options: pitalica.options };
   const faza = sada.faza;
   return {
-    naslov: rezerva ? "Rezerva" : "Diskusija",
+    naslov: rezerva ? t("Rezerva") : t("Diskusija"),
     faza: FAZE[faza],
     problem: izvor.problem,
     opcije: izvor.options.map((opcija) => ({

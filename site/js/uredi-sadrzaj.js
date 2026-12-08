@@ -1,3 +1,4 @@
+import { t, jezik } from "./i18n.js";
 import { uEngleski } from "./kljucevi-kursa.js";
 import { oznakaPitanja } from "./pitanje-broj.js";
 import { dodajOpciju, oznaciOdgovor, ukloniOpciju } from "./studio.js";
@@ -166,10 +167,10 @@ export function omotUredjivog(ctx, id, prikaz, napraviEditor, { umestoOlovke } =
     const radnje = document.createElement("div");
     radnje.className = "uredi-radnje";
     radnje.append(
-      dugmeRadnje("Otkaži", "uredi-otkazi", () => {
+      dugmeRadnje(t("Otkaži"), "uredi-otkazi", () => {
         void ctx.otkazi?.(id);
       }),
-      dugmeRadnje("Potvrdi", "uredi-potvrdi primarno", () => {
+      dugmeRadnje(t("Potvrdi"), "uredi-potvrdi primarno", () => {
         void ctx.potvrdiIzmenu?.(info, id);
       })
     );
@@ -183,7 +184,7 @@ export function omotUredjivog(ctx, id, prikaz, napraviEditor, { umestoOlovke } =
     ctx.otvori(id);
     ctx.osvezi?.();
   };
-  const kontrola = umestoOlovke ? umestoOlovke(otvori) : dugmeUredi(`Uredi: ${id}`, otvori);
+  const kontrola = umestoOlovke ? umestoOlovke(otvori) : dugmeUredi(t`Uredi: ${id}`, otvori);
   if (kontrola) omot.append(kontrola);
   return omot;
 }
@@ -232,7 +233,7 @@ export function napraviUredjivacOpcija(opcije, { onStruktura } = {}) {
       tekst.className = "uredi-opcija-tekst";
       const razlog = poljeTeksta(
         opcija.why,
-        { redovi: 2, placeholder: "Obrazloženje odgovora" },
+        { redovi: 2, placeholder: t("Obrazloženje odgovora") },
         (sadrzaj) => {
           opcija.why = sadrzaj;
         }
@@ -249,12 +250,12 @@ export function napraviUredjivacOpcija(opcije, { onStruktura } = {}) {
         oznaciOdgovor(opcije, indeks);
         osvezi();
       });
-      tacan.append(radio, document.createTextNode(" Tačan"));
+      tacan.append(radio, document.createTextNode(t(" Tačan")));
       const ukloni = document.createElement("button");
       ukloni.type = "button";
       ukloni.className = "uredi-opcija-ukloni";
       ukloni.textContent = "−";
-      ukloni.setAttribute("aria-label", "Ukloni odgovor");
+      ukloni.setAttribute("aria-label", t("Ukloni odgovor"));
       ukloni.disabled = opcije.length <= 2;
       ukloni.addEventListener("click", () => {
         ukloniOpciju(opcije, indeks);
@@ -267,7 +268,7 @@ export function napraviUredjivacOpcija(opcije, { onStruktura } = {}) {
     const dodaj = document.createElement("button");
     dodaj.type = "button";
     dodaj.className = "uredi-opcija-dodaj";
-    dodaj.textContent = "+ Dodaj odgovor";
+    dodaj.textContent = t("+ Dodaj odgovor");
     dodaj.addEventListener("click", () => {
       dodajOpciju(opcije);
       onStruktura?.();
@@ -300,7 +301,7 @@ export function napraviEditorOpcija(pocetne, { opis = "odgovore" } = {}) {
 }
 
 export function noviKorak() {
-  return { naslov: "Novi korak", tekst: "", kljucnaIdeja: "" };
+  return { naslov: t("Novi korak"), tekst: "", kljucnaIdeja: "" };
 }
 
 export function praznoPitanje() {
@@ -397,10 +398,10 @@ export function premestiPitanje(korak, indeks, smer) {
 }
 
 export function znakStanja({ sacuvava, greska, nesacuvano }) {
-  if (sacuvava) return { ikona: "loader", natpis: "Čuvam", vrsta: "cuva" };
+  if (sacuvava) return { ikona: "loader", natpis: t("Čuvam"), vrsta: "cuva" };
   if (greska) return { ikona: "x", natpis: greska, vrsta: "greska" };
-  if (nesacuvano) return { ikona: "circle-dot", natpis: "Nije sačuvano", vrsta: "nesacuvano" };
-  return { ikona: "check", natpis: "Sačuvano", vrsta: "sacuvano" };
+  if (nesacuvano) return { ikona: "circle-dot", natpis: t("Nije sačuvano"), vrsta: "nesacuvano" };
+  return { ikona: "check", natpis: t("Sačuvano"), vrsta: "sacuvano" };
 }
 
 export function napraviStanjeUredjivanja(dokument) {
@@ -442,34 +443,34 @@ export function porukaOdbijanja(telo, dokument) {
   const detalji = Array.isArray(telo?.detalji)
     ? telo.detalji.map((red) => String(red || "").trim()).filter(Boolean)
     : [];
-  if (!detalji.length) return String(telo?.greska || "Čuvanje nije uspelo.");
+  if (!detalji.length) return t(String(telo?.greska || "Čuvanje nije uspelo."));
   return detalji.map((red) => objasniPut(red, dokument)).join("\n");
 }
 
 const VRSTA_BLOKA = {
-  tekst: "tekst",
-  highlight: "istaknuto",
-  kod: "kod",
-  dijagram: "dijagram",
-  mermaid: "crtež",
-  struktura: "strukturni dijagram",
+  tekst: t("tekst"),
+  highlight: t("istaknuto"),
+  kod: t("kod"),
+  dijagram: t("dijagram"),
+  mermaid: t("crtež"),
+  struktura: t("strukturni dijagram"),
 };
 
 const NAZIV_POLJA = {
-  text: "tekst",
-  why: "obrazloženje",
-  key: "oznaka",
-  ok: "tačno",
-  dodatno: "dodatno pitanje",
-  dodatniOdgovor: "odgovor na dodatno",
-  analiza: "obrazloženje",
+  text: t("tekst"),
+  why: t("obrazloženje"),
+  key: t("oznaka"),
+  ok: t("tačno"),
+  dodatno: t("dodatno pitanje"),
+  dodatniOdgovor: t("odgovor na dodatno"),
+  analiza: t("obrazloženje"),
 };
 
 function objasniPut(red, dokument) {
   const razdvajanje = red.indexOf(": ");
   if (!red.startsWith("kurs") || razdvajanje < 0) return red;
   const delovi = red.slice(0, razdvajanje).split("/");
-  const razlog = red.slice(razdvajanje + 2);
+  const razlog = prevediRazlog(red.slice(razdvajanje + 2));
   let cvor = dokument;
   let tema = 0;
   let korak = 0;
@@ -504,8 +505,8 @@ function objasniPut(red, dokument) {
     }
   }
   const mesto = [];
-  if (tema) mesto.push(`Tema ${tema}`);
-  if (korak) mesto.push(`korak ${korak}`);
+  if (tema) mesto.push(t`Tema ${tema}`);
+  if (korak) mesto.push(t`korak ${korak}`);
   if (blokBroj) mesto.push(oznakaBloka(lista, blok, blokBroj, korak));
   mesto.push(...medju);
   return sastaviPoruku(mesto, polje, cvor, razlog);
@@ -514,7 +515,7 @@ function objasniPut(red, dokument) {
 function oznakaBloka(lista, blok, broj, korak) {
   if (blok?.vrsta === "pitanje") {
     const oznaka = brojPitanja(lista, blok, korak);
-    return oznaka ? `pitanje ${oznaka}` : `pitanje ${broj}`;
+    return oznaka ? t`pitanje ${oznaka}` : t`pitanje ${broj}`;
   }
   if (blok?.vrsta) return VRSTA_BLOKA[blok.vrsta] || blok.vrsta;
   return `blok ${broj}`;
@@ -528,7 +529,7 @@ function brojPitanja(lista, blok, korak) {
 }
 
 function oznakaStavke(kljuc, n, stavka) {
-  if (kljuc === "opcije") return `odgovor ${stavka?.key || String.fromCharCode(65 + n)}`;
+  if (kljuc === "opcije") return t`odgovor ${stavka?.key || String.fromCharCode(65 + n)}`;
   return `${nazivPolja(kljuc)} ${n + 1}`;
 }
 
@@ -540,12 +541,12 @@ function sastaviPoruku(mesto, polje, vrednost, razlog) {
   const gde = mesto.filter(Boolean).join(", ");
   const ime = polje ? nazivPolja(polje) : "";
   const ima = vrednost !== undefined;
-  if (ime && razlog.startsWith("vrednost nije dozvoljena") && ima) {
-    return `${gde}: ${prikazVrednosti(vrednost)} nije dozvoljena vrednost za ${ime}.`;
+  if (ime && razlog.startsWith(t("vrednost nije dozvoljena")) && ima) {
+    return t`${gde}: ${prikazVrednosti(vrednost)} nije dozvoljena vrednost za ${ime}.`;
   }
   if (ime && ima && jesteSkalar(vrednost)) {
     const rec = razlog.endsWith(".") ? razlog.slice(0, -1) : razlog;
-    return `${gde}${gde ? ", " : ""}${ime}: ${rec}, a upisano je ${prikazVrednosti(vrednost)}.`;
+    return t`${gde}${gde ? ", " : ""}${ime}: ${rec}, a upisano je ${prikazVrednosti(vrednost)}.`;
   }
   if (ime) return `${gde}${gde ? ", " : ""}${ime}: ${razlog}`;
   return gde ? `${gde}: ${razlog}` : razlog;
@@ -610,7 +611,7 @@ function zaglavljaOdgovora(odgovor) {
 export async function sacuvajKursNaServeru(dokument) {
   const zahtev = {
     method: "PUT",
-    url: "/api/kurs",
+    url: jezik() === "en" ? "/api/kurs?lang=en" : "/api/kurs",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(uEngleski(dokument)),
   };
@@ -622,7 +623,7 @@ export async function sacuvajKursNaServeru(dokument) {
       body: zahtev.body,
     });
   } catch (uzrok) {
-    const poruka = "Čuvanje nije uspelo.";
+    const poruka = t("Čuvanje nije uspelo.");
     throw greskaCuvanja(poruka, izvestajGreske({
       poruka,
       zahtev,
@@ -649,4 +650,15 @@ export async function sacuvajKursNaServeru(dokument) {
       },
     }));
   }
+}
+
+function prevediRazlog(razlog) {
+  if (jezik() === "sr") return razlog;
+  if (razlog === "vrednost nije dozvoljena.") return t("vrednost nije dozvoljena.");
+  let m;
+  if ((m = razlog.match(/^očekivan je (.+)\.$/))) return t`očekivan je ${m[1].split(" ili ").map(tip => t(tip)).join(" or ")}.`;
+  if ((m = razlog.match(/^očekivano je najmanje (.+)\.$/))) return t`očekivano je najmanje ${m[1]}.`;
+  if ((m = razlog.match(/^nedostaje (.+)\.$/))) return t`nedostaje ${m[1]}.`;
+  if ((m = razlog.match(/^polje (.+) nije u šemi\.$/))) return t`polje ${m[1]} nije u šemi.`;
+  return t(razlog);
 }

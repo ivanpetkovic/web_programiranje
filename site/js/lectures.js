@@ -1,4 +1,7 @@
-import kursIzDatoteke from "../../kursevi/web_programiranje/kurs.json" with { type: "json" };
+import { jezik } from "./i18n.js";
+const { default: kursIzDatoteke } = jezik() === "en"
+  ? await import("../../kursevi/web_programiranje/kurs.en.json", { with: { type: "json" } })
+  : await import("../../kursevi/web_programiranje/kurs.json", { with: { type: "json" } });
 import { izEngleskog } from "./kljucevi-kursa.js";
 
 const KOREN_KURSA = new URL("../../kursevi/web_programiranje/", import.meta.url);

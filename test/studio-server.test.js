@@ -9,7 +9,8 @@ const { dokumentJeKurs, skiniMinuteBlokova } = require("../server/kurs");
 
 const KORENI = path.join(__dirname, "..");
 const PORT = 8807;
-const DATOTEKA = path.join(os.tmpdir(), `kurs-studio-${process.pid}.json`);
+const FASCIKLA = fs.mkdtempSync(path.join(os.tmpdir(), "kurs-studio-"));
+const DATOTEKA = path.join(FASCIKLA, "kurs.json");
 
 function zahtev(method, put, telo, zaglavlja = {}) {
   return new Promise((resolve, reject) => {
@@ -35,7 +36,7 @@ function zahtev(method, put, telo, zaglavlja = {}) {
 test("upis kursa ide preko privremenog fajla", () => {
   const server = fs.readFileSync(path.join(KORENI, "server", "server.js"), "utf8");
   assert.match(server, /\.kurs-studio\.tmp/);
-  assert.match(server, /renameSync\(privremeno, KURS\)/);
+  assert.match(server, /renameSync\(privremeno, cilj\)/);
   assert.match(server, /KURS_DATOTEKA/);
   assert.match(server, /"web_programiranje", "kurs.json"/);
 });
@@ -111,6 +112,23 @@ test("čuvanje kursa piše JSON i odbija dokument koji čas ne bi učitao", asyn
     assert.equal(sacuvan.status, 200);
     assert.deepEqual(JSON.parse(sacuvan.body), { ok: true });
     assert.equal(fs.readFileSync(DATOTEKA, "utf8"), `${JSON.stringify(kurs, null, 2)}\n`);
+
+    // Each locale has an independent file, including Studio saves and glossary reads.
+    const engleski = { ...kurs, title: "English course" };
+    const preSrpskog = fs.readFileSync(DATOTEKA, "utf8");
+    const enSacuvan = await zahtev("PUT", "/api/kurs?lang=en", JSON.stringify(engleski), { "content-type": "application/json" });
+    assert.equal(enSacuvan.status, 200);
+    assert.equal(fs.readFileSync(DATOTEKA, "utf8"), preSrpskog);
+    assert.deepEqual(JSON.parse((await zahtev("GET", "/kurs.en.json")).body), engleski);
+    assert.deepEqual(JSON.parse((await zahtev("GET", "/kurs.json")).body), kurs);
+    const enFajl = path.join(FASCIKLA, "kurs.en.json");
+    const preEngleskog = fs.readFileSync(enFajl, "utf8");
+    assert.equal((await zahtev("PUT", "/api/kurs?lang=en", "{", { "content-type": "application/json" })).status, 400);
+    assert.equal(fs.readFileSync(enFajl, "utf8"), preEngleskog);
+    fs.writeFileSync(path.join(FASCIKLA, "GLOSSARY.md"), "**Tema**:\nCelina kursa.\n");
+    fs.writeFileSync(path.join(FASCIKLA, "GLOSSARY.en.md"), "**Topic**:\nA course unit.\n");
+    assert.match((await zahtev("GET", "/recnik?lang=en")).body, /A course unit/);
+    assert.match((await zahtev("GET", "/recnik")).body, /Celina kursa/);
 
     const los = await zahtev("PUT", "/api/kurs", "{", { "content-type": "application/json" });
     assert.equal(los.status, 400);
@@ -201,7 +219,7 @@ test("čuvanje kursa piše JSON i odbija dokument koji čas ne bi učitao", asyn
   } finally {
     proc.kill();
     await new Promise((resolve) => proc.on("exit", resolve));
-    fs.rmSync(DATOTEKA, { force: true });
+    fs.rmSync(FASCIKLA, { recursive: true, force: true });
     fs.rmSync(path.join(path.dirname(DATOTEKA), ".kurs-studio.tmp"), { force: true });
   }
 });

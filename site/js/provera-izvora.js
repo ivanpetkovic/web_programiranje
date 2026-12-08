@@ -1,3 +1,4 @@
+import { t as prevediTekst } from "./i18n.js";
 const KLJUC = new Set(
   "if else return function const let var class new this typeof void delete in of instanceof await async yield import export from as default try catch finally throw break continue switch case for while do debugger with super extends static get set null true false undefined".split(
     " ",
@@ -243,6 +244,6 @@ export function proveriJs(izvor) {
   if (sintaksa) return sintaksa;
   const fali = nedefinisana(izvor);
   if (!fali.length) return "";
-  if (fali.length === 1) return `${fali[0]} nije definisano`;
-  return `Nije definisano: ${fali.join(", ")}`;
+  if (fali.length === 1) return prevediTekst`${fali[0]} nije definisano`;
+  return prevediTekst`Nije definisano: ${fali.join(", ")}`;
 }

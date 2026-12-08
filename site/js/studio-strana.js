@@ -1,3 +1,4 @@
+import { t, jezik } from "./i18n.js";
 import { nacrtajFiguru } from "./crtez.js";
 import { bezRucneNumeracije, oznakaPitanja } from "./pitanje-broj.js";
 import { porukaOdbijanja } from "./uredi-sadrzaj.js";
@@ -32,7 +33,7 @@ import {
   vrstaKoraka,
 } from "./studio.js";
 
-const KLJUC = "studio:kurs";
+const KLJUC = jezik() === "en" ? "studio:kurs:en" : "studio:kurs";
 const spisak = document.querySelector("#spisak");
 const rad = document.querySelector("#rad");
 
@@ -127,9 +128,9 @@ function broj(tekst) {
 function brojTema(n) {
   const ostatak = n % 10;
   const deset = n % 100;
-  if (ostatak === 1 && deset !== 11) return `${n} tema`;
-  if (ostatak >= 2 && ostatak <= 4 && (deset < 12 || deset > 14)) return `${n} teme`;
-  return `${n} tema`;
+  if (ostatak === 1 && deset !== 11) return t`${n} tema`;
+  if (ostatak >= 2 && ostatak <= 4 && (deset < 12 || deset > 14)) return t`${n} teme`;
+  return t`${n} tema`;
 }
 
 function oznaciPrljavo() {
@@ -146,10 +147,10 @@ function oznaciPrljavo() {
 }
 
 function osveziZaglavlje() {
-  document.querySelector("#ime-kursa").textContent = kurs.naslov || "Studio";
-  document.title = `Studio · ${kurs.naslov || "kurs"}`;
+  document.querySelector("#ime-kursa").textContent = kurs.naslov || t("Studio");
+  document.title = t`Studio · ${kurs.naslov || "kurs"}`;
   const stanje = document.querySelector("#stanje");
-  stanje.textContent = `${brojTema(kurs.teme.length)} · ${prljavo ? "nesačuvano" : "kurs.json"}`;
+  stanje.textContent = `${brojTema(kurs.teme.length)} · ${prljavo ? t("nesačuvano") : "kurs.json"}`;
   stanje.className = prljavo ? "stanje prljavo" : "stanje";
 }
 
@@ -169,7 +170,7 @@ function nacrtajSpisak() {
   const skrol = spisak.scrollTop;
   const deca = [
     redListe(
-      stavka("Kurs", izbor.vrsta === "kurs", () => izaberi({ vrsta: "kurs" }), kurs.naslov || "Bez naslova"),
+      stavka(t("Kurs"), izbor.vrsta === "kurs", () => izaberi({ vrsta: "kurs" }), kurs.naslov || t("Bez naslova")),
       null
     ),
   ];
@@ -185,21 +186,21 @@ function nacrtajSpisak() {
     dugmeTeme.append(
       el("span", { class: "broj", text: String(indeks + 1) }),
       el("span", { class: "ime" }, [
-        el("span", { class: "ime-tekst", text: tema.naslov || "Bez naslova" }),
-        el("small", { text: `${tema.steps.length} koraka` }),
+        el("span", { class: "ime-tekst", text: tema.naslov || t("Bez naslova") }),
+        el("small", { text: t`${tema.steps.length} koraka` }),
       ])
     );
     dugmeTeme.addEventListener("click", () => izaberi({ vrsta: "tema", tema: indeks }));
     const akcije = el("div", { class: "akcije" }, [
       dugme("↑", () => premesti("tema", indeks, -1), {
-        "aria-label": "Pomeri temu gore",
+        "aria-label": t("Pomeri temu gore"),
         disabled: indeks === 0 ? "" : null,
       }),
       dugme("↓", () => premesti("tema", indeks, 1), {
-        "aria-label": "Pomeri temu dole",
+        "aria-label": t("Pomeri temu dole"),
         disabled: indeks === kurs.teme.length - 1 ? "" : null,
       }),
-      dugmeBrisanja(`tema:${indeks}`, "Obriši temu", () => {
+      dugmeBrisanja(`tema:${indeks}`, t("Obriši temu"), () => {
         primeni(ukloniTemu(kurs, indeks), izborPosleBrisanjaTeme(indeks));
       }),
     ]);
@@ -216,30 +217,30 @@ function nacrtajSpisak() {
       if (izbor.vrsta === "korak" && izbor.korak === korakIndeks) dugmeKoraka.setAttribute("aria-current", "true");
       dugmeKoraka.append(
         el("span", { class: "broj", text: String(korakIndeks + 1) }),
-        el("span", { class: "ime-tekst", text: korak.naslov || "Bez naslova" })
+        el("span", { class: "ime-tekst", text: korak.naslov || t("Bez naslova") })
       );
       dugmeKoraka.addEventListener("click", () => izaberi({ vrsta: "korak", tema: indeks, korak: korakIndeks }));
       const akcijeKoraka = el("div", { class: "akcije" }, [
         dugme("↑", () => premesti("korak", korakIndeks, -1), {
-          "aria-label": "Pomeri korak gore",
+          "aria-label": t("Pomeri korak gore"),
           disabled: korakIndeks === 0 ? "" : null,
         }),
         dugme("↓", () => premesti("korak", korakIndeks, 1), {
-          "aria-label": "Pomeri korak dole",
+          "aria-label": t("Pomeri korak dole"),
           disabled: korakIndeks === tema.steps.length - 1 ? "" : null,
         }),
         tema.steps.length > 1
-          ? dugmeBrisanja(`korak:${indeks}:${korakIndeks}`, "Obriši korak", () => {
+          ? dugmeBrisanja(`korak:${indeks}:${korakIndeks}`, t("Obriši korak"), () => {
               primeni(ukloniKorak(kurs, indeks, korakIndeks), izborPosleBrisanjaKoraka(indeks, korakIndeks));
             })
           : null,
       ]);
       koraci.append(redListe(dugmeKoraka, akcijeKoraka));
     });
-    koraci.append(dugme("Dodaj korak", () => dodajKorakNa(indeks), { class: "dodaj" }));
+    koraci.append(dugme(t("Dodaj korak"), () => dodajKorakNa(indeks), { class: "dodaj" }));
     deca.push(koraci);
   });
-  deca.push(dugme("Dodaj temu", () => dodajTemuNaKraj(), { class: "dodaj" }));
+  deca.push(dugme(t("Dodaj temu"), () => dodajTemuNaKraj(), { class: "dodaj" }));
   spisak.replaceChildren(...deca);
   spisak.scrollTop = skrol;
   const tekuci = spisak.querySelector("[aria-current='true']");
@@ -260,7 +261,7 @@ function stavka(natpis, trenutna, onClick, podnatpis) {
 
 function dugmeBrisanja(kljuc, natpis, radnja) {
   const ceka = potvrda === kljuc;
-  return dugme(ceka ? "Potvrdi" : "Obriši", () => {
+  return dugme(ceka ? t("Potvrdi") : t("Obriši"), () => {
     if (potvrda !== kljuc) {
       potvrda = kljuc;
       nacrtaj();
@@ -292,30 +293,30 @@ function kljucIzbora() {
 
 function panelKursa() {
   return el("div", { class: "panel" }, [
-    el("h1", { text: "Kurs" }),
+    el("h1", { text: t("Kurs") }),
     el("p", {
       class: "uvod",
-      text: "Sačuvaj upisuje kurs.json, fajl koji čas otvara. Učitaj prima JSON koji prolazi kurs.json.schema. Preuzmi skida taj JSON.",
+      text: t("Sačuvaj upisuje kurs.json, fajl koji čas otvara. Učitaj prima JSON koji prolazi kurs.json.schema. Preuzmi skida taj JSON."),
     }),
     el("p", {
       class: "uvod",
-      text: "Naslov i ustanova su zaglavlje časa. Ishod teme je podnaslov u spisku. Tab Diskusija (podrazumevano) nosi pitalicu otvorenog koraka i obrazloženje; na poslednjem koraku ispod stoji diskusija cele teme. Tab Gradivo daje tekst, ključnu ideju, isečak ili crtež — bez pitalice. Delić ulazi u fajl, a prethodni delići stoje kao Već u fajlu. Ugrađena verzija je Lekcija u editoru. Izlaz je rečenica na poslednjem koraku u Diskusiji, a pojmovi se uređuju ovde.",
+      text: t("Naslov i ustanova su zaglavlje časa. Ishod teme je podnaslov u spisku. Tab Diskusija (podrazumevano) nosi pitalicu otvorenog koraka i obrazloženje; na poslednjem koraku ispod stoji diskusija cele teme. Tab Gradivo daje tekst, ključnu ideju, isečak ili crtež — bez pitalice. Delić ulazi u fajl, a prethodni delići stoje kao Već u fajlu. Ugrađena verzija je Lekcija u editoru. Izlaz je rečenica na poslednjem koraku u Diskusiji, a pojmovi se uređuju ovde."),
     }),
     el("div", { class: "mreza" }, [
-      polje("Naslov", kurs.naslov, (vrednost) => {
+      polje(t("Naslov"), kurs.naslov, (vrednost) => {
         kurs.naslov = vrednost;
         osveziZaglavlje();
         const ime = spisak.querySelector(".stavka .ime-tekst");
-        if (ime) ime.textContent = vrednost || "Bez naslova";
+        if (ime) ime.textContent = vrednost || t("Bez naslova");
       }, { id: "naslov-polje" }),
-      polje("Slika", kurs.slika, (vrednost) => { kurs.slika = vrednost; }),
-      polje("Oznaka", kurs.oznaka, (vrednost) => { kurs.oznaka = vrednost; }),
-      polje("Ustanova", kurs.ustanova, (vrednost) => { kurs.ustanova = vrednost; }),
-      polje("Red ustanove", kurs.ustanovaRed, (vrednost) => { kurs.ustanovaRed = vrednost; }),
-      polje("Bok ustanove", kurs.ustanovaBok, (vrednost) => { kurs.ustanovaBok = vrednost; }),
-      polje("Grb", kurs.grb, (vrednost) => { kurs.grb = vrednost; }),
+      polje(t("Slika"), kurs.slika, (vrednost) => { kurs.slika = vrednost; }),
+      polje(t("Oznaka"), kurs.oznaka, (vrednost) => { kurs.oznaka = vrednost; }),
+      polje(t("Ustanova"), kurs.ustanova, (vrednost) => { kurs.ustanova = vrednost; }),
+      polje(t("Red ustanove"), kurs.ustanovaRed, (vrednost) => { kurs.ustanovaRed = vrednost; }),
+      polje(t("Bok ustanove"), kurs.ustanovaBok, (vrednost) => { kurs.ustanovaBok = vrednost; }),
+      polje(t("Grb"), kurs.grb, (vrednost) => { kurs.grb = vrednost; }),
     ]),
-    polje("Preduslov prve teme", kurs.preduslovPrve, (vrednost) => { kurs.preduslovPrve = vrednost; }, { visered: true, redovi: 3 }),
+    polje(t("Preduslov prve teme"), kurs.preduslovPrve, (vrednost) => { kurs.preduslovPrve = vrednost; }, { visered: true, redovi: 3 }),
   ]);
 }
 
@@ -324,42 +325,42 @@ function panelTeme(indeks) {
   const zbir = tema.steps.reduce((zbirMinuta, korak) => zbirMinuta + (Number(korak.minuta) || 0), 0);
   return el("div", { class: "panel" }, [
     el("header", { class: "rad-h" }, [
-      el("p", { class: "meta", text: `Tema ${indeks + 1} od ${kurs.teme.length}` }),
-      el("h1", { id: "naslov-prikaz", text: tema.naslov || "Bez naslova" }),
-      el("p", { class: "meta", text: `${tema.steps.length} koraka · koraci ${zbir} min · čas ${tema.minuta || 0} min` }),
+      el("p", { class: "meta", text: t`Tema ${indeks + 1} od ${kurs.teme.length}` }),
+      el("h1", { id: "naslov-prikaz", text: tema.naslov || t("Bez naslova") }),
+      el("p", { class: "meta", text: t`${tema.steps.length} koraka · koraci ${zbir} min · čas ${tema.minuta || 0} min` }),
       el("div", { class: "red-akcija" }, [
-        dugme("Dodaj korak", () => dodajKorakNa(indeks)),
-        dugmeBrisanja(`tema:${indeks}`, "Obriši temu", () => {
+        dugme(t("Dodaj korak"), () => dodajKorakNa(indeks)),
+        dugmeBrisanja(`tema:${indeks}`, t("Obriši temu"), () => {
           primeni(ukloniTemu(kurs, indeks), izborPosleBrisanjaTeme(indeks));
         }),
       ]),
     ]),
-    sekcija("Tema", [
-      polje("Naslov", tema.naslov, (vrednost) => {
+    sekcija(t("Tema"), [
+      polje(t("Naslov"), tema.naslov, (vrednost) => {
         tema.naslov = vrednost;
         osveziNatpisTeme(indeks, vrednost);
       }, { id: "naslov-polje" }),
-      polje("Ikona", tema.ikona || "", (vrednost) => {
+      polje(t("Ikona"), tema.ikona || "", (vrednost) => {
         if (vrednost) tema.ikona = vrednost;
         else delete tema.ikona;
       }),
-      polje("Slika", tema.slika || "", (vrednost) => {
+      polje(t("Slika"), tema.slika || "", (vrednost) => {
         if (vrednost) tema.slika = vrednost;
         else delete tema.slika;
       }),
-      polje("Podnaslov", tema.podnaslov, (vrednost) => { tema.podnaslov = vrednost; }, { visered: true, redovi: 2 }),
-      polje("Ishod", tema.ishod, (vrednost) => { tema.ishod = vrednost; }, { visered: true, redovi: 2 }),
-      polje("Minuta", tema.minuta, (vrednost) => { tema.minuta = vrednost; }, { tip: "number" }),
-      el("p", { class: "meta", text: `Preduslov: ${preduslovTeme(kurs, indeks + 1) || "—"}` }),
+      polje(t("Podnaslov"), tema.podnaslov, (vrednost) => { tema.podnaslov = vrednost; }, { visered: true, redovi: 2 }),
+      polje(t("Ishod"), tema.ishod, (vrednost) => { tema.ishod = vrednost; }, { visered: true, redovi: 2 }),
+      polje(t("Minuta"), tema.minuta, (vrednost) => { tema.minuta = vrednost; }, { tip: "number" }),
+      el("p", { class: "meta", text: t`Preduslov: ${preduslovTeme(kurs, indeks + 1) || "—"}` }),
     ]),
-    sekcija("Diskusija", [
-      polje("Problem", tema.problem, (vrednost) => { tema.problem = vrednost; }, { visered: true, redovi: 3 }),
-      polje("Pretpostavka", tema.pretpostavka, (vrednost) => { tema.pretpostavka = vrednost; }, { visered: true, redovi: 2 }),
+    sekcija(t("Diskusija"), [
+      polje(t("Problem"), tema.problem, (vrednost) => { tema.problem = vrednost; }, { visered: true, redovi: 3 }),
+      polje(t("Pretpostavka"), tema.pretpostavka, (vrednost) => { tema.pretpostavka = vrednost; }, { visered: true, redovi: 2 }),
       blokOpcija(tema, "options"),
-      polje("Izlaz", tema.izlaz, (vrednost) => { tema.izlaz = vrednost; }, { visered: true, redovi: 2 }),
+      polje(t("Izlaz"), tema.izlaz, (vrednost) => { tema.izlaz = vrednost; }, { visered: true, redovi: 2 }),
     ]),
-    sekcija("Rezerva", rezervaPolja(tema)),
-    sekcija("Pojmovi", [blokPojmova(tema)]),
+    sekcija(t("Rezerva"), rezervaPolja(tema)),
+    sekcija(t("Pojmovi"), [blokPojmova(tema)]),
   ]);
 }
 
@@ -368,38 +369,38 @@ function panelKoraka(temaIndeks, indeks) {
   const korak = tema.steps[indeks];
   return el("div", { class: "panel" }, [
     el("header", { class: "rad-h" }, [
-      el("p", { class: "meta", text: `${tema.naslov || "Tema"} · korak ${indeks + 1} od ${tema.steps.length}` }),
-      el("h1", { id: "naslov-prikaz", text: korak.naslov || "Bez naslova" }),
+      el("p", { class: "meta", text: t`${tema.naslov || t("Tema")} · korak ${indeks + 1} od ${tema.steps.length}` }),
+      el("h1", { id: "naslov-prikaz", text: korak.naslov || t("Bez naslova") }),
       el("div", { class: "hod" }, [
-        dugme("Prethodni", () => izaberi({ vrsta: "korak", tema: temaIndeks, korak: indeks - 1 }), {
+        dugme(t("Prethodni"), () => izaberi({ vrsta: "korak", tema: temaIndeks, korak: indeks - 1 }), {
           disabled: indeks === 0 ? "" : null,
         }),
-        dugme("Sledeći", () => izaberi({ vrsta: "korak", tema: temaIndeks, korak: indeks + 1 }), {
+        dugme(t("Sledeći"), () => izaberi({ vrsta: "korak", tema: temaIndeks, korak: indeks + 1 }), {
           disabled: indeks === tema.steps.length - 1 ? "" : null,
         }),
-        dugme("Dodaj ispod", () => dodajKorakNa(temaIndeks, indeks + 1)),
+        dugme(t("Dodaj ispod"), () => dodajKorakNa(temaIndeks, indeks + 1)),
         tema.steps.length > 1
-          ? dugmeBrisanja(`korak:${temaIndeks}:${indeks}`, "Obriši korak", () => {
+          ? dugmeBrisanja(`korak:${temaIndeks}:${indeks}`, t("Obriši korak"), () => {
               primeni(ukloniKorak(kurs, temaIndeks, indeks), izborPosleBrisanjaKoraka(temaIndeks, indeks));
             })
           : null,
       ]),
     ]),
-    sekcija("Korak", [
+    sekcija(t("Korak"), [
       el("div", { class: "mreza" }, [
-        polje("Naslov", korak.naslov, (vrednost) => {
+        polje(t("Naslov"), korak.naslov, (vrednost) => {
           korak.naslov = vrednost;
           osveziNatpisKoraka(indeks, vrednost);
         }, { id: "naslov-polje" }),
-        polje("Nivo", korak.nivo, (vrednost) => { korak.nivo = vrednost; }),
-        polje("Minuta", korak.minuta, (vrednost) => { korak.minuta = vrednost; }, { tip: "number" }),
+        polje(t("Nivo"), korak.nivo, (vrednost) => { korak.nivo = vrednost; }),
+        polje(t("Minuta"), korak.minuta, (vrednost) => { korak.minuta = vrednost; }, { tip: "number" }),
       ]),
-      poljeSaDijagramom("Tekst", korak.tekst, (vrednost) => { korak.tekst = vrednost; }, { visered: true, redovi: 6 }),
-      poljeSaDijagramom("Ključna ideja", korak.kljucnaIdeja, (vrednost) => { korak.kljucnaIdeja = vrednost; }, { visered: true, redovi: 3 }),
-      el("p", { class: "meta", text: "Blok ```mermaid u tekstu ili ključnoj ideji crta dijagram." }),
+      poljeSaDijagramom(t("Tekst"), korak.tekst, (vrednost) => { korak.tekst = vrednost; }, { visered: true, redovi: 6 }),
+      poljeSaDijagramom(t("Ključna ideja"), korak.kljucnaIdeja, (vrednost) => { korak.kljucnaIdeja = vrednost; }, { visered: true, redovi: 3 }),
+      el("p", { class: "meta", text: t("Blok ```mermaid u tekstu ili ključnoj ideji crta dijagram.") }),
     ]),
-    sekcija("Sadržaj", [sadrzajKoraka(korak)]),
-    sekcija("Pitalice", poljaPitalica(korak, indeks + 1)),
+    sekcija(t("Sadržaj"), [sadrzajKoraka(korak)]),
+    sekcija(t("Pitalice"), poljaPitalica(korak, indeks + 1)),
   ]);
 }
 
@@ -420,12 +421,12 @@ function poljaPitalica(korak, brojKoraka) {
     if (typeof p.pitalica === "string" && p.pitalica !== tekst) p.pitalica = tekst;
     if (i === 0 && typeof korak.pitalica === "string") korak.pitalica = bezRucneNumeracije(korak.pitalica);
     return [
-    polje(`Pitanje ${oznaka}`, p.pitalica, (vrednost) => {
+    polje(t`Pitanje ${oznaka}`, p.pitalica, (vrednost) => {
       p.pitalica = bezRucneNumeracije(vrednost);
       if (i === 0) korak.pitalica = p.pitalica;
     }, { visered: true, redovi: 2 }),
     blokOpcija(p, "opcije"),
-    polje(`Obrazloženje ${i + 1}`, p.analizaPitalice || "", (vrednost) => {
+    polje(t`Obrazloženje ${i + 1}`, p.analizaPitalice || "", (vrednost) => {
       p.analizaPitalice = vrednost;
       if (i === 0) korak.analizaPitalice = vrednost;
     }, { visered: true, redovi: 3 }),
@@ -435,7 +436,7 @@ function poljaPitalica(korak, brojKoraka) {
 
 function rezervaPolja(tema) {
   if (!tema.rezerva || typeof tema.rezerva !== "object") {
-    return [dugme("Dodaj rezervu", () => {
+    return [dugme(t("Dodaj rezervu"), () => {
       tema.rezerva = {
         problem: "",
         options: [
@@ -448,7 +449,7 @@ function rezervaPolja(tema) {
     })];
   }
   return [
-    polje("Problem rezerve", tema.rezerva.problem, (vrednost) => { tema.rezerva.problem = vrednost; }, { visered: true, redovi: 3 }),
+    polje(t("Problem rezerve"), tema.rezerva.problem, (vrednost) => { tema.rezerva.problem = vrednost; }, { visered: true, redovi: 3 }),
     blokOpcija(tema.rezerva, "options"),
   ];
 }
@@ -463,7 +464,7 @@ function napuniOpcije(kutija, vlasnik, poljeIme) {
   const opcije = Array.isArray(vlasnik[poljeIme]) ? vlasnik[poljeIme] : [];
   kutija.replaceChildren();
   opcije.forEach((opcija, indeks) => kutija.append(redOpcije(vlasnik, poljeIme, indeks)));
-  kutija.append(dugme("Dodaj odgovor", () => {
+  kutija.append(dugme(t("Dodaj odgovor"), () => {
     dodajOpciju(niz(vlasnik, poljeIme));
     oznaciPrljavo();
     napuniOpcije(kutija, vlasnik, poljeIme);
@@ -482,34 +483,34 @@ function redOpcije(vlasnik, poljeIme, indeks) {
   }, {
     class: "tacan",
     pressed: opcija.ok === true,
-    title: "Označi kao tačan odgovor",
-    "aria-label": `Odgovor ${opcija.key} je tačan`,
+    title: t("Označi kao tačan odgovor"),
+    "aria-label": t`Odgovor ${opcija.key} je tačan`,
   });
   const tekst = document.createElement("textarea");
   tekst.rows = 2;
   tekst.value = opcija.text || "";
-  tekst.placeholder = "Odgovor";
+  tekst.placeholder = t("Odgovor");
   tekst.addEventListener("input", () => { opcija.text = tekst.value; oznaciPrljavo(); });
   const zasto = document.createElement("textarea");
   zasto.rows = 2;
   zasto.value = opcija.why || "";
-  zasto.placeholder = "Zašto";
+  zasto.placeholder = t("Zašto");
   zasto.addEventListener("input", () => { opcija.why = zasto.value; oznaciPrljavo(); });
   return el("div", { class: "opcija" }, [
     tacan,
     el("div", { class: "opcija-tekst" }, [tekst, zasto]),
     el("div", { class: "akcije" }, [
       dugme("↑", () => { premestiOpciju(opcije, indeks, -1); oznaciPrljavo(); napuniOpcije(tacan.closest(".opcije"), vlasnik, poljeIme); }, {
-        "aria-label": "Pomeri odgovor gore",
+        "aria-label": t("Pomeri odgovor gore"),
         disabled: indeks === 0 ? "" : null,
       }),
       dugme("↓", () => { premestiOpciju(opcije, indeks, 1); oznaciPrljavo(); napuniOpcije(tacan.closest(".opcije"), vlasnik, poljeIme); }, {
-        "aria-label": "Pomeri odgovor dole",
+        "aria-label": t("Pomeri odgovor dole"),
         disabled: indeks === opcije.length - 1 ? "" : null,
       }),
-      dugme("Obriši", () => { ukloniOpciju(opcije, indeks); oznaciPrljavo(); napuniOpcije(tacan.closest(".opcije"), vlasnik, poljeIme); }, {
+      dugme(t("Obriši"), () => { ukloniOpciju(opcije, indeks); oznaciPrljavo(); napuniOpcije(tacan.closest(".opcije"), vlasnik, poljeIme); }, {
         class: "opasno",
-        "aria-label": "Obriši odgovor",
+        "aria-label": t("Obriši odgovor"),
       }),
     ]),
   ]);
@@ -525,7 +526,7 @@ function napuniPojmove(kutija, tema) {
   const pojmovi = Array.isArray(tema.pojmoviCasa) ? tema.pojmoviCasa : [];
   kutija.replaceChildren();
   pojmovi.forEach((pojam, indeks) => kutija.append(redPojma(tema, indeks)));
-  kutija.append(dugme("Dodaj pojam", () => {
+  kutija.append(dugme(t("Dodaj pojam"), () => {
     dodajPojam(tema);
     oznaciPrljavo();
     napuniPojmove(kutija, tema);
@@ -540,24 +541,24 @@ function redPojma(tema, indeks) {
   const osvezi = () => napuniPojmove(omot.closest(".pojmovi"), tema);
   omot.append(
     el("div", { class: "mreza" }, [
-      polje("Ime", pojam.name, (vrednost) => { pojam.name = vrednost; }),
+      polje(t("Ime"), pojam.name, (vrednost) => { pojam.name = vrednost; }),
       polje("Id", pojam.id, (vrednost) => { pojam.id = vrednost; }, { kod: true }),
-      polje("Natuknica", pojam.hint, (vrednost) => { pojam.hint = vrednost; }),
+      polje(t("Natuknica"), pojam.hint, (vrednost) => { pojam.hint = vrednost; }),
     ]),
-    polje("Tekst", pojam.body, (vrednost) => { pojam.body = vrednost; }, { visered: true, redovi: 3 }),
-    polje("Kod", pojam.code, (vrednost) => { pojam.code = vrednost; }, { visered: true, redovi: 3, kod: true }),
+    polje(t("Tekst"), pojam.body, (vrednost) => { pojam.body = vrednost; }, { visered: true, redovi: 3 }),
+    polje(t("Kod"), pojam.code, (vrednost) => { pojam.code = vrednost; }, { visered: true, redovi: 3, kod: true }),
     el("div", { class: "akcije" }, [
       dugme("↑", () => { premestiPojam(tema, indeks, -1); oznaciPrljavo(); osvezi(); }, {
-        "aria-label": "Pomeri pojam gore",
+        "aria-label": t("Pomeri pojam gore"),
         disabled: indeks === 0 ? "" : null,
       }),
       dugme("↓", () => { premestiPojam(tema, indeks, 1); oznaciPrljavo(); osvezi(); }, {
-        "aria-label": "Pomeri pojam dole",
+        "aria-label": t("Pomeri pojam dole"),
         disabled: indeks === tema.pojmoviCasa.length - 1 ? "" : null,
       }),
-      dugme("Obriši", () => { ukloniPojam(tema, indeks); oznaciPrljavo(); osvezi(); }, {
+      dugme(t("Obriši"), () => { ukloniPojam(tema, indeks); oznaciPrljavo(); osvezi(); }, {
         class: "opasno",
-        "aria-label": "Obriši pojam",
+        "aria-label": t("Obriši pojam"),
       }),
     ])
   );
@@ -572,12 +573,12 @@ function sadrzajKoraka(korak) {
 
 function napuniSadrzaj(omot, korak) {
   const vrsta = vrstaKoraka(korak);
-  const birac = el("div", { class: "segment", role: "group", "aria-label": "Vrsta koraka" }, [
-    dugmeVrste(omot, korak, "prica", "Priča", vrsta),
-    dugmeVrste(omot, korak, "fajl", "Fajl", vrsta),
-    dugmeVrste(omot, korak, "figura", "Figura", vrsta),
+  const birac = el("div", { class: "segment", role: "group", "aria-label": t("Vrsta koraka") }, [
+    dugmeVrste(omot, korak, "prica", t("Priča"), vrsta),
+    dugmeVrste(omot, korak, "fajl", t("Fajl"), vrsta),
+    dugmeVrste(omot, korak, "figura", t("Figura"), vrsta),
   ]);
-  const telo = vrsta === "fajl" ? poljaFajla(korak) : vrsta === "figura" ? poljaFigure(korak) : el("p", { class: "meta", text: "Priča nema fajl ni figuru." });
+  const telo = vrsta === "fajl" ? poljaFajla(korak) : vrsta === "figura" ? poljaFigure(korak) : el("p", { class: "meta", text: t("Priča nema fajl ni figuru.") });
   omot.replaceChildren(birac, telo);
 }
 
@@ -585,7 +586,7 @@ function dugmeVrste(omot, korak, vrsta, natpis, trenutna) {
   const kljuc = `vrsta:${vrsta}`;
   const gubitak = vrsta !== trenutna && imaGubitak(korak);
   const ceka = potvrda === kljuc;
-  return dugme(ceka ? "Potvrdi" : natpis, () => {
+  return dugme(ceka ? t("Potvrdi") : natpis, () => {
     if (vrsta === vrstaKoraka(korak)) return;
     if (gubitak && potvrda !== kljuc) {
       potvrda = kljuc;
@@ -608,20 +609,20 @@ function imaGubitak(korak) {
 
 function poljaFajla(korak) {
   return el("div", { class: "polja-fajla" }, [
-    polje("Putanja", korak.putanja, (vrednost) => { korak.putanja = vrednost; }, { kod: true }),
-    polje("Naslov isečka", korak.isecakNaslov, (vrednost) => { korak.isecakNaslov = vrednost; }),
-    polje("Isečak", korak.isecak, (vrednost) => { korak.isecak = vrednost; }, { visered: true, redovi: 8, kod: true }),
-    polje("Delić", korak.delic, (vrednost) => { korak.delic = vrednost; }, { visered: true, redovi: 6, kod: true }),
-    polje("Original", korak.original, (vrednost) => { korak.original = vrednost; }, { visered: true, redovi: 8, kod: true }),
+    polje(t("Putanja"), korak.putanja, (vrednost) => { korak.putanja = vrednost; }, { kod: true }),
+    polje(t("Naslov isečka"), korak.isecakNaslov, (vrednost) => { korak.isecakNaslov = vrednost; }),
+    polje(t("Isečak"), korak.isecak, (vrednost) => { korak.isecak = vrednost; }, { visered: true, redovi: 8, kod: true }),
+    polje(t("Delić"), korak.delic, (vrednost) => { korak.delic = vrednost; }, { visered: true, redovi: 6, kod: true }),
+    polje(t("Original"), korak.original, (vrednost) => { korak.original = vrednost; }, { visered: true, redovi: 8, kod: true }),
   ]);
 }
 
 function poljaFigure(korak) {
   const figura = korak.figura;
   const vrsta = figura.vrsta === "linija" ? "linija" : "put";
-  const birac = el("div", { class: "segment", role: "group", "aria-label": "Vrsta figure" }, [
-    dugme("Put", () => promeniFiguru(korak, "put"), { pressed: vrsta === "put" }),
-    dugme("Linija", () => promeniFiguru(korak, "linija"), { pressed: vrsta === "linija" }),
+  const birac = el("div", { class: "segment", role: "group", "aria-label": t("Vrsta figure") }, [
+    dugme(t("Put"), () => promeniFiguru(korak, "put"), { pressed: vrsta === "put" }),
+    dugme(t("Linija"), () => promeniFiguru(korak, "linija"), { pressed: vrsta === "linija" }),
   ]);
   const input = document.createElement("input");
   input.type = "checkbox";
@@ -637,7 +638,7 @@ function poljaFigure(korak) {
   nacrtajFiguru(pregled, korak.figura);
   return el("div", { class: "figura-editor" }, [
     birac,
-    el("label", { class: "kvacica" }, [input, "Pokret"]),
+    el("label", { class: "kvacica" }, [input, t("Pokret")]),
     lista,
     pregled,
   ]);
@@ -655,7 +656,7 @@ function napuniCvorove(lista, korak) {
   lista.replaceChildren();
   if (korak.figura.vrsta === "linija") {
     korak.figura.oznake.forEach((oznaka, indeks) => lista.append(redOznake(lista, korak, indeks)));
-    lista.append(dugme("Dodaj oznaku", () => {
+    lista.append(dugme(t("Dodaj oznaku"), () => {
       dodajOznaku(korak);
       oznaciPrljavo();
       napuniCvorove(lista, korak);
@@ -664,7 +665,7 @@ function napuniCvorove(lista, korak) {
     return;
   }
   korak.figura.cvorovi.forEach((cvor, indeks) => lista.append(redCvora(lista, korak, indeks)));
-  lista.append(dugme("Dodaj čvor", () => {
+  lista.append(dugme(t("Dodaj čvor"), () => {
     dodajCvor(korak);
     oznaciPrljavo();
     napuniCvorove(lista, korak);
@@ -676,24 +677,24 @@ function redCvora(lista, korak, indeks) {
   const cvor = korak.figura.cvorovi[indeks];
   return el("div", { class: "cvor" }, [
     unos("Id", cvor.id, (vrednost) => { cvor.id = vrednost; osveziPregled(korak); }, true),
-    unos("Natpis", cvor.natpis, (vrednost) => { cvor.natpis = vrednost; osveziPregled(korak); }),
+    unos(t("Natpis"), cvor.natpis, (vrednost) => { cvor.natpis = vrednost; osveziPregled(korak); }),
     el("div", { class: "akcije" }, [
       dugme("↑", () => pomeriStavku(korak.figura.cvorovi, indeks, -1, lista, korak), {
-        "aria-label": "Pomeri čvor gore",
+        "aria-label": t("Pomeri čvor gore"),
         disabled: indeks === 0 ? "" : null,
       }),
       dugme("↓", () => pomeriStavku(korak.figura.cvorovi, indeks, 1, lista, korak), {
-        "aria-label": "Pomeri čvor dole",
+        "aria-label": t("Pomeri čvor dole"),
         disabled: indeks === korak.figura.cvorovi.length - 1 ? "" : null,
       }),
-      dugme("Obriši", () => {
+      dugme(t("Obriši"), () => {
         ukloniCvor(korak, indeks);
         oznaciPrljavo();
         napuniCvorove(lista, korak);
         osveziPregled(korak);
       }, {
         class: "opasno",
-        "aria-label": "Obriši čvor",
+        "aria-label": t("Obriši čvor"),
         disabled: korak.figura.cvorovi.length < 2 ? "" : null,
       }),
     ]),
@@ -703,25 +704,25 @@ function redCvora(lista, korak, indeks) {
 function redOznake(lista, korak, indeks) {
   const oznaka = korak.figura.oznake[indeks];
   return el("div", { class: "cvor" }, [
-    unos("Godina", String(oznaka.godina ?? ""), (vrednost) => { oznaka.godina = vrednost; osveziPregled(korak); }),
-    unos("Natpis", oznaka.natpis, (vrednost) => { oznaka.natpis = vrednost; osveziPregled(korak); }),
+    unos(t("Godina"), String(oznaka.godina ?? ""), (vrednost) => { oznaka.godina = vrednost; osveziPregled(korak); }),
+    unos(t("Natpis"), oznaka.natpis, (vrednost) => { oznaka.natpis = vrednost; osveziPregled(korak); }),
     el("div", { class: "akcije" }, [
       dugme("↑", () => pomeriStavku(korak.figura.oznake, indeks, -1, lista, korak), {
-        "aria-label": "Pomeri oznaku gore",
+        "aria-label": t("Pomeri oznaku gore"),
         disabled: indeks === 0 ? "" : null,
       }),
       dugme("↓", () => pomeriStavku(korak.figura.oznake, indeks, 1, lista, korak), {
-        "aria-label": "Pomeri oznaku dole",
+        "aria-label": t("Pomeri oznaku dole"),
         disabled: indeks === korak.figura.oznake.length - 1 ? "" : null,
       }),
-      dugme("Obriši", () => {
+      dugme(t("Obriši"), () => {
         ukloniOznaku(korak, indeks);
         oznaciPrljavo();
         napuniCvorove(lista, korak);
         osveziPregled(korak);
       }, {
         class: "opasno",
-        "aria-label": "Obriši oznaku",
+        "aria-label": t("Obriši oznaku"),
         disabled: korak.figura.oznake.length < 2 ? "" : null,
       }),
     ]),
@@ -760,16 +761,16 @@ function osveziPregled(korak) {
 
 function osveziNatpisTeme(indeks, naslov) {
   const ime = spisak.querySelector(`[data-uloga="tema"][data-indeks="${indeks}"] .ime-tekst`);
-  if (ime) ime.textContent = naslov || "Bez naslova";
+  if (ime) ime.textContent = naslov || t("Bez naslova");
   const prikaz = document.querySelector("#naslov-prikaz");
-  if (prikaz) prikaz.textContent = naslov || "Bez naslova";
+  if (prikaz) prikaz.textContent = naslov || t("Bez naslova");
 }
 
 function osveziNatpisKoraka(indeks, naslov) {
   const ime = spisak.querySelector(`[data-uloga="korak"][data-indeks="${indeks}"] .ime-tekst`);
-  if (ime) ime.textContent = naslov || "Bez naslova";
+  if (ime) ime.textContent = naslov || t("Bez naslova");
   const prikaz = document.querySelector("#naslov-prikaz");
-  if (prikaz) prikaz.textContent = naslov || "Bez naslova";
+  if (prikaz) prikaz.textContent = naslov || t("Bez naslova");
 }
 
 function niz(vlasnik, poljeIme) {
@@ -845,7 +846,7 @@ function preuzmiDatoteku(tekst, ime, tip) {
 }
 
 function preuzmiTekst(tekst) {
-  preuzmiDatoteku(tekst, "kurs.json", "application/json");
+  preuzmiDatoteku(tekst, jezik() === "en" ? "kurs.en.json" : "kurs.json", "application/json");
 }
 
 async function sacuvaj() {
@@ -853,7 +854,7 @@ async function sacuvaj() {
   const dugmeSacuvaj = document.querySelector("#sacuvaj");
   dugmeSacuvaj.disabled = true;
   try {
-    const odgovor = await fetch("/api/kurs", {
+    const odgovor = await fetch(jezik() === "en" ? "/api/kurs?lang=en" : "/api/kurs", {
       method: "PUT",
       headers: { "content-type": "application/json" },
       body: tekst,
@@ -861,17 +862,17 @@ async function sacuvaj() {
     if (!odgovor.ok) {
       const telo = await odgovor.json().catch(() => ({}));
       preuzmiTekst(tekst);
-      postaviPoruku(`Server nije primio dokument. ${porukaOdbijanja(telo, kurs)} Preuzet je kurs.json.`, "greska");
+      postaviPoruku(t`Server nije primio dokument. ${porukaOdbijanja(telo, kurs)} Preuzet je kurs.json.`, "greska");
       return;
     }
     prljavo = false;
     localStorage.removeItem(KLJUC);
     document.querySelector("#nacrt").hidden = true;
     osveziZaglavlje();
-    postaviPoruku("Sačuvano u kurs.json.", "dobro");
+    postaviPoruku(t("Sačuvano u kurs.json."), "dobro");
   } catch {
     preuzmiTekst(tekst);
-    postaviPoruku("Server nije dostupan. Preuzet je kurs.json.", "greska");
+    postaviPoruku(t("Server nije dostupan. Preuzet je kurs.json."), "greska");
   } finally {
     dugmeSacuvaj.disabled = false;
   }
@@ -889,7 +890,7 @@ async function ucitajFajl(fajl) {
   document.querySelector("#nacrt").hidden = true;
   oznaciPrljavo();
   nacrtaj();
-  postaviPoruku(rezultat.napomena || `Učitan je ${fajl.name}. Sačuvaj da upišeš kurs.json.`, "dobro");
+  postaviPoruku(rezultat.napomena || t`Učitan je ${fajl.name}. Sačuvaj da upišeš kurs.json.`, "dobro");
 }
 
 function procitajNacrt() {
@@ -926,7 +927,7 @@ async function pokreni() {
   document.querySelector("#sacuvaj").addEventListener("click", sacuvaj);
   document.querySelector("#preuzmi").addEventListener("click", () => {
     preuzmiTekst(spremiTekst(kurs));
-    postaviPoruku("Preuzet je kurs.json.", "dobro");
+    postaviPoruku(t("Preuzet je kurs.json."), "dobro");
   });
   document.querySelector("#vrati-nacrt").addEventListener("click", () => {
     const nacrt = procitajNacrt();
@@ -936,7 +937,7 @@ async function pokreni() {
     prljavo = true;
     document.querySelector("#nacrt").hidden = true;
     nacrtaj();
-    postaviPoruku("Vraćen je nacrt iz browsera. Sačuvaj da upišeš kurs.json.", "dobro");
+    postaviPoruku(t("Vraćen je nacrt iz browsera. Sačuvaj da upišeš kurs.json."), "dobro");
   });
   document.querySelector("#odbaci-nacrt").addEventListener("click", () => {
     localStorage.removeItem(KLJUC);
@@ -954,11 +955,11 @@ async function pokreni() {
   } catch {
     kurs = prazanKurs();
     nacrtaj();
-    postaviPoruku("Šema kursa nije učitana.", "greska");
+    postaviPoruku(t("Šema kursa nije učitana."), "greska");
     return;
   }
   try {
-    const odgovor = await fetch("/kurs.json", { cache: "no-store" });
+    const odgovor = await fetch(jezik() === "en" ? "/kurs.en.json" : "/kurs.json", { cache: "no-store" });
     if (!odgovor.ok) throw new Error("nema");
     const tekst = await odgovor.text();
     const rezultat = procitajTekst(tekst);
@@ -966,17 +967,17 @@ async function pokreni() {
     kurs = rezultat.kurs;
     izbor = kurs.teme.length ? { vrsta: "tema", tema: 0 } : { vrsta: "kurs" };
     nacrtaj();
-    postaviPoruku(rezultat.napomena || "Učitan je kurs.json.", "dobro");
+    postaviPoruku(rezultat.napomena || t("Učitan je kurs.json."), "dobro");
     ponudiNacrt(tekst);
   } catch {
     const nacrt = procitajNacrt();
     if (nacrt) {
       kurs = nacrt;
       prljavo = true;
-      postaviPoruku("Server nije dostupan. Vraćen je nacrt iz browsera.", "greska");
+      postaviPoruku(t("Server nije dostupan. Vraćen je nacrt iz browsera."), "greska");
     } else {
       kurs = prazanKurs();
-      postaviPoruku("kurs.json nije učitan. Učitaj fajl.", "greska");
+      postaviPoruku(t("kurs.json nije učitan. Učitaj fajl."), "greska");
     }
     nacrtaj();
   }

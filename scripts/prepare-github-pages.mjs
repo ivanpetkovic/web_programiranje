@@ -1,55 +1,102 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
+import ts from "typescript";
 
 const root = process.cwd();
-const repoName =
-  process.env.GITHUB_REPOSITORY?.split("/")[1] ||
-  process.env.PAGES_REPO_NAME ||
-  "web_programiranje";
+const repoName = process.env.GITHUB_REPOSITORY?.split("/")[1] || process.env.PAGES_REPO_NAME || "web_programiranje";
 const base = `/${repoName.replace(/^\/+|\/+$/g, "")}`;
 const outDir = path.join(root, "_site");
-const TEXT_EXT = new Set([".html", ".css", ".js", ".json", ".svg", ".md", ".mjs"]);
 
-function rimraf(dir) {
-  fs.rmSync(dir, { recursive: true, force: true });
+function prefixUrl(value) {
+  if (value.startsWith(`${base}/`)) return value;
+  if (value.startsWith("../../kursevi/")) return `${base}/kursevi/${value.slice("../../kursevi/".length)}`;
+  // A slash used as a separator or regular-expression delimiter is not a URL.
+  return /^\/(?:api|client|kursevi|icons|vendor|css|js|fonts|studio|uvod|tema|recnik|kurs|dovod|pojmovnik)(?=[/.?"'`]|$)/.test(value) ? base + value : value;
 }
 
-function prefixPaths(text, prefix) {
-  if (!prefix) return text;
-  const marker = "__GH_PAGES_BASE__";
-  let out = text.split(prefix).join(marker);
-  out = out.replaceAll('"/', `"${prefix}/`);
-  out = out.replaceAll("'/", `'${prefix}/`);
-  out = out.replaceAll('url("/', `url("${prefix}/`);
-  out = out.replaceAll("url('/", `url('${prefix}/`);
-  out = out.replaceAll("url(/", `url(${prefix}/`);
-  return out.split(marker).join(prefix);
+function javascriptUrl(value) {
+  // The address model returns routes relative to the site root; main.js adds base.
+  if (/^\/(?:tema|uvod|studio)(?=[/?#]|$)/.test(value)) return value;
+  return prefixUrl(value);
+}
+
+function markupPaths(text) {
+  return text.replace(/\b(src|href|action|xlink:href)=(['"])(\/[^'"\s<>]*)\2/g, (_, name, quote, value) => `${name}=${quote}${prefixUrl(value)}${quote}`);
+}
+
+function cssPaths(text) {
+  return text.replace(/url\(\s*(['"]?)(\/[^)'"\s]*)\1\s*\)/g, (_, quote, value) => `url(${quote}${prefixUrl(value)}${quote})`);
+}
+
+function javascriptPaths(text, filename) {
+  const source = ts.createSourceFile(filename, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+  const edits = [];
+  function visit(node) {
+    if (ts.isStringLiteral(node)) {
+      const value = markupPaths(javascriptUrl(node.text));
+      if (value !== node.text) edits.push({ start: node.getStart(source), end: node.end, value: JSON.stringify(value) });
+    } else if (ts.isNoSubstitutionTemplateLiteral(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) {
+      const start = node.getStart(source);
+      let raw = text.slice(start, node.end);
+      const prefixed = javascriptUrl(node.text);
+      if (prefixed !== node.text) {
+        const removed = node.text.startsWith("../../kursevi/") ? "../../kursevi/" : "";
+        const added = removed ? `${base}/kursevi/` : base;
+        raw = raw.slice(0, 1) + added + raw.slice(1 + removed.length);
+      }
+      raw = markupPaths(raw);
+      if (raw !== text.slice(start, node.end)) edits.push({ start, end: node.end, value: raw });
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(source);
+  for (const edit of edits.sort((a,b) => b.start - a.start)) text = text.slice(0, edit.start) + edit.value + text.slice(edit.end);
+  return text;
 }
 
 function copyTree(src, dest, { rewrite = false } = {}) {
   fs.mkdirSync(dest, { recursive: true });
   for (const ent of fs.readdirSync(src, { withFileTypes: true })) {
-    const from = path.join(src, ent.name);
-    const to = path.join(dest, ent.name);
+    const from = path.join(src, ent.name), to = path.join(dest, ent.name);
     if (ent.isDirectory()) {
-      copyTree(from, to, { rewrite });
+      // Vendor bundles contain their own parsers, regexes and embedded source.
+      copyTree(from, to, { rewrite: rewrite && ent.name !== "vendor" });
       continue;
     }
-    if (rewrite && TEXT_EXT.has(path.extname(ent.name))) {
-      const text = prefixPaths(fs.readFileSync(from, "utf8"), base);
-      fs.writeFileSync(to, text);
-    } else {
+    const ext = path.extname(ent.name);
+    if (!rewrite || ![".html", ".css", ".js", ".mjs", ".svg"].includes(ext)) {
       fs.copyFileSync(from, to);
+      continue;
     }
+    let text = fs.readFileSync(from, "utf8");
+    if (ext === ".js" || ext === ".mjs") text = javascriptPaths(text, from);
+    else if (ext === ".css") text = cssPaths(text);
+    else text = markupPaths(text);
+    fs.writeFileSync(to, text);
   }
 }
 
-rimraf(outDir);
+fs.rmSync(outDir, { recursive: true, force: true });
 copyTree(path.join(root, "site"), outDir, { rewrite: true });
+copyTree(path.join(root, "kursevi"), path.join(outDir, "kursevi"));
+// Rewrite asset references only; executable examples in course JSON stay intact.
+for (const name of ["kurs.json", "kurs.en.json"]) {
+  const file = path.join(outDir, "kursevi", "web_programiranje", name);
+  const course = JSON.parse(fs.readFileSync(file, "utf8"));
+  function assets(node) {
+    if (!node || typeof node !== "object") return;
+    for (const [key, value] of Object.entries(node)) {
+      if (["image", "emblem"].includes(key) && typeof value === "string" && value.startsWith("/")) node[key] = prefixUrl(value);
+      else assets(value);
+    }
+  }
+  assets(course);
+  fs.writeFileSync(file, JSON.stringify(course, null, 2) + "\n");
+}
 copyTree(path.join(root, "client"), path.join(outDir, "client"), { rewrite: true });
 fs.copyFileSync(path.join(root, "kursevi", "web_programiranje", "GLOSSARY.md"), path.join(outDir, "pojmovnik"));
+fs.copyFileSync(path.join(root, "kursevi", "web_programiranje", "GLOSSARY.en.md"), path.join(outDir, "pojmovnik.en"));
 fs.copyFileSync(path.join(outDir, "index.html"), path.join(outDir, "404.html"));
 fs.writeFileSync(path.join(outDir, ".nojekyll"), "");
-
 console.log(`GitHub Pages artifact: ${outDir} (base ${base})`);

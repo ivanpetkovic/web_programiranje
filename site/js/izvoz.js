@@ -1,3 +1,4 @@
+import { t, jezik } from "./i18n.js";
 import { blokoviKoraka, diskusijaKoraka, naslovKoda } from "./blokovi-lekcije.js";
 import { bezRucneNumeracije, oznakaPitanja } from "./pitanje-broj.js";
 import { blokOd } from "./blokovi/index.js";
@@ -32,17 +33,17 @@ function dokumentKoraka(korak, brojKoraka = 0) {
   }).filter(Boolean);
   const delovi = [];
   if (gradivo.length && diskusija.length) {
-    delovi.push({ vrsta: "naslov", nivo: 2, tekst: "Gradivo" }, ...gradivo);
-    delovi.push({ vrsta: "naslov", nivo: 2, tekst: "Diskusija" }, ...diskusija);
+    delovi.push({ vrsta: "naslov", nivo: 2, tekst: t("Gradivo") }, ...gradivo);
+    delovi.push({ vrsta: "naslov", nivo: 2, tekst: t("Diskusija") }, ...diskusija);
   } else {
     delovi.push(...gradivo, ...diskusija);
   }
-  return { naslov: jedanRed(korak?.naslov) || "Korak", delovi };
+  return { naslov: jedanRed(korak?.naslov) || t("Korak"), delovi };
 }
 
 function dokumentTeme(tema) {
   return {
-    naslov: jedanRed(tema?.naslov) || "Tema",
+    naslov: jedanRed(tema?.naslov) || t("Tema"),
     podnaslov: imaTekst(tema?.podnaslov) ? String(tema.podnaslov).trim() : "",
     ishod: imaTekst(tema?.ishod) ? String(tema.ishod).trim() : "",
     koraci: (tema?.steps || []).map((korak, indeks) => dokumentKoraka(korak, indeks + 1)),
@@ -74,7 +75,7 @@ export function markdownTeme(tema) {
   const dok = dokumentTeme(tema);
   const delovi = [`# ${dok.naslov}`];
   if (dok.podnaslov) delovi.push(zastitiOgrade(dok.podnaslov));
-  if (dok.ishod) delovi.push(`**Ishod.** ${zastitiOgrade(dok.ishod)}`);
+  if (dok.ishod) delovi.push(t`**Ishod.** ${zastitiOgrade(dok.ishod)}`);
   for (const korak of dok.koraci) delovi.push(markdownDokumenta(korak, 2));
   return `${delovi.join("\n\n").trim()}\n`;
 }
@@ -144,36 +145,36 @@ function htmlNaslovBloka(naslov) {
 function htmlBloka(blok) {
   if (blok.vrsta === "tekst") return htmlProze(blok.tekst);
   if (blok.vrsta === "highlight") {
-    const naslov = blok.uloga === "kljucna" ? "Ključna ideja" : blok.naslov || "Napomena";
+    const naslov = blok.uloga === "kljucna" ? t("Ključna ideja") : blok.naslov || t("Napomena");
     return `<blockquote><p><strong>${escapeHtml(naslov)}</strong></p>${htmlProze(blok.tekst)}</blockquote>`;
   }
   if (blok.vrsta === "kod") {
     return `${htmlNaslovBloka(naslovKoda(blok))}<pre><code>${escapeHtml(blok.tekst)}</code></pre>`;
   }
   if (blok.vrsta === "dijagram") {
-    return `${htmlNaslovBloka(blok.naslov || "Tekstualni dijagram")}<pre><code>${escapeHtml(blok.tekst)}</code></pre>`;
+    return `${htmlNaslovBloka(blok.naslov || t("Tekstualni dijagram"))}<pre><code>${escapeHtml(blok.tekst)}</code></pre>`;
   }
   if (blok.vrsta === "mermaid") {
     const izvor = izvorMermaida(blok.tekst);
-    return `${htmlNaslovBloka(blok.naslov || "Dijagram")}<div class="figura-mermaid">${escapeHtml(izvor)}</div>`;
+    return `${htmlNaslovBloka(blok.naslov || t("Dijagram"))}<div class="figura-mermaid">${escapeHtml(izvor)}</div>`;
   }
   if (blok.vrsta === "raspored") {
     const legenda = imaTekst(blok.tekst) ? htmlProze(blok.tekst) : "";
-    return `${htmlNaslovBloka(blok.naslov || "Prototipski lanac")}<div class="figura-raspored">${svgRasporeda(blok.naslov)}</div>${legenda}`;
+    return `${htmlNaslovBloka(blok.naslov || t("Prototipski lanac"))}<div class="figura-raspored">${svgRasporeda(blok.naslov)}</div>${legenda}`;
   }
   if (blok.vrsta === "struktura") {
-    let crtez = "<p>Dijagram se ne crta.</p>";
+    let crtez = t("<p>Dijagram se ne crta.</p>");
     try {
       crtez = svgStrukture(modelStrukture(blok.tekst));
     } catch { /* izvor nije crtež */ }
-    return `${htmlNaslovBloka(blok.naslov || "Strukturni dijagram")}<div class="figura-struktura">${crtez}</div>`;
+    return `${htmlNaslovBloka(blok.naslov || t("Strukturni dijagram"))}<div class="figura-struktura">${crtez}</div>`;
   }
   if (blok.vrsta === "pitanje") return htmlPitanja(blok);
   return "";
 }
 
 function htmlPitanja(blok) {
-  const delovi = [`<p><strong>Pitanje</strong></p>`, htmlProze(blok.tekst || "")];
+  const delovi = [t`<p><strong>Pitanje</strong></p>`, htmlProze(blok.tekst || "")];
   if (blok.oblik === "izbor") {
     const opcije = Array.isArray(blok.opcije) ? blok.opcije : [];
     if (opcije.length) {
@@ -184,19 +185,19 @@ function htmlPitanja(blok) {
     }
     const zasto = opcije.filter((opcija) => imaTekst(opcija.why));
     if (zasto.length) {
-      delovi.push(`<blockquote><p><strong>Zašto</strong></p><ul>${zasto.map((opcija) => `<li><strong>${escapeHtml(jedanRed(opcija.key))}.</strong> ${escapeHtml(jedanRed(opcija.why))}</li>`).join("")}</ul></blockquote>`);
+      delovi.push(t`<blockquote><p><strong>Zašto</strong></p><ul>${zasto.map((opcija) => `<li><strong>${escapeHtml(jedanRed(opcija.key))}.</strong> ${escapeHtml(jedanRed(opcija.why))}</li>`).join("")}</ul></blockquote>`);
     }
   } else if (imaTekst(blok.odgovor)) {
-    delovi.push(`<p><strong>Odgovor</strong></p>`, htmlProze(blok.odgovor));
+    delovi.push(t`<p><strong>Odgovor</strong></p>`, htmlProze(blok.odgovor));
   }
   if (imaTekst(blok.analiza)) {
-    delovi.push(`<blockquote><p><strong>Obrazloženje</strong></p>${htmlProze(blok.analiza)}</blockquote>`);
+    delovi.push(t`<blockquote><p><strong>Obrazloženje</strong></p>${htmlProze(blok.analiza)}</blockquote>`);
   }
   if (imaTekst(blok.dodatno)) {
-    delovi.push(`<blockquote><p><strong>Dodatno</strong></p>${htmlProze(blok.dodatno)}</blockquote>`);
+    delovi.push(t`<blockquote><p><strong>Dodatno</strong></p>${htmlProze(blok.dodatno)}</blockquote>`);
   }
   if (imaTekst(blok.dodatniOdgovor)) {
-    delovi.push(`<blockquote><p><strong>Odgovor na dodatno</strong></p>${htmlProze(blok.dodatniOdgovor)}</blockquote>`);
+    delovi.push(t`<blockquote><p><strong>Odgovor na dodatno</strong></p>${htmlProze(blok.dodatniOdgovor)}</blockquote>`);
   }
   return delovi.filter(Boolean).join("\n");
 }
@@ -212,7 +213,7 @@ function htmlDela(deo) {
 
 function htmlOmot(naslov, telo) {
   return `<!DOCTYPE html>
-<html lang="sr">
+<html lang="${jezik()}">
 <head>
 <meta charset="utf-8">
 <title>${escapeHtml(naslov)}</title>
@@ -286,7 +287,7 @@ export function htmlTeme(tema) {
   const dok = dokumentTeme(tema);
   const uvod = [
     dok.podnaslov ? htmlProze(dok.podnaslov) : "",
-    dok.ishod ? `<p><strong>Ishod.</strong></p>\n${htmlProze(dok.ishod)}` : "",
+    dok.ishod ? t`<p><strong>Ishod.</strong></p>\n${htmlProze(dok.ishod)}` : "",
     ...dok.koraci.map((korak) => {
       const naslov = { vrsta: "naslov", nivo: 2, tekst: korak.naslov };
       return [naslov, ...pomeriNivo(korak.delovi, 2)].map(htmlDela).filter(Boolean).join("\n");
@@ -312,7 +313,7 @@ export function stampajHtml(html, dokument = document) {
     if (!okvir) {
       okvir = dokument.createElement("iframe");
       okvir.id = "izvoz-stampa";
-      okvir.title = "Pregled izvoza";
+      okvir.title = t("Pregled izvoza");
       dokument.body.append(okvir);
     }
     let gotovo = false;

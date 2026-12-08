@@ -1,3 +1,4 @@
+import { t } from "../i18n.js";
 import { Blok } from "./blok.js";
 import { naslovPodebljan, ograda, procitajOgradu } from "./md.js";
 
@@ -40,7 +41,7 @@ export class Kod extends Blok {
   }
 
   natpis() {
-    return this.naslovZaIzvoz() || "Kod";
+    return this.naslovZaIzvoz() || t("Kod");
   }
 
   ikona() {
@@ -48,6 +49,6 @@ export class Kod extends Blok {
   }
 
   static meni() {
-    return [{ vrsta: "kod", natpis: "Kod", ikona: "code-xml", polja: { jezik: "text" } }];
+    return [{ vrsta: "kod", natpis: t("Kod"), ikona: "code-xml", polja: { jezik: "text" } }];
   }
 }

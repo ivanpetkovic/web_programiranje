@@ -1,3 +1,4 @@
+import { t } from "./i18n.js";
 import { mermaidFigura } from "./figura.js";
 import { bezRucneNumeracije } from "./pitanje-broj.js";
 import { dodatakPrikaza, httpKoraka, imeFajla, komandaKoraka } from "./prilog.js";
@@ -50,7 +51,7 @@ export function sastaviBlokove(korak, { id = null, prazne = true, figura = false
     blokovi.push({
       id: oznaka(id, "dijagram"),
       vrsta: "dijagram",
-      naslov: "Dijagram",
+      naslov: t("Dijagram"),
       veza: "dijagram",
       tekst: dijagram.tekst || "",
     });
@@ -119,7 +120,7 @@ function blokFigure(korak) {
   return {
     id: "figura",
     vrsta: "mermaid",
-    naslov: "Dijagram",
+    naslov: t("Dijagram"),
     veza: "figura",
     tekst,
   };
@@ -147,7 +148,7 @@ function saPrilozima(korak, blokovi, opcije) {
     if (!vec) lista = [...lista, blok];
   };
   dodaj(blokPriloga("http", "HTTP", "http", httpKoraka(korak)));
-  dodaj(blokPriloga("komanda", "Komanda", "komanda", komandaKoraka(korak)));
+  dodaj(blokPriloga("komanda", t("Komanda"), "komanda", komandaKoraka(korak)));
   return lista;
 }
 

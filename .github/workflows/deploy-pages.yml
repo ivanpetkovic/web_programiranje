@@ -22,6 +22,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
+      - name: Install build dependencies
+        run: npm ci
       - name: Build static site
         run: node scripts/prepare-github-pages.mjs
       - uses: actions/upload-pages-artifact@v3

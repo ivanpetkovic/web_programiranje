@@ -1,3 +1,4 @@
+import { t } from "../i18n.js";
 import { blokoviTeksta } from "../mermaid.js";
 import { Blok } from "./blok.js";
 import { naslovPodebljan, ograda, procitajOgradu } from "./md.js";
@@ -22,7 +23,7 @@ export class Mermaid extends Blok {
     const ogradaBloka = procitajOgradu(markdown);
     return new this({
       vrsta: "mermaid",
-      naslov: naslovPodebljan(ogradaBloka?.pre || "") || "Dijagram",
+      naslov: naslovPodebljan(ogradaBloka?.pre || "") || t("Dijagram"),
       tekst: ogradaBloka?.telo || "",
     });
   }
@@ -31,12 +32,12 @@ export class Mermaid extends Blok {
     const izvor = izvorMermaida(this.podaci.tekst);
     if (!izvor.trim()) return "";
     const telo = ograda("mermaid", izvor);
-    const naslov = this.podaci.naslov || "Dijagram";
+    const naslov = this.podaci.naslov || t("Dijagram");
     return `**${naslov.replace(/\*/g, "")}**\n\n${telo}`;
   }
 
   natpis() {
-    return this.podaci.naslov || "Dijagram";
+    return this.podaci.naslov || t("Dijagram");
   }
 
   ikona() {
@@ -46,9 +47,9 @@ export class Mermaid extends Blok {
   static meni() {
     return [{
       vrsta: "mermaid",
-      natpis: "Dijagram",
+      natpis: t("Dijagram"),
       ikona: "workflow",
-      polja: { naslov: "Dijagram", tekst: "flowchart LR\n  A[Početak] --> B[Kraj]" },
+      polja: { naslov: t("Dijagram"), tekst: t("flowchart LR\n  A[Početak] --> B[Kraj]") },
     }];
   }
 }

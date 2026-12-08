@@ -1,3 +1,4 @@
+import { jezik } from "./i18n.js";
 import { tekstSekcija } from "./blokovi-lekcije.js";
 import { bezRucneNumeracije, oznakaPitanja } from "./pitanje-broj.js";
 
@@ -45,8 +46,8 @@ export function poljaPojma(pojam) {
 }
 
 function celaRec(tekst, glava) {
-  const izvor = tekst.toLocaleLowerCase("sr");
-  const cilj = glava.toLocaleLowerCase("sr");
+  const izvor = tekst.toLocaleLowerCase(jezik());
+  const cilj = glava.toLocaleLowerCase(jezik());
   const bezbedno = cilj.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return new RegExp(`(?<![\\p{L}\\p{N}_])${bezbedno}(?![\\p{L}\\p{N}_])`, "iu").test(izvor);
 }
@@ -91,16 +92,16 @@ export function lekcijePojma(kurs, glava) {
 }
 
 function pocinje(tekst, upit) {
-  return String(tekst || "").toLocaleLowerCase("sr").startsWith(upit);
+  return String(tekst || "").toLocaleLowerCase(jezik()).startsWith(upit);
 }
 
 export function predlozi(kurs, pojmovi, upit) {
-  const q = upit.trim().toLocaleLowerCase("sr");
+  const q = upit.trim().toLocaleLowerCase(jezik());
   if (!q) return [];
   const izlaz = [];
   for (const pojam of pojmovi) {
     const polja = poljaPojma(pojam);
-    if (polja.ime.toLocaleLowerCase("sr").startsWith(q)) izlaz.push({ vrsta: "pojam", ...polja });
+    if (polja.ime.toLocaleLowerCase(jezik()).startsWith(q)) izlaz.push({ vrsta: "pojam", ...polja });
   }
   kurs.teme.forEach((tema, ni) => {
     tema.steps.forEach((korak, ki) => {
