@@ -25,6 +25,17 @@ function markupPaths(text) {
   return text.replace(/\b(src|href|action|xlink:href)=(['"])(\/[^'"\s<>]*)\2/g, (_, name, quote, value) => `${name}=${quote}${prefixUrl(value)}${quote}`);
 }
 
+function htmlPaths(text) {
+  text = markupPaths(text);
+  return text.replace(/(<script\b[^>]*type=["']importmap["'][^>]*>)([\s\S]*?)(<\/script>)/gi, (_, open, body, close) => {
+    const map = JSON.parse(body);
+    const imports = values => Object.fromEntries(Object.entries(values || {}).map(([key, value]) => [key, typeof value === "string" ? prefixUrl(value) : value]));
+    if (map.imports) map.imports = imports(map.imports);
+    if (map.scopes) map.scopes = Object.fromEntries(Object.entries(map.scopes).map(([scope, values]) => [prefixUrl(scope), imports(values)]));
+    return open + "\n" + JSON.stringify(map, null, 2) + "\n" + close;
+  });
+}
+
 function cssPaths(text) {
   return text.replace(/url\(\s*(['"]?)(\/[^)'"\s]*)\1\s*\)/g, (_, quote, value) => `url(${quote}${prefixUrl(value)}${quote})`);
 }
@@ -72,7 +83,7 @@ function copyTree(src, dest, { rewrite = false } = {}) {
     let text = fs.readFileSync(from, "utf8");
     if (ext === ".js" || ext === ".mjs") text = javascriptPaths(text, from);
     else if (ext === ".css") text = cssPaths(text);
-    else text = markupPaths(text);
+    else text = ext === ".html" ? htmlPaths(text) : markupPaths(text);
     fs.writeFileSync(to, text);
   }
 }
