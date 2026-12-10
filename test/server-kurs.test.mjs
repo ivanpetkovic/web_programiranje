@@ -41,7 +41,7 @@ test("svaki sklopljeni serverski fajl koji zove http ima require", () => {
 });
 
 test("izvučen kabl u 7. temi: ventilator vraća 500", () => {
-  const i = indeks(7, "Izvučen kabl");
+  const i = indeks(7, "Event loop na serveru");
   assert.equal(koraci[i].putanja, "server/ventilator.js");
   const tekst = stabloDo(koraci, i).verzije["server/ventilator.js"];
   assert.match(tekst, /return \{ status: 500 \}/);

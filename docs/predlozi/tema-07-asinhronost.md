@@ -1,6 +1,6 @@
 # Predlog: Tema 7 — Asinhronost, event loop i neuspeh
 
-Predlog novog gradiva za temu 7 u `kursevi/web_programiranje/kurs.json` (`topics[6]`). Ovaj dokument još ništa ne menja u kursu. Kad se predlog prihvati, prenosi se u `kurs.json` i `kurs.en.json`.
+Predlog novog gradiva za temu 7 u `kursevi/web_programiranje/kurs.json` (`topics[6]`). Predlog je prenet u `kurs.json` i `kurs.en.json`. Konačni tekst koraka i pitanja je tamo; ovaj dokument ostaje kao obrazloženje izmene.
 
 Ishod teme ostaje isti, „čekanje, podatak i greška”. Menjaju se redosled, dubina i pitanja.
 

@@ -10375,56 +10375,78 @@
       ]
     },
     {
-      "title": "Asinhronost, event loop i neuspeh",
+      "title": "Asinhronost: event loop, async/await i neuspeh",
       "image": "/icons/tema-07.png",
-      "subtitle": "Čekanje, podatak i greška. 200 nije 500, a 500 nije ugašen port.",
+      "subtitle": "Jedna nit, dva reda poslova i tri ishoda zahteva.",
       "outcome": "Čekanje, podatak i greška. 200 nije 500, a 500 nije ugašen port.",
       "minutes": 90,
       "lectureMinutes": 55,
       "discussionMinutes": 35,
       "independentTasks": "van-casa",
       "prerequisite": "Node izvršava JavaScript van browsera. HTTP server vraća odgovor.",
-      "problem": "fetch je dobio HTTP 500. Da li je to catch?",
-      "assumption": "Svaki neuspeh je catch, ili 500 znači da odgovora nema.",
+      "problem": "Klijent Kontrolne sobe ima ovaj kod:\n\n```javascript\ntry {\n  const response = await fetch(\"/api/soba\");\n  const telo = await response.json();\n  displej.textContent = String(telo.temperatura);\n} catch {\n  displej.textContent = \"Err\";\n}\n```\n\nVentilator je iskopčan i server zato vraća `500` sa telom `{\"greska\":\"ventilator nije priključen\"}`. Šta displej pokaže?",
+      "assumption": "Svaki loš status završi u `catch`.",
       "options": [
         {
           "key": "A",
-          "text": "Odgovor postoji. Uspeh se čita iz statusa.",
-          "why": "500 ne ulazi sam u catch. Ugašen server nema taj odgovor.",
-          "ok": true
-        },
-        {
-          "key": "B",
-          "text": "Svaki neuspeh je catch.",
-          "why": "Status koji nije uspeh i dalje je odgovor.",
+          "text": "`Err`, jer je 500 greška, a greške idu u `catch`.",
+          "why": "Pretpostavka je da `fetch` odbija Promise za svaki loš status. Odgovor sa statusom 500 ispuni Promise.",
           "ok": false
         },
         {
+          "key": "B",
+          "text": "`undefined`. `fetch` se ispuni, telo je ispravan JSON, ali nema polje `temperatura`, a kod ne proverava `response.ok`.",
+          "why": "Ništa ne baca grešku, pa `catch` ne radi. `String(undefined)` je `undefined`.",
+          "ok": true
+        },
+        {
           "key": "C",
-          "text": "500 znači da odgovora nema.",
-          "why": "Odgovor jeste stigao. Nema ga kad je proces ugašen.",
+          "text": "`Err`, jer `response.json()` ne može da parsira odgovor sa statusom 500.",
+          "why": "Parsiranje ne zavisi od statusa. Telo je ispravan JSON.",
+          "ok": false
+        },
+        {
+          "key": "D",
+          "text": "Ostaje stara temperatura, jer greška ne menja DOM.",
+          "why": "Kod dodeljuje `textContent` bez provere, pa se DOM menja.",
           "ok": false
         }
       ],
       "reserve": {
-        "problem": "Zahtev još čeka. Da li je ceo browser stao?",
+        "problem": "Drugi klik na „Pročitaj” stiže dok prvi zahtev još čeka. Prvi zahtev se obrađuje 2 s, a drugi 0,5 s. Oba vrate 200, sa temperaturama 22 i 25. Funkcija čitanja nema proveru redosleda. Šta ostane na displeju?",
         "options": [
           {
             "key": "A",
-            "text": "Nije. await suspenduje nastavak te async funkcije. Drugi klik i dalje važi.",
-            "why": "Čekanje nije blokada browsera.",
-            "ok": true
+            "text": "25, jer je drugi klik noviji.",
+            "why": "Upisuje odgovor koji poslednji završi, a to je sporiji prvi.",
+            "ok": false
           },
           {
             "key": "B",
-            "text": "Jeste. Dok odgovor ne stigne, ništa ne prima klik.",
-            "why": "Samo ta funkcija čeka.",
-            "ok": false
+            "text": "22. Sporiji prvi odgovor stigne poslednji i pregazi noviji.",
+            "why": "Bez provere redosleda ekran prati redosled dolaska, ne redosled slanja.",
+            "ok": true
           }
         ]
       },
-      "exit": "Koja greška ima status, a koja nema odgovor?",
+      "exit": "Napiši jednu rečenicu: po čemu se u Network panelu i u kodu razlikuju „server je vratio 500” i „server je ugašen”?",
       "lessonTerms": [
+        {
+          "id": "promise",
+          "name": "Promise",
+          "hint": "ishod koji još nije poznat",
+          "body": "Objekat sa tri stanja: pending, fulfilled i rejected. Razrešava se jednom; reakcije `then` i `catch` idu u red microtask-ova.",
+          "code": "fetch(\"/api/soba\")\n  .then((response) => response.json())\n  .catch(() => \"Err\");",
+          "codeLanguage": "javascript"
+        },
+        {
+          "id": "microtask",
+          "name": "Microtask",
+          "hint": "ide pre sledećeg task-a",
+          "body": "Posao iz reda microtask-ova: reakcija na Promise ili nastavak posle `await`. Red se prazni ceo pre sledećeg task-a, kao što su tajmer ili klik.",
+          "code": "setTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));",
+          "codeLanguage": "javascript"
+        },
         {
           "id": "await",
           "name": "await",
@@ -10444,984 +10466,1703 @@
       ],
       "steps": [
         {
-          "title": "Tri stanja",
+          "title": "Jedna nit i callback",
           "level": "Osnovno",
-          "minutes": 4,
-          "exampleKind": "aplikacija",
-          "text": "Ekran čeka, ima podatak, ili ima grešku. UI mora razlikovati loading, success i error. Stanje 'čeka' ne može se bezbedno prikazati kao poslednja temperatura, jer bi korisnik mogao pomisliti da gleda sveže merenje.",
-          "keyIdea": "Dugme učitava temperaturu. Ekran je u jednom od ta tri stanja.",
-          "path": "client/js/displej.js",
-          "snippetTitle": "Tri stanja",
-          "snippetLanguage": "text",
-          "snippet": "čeka | cifre | greška",
-          "fragment": "čeka | cifre | greška",
-          "original": "displej.textContent = \"----\";",
-          "originalLanguage": "text",
-          "prompt": "Koliko je vidljivih stanja displeja?",
-          "options": [
+          "minutes": 6,
+          "exampleKind": "eksperiment",
+          "text": "### Zašto JavaScript ne čeka?\n\nJavaScript u jednoj stranici izvršava jednu stvar u jednom trenutku. Ima jedan call stack i jednu nit. Dok se izvršava funkcija, ništa drugo iz te stranice ne radi: klik ne stiže do handler-a, tajmer ne okida, a browser ne crta novi izgled.\n\nAko bi `fetch` čekao odgovor kao obična petlja, stranica bi bila mrtva sve dok server ne odgovori. Sa sporom mrežom to su sekunde, a sa ugašenim serverom traje dok browser ne odustane od veze.\n\nEksperiment u browser konzoli: pokreni kod i klikni stranicu više puta tokom tri sekunde.\n\nNišta se ne ispisuje dok petlja traje. Posle „petlja gotova” stižu svi klikovi: browser ih je zapamtio, ali nije imao nit da ih obradi.\n\n### Callback: funkcija za kasnije\n\nZato JavaScript ne čeka, nego **zakazuje**. Callback je funkcija koja se predaje drugom kodu da je on pozove kasnije. Već je viđen u temi o DOM-u: `addEventListener(\"click\", fn)` ne poziva `fn`, nego je registruje. Isto radi `setTimeout(fn, ms)`: vraća se odmah, a `fn` će pozvati okruženje kad istekne vreme i kad nit bude slobodna.\n\nBrojanje vremena, mreža i čitanje fajla nisu deo JavaScript motora. To radi okruženje: Web API u browseru, libuv u Node-u. Motor samo kaže „javi mi”, i to „javi mi” je callback.",
+          "keyIdea": "Jedna nit znači da sinhrono čekanje zaustavlja celu stranicu. Zato se posao zakazuje callback-om, a ne čeka.",
+          "blocks": [
             {
-              "key": "A",
-              "text": "Jedno: uvek cifre.",
-              "why": "Čekanje i greška se vide. UI mora razlikovati loading, success i error.",
-              "ok": false
+              "id": "t7k1b1",
+              "kind": "tekst",
+              "text": "### Zašto JavaScript ne čeka?\n\nJavaScript u jednoj stranici izvršava jednu stvar u jednom trenutku. Ima jedan call stack i jednu nit. Dok se izvršava funkcija, ništa drugo iz te stranice ne radi: klik ne stiže do handler-a, tajmer ne okida, a browser ne crta novi izgled.\n\nAko bi `fetch` čekao odgovor kao obična petlja, stranica bi bila mrtva sve dok server ne odgovori. Sa sporom mrežom to su sekunde, a sa ugašenim serverom traje dok browser ne odustane od veze.\n\nEksperiment u browser konzoli: pokreni kod i klikni stranicu više puta tokom tri sekunde."
             },
             {
-              "key": "B",
-              "text": "Tri.",
-              "why": "Čekanje nije još ni podatak ni greška. UI mora razlikovati loading, success i error. Stanje 'čeka' ne može se bezbedno prikazati kao poslednja temperatura, jer bi korisnik mogao pomisliti da gleda sveže merenje.",
-              "ok": true
+              "id": "t7k1b2",
+              "kind": "kod",
+              "title": "Tri sekunde zauzete niti",
+              "language": "javascript",
+              "text": "document.body.onclick = () => console.log(\"klik\");\nconst kraj = Date.now() + 3000;\nwhile (Date.now() < kraj) {}\nconsole.log(\"petlja gotova\");"
+            },
+            {
+              "id": "t7k1b3",
+              "kind": "tekst",
+              "text": "Ništa se ne ispisuje dok petlja traje. Posle „petlja gotova” stižu svi klikovi: browser ih je zapamtio, ali nije imao nit da ih obradi.\n\n### Callback: funkcija za kasnije\n\nZato JavaScript ne čeka, nego **zakazuje**. Callback je funkcija koja se predaje drugom kodu da je on pozove kasnije. Već je viđen u temi o DOM-u: `addEventListener(\"click\", fn)` ne poziva `fn`, nego je registruje. Isto radi `setTimeout(fn, ms)`: vraća se odmah, a `fn` će pozvati okruženje kad istekne vreme i kad nit bude slobodna.\n\nBrojanje vremena, mreža i čitanje fajla nisu deo JavaScript motora. To radi okruženje: Web API u browseru, libuv u Node-u. Motor samo kaže „javi mi”, i to „javi mi” je callback."
+            },
+            {
+              "id": "t7k1b4",
+              "kind": "kod",
+              "title": "setTimeout zakazuje, ne čeka",
+              "language": "javascript",
+              "text": "console.log(\"pre\");\nsetTimeout(() => console.log(\"tajmer\"), 1000);\nconsole.log(\"posle\");"
+            },
+            {
+              "id": "t7k1b5",
+              "kind": "highlight",
+              "role": "kljucna",
+              "text": "Jedna nit znači da sinhrono čekanje zaustavlja celu stranicu. Zato se posao zakazuje callback-om, a ne čeka."
             }
           ],
-          "promptAnalysis": "UI mora razlikovati loading, success i error. Stanje 'čeka' ne može se bezbedno prikazati kao poslednja temperatura, jer bi korisnik mogao pomisliti da gleda sveže merenje.",
-          "prompts": [
+          "discussion": [
             {
-              "prompt": "Koliko je vidljivih stanja displeja?",
+              "id": "t7k1q1",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Stranica izvrši ovaj kod, a korisnik klikne tri puta tokom prve sekunde:\n\n```javascript\ndocument.body.onclick = () => console.log(\"klik\");\nconst kraj = Date.now() + 3000;\nwhile (Date.now() < kraj) {}\nconsole.log(\"petlja gotova\");\n```\n\nŠta se vidi u konzoli i kada?",
               "options": [
                 {
                   "key": "A",
-                  "text": "Jedno: uvek cifre.",
-                  "why": "Čekanje i greška se vide. UI mora razlikovati loading, success i error.",
-                  "ok": false
+                  "text": "Tri puta `klik` odmah, a `petlja gotova` posle tri sekunde.",
+                  "ok": false,
+                  "why": "Pretpostavka je da browser prekida kod da bi obradio klik. Handler klika je JavaScript i ne može da se izvrši dok nit vrti petlju."
                 },
                 {
                   "key": "B",
-                  "text": "Tri.",
-                  "why": "Čekanje nije još ni podatak ni greška. UI mora razlikovati loading, success i error. Stanje 'čeka' ne može se bezbedno prikazati kao poslednja temperatura, jer bi korisnik mogao pomisliti da gleda sveže merenje.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "UI mora razlikovati loading, success i error. Stanje 'čeka' ne može se bezbedno prikazati kao poslednja temperatura, jer bi korisnik mogao pomisliti da gleda sveže merenje."
-            },
-            {
-              "prompt": "Zašto displej nema samo cifre?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Zato što čekanje i neuspeh nisu uspešno merenje, pa moraju da se vide drugačije.",
-                  "why": "Tri stanja nastaju da ekran ne laže da broj važi i dok ga nema.",
-                  "ok": true
-                },
-                {
-                  "key": "B",
-                  "text": "Zato što server šalje tri temperature odjednom.",
-                  "why": "Server šalje odgovor. Tri stanja su prikaz klijenta, ne tri merenja.",
-                  "ok": false
-                }
-              ],
-              "promptAnalysis": "Jedno stanje „uvek cifre” briše razliku između starog broja, čekanja i greške. Zato ih ima tri."
-            }
-          ]
-        },
-        {
-          "title": "200",
-          "level": "Osnovno",
-          "minutes": 4,
-          "exampleKind": "aplikacija",
-          "text": "Uspeh nosi temperaturu i režim. HTTP 200 govori da je server prijavio uspešnu obradu zahteva, ali klijent još mora parsirati telo i proveriti da podaci imaju očekivanu strukturu. Tek zatim ispisuje temperaturu.",
-          "keyIdea": "HTTP 200 sa temperaturom i režimom upisuje cifre.",
-          "path": "client/js/displej.js",
-          "snippetTitle": "200",
-          "snippetLanguage": "text",
-          "snippet": "HTTP/1.1 200 OK\n{\"temperatura\":24,\"ukljucen\":false}",
-          "fragment": "HTTP/1.1 200 OK\n{\"temperatura\":24,\"ukljucen\":false}",
-          "original": "if (response.ok) displej.textContent = String(telo.temperatura);",
-          "originalLanguage": "javascript",
-          "prompt": "Šta displej upiše?",
-          "options": [
-            {
-              "key": "A",
-              "text": "Err, jer je broj sa servera.",
-              "why": "200 je uspeh. HTTP 200 govori da je server prijavio uspešnu obradu zahteva, ali klijent još mora parsirati telo i proveriti da podaci imaju očekivanu strukturu.",
-              "ok": false
-            },
-            {
-              "key": "B",
-              "text": "Cifre iz tela.",
-              "why": "response.ok jeste uspeh. HTTP 200 govori da je server prijavio uspešnu obradu zahteva, ali klijent još mora parsirati telo i proveriti da podaci imaju očekivanu strukturu. Tek zatim ispisuje temperaturu.",
-              "ok": true
-            }
-          ],
-          "promptAnalysis": "HTTP 200 govori da je server prijavio uspešnu obradu zahteva, ali klijent još mora parsirati telo i proveriti da podaci imaju očekivanu strukturu. Tek zatim ispisuje temperaturu.",
-          "prompts": [
-            {
-              "prompt": "Šta displej upiše?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Err, jer je broj sa servera.",
-                  "why": "200 je uspeh. HTTP 200 govori da je server prijavio uspešnu obradu zahteva, ali klijent još mora parsirati telo i proveriti da podaci imaju očekivanu strukturu.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "Cifre iz tela.",
-                  "why": "response.ok jeste uspeh. HTTP 200 govori da je server prijavio uspešnu obradu zahteva, ali klijent još mora parsirati telo i proveriti da podaci imaju očekivanu strukturu. Tek zatim ispisuje temperaturu.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "HTTP 200 govori da je server prijavio uspešnu obradu zahteva, ali klijent još mora parsirati telo i proveriti da podaci imaju očekivanu strukturu. Tek zatim ispisuje temperaturu."
-            },
-            {
-              "prompt": "Zašto 200 sa temperaturom ne upisuje Err?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Zato što je svaki broj sa servera greška dok ga čovek ne potvrdi.",
-                  "why": "200 sa telom je uspeh čitanja. Err je za drugi ishod.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "Zato što uspeh nosi cifre u telu, a Err pripada statusu koji nije uspeh.",
-                  "why": "Prikaz prati ishod. Status uspeha nije razlog za Err.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "Ako se svaki odgovor piše kao Err, 200 više ne znači ništa. Cifre postoje da uspeh ima svoj znak."
-            }
-          ]
-        },
-        {
-          "title": "Izvučen kabl",
-          "level": "Osnovno",
-          "minutes": 4,
-          "exampleKind": "aplikacija",
-          "text": "Pripremljeni 500 jeste ventilator koji nije priključen. Ako server eksplicitno vrati status 500, browser je dobio HTTP odgovor i može ga videti u Network panelu. Status nije isto što i gubitak veze; za očekivani domenski konflikt uporedi i mogućnost 409.",
-          "keyIdea": "Izvučen ventilator vraća HTTP 500. Odgovor stiže.",
-          "path": "server/ventilator.js",
-          "snippetTitle": "Izvučen kabl",
-          "snippetLanguage": "javascript",
-          "snippet": "if (!prikljucen) return 500;",
-          "fragment": "if (!prikljucen) return 500;",
-          "original": "return { status: 500 };",
-          "originalLanguage": "javascript",
-          "prompt": "Da li je odgovor stigao?",
-          "options": [
-            {
-              "key": "A",
-              "text": "Nije. 500 znači tišinu.",
-              "why": "Status postoji. Status je 500.",
-              "ok": false
-            },
-            {
-              "key": "B",
-              "text": "Jeste. Status je 500.",
-              "why": "Telo nema temperaturu za displej. Ako server eksplicitno vrati status 500, browser je dobio HTTP odgovor i može ga videti u Network panelu. Status nije isto što i gubitak veze; za očekivani domenski konflikt uporedi i mogućnost 409.",
-              "ok": true
-            }
-          ],
-          "promptAnalysis": "Status je 500. Ako server eksplicitno vrati status 500, browser je dobio HTTP odgovor i može ga videti u Network panelu. Status nije isto što i gubitak veze; za očekivani domenski konflikt uporedi i mogućnost 409.",
-          "promptCheck": "predvidi-pa-proveri",
-          "prompts": [
-            {
-              "prompt": "Da li je odgovor stigao?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Nije. 500 znači tišinu.",
-                  "why": "Status postoji. Status je 500.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "Jeste. Status je 500.",
-                  "why": "Telo nema temperaturu za displej. Ako server eksplicitno vrati status 500, browser je dobio HTTP odgovor i može ga videti u Network panelu. Status nije isto što i gubitak veze; za očekivani domenski konflikt uporedi i mogućnost 409.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "Status je 500. Ako server eksplicitno vrati status 500, browser je dobio HTTP odgovor i može ga videti u Network panelu. Status nije isto što i gubitak veze; za očekivani domenski konflikt uporedi i mogućnost 409."
-            },
-            {
-              "prompt": "Zašto je 500 stigao odgovor, a ne tišina?",
-              "options": [
-                {
-                  "key": "B",
-                  "text": "Zato što 500 znači da paket nije napustio mašinu.",
-                  "why": "To bi bila tišina ili mrežni pad. 500 ima statusnu liniju.",
-                  "ok": false
-                },
-                {
-                  "key": "A",
-                  "text": "Zato što je server uspeo da odgovori statusom, iako ventilator nije mogao da se pročita.",
-                  "why": "Izvučen kabl je neuspeh posla. Veza i HTTP i dalje rade.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "Razlika postoji da se kabl ventilatora ne meša sa kablom mreže. Ko 500 čita kao tišinu, tražiće catch umesto statusa."
-            },
-            {
-              "prompt": "Šta iz statusa 500 ne sledi?",
-              "options": [
-                {
-                  "key": "B",
-                  "text": "Da Promise od fetch-a sam ode u catch.",
-                  "why": "Odgovor postoji. 500 nije odbacivanje zbog mreže.",
-                  "ok": true
-                },
-                {
-                  "key": "A",
-                  "text": "Da je HTTP razmena završena odgovorom.",
-                  "why": "To sledi. Ne sledi da je čitanje uspelo niti da je izuzetak.",
-                  "ok": false
-                }
-              ],
-              "promptAnalysis": "Ova pitalica najavljuje korak koji to pokazuje u kodu. Ovde je dovoljno da 500 nije tišina."
-            }
-          ]
-        },
-        {
-          "title": "Event loop: redosled izvršavanja",
-          "level": "Primena",
-          "minutes": 5,
-          "exampleKind": "pitalica-kod",
-          "text": "Kod zakazuje posao, ali callback nije nužno sledeća izvršena linija. Prilikom izvođenja JavaScripta sinhroni kod ide preko call stacka. Promise reakcije ulaze u microtask red, dok callback setTimeout čeka naredni task; nulta odgoda ne znači da timer preskače red.",
-          "keyIdea": "Sinhroni kod ide prvo, zatim Promise reakcije (microtasks), pa timer task kada dođe na red.",
-          "standaloneExample": {
-            "language": "javascript",
-            "isolated": true,
-            "text": "console.log(\"A\");\nsetTimeout(() => console.log(\"B\"), 0);\nPromise.resolve().then(() => console.log(\"C\"));\nconsole.log(\"D\");"
-          },
-          "diagram": {
-            "format": "text",
-            "text": "call stack: A → D\nmicrotasks: C\ntasks: B"
-          },
-          "prompt": "Šta će biti ispisano u browseru?",
-          "options": [
-            {
-              "key": "A",
-              "text": "A B C D",
-              "why": "Timer callback nije sinhroni nastavak. Prilikom izvođenja JavaScripta sinhroni kod ide preko call stacka.",
-              "ok": false
-            },
-            {
-              "key": "B",
-              "text": "A D C B",
-              "why": "A i D su sinhroni; C je microtask, B je timer task. Prilikom izvođenja JavaScripta sinhroni kod ide preko call stacka. Promise reakcije ulaze u microtask red, dok callback setTimeout čeka naredni task; nulta odgoda ne znači da timer preskače red.",
-              "ok": true
-            },
-            {
-              "key": "C",
-              "text": "A D B C",
-              "why": "Microtask queue se isprazni pre narednog timer task-a. Prilikom izvođenja JavaScripta sinhroni kod ide preko call stacka.",
-              "ok": false
-            }
-          ],
-          "promptAnalysis": "Prilikom izvođenja JavaScripta sinhroni kod ide preko call stacka. Promise reakcije ulaze u microtask red, dok callback setTimeout čeka naredni task; nulta odgoda ne znači da timer preskače red.",
-          "prompts": [
-            {
-              "prompt": "Šta će biti ispisano u browseru?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "A B C D",
-                  "why": "Timer callback nije sinhroni nastavak. Prilikom izvođenja JavaScripta sinhroni kod ide preko call stacka.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "A D C B",
-                  "why": "A i D su sinhroni; C je microtask, B je timer task. Prilikom izvođenja JavaScripta sinhroni kod ide preko call stacka. Promise reakcije ulaze u microtask red, dok callback setTimeout čeka naredni task; nulta odgoda ne znači da timer preskače red.",
-                  "ok": true
+                  "text": "Posle tri sekunde `petlja gotova`, pa odmah tri puta `klik`.",
+                  "ok": true,
+                  "why": "Klikovi čekaju u redu i obrade se kad se stack isprazni."
                 },
                 {
                   "key": "C",
-                  "text": "A D B C",
-                  "why": "Microtask queue se isprazni pre narednog timer task-a. Prilikom izvođenja JavaScripta sinhroni kod ide preko call stacka.",
-                  "ok": false
+                  "text": "Samo `petlja gotova`. Klikovi tokom petlje se gube.",
+                  "ok": false,
+                  "why": "Pretpostavka je da se događaj ne pamti. Browser beleži događaje i obradi ih kasnije."
                 }
               ],
-              "promptAnalysis": "Prilikom izvođenja JavaScripta sinhroni kod ide preko call stacka. Promise reakcije ulaze u microtask red, dok callback setTimeout čeka naredni task; nulta odgoda ne znači da timer preskače red."
+              "analysis": "Odgovor: B.\n\nJedna nit ne može istovremeno da vrti petlju i da izvrši handler klika. Događaj ne nestaje, nego čeka svoj red. Zato sinhrono čekanje zamrzne stranicu, a ne izgubi klikove."
             },
             {
-              "prompt": "Zašto C stigne pre B?",
+              "id": "t7k1q2",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Šta ovaj kod ispiše i približno kada?\n\n```javascript\nconsole.log(\"pre\");\nsetTimeout(() => console.log(\"tajmer\"), 1000);\nconsole.log(\"posle\");\n```",
               "options": [
                 {
                   "key": "A",
-                  "text": "Zato što reakcija na Promise ide pre timera koji je već zakazan.",
-                  "why": "Sinhrono A i D, zatim microtask C, pa timer B. Zato A D C B.",
-                  "ok": true
+                  "text": "`pre`, pa posle jedne sekunde `tajmer`, pa `posle`.",
+                  "ok": false,
+                  "why": "Pretpostavka je da `setTimeout` čeka kao `while` petlja. To bi zamrzlo stranicu na sekundu."
                 },
                 {
                   "key": "B",
-                  "text": "Zato što se redovi izvršavaju abecedno.",
-                  "why": "Slova su oznake u primeru, ne raspored. Raspored daju sync, microtask i timer.",
-                  "ok": false
-                }
-              ],
-              "promptAnalysis": "Red postoji da await i then ne izgledaju kao haos. Ko očekuje A B C D, čita zakazivanje kao izvršavanje."
-            },
-            {
-              "prompt": "Šta zakazani setTimeout ne uradi odmah?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Ne uđe uopšte u red, pa se B nikad ne ispiše.",
-                  "why": "Ispisuje se, ali poslednji. Zakazan jeste.",
-                  "ok": false
+                  "text": "`pre` i `posle` odmah, `tajmer` posle oko jedne sekunde.",
+                  "ok": true,
+                  "why": "`setTimeout` registruje callback i odmah se vraća."
                 },
                 {
-                  "key": "B",
-                  "text": "Ne pretekne ni sinhroni kod ni već spremnu Promise reakciju.",
-                  "why": "Timer je task. Čeka da se trenutni tok i microtask red isprazne.",
-                  "ok": true
+                  "key": "C",
+                  "text": "`tajmer`, `pre`, `posle`.",
+                  "ok": false,
+                  "why": "Ništa ne može da se izvrši pre prve linije skripte."
                 }
               ],
-              "promptAnalysis": "Kašnjenje nula nije „odmah pre svega”. Zato B nije drugi."
-            }
-          ]
-        },
-        {
-          "title": "Err",
-          "level": "Osnovno",
-          "minutes": 4,
-          "exampleKind": "aplikacija",
-          "text": "Završen neuspeh više ne ostavlja crte. Tek po završetku neuspešnog HTTP odgovora aplikacija prelazi iz loading u error. Prikazivanje 'Err' nije delovanje browsera nego naše grane zasnovane na response.ok.",
-          "keyIdea": "Završen status koji nije uspeh piše Err.",
-          "path": "client/js/displej.js",
-          "snippetTitle": "Err",
-          "snippetLanguage": "javascript",
-          "snippet": "if (!response.ok) displej.textContent = \"Err\";",
-          "fragment": "if (!response.ok) displej.textContent = \"Err\";",
-          "prompt": "Šta soba prekidača pokaže na 500?",
-          "options": [
-            {
-              "key": "A",
-              "text": "Poslednje cifre, kao da je uspeh.",
-              "why": "Neuspeh ima svoju granu. Tek po završetku neuspešnog HTTP odgovora aplikacija prelazi iz loading u error.",
-              "ok": false
-            },
-            {
-              "key": "B",
-              "text": "Err.",
-              "why": "Nema broja u tom odgovoru. Tek po završetku neuspešnog HTTP odgovora aplikacija prelazi iz loading u error. Prikazivanje 'Err' nije delovanje browsera nego naše grane zasnovane na response.ok.",
-              "ok": true
+              "analysis": "Odgovor: B.\n\nPredati funkciju nije isto što i pozvati je. `setTimeout` zakazuje callback, a skripta nastavlja do kraja."
             }
           ],
-          "promptAnalysis": "Tek po završetku neuspešnog HTTP odgovora aplikacija prelazi iz loading u error. Prikazivanje 'Err' nije delovanje browsera nego naše grane zasnovane na response.ok.",
-          "promptCheck": "predvidi-pa-proveri",
           "prompts": [
             {
-              "prompt": "Šta soba prekidača pokaže na 500?",
+              "prompt": "Stranica izvrši ovaj kod, a korisnik klikne tri puta tokom prve sekunde:\n\n```javascript\ndocument.body.onclick = () => console.log(\"klik\");\nconst kraj = Date.now() + 3000;\nwhile (Date.now() < kraj) {}\nconsole.log(\"petlja gotova\");\n```\n\nŠta se vidi u konzoli i kada?",
               "options": [
                 {
                   "key": "A",
-                  "text": "Poslednje cifre, kao da je uspeh.",
-                  "why": "Neuspeh ima svoju granu. Tek po završetku neuspešnog HTTP odgovora aplikacija prelazi iz loading u error.",
-                  "ok": false
+                  "text": "Tri puta `klik` odmah, a `petlja gotova` posle tri sekunde.",
+                  "ok": false,
+                  "why": "Pretpostavka je da browser prekida kod da bi obradio klik. Handler klika je JavaScript i ne može da se izvrši dok nit vrti petlju."
                 },
                 {
                   "key": "B",
-                  "text": "Err.",
-                  "why": "Nema broja u tom odgovoru. Tek po završetku neuspešnog HTTP odgovora aplikacija prelazi iz loading u error. Prikazivanje 'Err' nije delovanje browsera nego naše grane zasnovane na response.ok.",
-                  "ok": true
+                  "text": "Posle tri sekunde `petlja gotova`, pa odmah tri puta `klik`.",
+                  "ok": true,
+                  "why": "Klikovi čekaju u redu i obrade se kad se stack isprazni."
+                },
+                {
+                  "key": "C",
+                  "text": "Samo `petlja gotova`. Klikovi tokom petlje se gube.",
+                  "ok": false,
+                  "why": "Pretpostavka je da se događaj ne pamti. Browser beleži događaje i obradi ih kasnije."
                 }
               ],
-              "promptAnalysis": "Tek po završetku neuspešnog HTTP odgovora aplikacija prelazi iz loading u error. Prikazivanje 'Err' nije delovanje browsera nego naše grane zasnovane na response.ok."
+              "promptAnalysis": "Odgovor: B.\n\nJedna nit ne može istovremeno da vrti petlju i da izvrši handler klika. Događaj ne nestaje, nego čeka svoj red. Zato sinhrono čekanje zamrzne stranicu, a ne izgubi klikove."
             },
             {
-              "prompt": "Zašto 500 na sobi prekidača ne ostavi poslednje cifre?",
+              "prompt": "Šta ovaj kod ispiše i približno kada?\n\n```javascript\nconsole.log(\"pre\");\nsetTimeout(() => console.log(\"tajmer\"), 1000);\nconsole.log(\"posle\");\n```",
               "options": [
                 {
-                  "key": "B",
-                  "text": "Zato što 500 uvek briše i fajl sa stranicom.",
-                  "why": "Menja prikaz stanja. Ne briše dokument.",
-                  "ok": false
+                  "key": "A",
+                  "text": "`pre`, pa posle jedne sekunde `tajmer`, pa `posle`.",
+                  "ok": false,
+                  "why": "Pretpostavka je da `setTimeout` čeka kao `while` petlja. To bi zamrzlo stranicu na sekundu."
                 },
                 {
-                  "key": "A",
-                  "text": "Zato što završen status koji nije uspeh nije novo merenje.",
-                  "why": "Err kaže da broj ne važi. Stare cifre bi izgledale kao uspeh.",
-                  "ok": true
+                  "key": "B",
+                  "text": "`pre` i `posle` odmah, `tajmer` posle oko jedne sekunde.",
+                  "ok": true,
+                  "why": "`setTimeout` registruje callback i odmah se vraća."
+                },
+                {
+                  "key": "C",
+                  "text": "`tajmer`, `pre`, `posle`.",
+                  "ok": false,
+                  "why": "Ništa ne može da se izvrši pre prve linije skripte."
                 }
               ],
-              "promptAnalysis": "Err postoji da neuspeh ne liči na poslednje dobro čitanje. Ko ostavi cifre, laže da je soba pročitana."
-            }
-          ]
-        },
-        {
-          "title": "Nema statusa",
-          "level": "Osnovno",
-          "minutes": 5,
-          "exampleKind": "aplikacija",
-          "text": "Proces se ugasi. Zahtev nema HTTP status. Kada veza ne uspe, nema HTTP statusa; fetch Promise se odbacuje i catch može prikazati grešku. Izgled displeja može biti isti kao za 500, ali tehnički uzrok i put otklanjanja nisu isti.",
-          "keyIdea": "Isečak piše Err i za status koji nije uspeh i za izostanak odgovora. Nastavnik tu liniju može da izmeni.",
-          "path": "client/js/displej.js",
-          "snippetTitle": "Nema statusa",
-          "snippetLanguage": "javascript",
-          "snippet": "catch { displej.textContent = \"Err\"; }",
-          "fragment": "catch { displej.textContent = \"Err\"; }",
-          "original": "catch {\n  displej.textContent = \"Err\";\n}",
-          "originalLanguage": "text",
-          "prompt": "Po čemu se ovo razlikuje od 500?",
-          "options": [
-            {
-              "key": "A",
-              "text": "Ni po čemu. Oba su catch.",
-              "why": "500 ima status u Network panelu. 500 ima status 500.",
-              "ok": false
-            },
-            {
-              "key": "B",
-              "text": "Network nema status. 500 ima status 500.",
-              "why": "Ista reč Err na ekranu ne briše tu razliku. Kada veza ne uspe, nema HTTP statusa; fetch Promise se odbacuje i catch može prikazati grešku. Izgled displeja može biti isti kao za 500, ali tehnički uzrok i put otklanjanja nisu isti.",
-              "ok": true
+              "promptAnalysis": "Odgovor: B.\n\nPredati funkciju nije isto što i pozvati je. `setTimeout` zakazuje callback, a skripta nastavlja do kraja."
             }
           ],
-          "promptAnalysis": "500 ima status 500. Kada veza ne uspe, nema HTTP statusa; fetch Promise se odbacuje i catch može prikazati grešku. Izgled displeja može biti isti kao za 500, ali tehnički uzrok i put otklanjanja nisu isti.",
-          "prompts": [
-            {
-              "prompt": "Po čemu se ovo razlikuje od 500?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Ni po čemu. Oba su catch.",
-                  "why": "500 ima status u Network panelu. 500 ima status 500.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "Network nema status. 500 ima status 500.",
-                  "why": "Ista reč Err na ekranu ne briše tu razliku. Kada veza ne uspe, nema HTTP statusa; fetch Promise se odbacuje i catch može prikazati grešku. Izgled displeja može biti isti kao za 500, ali tehnički uzrok i put otklanjanja nisu isti.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "500 ima status 500. Kada veza ne uspe, nema HTTP statusa; fetch Promise se odbacuje i catch može prikazati grešku. Izgled displeja može biti isti kao za 500, ali tehnički uzrok i put otklanjanja nisu isti."
-            },
-            {
-              "prompt": "Zašto tišina nije isti dokaz kao 500, čak i kad oba pišu Err?",
-              "options": [
-                {
-                  "key": "B",
-                  "text": "Zato što 500 ima statusnu liniju, a izostanak odgovora nema status.",
-                  "why": "Isti prikaz može da pokrije dva uzroka. Dijagnoza gleda Network, ne samo slovo.",
-                  "ok": true
-                },
-                {
-                  "key": "A",
-                  "text": "Zato što su oba catch, pa je dijagnoza ista.",
-                  "why": "Isečak sme da piše isto slovo. Network i dalje razlikuje status od izostanka.",
-                  "ok": false
-                }
-              ],
-              "promptAnalysis": "Zajednički Err je izbor prikaza, ne identitet greške. Nastavnik sme da izmeni tu liniju; razlika slojeva ostaje."
-            }
-          ]
-        },
-        {
-          "title": "async/await ne blokira stranicu",
-          "level": "Primena",
-          "minutes": 5,
-          "exampleKind": "pitalica-kod",
-          "text": "Dok se čeka mreža, browser može obraditi drugi klik. await suspenduje nastavak konkretne async funkcije, ali ne blokira druge događaje. Zato se sinhroni ispisi i drugi klikovi mogu izvršiti pre nego što se obećanje razreši.",
-          "keyIdea": "await suspenduje nastavak async funkcije; ne blokira event loop.",
-          "standaloneExample": {
-            "language": "javascript",
-            "isolated": true,
-            "text": "async function f() {\n console.log(1);\n await Promise.resolve();\n console.log(2);\n}\nf();\nconsole.log(3);"
-          },
-          "prompt": "Kojim redom se ispisuju brojevi?",
+          "prompt": "Stranica izvrši ovaj kod, a korisnik klikne tri puta tokom prve sekunde:\n\n```javascript\ndocument.body.onclick = () => console.log(\"klik\");\nconst kraj = Date.now() + 3000;\nwhile (Date.now() < kraj) {}\nconsole.log(\"petlja gotova\");\n```\n\nŠta se vidi u konzoli i kada?",
           "options": [
             {
               "key": "A",
-              "text": "1, 2, 3",
-              "why": "Nastavak nakon await je asinhron i ide kao microtask. await suspenduje nastavak konkretne async funkcije, ali ne blokira druge događaje.",
-              "ok": false
+              "text": "Tri puta `klik` odmah, a `petlja gotova` posle tri sekunde.",
+              "ok": false,
+              "why": "Pretpostavka je da browser prekida kod da bi obradio klik. Handler klika je JavaScript i ne može da se izvrši dok nit vrti petlju."
             },
             {
               "key": "B",
-              "text": "1, 3, 2",
-              "why": "Prvo se ispiše 1, pozivalac nastavlja do 3, pa se vraća 2. await suspenduje nastavak konkretne async funkcije, ali ne blokira druge događaje. Zato se sinhroni ispisi i drugi klikovi mogu izvršiti pre nego što se obećanje razreši.",
-              "ok": true
+              "text": "Posle tri sekunde `petlja gotova`, pa odmah tri puta `klik`.",
+              "ok": true,
+              "why": "Klikovi čekaju u redu i obrade se kad se stack isprazni."
             },
             {
               "key": "C",
-              "text": "3, 1, 2",
-              "why": "f() se poziva pre console.log(3). await suspenduje nastavak konkretne async funkcije, ali ne blokira druge događaje.",
-              "ok": false
+              "text": "Samo `petlja gotova`. Klikovi tokom petlje se gube.",
+              "ok": false,
+              "why": "Pretpostavka je da se događaj ne pamti. Browser beleži događaje i obradi ih kasnije."
             }
           ],
-          "promptAnalysis": "await suspenduje nastavak konkretne async funkcije, ali ne blokira druge događaje. Zato se sinhroni ispisi i drugi klikovi mogu izvršiti pre nego što se obećanje razreši.",
+          "promptAnalysis": "Odgovor: B.\n\nJedna nit ne može istovremeno da vrti petlju i da izvrši handler klika. Događaj ne nestaje, nego čeka svoj red. Zato sinhrono čekanje zamrzne stranicu, a ne izgubi klikove."
+        },
+        {
+          "title": "Event loop: task i microtask",
+          "level": "Primena",
+          "minutes": 9,
+          "exampleKind": "pitalica-kod",
+          "text": "### Tri mesta\n\nEvent loop je pravilo po kojem okruženje bira šta se sledeće izvršava. Ima tri mesta:\n\n- **Call stack.** Kod koji se izvršava upravo sada. Kad funkcija počne, ostaje na stack-u dok se ne vrati. Ništa je ne prekida.\n- **Red microtask-ova.** Reakcije na Promise: `then`, `catch` i nastavak posle `await`. Prazni se ceo, čim se stack isprazni.\n- **Red task-ova.** Tajmeri, klikovi, mrežni događaji. Uzima se **jedan** task po krugu.\n\nPrvi crtež pokazuje gde šta čeka.\n\n### Jedan krug\n\nDrugi crtež je dijagram toka jednog kruga. Posle microtask-ova browser sme da iscrta stranicu. Microtask koji doda novi microtask produžava isti krug, pa beskonačan lanac microtask-ova zamrzne ekran isto kao `while` petlja.\n\n### Primena na kod\n\nPrvo se označi svaka linija: sinhrono, microtask ili task. Zatim se prati krug. Ovaj kod ispisuje `početak`, `kraj`, `obećanje`, `tajmer`.",
+          "keyIdea": "Jedan krug: ceo sinhroni kod, pa svi microtask-ovi, pa eventualno crtanje, pa jedan task. `setTimeout(fn, 0)` znači „najranije u sledećem task-u”, ne „odmah”.",
+          "blocks": [
+            {
+              "id": "t7k2b1",
+              "kind": "tekst",
+              "text": "### Tri mesta\n\nEvent loop je pravilo po kojem okruženje bira šta se sledeće izvršava. Ima tri mesta:\n\n- **Call stack.** Kod koji se izvršava upravo sada. Kad funkcija počne, ostaje na stack-u dok se ne vrati. Ništa je ne prekida.\n- **Red microtask-ova.** Reakcije na Promise: `then`, `catch` i nastavak posle `await`. Prazni se ceo, čim se stack isprazni.\n- **Red task-ova.** Tajmeri, klikovi, mrežni događaji. Uzima se **jedan** task po krugu.\n\nPrvi crtež pokazuje gde šta čeka."
+            },
+            {
+              "id": "t7k2b2",
+              "kind": "mermaid",
+              "title": "Gde šta čeka",
+              "text": "flowchart LR\n  subgraph Motor[\"JavaScript motor (jedna nit)\"]\n    CS[\"Call stack\"]\n  end\n  subgraph Okruzenje[\"Okruženje: Web API u browseru, libuv u Node-u\"]\n    T[\"Tajmeri\"]\n    N[\"Mreža: fetch\"]\n    D[\"Događaji: klik, tastatura\"]\n  end\n  CS -- \"setTimeout, fetch, addEventListener\" --> Okruzenje\n  T -- \"vreme isteklo\" --> TQ[\"Red task-ova\"]\n  D -- \"korisnik kliknuo\" --> TQ\n  N -- \"odgovor ili greška razreši Promise\" --> MQ[\"Red microtask-ova\"]\n  MQ -- \"kad je stack prazan, svi\" --> CS\n  TQ -- \"kad su microtask-ovi prazni, jedan\" --> CS"
+            },
+            {
+              "id": "t7k2b3",
+              "kind": "tekst",
+              "text": "### Jedan krug\n\nDrugi crtež je dijagram toka jednog kruga. Posle microtask-ova browser sme da iscrta stranicu. Microtask koji doda novi microtask produžava isti krug, pa beskonačan lanac microtask-ova zamrzne ekran isto kao `while` petlja."
+            },
+            {
+              "id": "t7k2b4",
+              "kind": "mermaid",
+              "title": "Dijagram toka event loop-a",
+              "text": "flowchart TD\n  P([\"Skripta ili task počinje\"]) --> S[\"Izvršavaj sinhroni kod<br/>dok se call stack ne isprazni\"]\n  S --> M{\"Ima microtask-a?\"}\n  M -- \"da\" --> MI[\"Uzmi prvi microtask i izvrši ga do kraja<br/>then, catch, nastavak posle await\"]\n  MI --> M\n  M -- \"ne\" --> R{\"Browser: vreme za crtanje?\"}\n  R -- \"da\" --> C[\"Stil, raspored, iscrtavanje ekrana\"]\n  R -- \"ne\" --> T{\"Ima task-a u redu?\"}\n  C --> T\n  T -- \"da\" --> TI[\"Uzmi JEDAN task<br/>tajmer, klik, mrežni događaj\"]\n  TI --> S\n  T -- \"ne\" --> W[\"Čekaj da okruženje doda task\"]\n  W --> T"
+            },
+            {
+              "id": "t7k2b5",
+              "kind": "tekst",
+              "text": "### Primena na kod\n\nPrvo se označi svaka linija: sinhrono, microtask ili task. Zatim se prati krug. Ovaj kod ispisuje `početak`, `kraj`, `obećanje`, `tajmer`."
+            },
+            {
+              "id": "t7k2b6",
+              "kind": "kod",
+              "title": "Sinhrono, microtask, task",
+              "language": "javascript",
+              "text": "console.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");"
+            },
+            {
+              "id": "t7k2b7",
+              "kind": "dijagram",
+              "title": "Redovi korak po korak",
+              "text": "korak   call stack            microtask red   task red\n1       log(\"početak\")        —               —\n2       setTimeout(...)       —               [tajmer]\n3       Promise.then(...)     [obećanje]      [tajmer]\n4       log(\"kraj\")           [obećanje]      [tajmer]\n5       — (prazan)            → obećanje      [tajmer]\n6       — (prazan)            —               → tajmer"
+            },
+            {
+              "id": "t7k2b8",
+              "kind": "highlight",
+              "role": "kljucna",
+              "text": "Jedan krug: ceo sinhroni kod, pa svi microtask-ovi, pa eventualno crtanje, pa jedan task. `setTimeout(fn, 0)` znači „najranije u sledećem task-u”, ne „odmah”."
+            }
+          ],
+          "discussion": [
+            {
+              "id": "t7k2q1",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Kojim redom ovaj kod ispisuje reči?\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`početak`, `tajmer`, `obećanje`, `kraj`",
+                  "ok": false,
+                  "why": "Pretpostavka je da se callback izvršava na mestu gde je napisan. Callback se samo registruje; sinhroni kod ide do kraja."
+                },
+                {
+                  "key": "B",
+                  "text": "`početak`, `kraj`, `obećanje`, `tajmer`",
+                  "ok": true,
+                  "why": "Sinhrono, pa microtask, pa task."
+                },
+                {
+                  "key": "C",
+                  "text": "`početak`, `kraj`, `tajmer`, `obećanje`",
+                  "ok": false,
+                  "why": "Tajmer je registrovan ranije, ali je task. Red microtask-ova se prazni pre sledećeg task-a."
+                },
+                {
+                  "key": "D",
+                  "text": "`početak`, `obećanje`, `tajmer`, `kraj`",
+                  "ok": false,
+                  "why": "Nijedan callback ne prekida sinhroni kod."
+                }
+              ],
+              "analysis": "Odgovor: B.\n\n`početak` i `kraj` su sinhroni. Reakcija na Promise ide u red microtask-ova, a callback tajmera u red task-ova. Kad se stack isprazni, prvo se prazne microtask-ovi, pa tek onda dolazi jedan task."
+            },
+            {
+              "id": "t7k2q2",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Ovaj kod ispisuje `početak`, `kraj`, `obećanje`, `tajmer`:\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");\n```\n\nTajmer je registrovan **pre** Promise reakcije i ima kašnjenje 0 ms. Zašto se ipak `obećanje` ispiše pre `tajmer`?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Zato što Promise reakcija ide u red microtask-ova, a on se prazni pre nego što event loop uzme sledeći task, bez obzira na to šta je ranije registrovano.",
+                  "ok": true,
+                  "why": "Redovi se ne porede po vremenu registracije. Microtask red ima prednost."
+                },
+                {
+                  "key": "B",
+                  "text": "Zato što `setTimeout` sa 0 ms zapravo čeka najmanje 4 ms.",
+                  "ok": false,
+                  "why": "Donja granica od 4 ms važi samo za duboko ugnežđene tajmere. I bez nje bi tajmer bio task iza microtask-a."
+                },
+                {
+                  "key": "C",
+                  "text": "Zato što se kraći callback izvrši brže.",
+                  "ok": false,
+                  "why": "Sadržaj callback-a ne utiče na raspored."
+                }
+              ],
+              "analysis": "Odgovor: A.\n\nKo očekuje `tajmer` pre `obećanje`, čita redosled registracije kao redosled izvršavanja. Raspored određuju redovi."
+            },
+            {
+              "id": "t7k2q3",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Sinhroni kod je završen. U redu microtask-ova su dve `then` reakcije, a u redu task-ova jedan istekao `setTimeout` i jedan klik. Šta event loop izvršava sledeće?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`setTimeout`, jer je prvi ušao u neki red.",
+                  "ok": false,
+                  "why": "Redovi se ne porede po vremenu ulaska. Microtask red ima prednost."
+                },
+                {
+                  "key": "B",
+                  "text": "Obe `then` reakcije, jednu za drugom. Tek posle toga jedan task.",
+                  "ok": true,
+                  "why": "Red microtask-ova se prazni ceo pre sledećeg task-a."
+                },
+                {
+                  "key": "C",
+                  "text": "Prvu `then` reakciju, pa `setTimeout`, pa drugu `then` reakciju.",
+                  "ok": false,
+                  "why": "Pretpostavka je da se redovi smenjuju po jedan. Microtask red se prazni do kraja."
+                },
+                {
+                  "key": "D",
+                  "text": "Klik, jer korisnički događaji imaju prednost.",
+                  "ok": false,
+                  "why": "Klik je task kao i tajmer."
+                }
+              ],
+              "analysis": "Odgovor: B.\n\nU jednom krugu: ceo sinhroni kod, pa svi microtask-ovi, pa jedan task."
+            }
+          ],
           "prompts": [
             {
-              "prompt": "Kojim redom se ispisuju brojevi?",
+              "prompt": "Kojim redom ovaj kod ispisuje reči?\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`početak`, `tajmer`, `obećanje`, `kraj`",
+                  "ok": false,
+                  "why": "Pretpostavka je da se callback izvršava na mestu gde je napisan. Callback se samo registruje; sinhroni kod ide do kraja."
+                },
+                {
+                  "key": "B",
+                  "text": "`početak`, `kraj`, `obećanje`, `tajmer`",
+                  "ok": true,
+                  "why": "Sinhrono, pa microtask, pa task."
+                },
+                {
+                  "key": "C",
+                  "text": "`početak`, `kraj`, `tajmer`, `obećanje`",
+                  "ok": false,
+                  "why": "Tajmer je registrovan ranije, ali je task. Red microtask-ova se prazni pre sledećeg task-a."
+                },
+                {
+                  "key": "D",
+                  "text": "`početak`, `obećanje`, `tajmer`, `kraj`",
+                  "ok": false,
+                  "why": "Nijedan callback ne prekida sinhroni kod."
+                }
+              ],
+              "promptAnalysis": "Odgovor: B.\n\n`početak` i `kraj` su sinhroni. Reakcija na Promise ide u red microtask-ova, a callback tajmera u red task-ova. Kad se stack isprazni, prvo se prazne microtask-ovi, pa tek onda dolazi jedan task."
+            },
+            {
+              "prompt": "Ovaj kod ispisuje `početak`, `kraj`, `obećanje`, `tajmer`:\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");\n```\n\nTajmer je registrovan **pre** Promise reakcije i ima kašnjenje 0 ms. Zašto se ipak `obećanje` ispiše pre `tajmer`?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Zato što Promise reakcija ide u red microtask-ova, a on se prazni pre nego što event loop uzme sledeći task, bez obzira na to šta je ranije registrovano.",
+                  "ok": true,
+                  "why": "Redovi se ne porede po vremenu registracije. Microtask red ima prednost."
+                },
+                {
+                  "key": "B",
+                  "text": "Zato što `setTimeout` sa 0 ms zapravo čeka najmanje 4 ms.",
+                  "ok": false,
+                  "why": "Donja granica od 4 ms važi samo za duboko ugnežđene tajmere. I bez nje bi tajmer bio task iza microtask-a."
+                },
+                {
+                  "key": "C",
+                  "text": "Zato što se kraći callback izvrši brže.",
+                  "ok": false,
+                  "why": "Sadržaj callback-a ne utiče na raspored."
+                }
+              ],
+              "promptAnalysis": "Odgovor: A.\n\nKo očekuje `tajmer` pre `obećanje`, čita redosled registracije kao redosled izvršavanja. Raspored određuju redovi."
+            },
+            {
+              "prompt": "Sinhroni kod je završen. U redu microtask-ova su dve `then` reakcije, a u redu task-ova jedan istekao `setTimeout` i jedan klik. Šta event loop izvršava sledeće?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`setTimeout`, jer je prvi ušao u neki red.",
+                  "ok": false,
+                  "why": "Redovi se ne porede po vremenu ulaska. Microtask red ima prednost."
+                },
+                {
+                  "key": "B",
+                  "text": "Obe `then` reakcije, jednu za drugom. Tek posle toga jedan task.",
+                  "ok": true,
+                  "why": "Red microtask-ova se prazni ceo pre sledećeg task-a."
+                },
+                {
+                  "key": "C",
+                  "text": "Prvu `then` reakciju, pa `setTimeout`, pa drugu `then` reakciju.",
+                  "ok": false,
+                  "why": "Pretpostavka je da se redovi smenjuju po jedan. Microtask red se prazni do kraja."
+                },
+                {
+                  "key": "D",
+                  "text": "Klik, jer korisnički događaji imaju prednost.",
+                  "ok": false,
+                  "why": "Klik je task kao i tajmer."
+                }
+              ],
+              "promptAnalysis": "Odgovor: B.\n\nU jednom krugu: ceo sinhroni kod, pa svi microtask-ovi, pa jedan task."
+            }
+          ],
+          "prompt": "Kojim redom ovaj kod ispisuje reči?\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");\n```",
+          "options": [
+            {
+              "key": "A",
+              "text": "`početak`, `tajmer`, `obećanje`, `kraj`",
+              "ok": false,
+              "why": "Pretpostavka je da se callback izvršava na mestu gde je napisan. Callback se samo registruje; sinhroni kod ide do kraja."
+            },
+            {
+              "key": "B",
+              "text": "`početak`, `kraj`, `obećanje`, `tajmer`",
+              "ok": true,
+              "why": "Sinhrono, pa microtask, pa task."
+            },
+            {
+              "key": "C",
+              "text": "`početak`, `kraj`, `tajmer`, `obećanje`",
+              "ok": false,
+              "why": "Tajmer je registrovan ranije, ali je task. Red microtask-ova se prazni pre sledećeg task-a."
+            },
+            {
+              "key": "D",
+              "text": "`početak`, `obećanje`, `tajmer`, `kraj`",
+              "ok": false,
+              "why": "Nijedan callback ne prekida sinhroni kod."
+            }
+          ],
+          "promptAnalysis": "Odgovor: B.\n\n`početak` i `kraj` su sinhroni. Reakcija na Promise ide u red microtask-ova, a callback tajmera u red task-ova. Kad se stack isprazni, prvo se prazne microtask-ovi, pa tek onda dolazi jedan task.",
+          "standaloneExample": {
+            "language": "javascript",
+            "isolated": true,
+            "text": "console.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");"
+          }
+        },
+        {
+          "title": "Promise",
+          "level": "Osnovno",
+          "minutes": 5,
+          "exampleKind": "eksperiment",
+          "text": "### Obećanje ishoda\n\nCallback-ovi se teško slažu: svaka operacija prima svoj callback za uspeh i svoj za grešku, a niz operacija postane piramida. Promise je objekat koji predstavlja ishod koji još nije poznat. Ima tačno tri stanja:\n\n- **pending**: ishod još nije poznat;\n- **fulfilled**: operacija je uspela i ima vrednost;\n- **rejected**: operacija nije uspela i ima razlog, obično `Error`.\n\nPromise se razreši **jednom**. Iz pending prelazi u fulfilled ili rejected i tu ostaje. `then(fn)` registruje reakciju na uspeh, a `catch(fn)` reakciju na neuspeh. Reakcija ide u red microtask-ova, čak i ako je Promise već razrešen.",
+          "keyIdea": "Promise nije vrednost, nego obećanje vrednosti ili greške. Razrešava se jednom.",
+          "blocks": [
+            {
+              "id": "t7k3b1",
+              "kind": "tekst",
+              "text": "### Obećanje ishoda\n\nCallback-ovi se teško slažu: svaka operacija prima svoj callback za uspeh i svoj za grešku, a niz operacija postane piramida. Promise je objekat koji predstavlja ishod koji još nije poznat. Ima tačno tri stanja:\n\n- **pending**: ishod još nije poznat;\n- **fulfilled**: operacija je uspela i ima vrednost;\n- **rejected**: operacija nije uspela i ima razlog, obično `Error`.\n\nPromise se razreši **jednom**. Iz pending prelazi u fulfilled ili rejected i tu ostaje. `then(fn)` registruje reakciju na uspeh, a `catch(fn)` reakciju na neuspeh. Reakcija ide u red microtask-ova, čak i ako je Promise već razrešen."
+            },
+            {
+              "id": "t7k3b2",
+              "kind": "mermaid",
+              "title": "Stanja Promise-a",
+              "text": "stateDiagram-v2\n  [*] --> pending: new Promise / fetch(...)\n  pending --> fulfilled: resolve(vrednost)\n  pending --> rejected: reject(greška) ili throw\n  fulfilled --> [*]: then(fn) dobija vrednost\n  rejected --> [*]: catch(fn) dobija grešku"
+            },
+            {
+              "id": "t7k3b3",
+              "kind": "kod",
+              "title": "Promise koji se ispuni posle jedne sekunde",
+              "language": "javascript",
+              "text": "const p = new Promise((resolve) => setTimeout(() => resolve(24), 1000));\nconsole.log(p);            // Promise { <pending> }\np.then((t) => console.log(\"temperatura\", t));"
+            },
+            {
+              "id": "t7k3b4",
+              "kind": "highlight",
+              "role": "kljucna",
+              "text": "Promise nije vrednost, nego obećanje vrednosti ili greške. Razrešava se jednom."
+            }
+          ],
+          "discussion": [
+            {
+              "id": "t7k3q1",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Šta ovaj kod ispiše?\n\n```javascript\nconst p = new Promise((resolve, reject) => {\n  resolve(\"prvo\");\n  reject(new Error(\"drugo\"));\n  resolve(\"treće\");\n});\np.then((v) => console.log(\"uspeh:\", v))\n .catch((e) => console.log(\"greška:\", e.message));\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`uspeh: prvo`",
+                  "ok": true,
+                  "why": "Prvo razrešenje važi. Kasniji pozivi `reject` i `resolve` ništa ne menjaju."
+                },
+                {
+                  "key": "B",
+                  "text": "`greška: drugo`",
+                  "ok": false,
+                  "why": "Pretpostavka je da greška ima prednost. Promise je već fulfilled."
+                },
+                {
+                  "key": "C",
+                  "text": "`uspeh: treće`",
+                  "ok": false,
+                  "why": "Pretpostavka je da poslednji poziv pobeđuje, kao dodela promenljivoj."
+                },
+                {
+                  "key": "D",
+                  "text": "`uspeh: prvo`, pa `greška: drugo`",
+                  "ok": false,
+                  "why": "Promise ima jedan ishod."
+                }
+              ],
+              "analysis": "Odgovor: A.\n\nPromise prelazi iz pending samo jednom. Zato ne može prvo da uspe, a zatim da padne."
+            },
+            {
+              "id": "t7k3q2",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Šta ovaj kod ispiše?\n\n```javascript\nPromise.reject(new Error(\"mreža\"))\n  .then((v) => console.log(\"uspeh:\", v))\n  .catch((e) => console.log(\"greška:\", e.message))\n  .then(() => console.log(\"kraj\"));\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Samo `greška: mreža`. Posle `catch` lanac staje.",
+                  "ok": false,
+                  "why": "`catch` vraća novi Promise. Kad njegova reakcija završi bez greške, taj Promise je fulfilled, pa se izvrši sledeći `then`."
+                },
+                {
+                  "key": "B",
+                  "text": "`greška: mreža`, pa `kraj`",
+                  "ok": true,
+                  "why": "Prvi `then` se preskače jer je Promise rejected. `catch` obradi grešku, a lanac nastavlja."
+                },
+                {
+                  "key": "C",
+                  "text": "`uspeh: undefined`, pa `greška: mreža`",
+                  "ok": false,
+                  "why": "Reakcija na uspeh se ne poziva za odbijen Promise."
+                }
+              ],
+              "analysis": "Odgovor: B.\n\nSvaki `then` i `catch` vraća novi Promise. Obrađena greška ne prekida lanac."
+            }
+          ],
+          "prompts": [
+            {
+              "prompt": "Šta ovaj kod ispiše?\n\n```javascript\nconst p = new Promise((resolve, reject) => {\n  resolve(\"prvo\");\n  reject(new Error(\"drugo\"));\n  resolve(\"treće\");\n});\np.then((v) => console.log(\"uspeh:\", v))\n .catch((e) => console.log(\"greška:\", e.message));\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`uspeh: prvo`",
+                  "ok": true,
+                  "why": "Prvo razrešenje važi. Kasniji pozivi `reject` i `resolve` ništa ne menjaju."
+                },
+                {
+                  "key": "B",
+                  "text": "`greška: drugo`",
+                  "ok": false,
+                  "why": "Pretpostavka je da greška ima prednost. Promise je već fulfilled."
+                },
+                {
+                  "key": "C",
+                  "text": "`uspeh: treće`",
+                  "ok": false,
+                  "why": "Pretpostavka je da poslednji poziv pobeđuje, kao dodela promenljivoj."
+                },
+                {
+                  "key": "D",
+                  "text": "`uspeh: prvo`, pa `greška: drugo`",
+                  "ok": false,
+                  "why": "Promise ima jedan ishod."
+                }
+              ],
+              "promptAnalysis": "Odgovor: A.\n\nPromise prelazi iz pending samo jednom. Zato ne može prvo da uspe, a zatim da padne."
+            },
+            {
+              "prompt": "Šta ovaj kod ispiše?\n\n```javascript\nPromise.reject(new Error(\"mreža\"))\n  .then((v) => console.log(\"uspeh:\", v))\n  .catch((e) => console.log(\"greška:\", e.message))\n  .then(() => console.log(\"kraj\"));\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Samo `greška: mreža`. Posle `catch` lanac staje.",
+                  "ok": false,
+                  "why": "`catch` vraća novi Promise. Kad njegova reakcija završi bez greške, taj Promise je fulfilled, pa se izvrši sledeći `then`."
+                },
+                {
+                  "key": "B",
+                  "text": "`greška: mreža`, pa `kraj`",
+                  "ok": true,
+                  "why": "Prvi `then` se preskače jer je Promise rejected. `catch` obradi grešku, a lanac nastavlja."
+                },
+                {
+                  "key": "C",
+                  "text": "`uspeh: undefined`, pa `greška: mreža`",
+                  "ok": false,
+                  "why": "Reakcija na uspeh se ne poziva za odbijen Promise."
+                }
+              ],
+              "promptAnalysis": "Odgovor: B.\n\nSvaki `then` i `catch` vraća novi Promise. Obrađena greška ne prekida lanac."
+            }
+          ],
+          "prompt": "Šta ovaj kod ispiše?\n\n```javascript\nconst p = new Promise((resolve, reject) => {\n  resolve(\"prvo\");\n  reject(new Error(\"drugo\"));\n  resolve(\"treće\");\n});\np.then((v) => console.log(\"uspeh:\", v))\n .catch((e) => console.log(\"greška:\", e.message));\n```",
+          "options": [
+            {
+              "key": "A",
+              "text": "`uspeh: prvo`",
+              "ok": true,
+              "why": "Prvo razrešenje važi. Kasniji pozivi `reject` i `resolve` ništa ne menjaju."
+            },
+            {
+              "key": "B",
+              "text": "`greška: drugo`",
+              "ok": false,
+              "why": "Pretpostavka je da greška ima prednost. Promise je već fulfilled."
+            },
+            {
+              "key": "C",
+              "text": "`uspeh: treće`",
+              "ok": false,
+              "why": "Pretpostavka je da poslednji poziv pobeđuje, kao dodela promenljivoj."
+            },
+            {
+              "key": "D",
+              "text": "`uspeh: prvo`, pa `greška: drugo`",
+              "ok": false,
+              "why": "Promise ima jedan ishod."
+            }
+          ],
+          "promptAnalysis": "Odgovor: A.\n\nPromise prelazi iz pending samo jednom. Zato ne može prvo da uspe, a zatim da padne."
+        },
+        {
+          "title": "async/await",
+          "level": "Primena",
+          "minutes": 9,
+          "exampleKind": "pitalica-kod",
+          "text": "### Isti posao, dva zapisa\n\n`async/await` nije novi mehanizam. To je drugi zapis lanca `then`/`catch`, koji se čita odozgo nadole kao sinhroni kod. Obe funkcije ispod rade isto.\n\nPravila zapisa:\n\n- `await` sme da stoji samo u `async` funkciji (i na najvišem nivou ES modula).\n- `async` funkcija **uvek** vraća Promise. `return 24` daje Promise ispunjen sa 24, a `throw` daje odbijen Promise.\n- `await p` daje vrednost ispunjenog Promise-a ili baca razlog odbijenog, pa ga hvata običan `try/catch`.\n\n### Nastavak funkcije\n\n`await p` radi tri stvari: ako `p` nije spreman, **suspenduje ostatak te funkcije**, vraća kontrolu pozivaocu, a kad se `p` razreši, zakazuje nastavak funkcije kao microtask. `await` ne blokira nit. Pauzira samo jednu funkciju, pa stranica za to vreme prima klikove.\n\n### Greška u async funkciji\n\n`throw` unutar async funkcije ne izleti pozivaocu kao obična greška. Pretvori vraćeni Promise u rejected. Greška se zato hvata sa `.catch` na Promise-u ili sa `try/catch` oko `await`.\n\n`try/catch` hvata odbijen Promise **samo ako se na njega čeka** unutar `try` bloka. `return neuspeh()` bez `await` napušta `try` pre nego što se Promise razreši, pa odbijanje stiže van bloka. Odbijen Promise koji niko ne obradi postaje „unhandled rejection”: upozorenje u browser konzoli, a u Node-u podrazumevano prekid procesa.\n\n### Redom ili zajedno\n\nDva `await` jedan za drugim čekaju redom: drugi posao ne počinje dok prvi ne završi. Ako poslovi ne zavise jedan od drugog, mogu da krenu zajedno. `Promise.all([a, b])` čeka sve i odbija se čim jedan ne uspe, a `Promise.allSettled` čeka sve i vraća ishod svakog.",
+          "keyIdea": "`async` funkcija vraća Promise. `await` suspenduje samo tu funkciju, a ne nit. `throw` postaje odbijen Promise, koji hvata `try/catch` oko `await`. Dva nezavisna `await`-a redom traju zbir, a `Promise.all` najduži od njih.",
+          "blocks": [
+            {
+              "id": "t7k4b1",
+              "kind": "tekst",
+              "text": "### Isti posao, dva zapisa\n\n`async/await` nije novi mehanizam. To je drugi zapis lanca `then`/`catch`, koji se čita odozgo nadole kao sinhroni kod. Obe funkcije ispod rade isto."
+            },
+            {
+              "id": "t7k4b2",
+              "kind": "kod",
+              "title": "then/catch i async/await",
+              "language": "javascript",
+              "text": "// then / catch\nfunction procitajThen() {\n  return fetch(\"/api/soba\")\n    .then((response) => response.json())\n    .then((telo) => { displej.textContent = String(telo.temperatura); })\n    .catch(() => { displej.textContent = \"Err\"; });\n}\n\n// async / await\nasync function procitajAwait() {\n  try {\n    const response = await fetch(\"/api/soba\");\n    const telo = await response.json();\n    displej.textContent = String(telo.temperatura);\n  } catch {\n    displej.textContent = \"Err\";\n  }\n}"
+            },
+            {
+              "id": "t7k4b3",
+              "kind": "tekst",
+              "text": "Pravila zapisa:\n\n- `await` sme da stoji samo u `async` funkciji (i na najvišem nivou ES modula).\n- `async` funkcija **uvek** vraća Promise. `return 24` daje Promise ispunjen sa 24, a `throw` daje odbijen Promise.\n- `await p` daje vrednost ispunjenog Promise-a ili baca razlog odbijenog, pa ga hvata običan `try/catch`.\n\n### Nastavak funkcije\n\n`await p` radi tri stvari: ako `p` nije spreman, **suspenduje ostatak te funkcije**, vraća kontrolu pozivaocu, a kad se `p` razreši, zakazuje nastavak funkcije kao microtask. `await` ne blokira nit. Pauzira samo jednu funkciju, pa stranica za to vreme prima klikove."
+            },
+            {
+              "id": "t7k4b4",
+              "kind": "mermaid",
+              "title": "Šta await radi sa pozivaocem",
+              "text": "sequenceDiagram\n  participant Poz as Pozivalac\n  participant F as async f()\n  participant MQ as Red microtask-ova\n  Poz->>F: f()\n  F->>F: console.log(1)\n  F-->>Poz: await: suspenduj, vrati Promise\n  Poz->>Poz: console.log(3)\n  Note over Poz: stack prazan\n  MQ->>F: nastavak posle await\n  F->>F: console.log(2)"
+            },
+            {
+              "id": "t7k4b5",
+              "kind": "kod",
+              "title": "Ispis 1, 3, 2",
+              "language": "javascript",
+              "text": "async function f() {\n  console.log(1);\n  await Promise.resolve();\n  console.log(2);\n}\nf();\nconsole.log(3);"
+            },
+            {
+              "id": "t7k4b6",
+              "kind": "tekst",
+              "text": "### Greška u async funkciji\n\n`throw` unutar async funkcije ne izleti pozivaocu kao obična greška. Pretvori vraćeni Promise u rejected. Greška se zato hvata sa `.catch` na Promise-u ili sa `try/catch` oko `await`.\n\n`try/catch` hvata odbijen Promise **samo ako se na njega čeka** unutar `try` bloka. `return neuspeh()` bez `await` napušta `try` pre nego što se Promise razreši, pa odbijanje stiže van bloka. Odbijen Promise koji niko ne obradi postaje „unhandled rejection”: upozorenje u browser konzoli, a u Node-u podrazumevano prekid procesa.\n\n### Redom ili zajedno\n\nDva `await` jedan za drugim čekaju redom: drugi posao ne počinje dok prvi ne završi. Ako poslovi ne zavise jedan od drugog, mogu da krenu zajedno. `Promise.all([a, b])` čeka sve i odbija se čim jedan ne uspe, a `Promise.allSettled` čeka sve i vraća ishod svakog."
+            },
+            {
+              "id": "t7k4b7",
+              "kind": "kod",
+              "title": "Redom ili zajedno",
+              "language": "javascript",
+              "text": "const cekaj = (ms) => new Promise((r) => setTimeout(r, ms));\nasync function redom()   { await cekaj(1000); await cekaj(1000); }\nasync function zajedno() { await Promise.all([cekaj(1000), cekaj(1000)]); }"
+            },
+            {
+              "id": "t7k4b8",
+              "kind": "highlight",
+              "role": "kljucna",
+              "text": "`async` funkcija vraća Promise. `await` suspenduje samo tu funkciju, a ne nit. `throw` postaje odbijen Promise, koji hvata `try/catch` oko `await`. Dva nezavisna `await`-a redom traju zbir, a `Promise.all` najduži od njih."
+            }
+          ],
+          "discussion": [
+            {
+              "id": "t7k4q1",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Kojim redom ovaj kod ispisuje brojeve?\n\n```javascript\nasync function f() {\n  console.log(1);\n  await Promise.resolve();\n  console.log(2);\n}\nf();\nconsole.log(3);\n```",
               "options": [
                 {
                   "key": "A",
                   "text": "1, 2, 3",
-                  "why": "Nastavak nakon await je asinhron i ide kao microtask. await suspenduje nastavak konkretne async funkcije, ali ne blokira druge događaje.",
-                  "ok": false
+                  "ok": false,
+                  "why": "Pretpostavka je da `await` znači „čekaj ovde, pa idi dalje”. To bi blokiralo i pozivaoca."
                 },
                 {
                   "key": "B",
                   "text": "1, 3, 2",
-                  "why": "Prvo se ispiše 1, pozivalac nastavlja do 3, pa se vraća 2. await suspenduje nastavak konkretne async funkcije, ali ne blokira druge događaje. Zato se sinhroni ispisi i drugi klikovi mogu izvršiti pre nego što se obećanje razreši.",
-                  "ok": true
+                  "ok": true,
+                  "why": "Kod pre prvog `await` je sinhron. Nastavak funkcije je microtask, a pozivalac za to vreme nastavlja."
                 },
                 {
                   "key": "C",
                   "text": "3, 1, 2",
-                  "why": "f() se poziva pre console.log(3). await suspenduje nastavak konkretne async funkcije, ali ne blokira druge događaje.",
-                  "ok": false
+                  "ok": false,
+                  "why": "Telo async funkcije počinje odmah pri pozivu, sinhrono."
                 }
               ],
-              "promptAnalysis": "await suspenduje nastavak konkretne async funkcije, ali ne blokira druge događaje. Zato se sinhroni ispisi i drugi klikovi mogu izvršiti pre nego što se obećanje razreši."
+              "analysis": "Odgovor: B.\n\n`f()` ispiše 1, na `await` vrati kontrolu, pozivalac ispiše 3, a nastavak funkcije ispiše 2 kad se stack isprazni."
             },
             {
-              "prompt": "Zašto se 3 ispiše pre 2?",
+              "id": "t7k4q2",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Stranica ima dva dugmeta:\n\n```javascript\ndugmeProcitaj.onclick = async () => {\n  const response = await fetch(\"/api/soba\"); // server odgovara posle 5 s\n  displej.textContent = String((await response.json()).temperatura);\n};\ndugmeIskljuci.onclick = () => console.log(\"isključi\");\n```\n\nKorisnik klikne „Pročitaj”, a dok server još ne odgovori, klikne „Isključi”. Kada se ispiše `isključi`?",
               "options": [
                 {
                   "key": "A",
-                  "text": "Zato što await pusti event loop da odradi ostatak toka, pa se nastavak funkcije vrati kasnije.",
-                  "why": "1 krene, 3 je sinhron posle poziva, 2 čeka nastavak. Stranica nije zamrznuta.",
-                  "ok": true
+                  "text": "Odmah posle drugog klika.",
+                  "ok": true,
+                  "why": "Handler čitanja je suspendovan na `await`, stack je prazan, a drugi klik je novi task."
                 },
                 {
                   "key": "B",
-                  "text": "Zato što await zaustavi browser dok 2 ne završi, pa 3 mora pre toga slučajno.",
-                  "why": "Da browser staje, 3 ne bi mogao da se ispiše dok await traje. Ispis je 1, 3, 2.",
-                  "ok": false
-                }
-              ],
-              "promptAnalysis": "await izgleda kao čekanje u nizu. Red 1, 3, 2 pokazuje da čeka samo nastavak te funkcije."
-            }
-          ]
-        },
-        {
-          "title": "fetch",
-          "level": "Osnovno",
-          "minutes": 4,
-          "exampleKind": "aplikacija",
-          "text": "Čitanje iz koda dolazi tek sada. fetch šalje HTTP zahtev bez navigacije na novu stranicu. Vraćeni Response nije sam po sebi JSON objekat: potrebno je pozvati json() ili drugi čitač tela, a za 4xx/5xx proveriti ok.",
-          "keyIdea": "Isti zahtev sada polazi iz koda. Protokol je i dalje HTTP/1.1.",
-          "path": "client/js/displej.js",
-          "snippetTitle": "fetch",
-          "snippetLanguage": "javascript",
-          "snippet": "const response = await fetch(\"/api/soba\");",
-          "fragment": "const response = await fetch(\"/api/soba\");",
-          "prompt": "Da li je fetch prvi način da se soba vidi?",
-          "options": [
-            {
-              "key": "A",
-              "text": "Da, adresa u browseru ne važi.",
-              "why": "Adresa je bila na času 4. Adresa je već pokazala isti odgovor.",
-              "ok": false
-            },
-            {
-              "key": "B",
-              "text": "Ne. Adresa je već pokazala isti odgovor.",
-              "why": "fetch je poziv iz koda. fetch šalje HTTP zahtev bez navigacije na novu stranicu. Vraćeni Response nije sam po sebi JSON objekat: potrebno je pozvati json() ili drugi čitač tela, a za 4xx/5xx proveriti ok.",
-              "ok": true
-            }
-          ],
-          "promptAnalysis": "Adresa je već pokazala isti odgovor. fetch šalje HTTP zahtev bez navigacije na novu stranicu. Vraćeni Response nije sam po sebi JSON objekat: potrebno je pozvati json() ili drugi čitač tela, a za 4xx/5xx proveriti ok.",
-          "promptCheck": "predvidi-pa-proveri",
-          "prompts": [
-            {
-              "prompt": "Da li je fetch prvi način da se soba vidi?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Da, adresa u browseru ne važi.",
-                  "why": "Adresa je bila na času 4. Adresa je već pokazala isti odgovor.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "Ne. Adresa je već pokazala isti odgovor.",
-                  "why": "fetch je poziv iz koda. fetch šalje HTTP zahtev bez navigacije na novu stranicu. Vraćeni Response nije sam po sebi JSON objekat: potrebno je pozvati json() ili drugi čitač tela, a za 4xx/5xx proveriti ok.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "Adresa je već pokazala isti odgovor. fetch šalje HTTP zahtev bez navigacije na novu stranicu. Vraćeni Response nije sam po sebi JSON objekat: potrebno je pozvati json() ili drugi čitač tela, a za 4xx/5xx proveriti ok."
-            },
-            {
-              "prompt": "Zašto fetch nije prvi dokaz da ruta postoji?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Zato što fetch koristi drugi protokol, pa adresa u browseru ne važi.",
-                  "why": "I dalje je HTTP. Klijent je nov, ugovor nije.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "Zato što je ista adresa već pokazala isti HTTP odgovor pre koda stranice.",
-                  "why": "fetch menja ko šalje zahtev. Ne menja protokol ni to da je odgovor već viđen.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "Kod postoji da stranica sama traži sobu. Ko misli da fetch izmišlja odgovor, neće uporediti telo sa onim iz adresne trake."
-            }
-          ]
-        },
-        {
-          "title": "Nije catch",
-          "level": "Osnovno",
-          "minutes": 4,
-          "exampleKind": "aplikacija",
-          "text": "500 ne skače sam u catch. HTTP 500 ne odbacuje automatski Promise iz fetch-a. Kod mora odlučiti šta smatra greškom, recimo if (!response.ok) throw new Error(...), dok greška pri parsiranju može dovesti do zasebnog odbacivanja.",
-          "keyIdea": "500 ne vodi samo po sebi u catch. Odgovor postoji.",
-          "path": "client/js/displej.js",
-          "snippetTitle": "Nije catch",
-          "snippetLanguage": "javascript",
-          "snippet": "const response = await fetch(\"/api/soba\");\nif (!response.ok) { /* Err */ }",
-          "fragment": "const response = await fetch(\"/api/soba\");\nif (!response.ok) { /* Err */ }",
-          "original": "if (!response.ok) displej.textContent = \"Err\";",
-          "originalLanguage": "javascript",
-          "prompt": "Gde se 500 vidi?",
-          "options": [
-            {
-              "key": "A",
-              "text": "Samo u catch.",
-              "why": "fetch se razreši odgovorom. HTTP 500 ne odbacuje automatski Promise iz fetch-a.",
-              "ok": false
-            },
-            {
-              "key": "B",
-              "text": "U statusu odgovora.",
-              "why": "Uspeh se čita iz statusa. HTTP 500 ne odbacuje automatski Promise iz fetch-a. Kod mora odlučiti šta smatra greškom, recimo if (!response.ok) throw new Error(...), dok greška pri parsiranju može dovesti do zasebnog odbacivanja.",
-              "ok": true
-            }
-          ],
-          "promptAnalysis": "HTTP 500 ne odbacuje automatski Promise iz fetch-a. Kod mora odlučiti šta smatra greškom, recimo if (!response.ok) throw new Error(...), dok greška pri parsiranju može dovesti do zasebnog odbacivanja.",
-          "promptCheck": "predvidi-pa-proveri",
-          "prompts": [
-            {
-              "prompt": "Gde se 500 vidi?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Samo u catch.",
-                  "why": "fetch se razreši odgovorom. HTTP 500 ne odbacuje automatski Promise iz fetch-a.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "U statusu odgovora.",
-                  "why": "Uspeh se čita iz statusa. HTTP 500 ne odbacuje automatski Promise iz fetch-a. Kod mora odlučiti šta smatra greškom, recimo if (!response.ok) throw new Error(...), dok greška pri parsiranju može dovesti do zasebnog odbacivanja.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "HTTP 500 ne odbacuje automatski Promise iz fetch-a. Kod mora odlučiti šta smatra greškom, recimo if (!response.ok) throw new Error(...), dok greška pri parsiranju može dovesti do zasebnog odbacivanja."
-            },
-            {
-              "prompt": "Gde se 500 gubi ako ga student traži samo u catch?",
-              "options": [
-                {
-                  "key": "B",
-                  "text": "Ne gubi se: catch je jedino mesto gde status sme da se pročita.",
-                  "why": "Status se čita sa odgovora. catch je za odbijanje Promise-a, ne za svaki loš status.",
-                  "ok": false
-                },
-                {
-                  "key": "A",
-                  "text": "Gubi se u grani koja nikad ne vidi status, jer odgovor jeste stigao.",
-                  "why": "500 stoji na response.status. Ko čeka samo catch, pročitaće ga kao uspeh toka.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "Grana statusa postoji jer je HTTP odgovor i kad nije 200. Catch nije zamena za r.ok."
-            }
-          ]
-        },
-        {
-          "title": "await",
-          "level": "Osnovno",
-          "minutes": 4,
-          "exampleKind": "aplikacija",
-          "text": "Čekanje stoji unutar jedne funkcije. await pauzira nastavak async funkcije do razrešenja Promise-a i raspoređuje nastavak kao microtask. Ne pauzira ceo browser ni sve druge handler-e i ne garantuje da će rezultat biti uspešan.",
-          "keyIdea": "await suspenduje nastavak te async funkcije, ne ceo browser.",
-          "path": "client/js/displej.js",
-          "snippetTitle": "await",
-          "snippetLanguage": "javascript",
-          "snippet": "async function procitaj() {\n  const response = await fetch(\"/api/soba\");\n}",
-          "fragment": "async function procitaj() {\n  const response = await fetch(\"/api/soba\");\n}",
-          "original": "const response = await fetch(\"/api/soba\");",
-          "originalLanguage": "javascript",
-          "prompt": "Šta await zaustavi?",
-          "options": [
-            {
-              "key": "A",
-              "text": "Ceo browser.",
-              "why": "Drugi klik i dalje važi. await pauzira nastavak async funkcije do razrešenja Promise-a i raspoređuje nastavak kao microtask.",
-              "ok": false
-            },
-            {
-              "key": "B",
-              "text": "Tu funkciju.",
-              "why": "Ostatak stranice i dalje prima događaje. await pauzira nastavak async funkcije do razrešenja Promise-a i raspoređuje nastavak kao microtask. Ne pauzira ceo browser ni sve druge handler-e i ne garantuje da će rezultat biti uspešan.",
-              "ok": true
-            }
-          ],
-          "promptAnalysis": "await pauzira nastavak async funkcije do razrešenja Promise-a i raspoređuje nastavak kao microtask. Ne pauzira ceo browser ni sve druge handler-e i ne garantuje da će rezultat biti uspešan.",
-          "promptCheck": "predvidi-pa-proveri",
-          "prompts": [
-            {
-              "prompt": "Šta await zaustavi?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Ceo browser.",
-                  "why": "Drugi klik i dalje važi. await pauzira nastavak async funkcije do razrešenja Promise-a i raspoređuje nastavak kao microtask.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "Tu funkciju.",
-                  "why": "Ostatak stranice i dalje prima događaje. await pauzira nastavak async funkcije do razrešenja Promise-a i raspoređuje nastavak kao microtask. Ne pauzira ceo browser ni sve druge handler-e i ne garantuje da će rezultat biti uspešan.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "await pauzira nastavak async funkcije do razrešenja Promise-a i raspoređuje nastavak kao microtask. Ne pauzira ceo browser ni sve druge handler-e i ne garantuje da će rezultat biti uspešan."
-            },
-            {
-              "prompt": "Šta await ne zaustavi?",
-              "options": [
-                {
-                  "key": "B",
-                  "text": "Ne zaustavi ceo browser, nego nastavak te async funkcije.",
-                  "why": "Drugi klik i drugi kod i dalje mogu da rade. Suspendovan je jedan nastavak.",
-                  "ok": true
-                },
-                {
-                  "key": "A",
-                  "text": "Ne zaustavi ni tu funkciju, pa se kod ispod await izvrši odmah.",
-                  "why": "Kod ispod await čeka nastavak. Zaustavljanje jeste, ali usko.",
-                  "ok": false
-                }
-              ],
-              "promptAnalysis": "Usko čekanje je razlog što stranica ostaje živa. Široko čitanje await-a kao zamrzavanja kvari i sledeći klik."
-            }
-          ]
-        },
-        {
-          "title": "HTTP 500 nije mrežni izuzetak",
-          "level": "Primena",
-          "minutes": 4,
-          "exampleKind": "aplikacija",
-          "text": "Status 500 je odgovor, čak i kad operacija nije uspela. Ako status 500 stigne, catch neće biti aktiviran samo zbog statusa; Response postoji. Tek eksplicitno bacanje greške ili neuspeh drugih asinhronih operacija menja putanju u catch.",
-          "keyIdea": "fetch ne odbacuje Promise samo zbog HTTP 4xx/5xx statusa.",
-          "path": "client/js/displej.js",
-          "snippetTitle": "HTTP 500 nije mrežni izuzetak",
-          "snippetLanguage": "javascript",
-          "snippet": "try {\n const r = await fetch(\"/api/soba\");\n console.log(r.ok); // HTTP 500\n} catch (e) { console.log(\"catch\"); }",
-          "fragment": "try {\n const r = await fetch(\"/api/soba\");\n console.log(r.ok); // HTTP 500\n} catch (e) { console.log(\"catch\"); }",
-          "prompt": "Šta se dešava ako HTTP odgovor zaista stigne sa statusom 500?",
-          "options": [
-            {
-              "key": "A",
-              "text": "Uvek ulazi u catch.",
-              "why": "HTTP odgovor ne odbacuje fetch Promise samo zato što ima grešku statusa.",
-              "ok": false
-            },
-            {
-              "key": "B",
-              "text": "Ispisuje false, osim drugih grešaka.",
-              "why": "response.ok je false za 500; catch je za odbacivanje Promise-a ili bačen izuzetak. Ako status 500 stigne, catch neće biti aktiviran samo zbog statusa; Response postoji. Tek eksplicitno bacanje greške ili neuspeh drugih asinhronih operacija menja putanju u catch.",
-              "ok": true
-            },
-            {
-              "key": "C",
-              "text": "Ispisuje true.",
-              "why": "500 nije 2xx uspeh. Ako status 500 stigne, catch neće biti aktiviran samo zbog statusa; Response postoji.",
-              "ok": false
-            }
-          ],
-          "promptAnalysis": "Ako status 500 stigne, catch neće biti aktiviran samo zbog statusa; Response postoji. Tek eksplicitno bacanje greške ili neuspeh drugih asinhronih operacija menja putanju u catch.",
-          "promptCheck": "predvidi-pa-proveri",
-          "prompts": [
-            {
-              "prompt": "Šta se dešava ako HTTP odgovor zaista stigne sa statusom 500?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Uvek ulazi u catch.",
-                  "why": "HTTP odgovor ne odbacuje fetch Promise samo zato što ima grešku statusa.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "Ispisuje false, osim drugih grešaka.",
-                  "why": "response.ok je false za 500; catch je za odbacivanje Promise-a ili bačen izuzetak. Ako status 500 stigne, catch neće biti aktiviran samo zbog statusa; Response postoji. Tek eksplicitno bacanje greške ili neuspeh drugih asinhronih operacija menja putanju u catch.",
-                  "ok": true
+                  "text": "Tek kad stigne odgovor servera, jer stranica čeka u `await`.",
+                  "ok": false,
+                  "why": "Pretpostavka je da `await` drži nit kao `while` petlja."
                 },
                 {
                   "key": "C",
-                  "text": "Ispisuje true.",
-                  "why": "500 nije 2xx uspeh. Ako status 500 stigne, catch neće biti aktiviran samo zbog statusa; Response postoji.",
-                  "ok": false
+                  "text": "Nikada, jer se klik odbaci dok je zahtev u toku.",
+                  "ok": false,
+                  "why": "Browser ne odbacuje događaje zbog zahteva u toku."
                 }
               ],
-              "promptAnalysis": "Ako status 500 stigne, catch neće biti aktiviran samo zbog statusa; Response postoji. Tek eksplicitno bacanje greške ili neuspeh drugih asinhronih operacija menja putanju u catch."
+              "analysis": "Odgovor: A.\n\n`await` pauzira jednu funkciju. Stranica za to vreme prima i obrađuje druge događaje."
             },
             {
-              "prompt": "Zašto fetch ne odbaci Promise samo zato što je status 500?",
+              "id": "t7k4q3",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Šta ovaj kod ispiše?\n\n```javascript\nasync function f() { throw new Error(\"x\"); }\nconst p = f();\nconsole.log(p instanceof Promise);\np.catch((e) => console.log(\"uhvaćeno:\", e.message));\nconsole.log(\"posle\");\n```",
               "options": [
                 {
                   "key": "A",
-                  "text": "Zato što je odgovor stigao, pa je mrežni deo uspeo, a smisao stoji u statusu.",
-                  "why": "catch je za prekid razmene. 500 je završen odgovor, zato ispis nije ulazak u catch.",
-                  "ok": true
+                  "text": "Ništa. `throw` prekine skriptu pre prvog `console.log`.",
+                  "ok": false,
+                  "why": "To važi za običnu funkciju. Async funkcija pretvara `throw` u odbijen Promise."
                 },
                 {
                   "key": "B",
-                  "text": "Zato što je 500 uvek ok, pa r.ok mora biti true.",
-                  "why": "r.ok je false za 500. Promise je ipak ispunjen.",
-                  "ok": false
+                  "text": "`true`, `posle`, `uhvaćeno: x`",
+                  "ok": true,
+                  "why": "`catch` reakcija je microtask i ide posle sinhronog `posle`."
+                },
+                {
+                  "key": "C",
+                  "text": "`true`, `uhvaćeno: x`, `posle`",
+                  "ok": false,
+                  "why": "Reakcija na Promise ne prekida sinhroni kod."
                 }
               ],
-              "promptAnalysis": "Ovo razdvaja „stiglo” i „uspelo”. Ko spoji ta dva, neće proveriti status."
+              "analysis": "Odgovor: B.\n\nGreška iz async funkcije ne izleti, nego stoji u odbijenom Promise-u i čeka svoju reakciju."
+            },
+            {
+              "id": "t7k4q4",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Koliko približno traje `redom()`, a koliko `zajedno()`?\n\n```javascript\nconst cekaj = (ms) => new Promise((r) => setTimeout(r, ms));\nasync function redom()   { await cekaj(1000); await cekaj(1000); }\nasync function zajedno() { await Promise.all([cekaj(1000), cekaj(1000)]); }\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "2 s i 2 s",
+                  "ok": false,
+                  "why": "Pretpostavka je da `Promise.all` izvršava redom. Oba tajmera počnu pri pozivu `cekaj`, pre `Promise.all`."
+                },
+                {
+                  "key": "B",
+                  "text": "2 s i 1 s",
+                  "ok": true,
+                  "why": "U `redom` drugi tajmer počinje tek posle prvog. U `zajedno` oba teku istovremeno."
+                },
+                {
+                  "key": "C",
+                  "text": "1 s i 1 s",
+                  "ok": false,
+                  "why": "U `redom` drugi `cekaj` se poziva tek posle prvog `await`."
+                }
+              ],
+              "analysis": "Odgovor: B.\n\n`await` čeka na mestu gde stoji. Poslovi koji ne zavise jedan od drugog mogu da krenu zajedno."
             }
-          ]
-        },
-        {
-          "title": "Posle uspeha",
-          "level": "Osnovno",
-          "minutes": 4,
-          "exampleKind": "aplikacija",
-          "text": "Uspeh upiše cifre. Sledeći neuspeh ih zameni. Nakon uspešnog čitanja poslednje cifre ostaju dok novo čitanje ne promeni DOM. To još ne znači da je temperatura ostala ista: podatak može zastareti čim stigne.",
-          "keyIdea": "Posle HTTP 200 displej čuva poslednje cifre dok browser ponovo ne pročita kutiju.",
-          "path": "client/js/displej.js",
-          "snippetTitle": "Posle uspeha",
-          "snippetLanguage": "text",
-          "snippet": "Err",
-          "fragment": "Err",
-          "original": "displej.textContent = String(telo.temperatura);",
-          "originalLanguage": "text",
-          "prompt": "Šta ostane na displeju posle 200, dok nema novog čitanja?",
+          ],
+          "prompts": [
+            {
+              "prompt": "Kojim redom ovaj kod ispisuje brojeve?\n\n```javascript\nasync function f() {\n  console.log(1);\n  await Promise.resolve();\n  console.log(2);\n}\nf();\nconsole.log(3);\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "1, 2, 3",
+                  "ok": false,
+                  "why": "Pretpostavka je da `await` znači „čekaj ovde, pa idi dalje”. To bi blokiralo i pozivaoca."
+                },
+                {
+                  "key": "B",
+                  "text": "1, 3, 2",
+                  "ok": true,
+                  "why": "Kod pre prvog `await` je sinhron. Nastavak funkcije je microtask, a pozivalac za to vreme nastavlja."
+                },
+                {
+                  "key": "C",
+                  "text": "3, 1, 2",
+                  "ok": false,
+                  "why": "Telo async funkcije počinje odmah pri pozivu, sinhrono."
+                }
+              ],
+              "promptAnalysis": "Odgovor: B.\n\n`f()` ispiše 1, na `await` vrati kontrolu, pozivalac ispiše 3, a nastavak funkcije ispiše 2 kad se stack isprazni."
+            },
+            {
+              "prompt": "Stranica ima dva dugmeta:\n\n```javascript\ndugmeProcitaj.onclick = async () => {\n  const response = await fetch(\"/api/soba\"); // server odgovara posle 5 s\n  displej.textContent = String((await response.json()).temperatura);\n};\ndugmeIskljuci.onclick = () => console.log(\"isključi\");\n```\n\nKorisnik klikne „Pročitaj”, a dok server još ne odgovori, klikne „Isključi”. Kada se ispiše `isključi`?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Odmah posle drugog klika.",
+                  "ok": true,
+                  "why": "Handler čitanja je suspendovan na `await`, stack je prazan, a drugi klik je novi task."
+                },
+                {
+                  "key": "B",
+                  "text": "Tek kad stigne odgovor servera, jer stranica čeka u `await`.",
+                  "ok": false,
+                  "why": "Pretpostavka je da `await` drži nit kao `while` petlja."
+                },
+                {
+                  "key": "C",
+                  "text": "Nikada, jer se klik odbaci dok je zahtev u toku.",
+                  "ok": false,
+                  "why": "Browser ne odbacuje događaje zbog zahteva u toku."
+                }
+              ],
+              "promptAnalysis": "Odgovor: A.\n\n`await` pauzira jednu funkciju. Stranica za to vreme prima i obrađuje druge događaje."
+            },
+            {
+              "prompt": "Šta ovaj kod ispiše?\n\n```javascript\nasync function f() { throw new Error(\"x\"); }\nconst p = f();\nconsole.log(p instanceof Promise);\np.catch((e) => console.log(\"uhvaćeno:\", e.message));\nconsole.log(\"posle\");\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Ništa. `throw` prekine skriptu pre prvog `console.log`.",
+                  "ok": false,
+                  "why": "To važi za običnu funkciju. Async funkcija pretvara `throw` u odbijen Promise."
+                },
+                {
+                  "key": "B",
+                  "text": "`true`, `posle`, `uhvaćeno: x`",
+                  "ok": true,
+                  "why": "`catch` reakcija je microtask i ide posle sinhronog `posle`."
+                },
+                {
+                  "key": "C",
+                  "text": "`true`, `uhvaćeno: x`, `posle`",
+                  "ok": false,
+                  "why": "Reakcija na Promise ne prekida sinhroni kod."
+                }
+              ],
+              "promptAnalysis": "Odgovor: B.\n\nGreška iz async funkcije ne izleti, nego stoji u odbijenom Promise-u i čeka svoju reakciju."
+            },
+            {
+              "prompt": "Koliko približno traje `redom()`, a koliko `zajedno()`?\n\n```javascript\nconst cekaj = (ms) => new Promise((r) => setTimeout(r, ms));\nasync function redom()   { await cekaj(1000); await cekaj(1000); }\nasync function zajedno() { await Promise.all([cekaj(1000), cekaj(1000)]); }\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "2 s i 2 s",
+                  "ok": false,
+                  "why": "Pretpostavka je da `Promise.all` izvršava redom. Oba tajmera počnu pri pozivu `cekaj`, pre `Promise.all`."
+                },
+                {
+                  "key": "B",
+                  "text": "2 s i 1 s",
+                  "ok": true,
+                  "why": "U `redom` drugi tajmer počinje tek posle prvog. U `zajedno` oba teku istovremeno."
+                },
+                {
+                  "key": "C",
+                  "text": "1 s i 1 s",
+                  "ok": false,
+                  "why": "U `redom` drugi `cekaj` se poziva tek posle prvog `await`."
+                }
+              ],
+              "promptAnalysis": "Odgovor: B.\n\n`await` čeka na mestu gde stoji. Poslovi koji ne zavise jedan od drugog mogu da krenu zajedno."
+            }
+          ],
+          "prompt": "Kojim redom ovaj kod ispisuje brojeve?\n\n```javascript\nasync function f() {\n  console.log(1);\n  await Promise.resolve();\n  console.log(2);\n}\nf();\nconsole.log(3);\n```",
           "options": [
             {
               "key": "A",
-              "text": "Crte, jer je čitanje gotovo.",
-              "why": "Cifre ostaju do sledećeg čitanja. Nakon uspešnog čitanja poslednje cifre ostaju dok novo čitanje ne promeni DOM.",
-              "ok": false
+              "text": "1, 2, 3",
+              "ok": false,
+              "why": "Pretpostavka je da `await` znači „čekaj ovde, pa idi dalje”. To bi blokiralo i pozivaoca."
             },
             {
               "key": "B",
-              "text": "Poslednje cifre.",
-              "why": "Komanda ih ne briše. Nakon uspešnog čitanja poslednje cifre ostaju dok novo čitanje ne promeni DOM. To još ne znači da je temperatura ostala ista: podatak može zastareti čim stigne.",
-              "ok": true
-            }
-          ],
-          "promptAnalysis": "Nakon uspešnog čitanja poslednje cifre ostaju dok novo čitanje ne promeni DOM. To još ne znači da je temperatura ostala ista: podatak može zastareti čim stigne.",
-          "prompts": [
-            {
-              "prompt": "Šta ostane na displeju posle 200, dok nema novog čitanja?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Crte, jer je čitanje gotovo.",
-                  "why": "Cifre ostaju do sledećeg čitanja. Nakon uspešnog čitanja poslednje cifre ostaju dok novo čitanje ne promeni DOM.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "Poslednje cifre.",
-                  "why": "Komanda ih ne briše. Nakon uspešnog čitanja poslednje cifre ostaju dok novo čitanje ne promeni DOM. To još ne znači da je temperatura ostala ista: podatak može zastareti čim stigne.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "Nakon uspešnog čitanja poslednje cifre ostaju dok novo čitanje ne promeni DOM. To još ne znači da je temperatura ostala ista: podatak može zastareti čim stigne."
+              "text": "1, 3, 2",
+              "ok": true,
+              "why": "Kod pre prvog `await` je sinhron. Nastavak funkcije je microtask, a pozivalac za to vreme nastavlja."
             },
             {
-              "prompt": "Zašto cifre ostanu i kad je čitanje gotovo?",
+              "key": "C",
+              "text": "3, 1, 2",
+              "ok": false,
+              "why": "Telo async funkcije počinje odmah pri pozivu, sinhrono."
+            }
+          ],
+          "promptAnalysis": "Odgovor: B.\n\n`f()` ispiše 1, na `await` vrati kontrolu, pozivalac ispiše 3, a nastavak funkcije ispiše 2 kad se stack isprazni.",
+          "standaloneExample": {
+            "language": "javascript",
+            "isolated": true,
+            "text": "async function f() {\n  console.log(1);\n  await Promise.resolve();\n  console.log(2);\n}\nf();\nconsole.log(3);"
+          }
+        },
+        {
+          "title": "fetch sa async/await",
+          "level": "Osnovno",
+          "minutes": 6,
+          "exampleKind": "eksperiment",
+          "text": "### Response nije telo\n\nIsti `GET /api/soba` koji je ranije otvoren kroz adresnu traku sada polazi iz koda, bez nove stranice. Protokol je i dalje HTTP/1.1. `fetch(url)` odmah vraća Promise. Kad stignu statusna linija i zaglavlja, taj Promise se ispuni objektom `Response`. Telo možda još nije ni stiglo.\n\n`response.json()` je **drugi** Promise: čita telo do kraja i parsira ga kao JSON. Zato čitanje sobe ima dva čekanja i dva mesta greške.",
+          "keyIdea": "`await fetch(...)` daje `Response` kad stigne statusna linija. Telo traži drugi `await`: `await response.json()`.",
+          "blocks": [
+            {
+              "id": "t7k5b1",
+              "kind": "tekst",
+              "text": "### Response nije telo\n\nIsti `GET /api/soba` koji je ranije otvoren kroz adresnu traku sada polazi iz koda, bez nove stranice. Protokol je i dalje HTTP/1.1. `fetch(url)` odmah vraća Promise. Kad stignu statusna linija i zaglavlja, taj Promise se ispuni objektom `Response`. Telo možda još nije ni stiglo.\n\n`response.json()` je **drugi** Promise: čita telo do kraja i parsira ga kao JSON. Zato čitanje sobe ima dva čekanja i dva mesta greške."
+            },
+            {
+              "id": "t7k5b2",
+              "kind": "kod",
+              "title": "Dva čekanja",
+              "language": "javascript",
+              "text": "async function procitaj() {\n  const response = await fetch(\"/api/soba\"); // čekanje 1: statusna linija i zaglavlja\n  const telo = await response.json();        // čekanje 2: telo i JSON.parse\n  displej.textContent = String(telo.temperatura);\n}"
+            },
+            {
+              "id": "t7k5b3",
+              "kind": "highlight",
+              "role": "kljucna",
+              "text": "`await fetch(...)` daje `Response` kad stigne statusna linija. Telo traži drugi `await`: `await response.json()`."
+            }
+          ],
+          "discussion": [
+            {
+              "id": "t7k5q1",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Server odgovori `200 OK` sa telom `{\"temperatura\":24,\"ukljucen\":false}`. Šta ispiše ovaj kod?\n\n```javascript\nconst response = await fetch(\"/api/soba\");\nconsole.log(response.temperatura);\n```",
               "options": [
                 {
                   "key": "A",
-                  "text": "Zato što 200 traje kao veza i sam osvežava broj.",
-                  "why": "200 je jedan odgovor. Ne drži vezu otvorenu i ne meri ponovo.",
-                  "ok": false
+                  "text": "`24`",
+                  "ok": false,
+                  "why": "Pretpostavka je da je `Response` već parsirano telo."
                 },
                 {
                   "key": "B",
-                  "text": "Zato što displej čuva poslednji uspeh dok novo čitanje ne stigne.",
-                  "why": "Kraj zahteva nije brisanje. Crte bi značile da više nema poznatog broja.",
-                  "ok": true
+                  "text": "`undefined`",
+                  "ok": true,
+                  "why": "`Response` nema polje `temperatura`. Treba `(await response.json()).temperatura`."
+                },
+                {
+                  "key": "C",
+                  "text": "`Promise { <pending> }`",
+                  "ok": false,
+                  "why": "`await` je već razrešio `fetch`. `Response` jeste stigao."
                 }
               ],
-              "promptAnalysis": "Čuvanje cifara postoji da kraj zahteva ne izgleda kao gubitak podatka. Svežina je drugi problem, kasnije."
+              "analysis": "Odgovor: B.\n\n`Response` nosi status, zaglavlja i metode za čitanje tela. Podaci iz tela dolaze tek iz `json()`."
+            },
+            {
+              "id": "t7k5q2",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Server odgovori `200 OK`, ali telo je tekst `Internal error`, ne JSON. Šta ispiše ovaj kod?\n\n```javascript\ntry {\n  const r = await fetch(\"/api/soba\");\n  console.log(\"status\", r.status);\n  const t = await r.json();\n  console.log(\"telo\", t);\n} catch (e) {\n  console.log(\"catch\", e.name);\n}\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`status 200`, pa `telo Internal error`",
+                  "ok": false,
+                  "why": "`json()` ne vraća tekst koji nije JSON."
+                },
+                {
+                  "key": "B",
+                  "text": "`status 200`, pa `catch SyntaxError`",
+                  "ok": true,
+                  "why": "`fetch` je uspeo, a parsiranje nije. To je drugi izvor greške."
+                },
+                {
+                  "key": "C",
+                  "text": "`catch TypeError`",
+                  "ok": false,
+                  "why": "Mreža je uspela. `TypeError` dolazi kad odgovora nema."
+                }
+              ],
+              "analysis": "Odgovor: B.\n\nUspešan `fetch` još ne znači uspešno čitanje. Drugi `await` može da padne iz svog razloga."
             }
-          ]
-        },
-        {
-          "title": "Drugi klik",
-          "level": "Osnovno",
-          "minutes": 4,
-          "exampleKind": "aplikacija",
-          "text": "Prvi zahtev još čeka. Stigne drugi klik. Dva zahteva mogu postojati istovremeno jer await ne zaključava UI. Tako nastaje nova opasnost: sporiji, ranije poslati zahtev može stići poslednji i pregaziti svežiji prikaz.",
-          "keyIdea": "Drugi klik za vreme čekanja i dalje radi.",
-          "path": "client/js/displej.js",
-          "snippetTitle": "Drugi klik",
-          "snippetLanguage": "javascript",
-          "snippet": "procitaj(); procitaj();",
-          "fragment": "procitaj(); procitaj();",
-          "original": "procitaj();\nprocitaj();",
-          "originalLanguage": "text",
-          "prompt": "Da li drugi klik važi?",
+          ],
+          "prompts": [
+            {
+              "prompt": "Server odgovori `200 OK` sa telom `{\"temperatura\":24,\"ukljucen\":false}`. Šta ispiše ovaj kod?\n\n```javascript\nconst response = await fetch(\"/api/soba\");\nconsole.log(response.temperatura);\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`24`",
+                  "ok": false,
+                  "why": "Pretpostavka je da je `Response` već parsirano telo."
+                },
+                {
+                  "key": "B",
+                  "text": "`undefined`",
+                  "ok": true,
+                  "why": "`Response` nema polje `temperatura`. Treba `(await response.json()).temperatura`."
+                },
+                {
+                  "key": "C",
+                  "text": "`Promise { <pending> }`",
+                  "ok": false,
+                  "why": "`await` je već razrešio `fetch`. `Response` jeste stigao."
+                }
+              ],
+              "promptAnalysis": "Odgovor: B.\n\n`Response` nosi status, zaglavlja i metode za čitanje tela. Podaci iz tela dolaze tek iz `json()`."
+            },
+            {
+              "prompt": "Server odgovori `200 OK`, ali telo je tekst `Internal error`, ne JSON. Šta ispiše ovaj kod?\n\n```javascript\ntry {\n  const r = await fetch(\"/api/soba\");\n  console.log(\"status\", r.status);\n  const t = await r.json();\n  console.log(\"telo\", t);\n} catch (e) {\n  console.log(\"catch\", e.name);\n}\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`status 200`, pa `telo Internal error`",
+                  "ok": false,
+                  "why": "`json()` ne vraća tekst koji nije JSON."
+                },
+                {
+                  "key": "B",
+                  "text": "`status 200`, pa `catch SyntaxError`",
+                  "ok": true,
+                  "why": "`fetch` je uspeo, a parsiranje nije. To je drugi izvor greške."
+                },
+                {
+                  "key": "C",
+                  "text": "`catch TypeError`",
+                  "ok": false,
+                  "why": "Mreža je uspela. `TypeError` dolazi kad odgovora nema."
+                }
+              ],
+              "promptAnalysis": "Odgovor: B.\n\nUspešan `fetch` još ne znači uspešno čitanje. Drugi `await` može da padne iz svog razloga."
+            }
+          ],
+          "prompt": "Server odgovori `200 OK` sa telom `{\"temperatura\":24,\"ukljucen\":false}`. Šta ispiše ovaj kod?\n\n```javascript\nconst response = await fetch(\"/api/soba\");\nconsole.log(response.temperatura);\n```",
           "options": [
             {
               "key": "A",
-              "text": "Ne, browser je u await-u.",
-              "why": "await nije brava stranice. Čekanje ne blokira browser.",
-              "ok": false
+              "text": "`24`",
+              "ok": false,
+              "why": "Pretpostavka je da je `Response` već parsirano telo."
             },
             {
               "key": "B",
-              "text": "Da. Čekanje ne blokira browser.",
-              "why": "Rezerva ako je glavna pitalica već to rekla. Dva zahteva mogu postojati istovremeno jer await ne zaključava UI. Tako nastaje nova opasnost: sporiji, ranije poslati zahtev može stići poslednji i pregaziti svežiji prikaz.",
-              "ok": true
-            }
-          ],
-          "promptAnalysis": "Čekanje ne blokira browser. Dva zahteva mogu postojati istovremeno jer await ne zaključava UI. Tako nastaje nova opasnost: sporiji, ranije poslati zahtev može stići poslednji i pregaziti svežiji prikaz.",
-          "prompts": [
-            {
-              "prompt": "Da li drugi klik važi?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Ne, browser je u await-u.",
-                  "why": "await nije brava stranice. Čekanje ne blokira browser.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "Da. Čekanje ne blokira browser.",
-                  "why": "Rezerva ako je glavna pitalica već to rekla. Dva zahteva mogu postojati istovremeno jer await ne zaključava UI. Tako nastaje nova opasnost: sporiji, ranije poslati zahtev može stići poslednji i pregaziti svežiji prikaz.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "Čekanje ne blokira browser. Dva zahteva mogu postojati istovremeno jer await ne zaključava UI. Tako nastaje nova opasnost: sporiji, ranije poslati zahtev može stići poslednji i pregaziti svežiji prikaz."
+              "text": "`undefined`",
+              "ok": true,
+              "why": "`Response` nema polje `temperatura`. Treba `(await response.json()).temperatura`."
             },
             {
-              "prompt": "Zašto drugi klik važi dok prvi fetch još čeka?",
+              "key": "C",
+              "text": "`Promise { <pending> }`",
+              "ok": false,
+              "why": "`await` je već razrešio `fetch`. `Response` jeste stigao."
+            }
+          ],
+          "promptAnalysis": "Odgovor: B.\n\n`Response` nosi status, zaglavlja i metode za čitanje tela. Podaci iz tela dolaze tek iz `json()`."
+        },
+        {
+          "title": "Tri ishoda zahteva i tri stanja displeja",
+          "level": "Primena",
+          "minutes": 9,
+          "exampleKind": "aplikacija",
+          "text": "### Tri ishoda\n\nSvaki `fetch` iz Kontrolne sobe završi na jedan od tri načina. Ekran ih može prikazati isto, ali uzrok i popravka nisu isti.\n\n| Ishod | Primer u sobi | `fetch` Promise | `response.ok` | Network panel |\n|---|---|---|---|---|\n| Odgovor, uspeh | Soba pročitana | fulfilled | `true` (200–299) | 200 |\n| Odgovor, neuspeh | Ventilator nije priključen | fulfilled | `false` | 500 |\n| Nema odgovora | Node proces ugašen, nema mreže | rejected, `TypeError` | nema | bez statusa |\n\n`fetch` odbija Promise samo kad HTTP razmena nije završena. Status 500 jeste završena razmena: server je odgovorio i rekao da posao nije uspeo. Da li je 500 greška, odlučuje naš kod sa `if (!response.ok)`, ne `fetch`.\n\n### Zahtev koji ne završava\n\nPostoji i četvrti slučaj: server primi vezu, ali ne odgovori, jer se handler zaglavio ili čeka bazu. `fetch` nema podrazumevani rok, pa displej ostaje na `----` dok browser ne odustane, a to mogu biti minuti. Klijent zato postavlja svoj rok sa `AbortSignal.timeout(3000)`. Posle 3 s Promise se odbija sa `TimeoutError`.\n\n### Tri stanja displeja\n\nEkran mora da razlikuje tri stanja: **čeka** (`----`), **podatak** (cifre) i **greška** (`Err`). Ako se tokom čekanja ostave stare cifre, korisnik misli da gleda sveže merenje. Ako se posle greške ostave stare cifre, ekran tvrdi da je čitanje uspelo. Posle uspeha cifre ostaju do sledećeg čitanja, ali podatak stari čim stigne. To je problem teme o svežini.\n\nKod sobe prekidača razdvaja čitanje od prikaza: `procitajSobu` vraća tekst za displej, a `procitaj` postavlja `----` pre zahteva.",
+          "keyIdea": "Odgovor 2xx, odgovor koji nije ok i izostanak odgovora su tri različita ishoda. `fetch` odbija Promise samo u trećem. Displej razlikuje čeka, podatak i grešku.",
+          "blocks": [
+            {
+              "id": "t7k6b1",
+              "kind": "tekst",
+              "text": "### Tri ishoda\n\nSvaki `fetch` iz Kontrolne sobe završi na jedan od tri načina. Ekran ih može prikazati isto, ali uzrok i popravka nisu isti.\n\n| Ishod | Primer u sobi | `fetch` Promise | `response.ok` | Network panel |\n|---|---|---|---|---|\n| Odgovor, uspeh | Soba pročitana | fulfilled | `true` (200–299) | 200 |\n| Odgovor, neuspeh | Ventilator nije priključen | fulfilled | `false` | 500 |\n| Nema odgovora | Node proces ugašen, nema mreže | rejected, `TypeError` | nema | bez statusa |\n\n`fetch` odbija Promise samo kad HTTP razmena nije završena. Status 500 jeste završena razmena: server je odgovorio i rekao da posao nije uspeo. Da li je 500 greška, odlučuje naš kod sa `if (!response.ok)`, ne `fetch`."
+            },
+            {
+              "id": "t7k6b2",
+              "kind": "mermaid",
+              "title": "Ishodi jednog zahteva",
+              "text": "flowchart TD\n  Z[\"await fetch('/api/soba')\"] --> Q{\"Stigao HTTP odgovor?\"}\n  Q -- \"ne: proces ugašen, nema mreže, rok istekao\" --> REJ[\"Promise rejected<br/>TypeError ili TimeoutError\"]\n  REJ --> C[\"catch: Err, uzrok: nema odgovora\"]\n  Q -- \"da\" --> OK{\"response.ok?<br/>status 200–299\"}\n  OK -- \"ne: 4xx, 5xx\" --> E[\"grana !response.ok<br/>Err, uzrok: status\"]\n  OK -- \"da\" --> J[\"await response.json()\"]\n  J --> JP{\"Telo je JSON?\"}\n  JP -- \"ne\" --> C2[\"catch: SyntaxError\"]\n  JP -- \"da\" --> D[\"displej: cifre\"]"
+            },
+            {
+              "id": "t7k6b3",
+              "kind": "tekst",
+              "text": "### Zahtev koji ne završava\n\nPostoji i četvrti slučaj: server primi vezu, ali ne odgovori, jer se handler zaglavio ili čeka bazu. `fetch` nema podrazumevani rok, pa displej ostaje na `----` dok browser ne odustane, a to mogu biti minuti. Klijent zato postavlja svoj rok sa `AbortSignal.timeout(3000)`. Posle 3 s Promise se odbija sa `TimeoutError`.\n\n### Tri stanja displeja\n\nEkran mora da razlikuje tri stanja: **čeka** (`----`), **podatak** (cifre) i **greška** (`Err`). Ako se tokom čekanja ostave stare cifre, korisnik misli da gleda sveže merenje. Ako se posle greške ostave stare cifre, ekran tvrdi da je čitanje uspelo. Posle uspeha cifre ostaju do sledećeg čitanja, ali podatak stari čim stigne. To je problem teme o svežini."
+            },
+            {
+              "id": "t7k6b4",
+              "kind": "mermaid",
+              "title": "Stanja displeja",
+              "text": "stateDiagram-v2\n  [*] --> ceka: klik „Pročitaj”\n  ceka: čeka (----)\n  podatak: podatak (cifre)\n  greska: greška (Err)\n  ceka --> podatak: 2xx i ispravan JSON\n  ceka --> greska: status nije ok\n  ceka --> greska: rejected (nema veze, rok, loš JSON)\n  podatak --> ceka: novo čitanje\n  greska --> ceka: novo čitanje"
+            },
+            {
+              "id": "t7k6b5",
+              "kind": "tekst",
+              "text": "Kod sobe prekidača razdvaja čitanje od prikaza: `procitajSobu` vraća tekst za displej, a `procitaj` postavlja `----` pre zahteva."
+            },
+            {
+              "id": "t7k6b6",
+              "kind": "kod",
+              "title": "client/js/displej.js",
+              "language": "javascript",
+              "text": "// Čita sobu i vraća tekst za displej. Ne dira DOM.\nasync function procitajSobu() {\n  try {\n    const response = await fetch(\"/api/soba\", { signal: AbortSignal.timeout(3000) });\n    if (!response.ok) return \"Err\";          // odgovor stigao, posao nije uspeo\n    const telo = await response.json();      // drugi izvor greške: telo nije JSON\n    return String(telo.temperatura);\n  } catch {\n    return \"Err\";                            // nema odgovora: ugašen proces, mreža, rok\n  }\n}\n\nasync function procitaj() {\n  displej.textContent = \"----\";              // stanje: čeka\n  displej.textContent = await procitajSobu(); // stanje: podatak ili greška\n}"
+            },
+            {
+              "id": "t7k6b7",
+              "kind": "highlight",
+              "role": "kljucna",
+              "text": "Odgovor 2xx, odgovor koji nije ok i izostanak odgovora su tri različita ishoda. `fetch` odbija Promise samo u trećem. Displej razlikuje čeka, podatak i grešku."
+            }
+          ],
+          "discussion": [
+            {
+              "id": "t7k6q1",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Server je pokrenut, a za `/api/soba` vrati `500 Internal Server Error` sa JSON telom `{\"greska\":\"ventilator nije priključen\"}`. Šta ispiše ovaj kod?\n\n```javascript\ntry {\n  const r = await fetch(\"/api/soba\");\n  console.log(\"status\", r.status, \"ok\", r.ok);\n} catch (e) {\n  console.log(\"catch\", e.name);\n}\n```",
               "options": [
                 {
-                  "key": "B",
-                  "text": "Zato što browser odbaci prvi zahtev čim stigne drugi klik.",
-                  "why": "Prvi i dalje može da se završi. Drugi nije dokaz da je prvi poništen.",
-                  "ok": false
+                  "key": "A",
+                  "text": "`catch TypeError`",
+                  "ok": false,
+                  "why": "Pretpostavka je da `fetch` odbija Promise za svaki status koji nije uspeh."
                 },
                 {
-                  "key": "A",
-                  "text": "Zato što await ne blokira event loop, pa novi događaj ima ko da ga primi.",
-                  "why": "Čekanje jednog zahteva nije brava na stranici.",
-                  "ok": true
+                  "key": "B",
+                  "text": "`status 500 ok false`",
+                  "ok": true,
+                  "why": "Odgovor je stigao, pa je `fetch` Promise ispunjen. Neuspeh se čita iz statusa."
+                },
+                {
+                  "key": "C",
+                  "text": "`status 500 ok true`",
+                  "ok": false,
+                  "why": "`ok` je `true` samo za 200–299."
                 }
               ],
-              "promptAnalysis": "Drugi klik postoji da se vidi živa stranica. Iz njega ne sledi da su odgovori stigili redom koji ekran sme da veruje."
+              "analysis": "Odgovor: B.\n\n`catch` je za razmenu koja nije završena. Status 500 je završen odgovor, pa ga kod proverava sa `response.ok`."
+            },
+            {
+              "id": "t7k6q2",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Node proces Kontrolne sobe je ugašen i na portu niko ne sluša. Šta ispiše ovaj kod i šta Network panel pokaže za zahtev?\n\n```javascript\ntry {\n  const r = await fetch(\"/api/soba\");\n  console.log(\"status\", r.status, \"ok\", r.ok);\n} catch (e) {\n  console.log(\"catch\", e.name);\n}\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`status 500 ok false`. Network: 500.",
+                  "ok": false,
+                  "why": "Status 500 šalje server. Ugašen server ne šalje ništa."
+                },
+                {
+                  "key": "B",
+                  "text": "`catch TypeError`. Network: zahtev bez statusa (failed).",
+                  "ok": true,
+                  "why": "Veza je odbijena, pa razmena nije završena i `fetch` odbija Promise."
+                },
+                {
+                  "key": "C",
+                  "text": "Ništa. `await` čeka zauvek.",
+                  "ok": false,
+                  "why": "Odbijena veza vraća grešku odmah. Večno čekanje nastaje kad server primi vezu, a ne odgovori."
+                }
+              ],
+              "analysis": "Odgovor: B.\n\nDisplej može pisati `Err` i za 500 i za ugašen proces, ali Network panel ih razlikuje: jedan ima status, drugi nema."
+            },
+            {
+              "id": "t7k6q3",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Server primi zahtev `GET /api/soba`, ali handler nikad ne pozove `odgovor.end()`. Klijent pre zahteva postavi displej na `----` i pozove `await fetch(\"/api/soba\")` bez opcija. Šta se dešava sa displejem?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Odmah prelazi u `Err`, jer server nije odgovorio.",
+                  "ok": false,
+                  "why": "Klijent ne zna da odgovor neće stići. Veza je otvorena."
+                },
+                {
+                  "key": "B",
+                  "text": "Ostaje na `----` dok browser ne odustane od veze, što nije pod kontrolom koda.",
+                  "ok": true,
+                  "why": "Bez roka `await` čeka. Rok postavlja `AbortSignal.timeout(3000)`."
+                },
+                {
+                  "key": "C",
+                  "text": "Pokazuje 0, jer prazno telo daje 0.",
+                  "ok": false,
+                  "why": "Telo nije ni počelo da stiže. Kod posle `await` se još nije izvršio."
+                }
+              ],
+              "analysis": "Odgovor: B.\n\nČekanje bez roka nije greška, nego beskonačno stanje „čeka”. Zato klijent sam postavlja rok."
+            },
+            {
+              "id": "t7k6q4",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Displej Kontrolne sobe pokazuje `24`. Korisnik klikne „Pročitaj”. Kod **ne** postavlja `----` pre `fetch`-a, a server odgovori statusom 500 tek posle 10 s. Šta korisnik vidi tih 10 sekundi i zašto je to problem?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`24`, koji izgleda kao sveže merenje iako je čitanje u toku i neće uspeti.",
+                  "ok": true,
+                  "why": "Zato stanje „čeka” mora biti vidljivo."
+                },
+                {
+                  "key": "B",
+                  "text": "`Err`, jer browser zna da će doći 500.",
+                  "ok": false,
+                  "why": "Klijent ne zna ishod dok odgovor ne stigne."
+                },
+                {
+                  "key": "C",
+                  "text": "Prazan displej, jer `fetch` briše DOM.",
+                  "ok": false,
+                  "why": "`fetch` ne menja DOM. Menja ga samo naš kod."
+                }
+              ],
+              "analysis": "Odgovor: A.\n\nStari broj na ekranu tokom čekanja tvrdi nešto što niko nije izmerio. Tri stanja postoje da ekran ne laže."
             }
-          ]
+          ],
+          "prompts": [
+            {
+              "prompt": "Server je pokrenut, a za `/api/soba` vrati `500 Internal Server Error` sa JSON telom `{\"greska\":\"ventilator nije priključen\"}`. Šta ispiše ovaj kod?\n\n```javascript\ntry {\n  const r = await fetch(\"/api/soba\");\n  console.log(\"status\", r.status, \"ok\", r.ok);\n} catch (e) {\n  console.log(\"catch\", e.name);\n}\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`catch TypeError`",
+                  "ok": false,
+                  "why": "Pretpostavka je da `fetch` odbija Promise za svaki status koji nije uspeh."
+                },
+                {
+                  "key": "B",
+                  "text": "`status 500 ok false`",
+                  "ok": true,
+                  "why": "Odgovor je stigao, pa je `fetch` Promise ispunjen. Neuspeh se čita iz statusa."
+                },
+                {
+                  "key": "C",
+                  "text": "`status 500 ok true`",
+                  "ok": false,
+                  "why": "`ok` je `true` samo za 200–299."
+                }
+              ],
+              "promptAnalysis": "Odgovor: B.\n\n`catch` je za razmenu koja nije završena. Status 500 je završen odgovor, pa ga kod proverava sa `response.ok`."
+            },
+            {
+              "prompt": "Node proces Kontrolne sobe je ugašen i na portu niko ne sluša. Šta ispiše ovaj kod i šta Network panel pokaže za zahtev?\n\n```javascript\ntry {\n  const r = await fetch(\"/api/soba\");\n  console.log(\"status\", r.status, \"ok\", r.ok);\n} catch (e) {\n  console.log(\"catch\", e.name);\n}\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`status 500 ok false`. Network: 500.",
+                  "ok": false,
+                  "why": "Status 500 šalje server. Ugašen server ne šalje ništa."
+                },
+                {
+                  "key": "B",
+                  "text": "`catch TypeError`. Network: zahtev bez statusa (failed).",
+                  "ok": true,
+                  "why": "Veza je odbijena, pa razmena nije završena i `fetch` odbija Promise."
+                },
+                {
+                  "key": "C",
+                  "text": "Ništa. `await` čeka zauvek.",
+                  "ok": false,
+                  "why": "Odbijena veza vraća grešku odmah. Večno čekanje nastaje kad server primi vezu, a ne odgovori."
+                }
+              ],
+              "promptAnalysis": "Odgovor: B.\n\nDisplej može pisati `Err` i za 500 i za ugašen proces, ali Network panel ih razlikuje: jedan ima status, drugi nema."
+            },
+            {
+              "prompt": "Server primi zahtev `GET /api/soba`, ali handler nikad ne pozove `odgovor.end()`. Klijent pre zahteva postavi displej na `----` i pozove `await fetch(\"/api/soba\")` bez opcija. Šta se dešava sa displejem?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Odmah prelazi u `Err`, jer server nije odgovorio.",
+                  "ok": false,
+                  "why": "Klijent ne zna da odgovor neće stići. Veza je otvorena."
+                },
+                {
+                  "key": "B",
+                  "text": "Ostaje na `----` dok browser ne odustane od veze, što nije pod kontrolom koda.",
+                  "ok": true,
+                  "why": "Bez roka `await` čeka. Rok postavlja `AbortSignal.timeout(3000)`."
+                },
+                {
+                  "key": "C",
+                  "text": "Pokazuje 0, jer prazno telo daje 0.",
+                  "ok": false,
+                  "why": "Telo nije ni počelo da stiže. Kod posle `await` se još nije izvršio."
+                }
+              ],
+              "promptAnalysis": "Odgovor: B.\n\nČekanje bez roka nije greška, nego beskonačno stanje „čeka”. Zato klijent sam postavlja rok."
+            },
+            {
+              "prompt": "Displej Kontrolne sobe pokazuje `24`. Korisnik klikne „Pročitaj”. Kod **ne** postavlja `----` pre `fetch`-a, a server odgovori statusom 500 tek posle 10 s. Šta korisnik vidi tih 10 sekundi i zašto je to problem?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`24`, koji izgleda kao sveže merenje iako je čitanje u toku i neće uspeti.",
+                  "ok": true,
+                  "why": "Zato stanje „čeka” mora biti vidljivo."
+                },
+                {
+                  "key": "B",
+                  "text": "`Err`, jer browser zna da će doći 500.",
+                  "ok": false,
+                  "why": "Klijent ne zna ishod dok odgovor ne stigne."
+                },
+                {
+                  "key": "C",
+                  "text": "Prazan displej, jer `fetch` briše DOM.",
+                  "ok": false,
+                  "why": "`fetch` ne menja DOM. Menja ga samo naš kod."
+                }
+              ],
+              "promptAnalysis": "Odgovor: A.\n\nStari broj na ekranu tokom čekanja tvrdi nešto što niko nije izmerio. Tri stanja postoje da ekran ne laže."
+            }
+          ],
+          "prompt": "Server je pokrenut, a za `/api/soba` vrati `500 Internal Server Error` sa JSON telom `{\"greska\":\"ventilator nije priključen\"}`. Šta ispiše ovaj kod?\n\n```javascript\ntry {\n  const r = await fetch(\"/api/soba\");\n  console.log(\"status\", r.status, \"ok\", r.ok);\n} catch (e) {\n  console.log(\"catch\", e.name);\n}\n```",
+          "options": [
+            {
+              "key": "A",
+              "text": "`catch TypeError`",
+              "ok": false,
+              "why": "Pretpostavka je da `fetch` odbija Promise za svaki status koji nije uspeh."
+            },
+            {
+              "key": "B",
+              "text": "`status 500 ok false`",
+              "ok": true,
+              "why": "Odgovor je stigao, pa je `fetch` Promise ispunjen. Neuspeh se čita iz statusa."
+            },
+            {
+              "key": "C",
+              "text": "`status 500 ok true`",
+              "ok": false,
+              "why": "`ok` je `true` samo za 200–299."
+            }
+          ],
+          "promptAnalysis": "Odgovor: B.\n\n`catch` je za razmenu koja nije završena. Status 500 je završen odgovor, pa ga kod proverava sa `response.ok`.",
+          "path": "client/js/displej.js",
+          "fragment": "if (!response.ok) return \"Err\";",
+          "original": "// Čita sobu i vraća tekst za displej. Ne dira DOM.\nasync function procitajSobu() {\n  try {\n    const response = await fetch(\"/api/soba\", { signal: AbortSignal.timeout(3000) });\n    if (!response.ok) return \"Err\";          // odgovor stigao, posao nije uspeo\n    const telo = await response.json();      // drugi izvor greške: telo nije JSON\n    return String(telo.temperatura);\n  } catch {\n    return \"Err\";                            // nema odgovora: ugašen proces, mreža, rok\n  }\n}\n\nasync function procitaj() {\n  displej.textContent = \"----\";              // stanje: čeka\n  displej.textContent = await procitajSobu(); // stanje: podatak ili greška\n}",
+          "originalLanguage": "javascript"
+        },
+        {
+          "title": "Dva klika, dva odgovora",
+          "level": "Primena",
+          "minutes": 6,
+          "exampleKind": "aplikacija",
+          "text": "### Trka\n\nPošto `await` ne blokira stranicu, korisnik može da klikne „Pročitaj” dva puta pre nego što stigne prvi odgovor. Tada su dva zahteva u letu. Mreža ne garantuje redosled odgovora: sporiji, ranije poslat zahtev može stići poslednji i upisati stariji podatak preko novijeg. To je **trka** (race condition).\n\nRešenja, od najprostijeg:\n\n1. Onemogućiti dugme dok zahtev traje (`dugme.disabled = true`).\n2. Brojati zahteve i prihvatiti samo odgovor poslednjeg poslatog.\n3. Otkazati prethodni zahtev preko `AbortController`.\n\nSoba prekidača koristi drugo rešenje. `procitajPoslednje` čuva redni broj zahteva i odbacuje odgovor koji nije poslednji.",
+          "keyIdea": "Pošto `await` ne blokira stranicu, dva zahteva mogu biti u letu. Odgovori ne stižu nužno redom, pa se zastareli odgovor mora prepoznati.",
+          "blocks": [
+            {
+              "id": "t7k7b1",
+              "kind": "tekst",
+              "text": "### Trka\n\nPošto `await` ne blokira stranicu, korisnik može da klikne „Pročitaj” dva puta pre nego što stigne prvi odgovor. Tada su dva zahteva u letu. Mreža ne garantuje redosled odgovora: sporiji, ranije poslat zahtev može stići poslednji i upisati stariji podatak preko novijeg. To je **trka** (race condition)."
+            },
+            {
+              "id": "t7k7b2",
+              "kind": "mermaid",
+              "title": "Stariji odgovor pregazi noviji",
+              "text": "sequenceDiagram\n  participant K as Korisnik\n  participant D as displej.js\n  participant S as Server\n  K->>D: klik 1\n  D->>S: GET /api/soba (zahtev 1)\n  K->>D: klik 2\n  D->>S: GET /api/soba (zahtev 2)\n  S-->>D: odgovor 2: 25 °C (brz)\n  D->>D: displej = 25\n  S-->>D: odgovor 1: 22 °C (spor, stariji)\n  D->>D: displej = 22 (pregazi noviji)"
+            },
+            {
+              "id": "t7k7b3",
+              "kind": "tekst",
+              "text": "Rešenja, od najprostijeg:\n\n1. Onemogućiti dugme dok zahtev traje (`dugme.disabled = true`).\n2. Brojati zahteve i prihvatiti samo odgovor poslednjeg poslatog.\n3. Otkazati prethodni zahtev preko `AbortController`.\n\nSoba prekidača koristi drugo rešenje. `procitajPoslednje` čuva redni broj zahteva i odbacuje odgovor koji nije poslednji."
+            },
+            {
+              "id": "t7k7b4",
+              "kind": "kod",
+              "title": "client/js/displej.js",
+              "language": "javascript",
+              "text": "// Čita sobu i vraća tekst za displej. Ne dira DOM.\nasync function procitajSobu() {\n  try {\n    const response = await fetch(\"/api/soba\", { signal: AbortSignal.timeout(3000) });\n    if (!response.ok) return \"Err\";          // odgovor stigao, posao nije uspeo\n    const telo = await response.json();      // drugi izvor greške: telo nije JSON\n    return String(telo.temperatura);\n  } catch {\n    return \"Err\";                            // nema odgovora: ugašen proces, mreža, rok\n  }\n}\n\nasync function procitaj() {\n  displej.textContent = \"----\";              // stanje: čeka\n  displej.textContent = await procitajSobu(); // stanje: podatak ili greška\n}\n\n// Dva klika, dva zahteva: upisuje samo poslednji poslati.\nlet poslednji = 0;\nasync function procitajPoslednje() {\n  const broj = ++poslednji;\n  displej.textContent = \"----\";\n  const tekst = await procitajSobu();\n  if (broj !== poslednji) return;            // stigao je zastareli odgovor\n  displej.textContent = tekst;\n}"
+            },
+            {
+              "id": "t7k7b5",
+              "kind": "highlight",
+              "role": "kljucna",
+              "text": "Pošto `await` ne blokira stranicu, dva zahteva mogu biti u letu. Odgovori ne stižu nužno redom, pa se zastareli odgovor mora prepoznati."
+            }
+          ],
+          "discussion": [
+            {
+              "id": "t7k7q1",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Šta ovaj kod ispiše posle 500 ms?\n\n```javascript\nlet prikaz = \"\";\nconst cekaj = (ms, v) => new Promise((r) => setTimeout(() => r(v), ms));\nasync function procitaj(ms, v) { prikaz = await cekaj(ms, v); }\n\nprocitaj(300, \"22 °C\");   // prvi klik, sporiji odgovor\nprocitaj(100, \"25 °C\");   // drugi klik, brži odgovor\nsetTimeout(() => console.log(prikaz), 500);\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`25 °C`, jer je drugi klik noviji.",
+                  "ok": false,
+                  "why": "Pretpostavka je da redosled klikova određuje redosled upisa. Upisuje onaj ko poslednji završi."
+                },
+                {
+                  "key": "B",
+                  "text": "`22 °C`",
+                  "ok": true,
+                  "why": "Sporiji prvi odgovor stiže posle bržeg i pregazi ga."
+                },
+                {
+                  "key": "C",
+                  "text": "Prazan tekst, jer drugi poziv otkaže prvi.",
+                  "ok": false,
+                  "why": "Ništa u kodu ne otkazuje zahtev."
+                }
+              ],
+              "analysis": "Odgovor: B.\n\nDva zahteva u letu upisuju redom kojim završe, ne redom kojim su poslata."
+            },
+            {
+              "id": "t7k7q2",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Šta ovaj kod ispiše posle 500 ms, i zašto?\n\n```javascript\nlet prikaz = \"\";\nconst cekaj = (ms, v) => new Promise((r) => setTimeout(() => r(v), ms));\nlet poslednji = 0;\nasync function procitaj(ms, v) {\n  const broj = ++poslednji;\n  const t = await cekaj(ms, v);\n  if (broj !== poslednji) return;\n  prikaz = t;\n}\n\nprocitaj(300, \"22 °C\");   // prvi klik, sporiji odgovor\nprocitaj(100, \"25 °C\");   // drugi klik, brži odgovor\nsetTimeout(() => console.log(prikaz), 500);\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`25 °C`. Prvi poziv ima `broj` 1, a kad završi, `poslednji` je 2, pa izađe bez upisa.",
+                  "ok": true,
+                  "why": "Provera upoređuje redni broj zahteva sa poslednjim poslatim."
+                },
+                {
+                  "key": "B",
+                  "text": "`22 °C`. Provera ništa ne menja jer oba poziva dele `poslednji`.",
+                  "ok": false,
+                  "why": "Upravo zato što dele `poslednji`, prvi poziv vidi da nije poslednji."
+                },
+                {
+                  "key": "C",
+                  "text": "Prazan tekst. Oba poziva izađu.",
+                  "ok": false,
+                  "why": "Drugi poziv ima `broj` 2, a `poslednji` je 2."
+                }
+              ],
+              "analysis": "Odgovor: A.\n\nOdgovor se prihvata po tome koji je zahtev poslednji poslat, a ne po tome koji je poslednji stigao."
+            }
+          ],
+          "prompts": [
+            {
+              "prompt": "Šta ovaj kod ispiše posle 500 ms?\n\n```javascript\nlet prikaz = \"\";\nconst cekaj = (ms, v) => new Promise((r) => setTimeout(() => r(v), ms));\nasync function procitaj(ms, v) { prikaz = await cekaj(ms, v); }\n\nprocitaj(300, \"22 °C\");   // prvi klik, sporiji odgovor\nprocitaj(100, \"25 °C\");   // drugi klik, brži odgovor\nsetTimeout(() => console.log(prikaz), 500);\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`25 °C`, jer je drugi klik noviji.",
+                  "ok": false,
+                  "why": "Pretpostavka je da redosled klikova određuje redosled upisa. Upisuje onaj ko poslednji završi."
+                },
+                {
+                  "key": "B",
+                  "text": "`22 °C`",
+                  "ok": true,
+                  "why": "Sporiji prvi odgovor stiže posle bržeg i pregazi ga."
+                },
+                {
+                  "key": "C",
+                  "text": "Prazan tekst, jer drugi poziv otkaže prvi.",
+                  "ok": false,
+                  "why": "Ništa u kodu ne otkazuje zahtev."
+                }
+              ],
+              "promptAnalysis": "Odgovor: B.\n\nDva zahteva u letu upisuju redom kojim završe, ne redom kojim su poslata."
+            },
+            {
+              "prompt": "Šta ovaj kod ispiše posle 500 ms, i zašto?\n\n```javascript\nlet prikaz = \"\";\nconst cekaj = (ms, v) => new Promise((r) => setTimeout(() => r(v), ms));\nlet poslednji = 0;\nasync function procitaj(ms, v) {\n  const broj = ++poslednji;\n  const t = await cekaj(ms, v);\n  if (broj !== poslednji) return;\n  prikaz = t;\n}\n\nprocitaj(300, \"22 °C\");   // prvi klik, sporiji odgovor\nprocitaj(100, \"25 °C\");   // drugi klik, brži odgovor\nsetTimeout(() => console.log(prikaz), 500);\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`25 °C`. Prvi poziv ima `broj` 1, a kad završi, `poslednji` je 2, pa izađe bez upisa.",
+                  "ok": true,
+                  "why": "Provera upoređuje redni broj zahteva sa poslednjim poslatim."
+                },
+                {
+                  "key": "B",
+                  "text": "`22 °C`. Provera ništa ne menja jer oba poziva dele `poslednji`.",
+                  "ok": false,
+                  "why": "Upravo zato što dele `poslednji`, prvi poziv vidi da nije poslednji."
+                },
+                {
+                  "key": "C",
+                  "text": "Prazan tekst. Oba poziva izađu.",
+                  "ok": false,
+                  "why": "Drugi poziv ima `broj` 2, a `poslednji` je 2."
+                }
+              ],
+              "promptAnalysis": "Odgovor: A.\n\nOdgovor se prihvata po tome koji je zahtev poslednji poslat, a ne po tome koji je poslednji stigao."
+            }
+          ],
+          "prompt": "Šta ovaj kod ispiše posle 500 ms?\n\n```javascript\nlet prikaz = \"\";\nconst cekaj = (ms, v) => new Promise((r) => setTimeout(() => r(v), ms));\nasync function procitaj(ms, v) { prikaz = await cekaj(ms, v); }\n\nprocitaj(300, \"22 °C\");   // prvi klik, sporiji odgovor\nprocitaj(100, \"25 °C\");   // drugi klik, brži odgovor\nsetTimeout(() => console.log(prikaz), 500);\n```",
+          "options": [
+            {
+              "key": "A",
+              "text": "`25 °C`, jer je drugi klik noviji.",
+              "ok": false,
+              "why": "Pretpostavka je da redosled klikova određuje redosled upisa. Upisuje onaj ko poslednji završi."
+            },
+            {
+              "key": "B",
+              "text": "`22 °C`",
+              "ok": true,
+              "why": "Sporiji prvi odgovor stiže posle bržeg i pregazi ga."
+            },
+            {
+              "key": "C",
+              "text": "Prazan tekst, jer drugi poziv otkaže prvi.",
+              "ok": false,
+              "why": "Ništa u kodu ne otkazuje zahtev."
+            }
+          ],
+          "promptAnalysis": "Odgovor: B.\n\nDva zahteva u letu upisuju redom kojim završe, ne redom kojim su poslata.",
+          "path": "client/js/displej.js",
+          "fragment": "if (broj !== poslednji) return;",
+          "original": "// Čita sobu i vraća tekst za displej. Ne dira DOM.\nasync function procitajSobu() {\n  try {\n    const response = await fetch(\"/api/soba\", { signal: AbortSignal.timeout(3000) });\n    if (!response.ok) return \"Err\";          // odgovor stigao, posao nije uspeo\n    const telo = await response.json();      // drugi izvor greške: telo nije JSON\n    return String(telo.temperatura);\n  } catch {\n    return \"Err\";                            // nema odgovora: ugašen proces, mreža, rok\n  }\n}\n\nasync function procitaj() {\n  displej.textContent = \"----\";              // stanje: čeka\n  displej.textContent = await procitajSobu(); // stanje: podatak ili greška\n}\n\n// Dva klika, dva zahteva: upisuje samo poslednji poslati.\nlet poslednji = 0;\nasync function procitajPoslednje() {\n  const broj = ++poslednji;\n  displej.textContent = \"----\";\n  const tekst = await procitajSobu();\n  if (broj !== poslednji) return;            // stigao je zastareli odgovor\n  displej.textContent = tekst;\n}",
+          "originalLanguage": "javascript"
+        },
+        {
+          "title": "Event loop na serveru",
+          "level": "Primena",
+          "minutes": 5,
+          "exampleKind": "aplikacija",
+          "text": "### Jedna nit i u Node-u\n\nNode server Kontrolne sobe ima isti model: jednu nit i jedan event loop. Takt (`setInterval` koji menja temperaturu) i svi HTTP handler-i dele tu nit. Handler koji čeka, na primer `await kontekst.db.query(...)`, ne smeta drugima: dok baza radi, nit je slobodna. Handler koji **računa** sinhrono tri sekunde zaustavi sve: druge klijente, takt i svaki drugi zahtev.\n\nHandler ventilatora iz ove teme vraća 500 za izvučen kabl. To je odgovor koji ne zauzima nit: proveri uslov i odmah vrati status.\n\nZato se u Node handler-u ne koriste sinhrone verzije I/O funkcija, kao `fs.readFileSync`, a dug račun ide u `worker_threads` ili poseban proces.",
+          "keyIdea": "Handler koji čeka (`await`) ne smeta drugima. Handler koji sinhrono računa zaustavi ceo server.",
+          "blocks": [
+            {
+              "id": "t7k8b1",
+              "kind": "tekst",
+              "text": "### Jedna nit i u Node-u\n\nNode server Kontrolne sobe ima isti model: jednu nit i jedan event loop. Takt (`setInterval` koji menja temperaturu) i svi HTTP handler-i dele tu nit. Handler koji čeka, na primer `await kontekst.db.query(...)`, ne smeta drugima: dok baza radi, nit je slobodna. Handler koji **računa** sinhrono tri sekunde zaustavi sve: druge klijente, takt i svaki drugi zahtev.\n\nHandler ventilatora iz ove teme vraća 500 za izvučen kabl. To je odgovor koji ne zauzima nit: proveri uslov i odmah vrati status.\n\nZato se u Node handler-u ne koriste sinhrone verzije I/O funkcija, kao `fs.readFileSync`, a dug račun ide u `worker_threads` ili poseban proces."
+            },
+            {
+              "id": "t7k8b2",
+              "kind": "kod",
+              "title": "Handler koji zaustavi server",
+              "language": "javascript",
+              "text": "setInterval(() => { temperatura += 0.5; }, 1000); // takt\n\nfunction izvestaj() {               // GET /api/izvestaj\n  const kraj = Date.now() + 5000;\n  while (Date.now() < kraj) {}      // pet sekundi računa\n  return { status: 200 };\n}"
+            },
+            {
+              "id": "t7k8b3",
+              "kind": "kod",
+              "title": "server/ventilator.js",
+              "language": "javascript",
+              "text": "// Handler ventilatora deli jednu nit sa taktom i svim drugim zahtevima.\n// Izvučen kabl: odgovor 500 vraća se odmah i nit ostaje slobodna.\nif (!prikljucen) return { status: 500 };"
+            },
+            {
+              "id": "t7k8b4",
+              "kind": "highlight",
+              "role": "kljucna",
+              "text": "Handler koji čeka (`await`) ne smeta drugima. Handler koji sinhrono računa zaustavi ceo server."
+            }
+          ],
+          "discussion": [
+            {
+              "id": "t7k8q1",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Node server Kontrolne sobe ima takt i rutu za izveštaj:\n\n```javascript\nsetInterval(() => { temperatura += 0.5; }, 1000); // takt\n\nfunction izvestaj() {               // GET /api/izvestaj\n  const kraj = Date.now() + 5000;\n  while (Date.now() < kraj) {}      // pet sekundi računa\n  return { status: 200 };\n}\n```\n\nDok se izveštaj računa, drugi student otvori `GET /api/soba`. Šta se dešava?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`/api/soba` odgovori odmah, jer je to drugi zahtev.",
+                  "ok": false,
+                  "why": "Pretpostavka je jedna nit po zahtevu, kao u nekim Java ili PHP serverima. Node izvršava JavaScript u jednoj niti."
+                },
+                {
+                  "key": "B",
+                  "text": "`/api/soba` čeka do kraja izveštaja, a takt za to vreme ne povećava temperaturu.",
+                  "ok": true,
+                  "why": "Sinhrona petlja drži jedinu nit. Tajmer i novi zahtev čekaju u redu task-ova."
+                },
+                {
+                  "key": "C",
+                  "text": "Server odbije `/api/soba` statusom 503.",
+                  "ok": false,
+                  "why": "Node ne odbija zahteve sam od sebe. Samo ih ne obrađuje dok je nit zauzeta."
+                }
+              ],
+              "analysis": "Odgovor: B.\n\nEvent loop na serveru radi isto kao u browseru. Dug sinhroni posao zaustavi sve ostalo."
+            },
+            {
+              "id": "t7k8q2",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Handler za `GET /api/soba` u Node serveru Kontrolne sobe izgleda ovako, a upit traje 2 sekunde:\n\n```javascript\nasync function soba(kontekst) {         // GET /api/soba\n  const redovi = await kontekst.db.query(\"SELECT ukljucen FROM ventilator\"); // 2 s\n  return { status: 200, telo: redovi.rows[0] };\n}\n```\n\nZa to vreme na isti server stigne drugi zahtev. Šta se dešava sa njim?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Obradi se odmah. Dok baza radi, prvi handler je suspendovan na `await` i nit je slobodna.",
+                  "ok": true,
+                  "why": "Čekanje na bazu nije računanje. Upit izvršava baza, a ne JavaScript nit."
+                },
+                {
+                  "key": "B",
+                  "text": "Čeka 2 s, jer jedan proces ima jednu nit.",
+                  "ok": false,
+                  "why": "Jedna nit je zauzeta samo dok izvršava kod. `await` je oslobodi."
+                },
+                {
+                  "key": "C",
+                  "text": "Node otvori novu nit za drugi zahtev.",
+                  "ok": false,
+                  "why": "Node ne pravi nit po zahtevu. Isti event loop prihvati drugi zahtev."
+                }
+              ],
+              "analysis": "Odgovor: A.\n\nRazlika prema prethodnom pitanju nije broj niti, nego to da li handler čeka ili računa."
+            }
+          ],
+          "prompts": [
+            {
+              "prompt": "Node server Kontrolne sobe ima takt i rutu za izveštaj:\n\n```javascript\nsetInterval(() => { temperatura += 0.5; }, 1000); // takt\n\nfunction izvestaj() {               // GET /api/izvestaj\n  const kraj = Date.now() + 5000;\n  while (Date.now() < kraj) {}      // pet sekundi računa\n  return { status: 200 };\n}\n```\n\nDok se izveštaj računa, drugi student otvori `GET /api/soba`. Šta se dešava?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`/api/soba` odgovori odmah, jer je to drugi zahtev.",
+                  "ok": false,
+                  "why": "Pretpostavka je jedna nit po zahtevu, kao u nekim Java ili PHP serverima. Node izvršava JavaScript u jednoj niti."
+                },
+                {
+                  "key": "B",
+                  "text": "`/api/soba` čeka do kraja izveštaja, a takt za to vreme ne povećava temperaturu.",
+                  "ok": true,
+                  "why": "Sinhrona petlja drži jedinu nit. Tajmer i novi zahtev čekaju u redu task-ova."
+                },
+                {
+                  "key": "C",
+                  "text": "Server odbije `/api/soba` statusom 503.",
+                  "ok": false,
+                  "why": "Node ne odbija zahteve sam od sebe. Samo ih ne obrađuje dok je nit zauzeta."
+                }
+              ],
+              "promptAnalysis": "Odgovor: B.\n\nEvent loop na serveru radi isto kao u browseru. Dug sinhroni posao zaustavi sve ostalo."
+            },
+            {
+              "prompt": "Handler za `GET /api/soba` u Node serveru Kontrolne sobe izgleda ovako, a upit traje 2 sekunde:\n\n```javascript\nasync function soba(kontekst) {         // GET /api/soba\n  const redovi = await kontekst.db.query(\"SELECT ukljucen FROM ventilator\"); // 2 s\n  return { status: 200, telo: redovi.rows[0] };\n}\n```\n\nZa to vreme na isti server stigne drugi zahtev. Šta se dešava sa njim?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Obradi se odmah. Dok baza radi, prvi handler je suspendovan na `await` i nit je slobodna.",
+                  "ok": true,
+                  "why": "Čekanje na bazu nije računanje. Upit izvršava baza, a ne JavaScript nit."
+                },
+                {
+                  "key": "B",
+                  "text": "Čeka 2 s, jer jedan proces ima jednu nit.",
+                  "ok": false,
+                  "why": "Jedna nit je zauzeta samo dok izvršava kod. `await` je oslobodi."
+                },
+                {
+                  "key": "C",
+                  "text": "Node otvori novu nit za drugi zahtev.",
+                  "ok": false,
+                  "why": "Node ne pravi nit po zahtevu. Isti event loop prihvati drugi zahtev."
+                }
+              ],
+              "promptAnalysis": "Odgovor: A.\n\nRazlika prema prethodnom pitanju nije broj niti, nego to da li handler čeka ili računa."
+            }
+          ],
+          "prompt": "Node server Kontrolne sobe ima takt i rutu za izveštaj:\n\n```javascript\nsetInterval(() => { temperatura += 0.5; }, 1000); // takt\n\nfunction izvestaj() {               // GET /api/izvestaj\n  const kraj = Date.now() + 5000;\n  while (Date.now() < kraj) {}      // pet sekundi računa\n  return { status: 200 };\n}\n```\n\nDok se izveštaj računa, drugi student otvori `GET /api/soba`. Šta se dešava?",
+          "options": [
+            {
+              "key": "A",
+              "text": "`/api/soba` odgovori odmah, jer je to drugi zahtev.",
+              "ok": false,
+              "why": "Pretpostavka je jedna nit po zahtevu, kao u nekim Java ili PHP serverima. Node izvršava JavaScript u jednoj niti."
+            },
+            {
+              "key": "B",
+              "text": "`/api/soba` čeka do kraja izveštaja, a takt za to vreme ne povećava temperaturu.",
+              "ok": true,
+              "why": "Sinhrona petlja drži jedinu nit. Tajmer i novi zahtev čekaju u redu task-ova."
+            },
+            {
+              "key": "C",
+              "text": "Server odbije `/api/soba` statusom 503.",
+              "ok": false,
+              "why": "Node ne odbija zahteve sam od sebe. Samo ih ne obrađuje dok je nit zauzeta."
+            }
+          ],
+          "promptAnalysis": "Odgovor: B.\n\nEvent loop na serveru radi isto kao u browseru. Dug sinhroni posao zaustavi sve ostalo.",
+          "path": "server/ventilator.js",
+          "fragment": "if (!prikljucen) return { status: 500 };",
+          "original": "// Handler ventilatora deli jednu nit sa taktom i svim drugim zahtevima.\n// Izvučen kabl: odgovor 500 vraća se odmah i nit ostaje slobodna.\nif (!prikljucen) return { status: 500 };",
+          "originalLanguage": "javascript"
         }
       ],
       "independentLearning": {
         "introduction": "Ova tema razvija Kontrolnu sobu kroz poznat problem. Promise i await upravljaju asinhronim nastavcima; event loop obrađuje task i microtask redove. HTTP odgovor sa greškom nije isto što i mrežni neuspeh. Pre nego što otvoriš objašnjenje pitalice, napiši sopstvenu pretpostavku, pokreni kod i uporedi stvarni ishod sa očekivanjem.",
         "detailedMaterial": [
-          "JavaScript ima sinhroni call stack i mehanizme koji omogućavaju asinhrone nastavke. Promise predstavlja ishod koji još nije poznat, a await suspenduje nastavak konkretne async funkcije, ne ceo browser. Event loop obrađuje poslove prema pravilima okruženja; browser i Node imaju različite detalje raspoređivanja.",
-          "Kada se sinhroni kod završi, microtask red se obrađuje pre narednog uobičajenog task-a u browseru. Zato Promise.then često stiže pre setTimeout(...,0), iako je timer ranije registrovan. Nulta odgoda nije garancija izvršavanja odmah. Predviđanje ispisa treba potvrditi kratkim izvršivim eksperimentom, a zatim objasniti redove i stack.",
-          "fetch uspešno vraća Response i za HTTP 500; response.ok proverava da li je HTTP status uspešan. Mrežni neuspeh odbacuje Promise, a greška pri parsiranju može nastati zasebno. U Kontrolnoj sobi stanja UI-ja su čekanje, podatak i greška. Dva paralelna čitanja mogu završiti obrnutim redosledom, pa će kasnije biti neophodna provera svežine očitavanja.",
-          "Event loop proučavaj kao izvršavanje, ne kao metaforu. Najpre iscrtaj call stack sinhronog koda, zatim microtask reakcije na Promise i tek onda task koji potiče od timer-a. await suspenduje nastavak async funkcije i zakazuje nastavak po razrešenju Promise-a. Ovakav model objašnjava zašto se drugi klik obradi dok se čeka mreža.",
-          "Razdvoji tri moguće posledice fetch-a: (1) uspešan HTTP odgovor, (2) HTTP odgovor sa 4xx/5xx, (3) mrežni neuspeh bez HTTP odgovora. U prva dva slučaja dobijamo Response, a response.ok razlikuje uspeh. U trećem Promise može biti odbijen. Greška JSON parsiranja je dodatna, nezavisna vrsta neuspeha.",
-          "UI Kontrolne sobe mora imati eksplicitna stanja loading/success/error. Pri ponovljenom zahtevu staro očitavanje ne postaje automatski sveže. Predvidi i scenario u kome dva istovremena zahteva završavaju u pogrešnom redosledu: ispravan asinhroni kod još ne garantuje ispravan krajnji prikaz."
+          "JavaScript u stranici ima jednu nit i jedan call stack. Sinhrono čekanje zato zaustavlja celu stranicu. Zbog toga se posao zakazuje callback-om: `setTimeout`, `addEventListener` i `fetch` predaju posao okruženju i odmah se vraćaju.",
+          "Event loop u jednom krugu izvrši ceo sinhroni kod, isprazni red microtask-ova, po potrebi iscrta stranicu i uzme jedan task. Zato `Promise.then` stiže pre `setTimeout(..., 0)`, iako je tajmer registrovan ranije. Predviđanje ispisa proveri pokretanjem, pa objasni redove.",
+          "Promise ima tri stanja i razrešava se jednom. `async/await` je drugi zapis lanca `then`/`catch`: `await` suspenduje samo svoju funkciju, `throw` u async funkciji daje odbijen Promise, a `try/catch` hvata odbijanje samo ako se na Promise čeka u bloku.",
+          "`fetch` ima tri ishoda: odgovor 2xx, odgovor koji nije ok (na primer 500) i izostanak odgovora. Samo treći odbija Promise. `response.json()` je drugi izvor greške. Zahtev bez roka može da čeka unedogled, pa klijent postavlja `AbortSignal.timeout`.",
+          "Displej Kontrolne sobe razlikuje čeka, podatak i grešku. Dva zahteva u letu mogu da završe obrnutim redom, pa se prihvata samo odgovor poslednjeg poslatog. Na serveru važi isti event loop: handler koji čeka ne smeta, a handler koji sinhrono računa zaustavi sve."
         ],
         "workflow": "1) Pročitaj problem i opiši šta očekuješ. 2) Odgovori bez izvršavanja. 3) Otvori detaljno objašnjenje svih opcija. 4) Pokreni primer u izolovanom editoru. 5) Izmeni jedan detalj i ponovi eksperiment. 6) Vrati se Kontrolnoj sobi i poveži naučeno sa njenim fajlovima.",
         "knowledgeBounds": "Promise i await upravljaju asinhronim nastavcima; event loop obrađuje task i microtask redove. HTTP odgovor sa greškom nije isto što i mrežni neuspeh. Pretpostavke o serveru, browseru i bazi moraš navesti eksplicitno; kada zavise od konfiguracije, odgovor nije univerzalan.",
@@ -11438,35 +12179,35 @@
           "deferredAnswer": true,
           "applicationImpact": "nema",
           "editorExample": true,
-          "title": "Event loop: microtask",
+          "title": "Event loop: microtask pre tajmera",
           "introduction": "Najpre predvidi rezultat bez pokretanja. Objasni jednu pretpostavku na kojoj tvoj odgovor počiva. Zatim pokreni primer ili ga proveri u odgovarajućem okruženju, pa uporedi sa objašnjenjem.",
-          "code": "console.log(\"A\");\nsetTimeout(()=>console.log(\"B\"),0);\nPromise.resolve().then(()=>console.log(\"C\"));\nconsole.log(\"D\");",
-          "question": "Kakav je redosled ispisa?",
+          "code": "console.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");",
+          "question": "Kojim redom ovaj kod ispisuje reči?",
           "options": [
             {
               "key": "A",
-              "text": "A B C D",
-              "why": "Ova pretpostavka ne važi: A B C D. Sinhroni kod prvo ispisuje A, registruje timer i microtask, pa ispisuje D. Kada se trenutni JavaScript posao završi, browser prazni microtask queue i ispisuje C, a tek potom može izvršiti timer callback B.",
-              "ok": false
+              "text": "`početak` `tajmer` `obećanje` `kraj`",
+              "ok": false,
+              "why": "Callback se ne izvršava na mestu gde je napisan; sinhroni kod ide do kraja."
             },
             {
               "key": "B",
-              "text": "A D B C",
-              "why": "Ova pretpostavka ne važi: A D B C. Sinhroni kod prvo ispisuje A, registruje timer i microtask, pa ispisuje D. Kada se trenutni JavaScript posao završi, browser prazni microtask queue i ispisuje C, a tek potom može izvršiti timer callback B.",
-              "ok": false
+              "text": "`početak` `kraj` `tajmer` `obećanje`",
+              "ok": false,
+              "why": "Tajmer je task. Red microtask-ova se prazni pre sledećeg task-a."
             },
             {
               "key": "C",
-              "text": "A D C B",
-              "why": "Sinhroni kod prvo ispisuje A, registruje timer i microtask, pa ispisuje D. Kada se trenutni JavaScript posao završi, browser prazni microtask queue i ispisuje C, a tek potom može izvršiti timer callback B.",
-              "ok": true
+              "text": "`početak` `kraj` `obećanje` `tajmer`",
+              "ok": true,
+              "why": "Sinhrono, pa microtask, pa task."
             }
           ],
-          "correctAnswer": "A D C B",
-          "explanation": "Sinhroni kod prvo ispisuje A, registruje timer i microtask, pa ispisuje D. Kada se trenutni JavaScript posao završi, browser prazni microtask queue i ispisuje C, a tek potom može izvršiti timer callback B. Nulta vrednost delay-a ne znači poziv odmah. Ovo objašnjava zašto redosled prikaza ne zavisi samo od redosleda redova u datoteci.",
+          "correctAnswer": "`početak` `kraj` `obećanje` `tajmer`",
+          "explanation": "Sinhroni kod ispiše `početak` i `kraj` i registruje tajmer i Promise reakciju. Kad se stack isprazni, event loop isprazni red microtask-ova i ispiše `obećanje`, a tek zatim uzme task tajmera i ispiše `tajmer`. Kašnjenje 0 ms ne znači „odmah”.",
           "changeAndVerify": "Promeni jedan uslov iz primera, napiši novo očekivanje i tek onda ponovi proveru. Kod sa browserom koristi DOM okruženje, a HTTP/SQL scenarije pokreći samo u odgovarajućem simuliranom servisu.",
           "applicationRelation": "Promise i await upravljaju asinhronim nastavcima; event loop obrađuje task i microtask redove. HTTP odgovor sa greškom nije isto što i mrežni neuspeh.",
-          "expectedResult": "A D C B"
+          "expectedResult": "`početak` `kraj` `obećanje` `tajmer`"
         },
         {
           "id": "06-e02",
@@ -11480,33 +12221,33 @@
           "editorExample": true,
           "title": "await i nastavak",
           "introduction": "Najpre predvidi rezultat bez pokretanja. Objasni jednu pretpostavku na kojoj tvoj odgovor počiva. Zatim pokreni primer ili ga proveri u odgovarajućem okruženju, pa uporedi sa objašnjenjem.",
-          "code": "async function f(){console.log(\"A\");await Promise.resolve();console.log(\"B\")}\nconsole.log(\"C\");f();console.log(\"D\");",
-          "question": "Kakav je redosled?",
+          "code": "async function f() {\n  console.log(\"f-početak\");\n  await Promise.resolve();\n  console.log(\"f-nastavak\");\n}\nconsole.log(\"pre\");\nf();\nconsole.log(\"posle\");",
+          "question": "Kojim redom ovaj kod ispisuje reči?",
           "options": [
             {
               "key": "A",
-              "text": "A B C D",
-              "why": "Ova pretpostavka ne važi: A B C D. Poziv async funkcije izvršava njen sinhroni deo odmah: posle C dobija se A. await suspenduje nastavak te funkcije i raspoređuje ga kao microtask po razrešenju Promise-a, čak i kada je već razrešen. Zato glavni kod uspeva da ispiše D pre B.",
-              "ok": false
+              "text": "`pre` `f-početak` `f-nastavak` `posle`",
+              "ok": false,
+              "why": "`await` ne drži pozivaoca. Nastavak funkcije je microtask."
             },
             {
               "key": "B",
-              "text": "C A D B",
-              "why": "Poziv async funkcije izvršava njen sinhroni deo odmah: posle C dobija se A. await suspenduje nastavak te funkcije i raspoređuje ga kao microtask po razrešenju Promise-a, čak i kada je već razrešen. Zato glavni kod uspeva da ispiše D pre B.",
-              "ok": true
+              "text": "`pre` `f-početak` `posle` `f-nastavak`",
+              "ok": true,
+              "why": "Telo do prvog `await` je sinhrono; nastavak dolazi kad se stack isprazni."
             },
             {
               "key": "C",
-              "text": "C A B D",
-              "why": "Ova pretpostavka ne važi: C A B D. Poziv async funkcije izvršava njen sinhroni deo odmah: posle C dobija se A. await suspenduje nastavak te funkcije i raspoređuje ga kao microtask po razrešenju Promise-a, čak i kada je već razrešen. Zato glavni kod uspeva da ispiše D pre B.",
-              "ok": false
+              "text": "`f-početak` `pre` `posle` `f-nastavak`",
+              "ok": false,
+              "why": "`f()` se poziva posle prvog ispisa."
             }
           ],
-          "correctAnswer": "C A D B",
-          "explanation": "Poziv async funkcije izvršava njen sinhroni deo odmah: posle C dobija se A. await suspenduje nastavak te funkcije i raspoređuje ga kao microtask po razrešenju Promise-a, čak i kada je već razrešen. Zato glavni kod uspeva da ispiše D pre B. Event loop nije sinonim za paralelno izvršavanje JavaScripta.",
+          "correctAnswer": "`pre` `f-početak` `posle` `f-nastavak`",
+          "explanation": "Poziv `f()` izvrši telo sinhrono do `await`, pa vrati kontrolu pozivaocu. Pozivalac ispiše `posle`, a nastavak funkcije se izvrši kao microtask i ispiše `f-nastavak`.",
           "changeAndVerify": "Promeni jedan uslov iz primera, napiši novo očekivanje i tek onda ponovi proveru. Kod sa browserom koristi DOM okruženje, a HTTP/SQL scenarije pokreći samo u odgovarajućem simuliranom servisu.",
           "applicationRelation": "Promise i await upravljaju asinhronim nastavcima; event loop obrađuje task i microtask redove. HTTP odgovor sa greškom nije isto što i mrežni neuspeh.",
-          "expectedResult": "C A D B"
+          "expectedResult": "`pre` `f-početak` `posle` `f-nastavak`"
         },
         {
           "id": "06-e03",
@@ -11521,7 +12262,7 @@
           "title": "HTTP 500 i catch",
           "introduction": "Najpre predvidi rezultat bez pokretanja. Objasni jednu pretpostavku na kojoj tvoj odgovor počiva. Zatim pokreni primer ili ga proveri u odgovarajućem okruženju, pa uporedi sa objašnjenjem.",
           "code": "try {const r=await fetch(\"/api/soba\");show(await r.json())}\ncatch(e){showError(e)}",
-          "question": "Zašto HTTP 500 ne mora završiti u catch?",
+          "question": "Server za `/api/soba` vrati status 500 sa JSON telom `{\"greska\":\"simulirano\"}`. Zašto ovaj kod ne završi u `catch`, i šta treba dodati?",
           "options": [
             {
               "key": "A",
@@ -11563,33 +12304,33 @@
           "editorExample": true,
           "title": "Dva neusaglašena odgovora",
           "introduction": "Najpre predvidi rezultat bez pokretanja. Objasni jednu pretpostavku na kojoj tvoj odgovor počiva. Zatim pokreni primer ili ga proveri u odgovarajućem okruženju, pa uporedi sa objašnjenjem.",
-          "code": "Zahtev A start: 10:00:01, odgovara 10:00:05 (t=24)\nZahtev B start: 10:00:03, odgovara 10:00:04 (t=26)",
-          "question": "Ako UI uvek prikazuje poslednji pristigli odgovor, šta može da se desi?",
+          "code": "Prvi zahtev: poslat 10:00:01, odgovor stiže 10:00:05 (t=24)\nDrugi zahtev: poslat 10:00:03, odgovor stiže 10:00:04 (t=26)",
+          "question": "Dva zahteva za temperaturu su u letu, sa vremenima iz zapisa. Displej uvek upisuje poslednji pristigli odgovor. Šta displej pokaže posle 10:00:05?",
           "options": [
             {
               "key": "A",
-              "text": "B uvek stiže poslednji jer je noviji.",
-              "why": "Ova pretpostavka ne važi: B uvek stiže poslednji jer je noviji. Redosled zahteva nije isto što i redosled njihovih odgovora, naročito kada postoji više paralelnih zahteva ili konekcija. Poslednji pristigli rezultat može biti stariji podatak.",
-              "ok": false
+              "text": "26, jer je drugi zahtev noviji.",
+              "ok": false,
+              "why": "Upisuje se poslednji pristigli, a to je prvi zahtev."
             },
             {
               "key": "B",
-              "text": "TCP garantuje redosled završetka dva HTTP zahteva.",
-              "why": "Ova pretpostavka ne važi: TCP garantuje redosled završetka dva HTTP zahteva. Redosled zahteva nije isto što i redosled njihovih odgovora, naročito kada postoji više paralelnih zahteva ili konekcija. Poslednji pristigli rezultat može biti stariji podatak.",
-              "ok": false
+              "text": "26, jer TCP garantuje da odgovori stižu redom slanja.",
+              "ok": false,
+              "why": "TCP čuva redosled bajtova u jednoj vezi, ne redosled završetka dva zahteva."
             },
             {
               "key": "C",
-              "text": "A može prepisati noviji broj 26 starijim 24.",
-              "why": "Redosled zahteva nije isto što i redosled njihovih odgovora, naročito kada postoji više paralelnih zahteva ili konekcija. Poslednji pristigli rezultat može biti stariji podatak.",
-              "ok": true
+              "text": "24, stariji podatak prepiše noviji.",
+              "ok": true,
+              "why": "Redosled slanja nije redosled odgovora."
             }
           ],
-          "correctAnswer": "A može prepisati noviji broj 26 starijim 24.",
+          "correctAnswer": "24, stariji podatak prepiše noviji.",
           "explanation": "Redosled zahteva nije isto što i redosled njihovih odgovora, naročito kada postoji više paralelnih zahteva ili konekcija. Poslednji pristigli rezultat može biti stariji podatak. Rešenje je poređenje server-side trenutka očitavanja ili verzije, uz pravilo da se stariji podatak ne prikazuje. Ovo postaje ključno kada Kontrolna soba uvede periodično čitanje.",
           "changeAndVerify": "Promeni jedan uslov iz primera, napiši novo očekivanje i tek onda ponovi proveru. Kod sa browserom koristi DOM okruženje, a HTTP/SQL scenarije pokreći samo u odgovarajućem simuliranom servisu.",
           "applicationRelation": "Promise i await upravljaju asinhronim nastavcima; event loop obrađuje task i microtask redove. HTTP odgovor sa greškom nije isto što i mrežni neuspeh.",
-          "expectedResult": "A može prepisati noviji broj 26 starijim 24."
+          "expectedResult": "24, stariji podatak prepiše noviji."
         },
         {
           "id": "06-r01",
@@ -11601,35 +12342,35 @@
           "deferredAnswer": false,
           "applicationImpact": null,
           "editorExample": true,
-          "title": "Microtask pre timer-a",
+          "title": "Tajmer zakazan unutar then",
           "introduction": "Predvidi odgovor ili pronađi grešku pre izvršavanja. Zapiši pretpostavku, pa proveri tek nakon izbora; rad je nezavisan od fajlova Kontrolne sobe.",
-          "code": "console.log(\"1\");\nsetTimeout(()=>console.log(\"2\"),0);\nPromise.resolve().then(()=>console.log(\"3\"));\nconsole.log(\"4\");",
-          "question": "Koji je redosled u browseru?",
+          "code": "setTimeout(() => console.log(\"t1\"), 0);\nPromise.resolve().then(() => {\n  console.log(\"p1\");\n  setTimeout(() => console.log(\"t2\"), 0);\n});\nPromise.resolve().then(() => console.log(\"p2\"));\nconsole.log(\"s\");",
+          "question": "Kojim redom ovaj kod ispisuje oznake?",
           "options": [
             {
               "key": "A",
-              "text": "1 2 3 4",
-              "why": "Ne važi tvrdnja „1 2 3 4”. Sinhroni ispisi 1 i 4 nastaju pre završetka početnog taska.",
-              "ok": false
+              "text": "`s` `p1` `t2` `p2` `t1`",
+              "ok": false,
+              "why": "Tajmer zakazan unutar `then` ne preskače red."
             },
             {
               "key": "B",
-              "text": "1 4 3 2",
-              "why": "Tačan zaključak. Sinhroni ispisi 1 i 4 nastaju pre završetka početnog taska. Promise reakcija ide u microtask red i izvršava se pre narednog taska iz timera. Vrednost 0 za timeout nije naredba da se callback izvrši odmah.",
-              "ok": true
+              "text": "`s` `p1` `p2` `t1` `t2`",
+              "ok": true,
+              "why": "Oba microtask-a idu pre tajmera; `t2` ulazi u red task-ova iza `t1`."
             },
             {
               "key": "C",
-              "text": "1 4 2 3",
-              "why": "Ne važi tvrdnja „1 4 2 3”. Sinhroni ispisi 1 i 4 nastaju pre završetka početnog taska.",
-              "ok": false
+              "text": "`s` `t1` `p1` `p2` `t2`",
+              "ok": false,
+              "why": "`t1` je task i čeka da se microtask red isprazni."
             }
           ],
-          "correctAnswer": "1 4 3 2",
-          "explanation": "Sinhroni ispisi 1 i 4 nastaju pre završetka početnog taska. Promise reakcija ide u microtask red i izvršava se pre narednog taska iz timera. Vrednost 0 za timeout nije naredba da se callback izvrši odmah.",
+          "correctAnswer": "`s` `p1` `p2` `t1` `t2`",
+          "explanation": "Sinhrono se ispiše `s`. Zatim se isprazni red microtask-ova: `p1` (koji zakaže `t2`) i `p2`. Tek onda dolaze task-ovi redom ulaska: `t1`, pa `t2`.",
           "changeAndVerify": "Promeni jedan ulaz ili pravilo, predvidi novi rezultat i pokreni u naznačenom okruženju. Kod primera sa kvarom prvo pokušaj samostalnu popravku.",
           "applicationRelation": "Prenesi isti mehanizam na Kontrolnu sobu: šta bi se promenilo u prikazu, HTTP zahtevu, serverskom stanju ili bazi?",
-          "expectedResult": "1 4 3 2",
+          "expectedResult": "`s` `p1` `p2` `t1` `t2`",
           "deferredAnswerText": "da",
           "applicationImpactText": "nema"
         },
@@ -11643,35 +12384,35 @@
           "deferredAnswer": false,
           "applicationImpact": null,
           "editorExample": true,
-          "title": "Await i nastavak",
+          "title": "return bez await u try",
           "introduction": "Predvidi odgovor ili pronađi grešku pre izvršavanja. Zapiši pretpostavku, pa proveri tek nakon izbora; rad je nezavisan od fajlova Kontrolne sobe.",
-          "code": "async function f(){console.log(\"A\"); await 0; console.log(\"B\");}\nconsole.log(\"C\"); f(); console.log(\"D\");",
-          "question": "Koji je redosled ispisa?",
+          "code": "const neuspeh = () => Promise.reject(new Error(\"mreža\"));\nasync function procitaj() {\n  try {\n    return neuspeh();\n  } catch {\n    return \"rezerva\";\n  }\n}\nprocitaj().then(\n  (v) => console.log(\"vrednost:\", v),\n  (e) => console.log(\"odbijeno:\", e.message),\n);",
+          "question": "Autor je očekivao `vrednost: rezerva`. Šta ovaj kod ispiše?",
           "options": [
             {
               "key": "A",
-              "text": "C A D B",
-              "why": "Tačan zaključak. Poziv f() odmah ispisuje A, ali await suspenduje nastavak funkcije, čak i za vrednost koja nije Promise. Nakon sinhronog D, microtask nastavlja f i ispisuje B. Ovaj primer ne zahteva mrežu i zato dobro izoluje mehanizam await.",
-              "ok": true
+              "text": "`odbijeno: mreža`",
+              "ok": true,
+              "why": "Bez `await` funkcija napusti `try` sa nerazrešenim Promise-om; odbijanje stiže van bloka."
             },
             {
               "key": "B",
-              "text": "C A B D",
-              "why": "Ne važi tvrdnja „C A B D”. Poziv f() odmah ispisuje A, ali await suspenduje nastavak funkcije, čak i za vrednost koja nije Promise.",
-              "ok": false
+              "text": "`vrednost: rezerva`",
+              "ok": false,
+              "why": "`try` hvata samo ono što se baci dok je izvršavanje u bloku. Popravka je `return await neuspeh();`."
             },
             {
               "key": "C",
-              "text": "A B C D",
-              "why": "Ne važi tvrdnja „A B C D”. Poziv f() odmah ispisuje A, ali await suspenduje nastavak funkcije, čak i za vrednost koja nije Promise.",
-              "ok": false
+              "text": "`vrednost: undefined`",
+              "ok": false,
+              "why": "Funkcija vraća odbijen Promise, ne `undefined`."
             }
           ],
-          "correctAnswer": "C A D B",
-          "explanation": "Poziv f() odmah ispisuje A, ali await suspenduje nastavak funkcije, čak i za vrednost koja nije Promise. Nakon sinhronog D, microtask nastavlja f i ispisuje B. Ovaj primer ne zahteva mrežu i zato dobro izoluje mehanizam await.",
+          "correctAnswer": "`odbijeno: mreža`",
+          "explanation": "`return neuspeh()` vrati Promise koji tek kasnije bude odbijen. U tom trenutku funkcija više nije u `try` bloku, pa `catch` ne radi. Sa `return await neuspeh();` odbijanje se baci unutar `try` i funkcija vrati `rezerva`.",
           "changeAndVerify": "Promeni jedan ulaz ili pravilo, predvidi novi rezultat i pokreni u naznačenom okruženju. Kod primera sa kvarom prvo pokušaj samostalnu popravku.",
           "applicationRelation": "Prenesi isti mehanizam na Kontrolnu sobu: šta bi se promenilo u prikazu, HTTP zahtevu, serverskom stanju ili bazi?",
-          "expectedResult": "C A D B",
+          "expectedResult": "`odbijeno: mreža`",
           "deferredAnswerText": "da",
           "applicationImpactText": "nema"
         },
@@ -11688,7 +12429,7 @@
           "title": "Fetch i status 500",
           "introduction": "Predvidi odgovor ili pronađi grešku pre izvršavanja. Zapiši pretpostavku, pa proveri tek nakon izbora; rad je nezavisan od fajlova Kontrolne sobe.",
           "code": "async function procitaj(){\n const r=await fetch(\"/api/soba\");\n return await r.json();\n}",
-          "question": "Kako sprečiti da se HTTP 500 tretira kao uspešno čitanje?",
+          "question": "Server za `/api/soba` vrati status 500 sa JSON telom `{\"greska\":\"simulirano\"}`. Ova funkcija vrati to telo kao da je čitanje uspelo. Kako to sprečiti?",
           "options": [
             {
               "key": "A",
@@ -11731,33 +12472,33 @@
           "editorExample": true,
           "title": "LLM je pogrešio redosled",
           "introduction": "Predvidi odgovor ili pronađi grešku pre izvršavanja. Zapiši pretpostavku, pa proveri tek nakon izbora; rad je nezavisan od fajlova Kontrolne sobe.",
-          "code": "// LLM: \"timer uvek prethodi Promise, jer je ranije napisan\"\nsetTimeout(()=>console.log(\"T\"),0);\nPromise.resolve().then(()=>console.log(\"P\"));",
-          "question": "Kako dokazati da je LLM tvrdnja netačna?",
+          "code": "// LLM: \"tajmer uvek prethodi Promise reakciji, jer je ranije napisan\"\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));",
+          "question": "LLM tvrdi da ovaj kod ispisuje `tajmer` pa `obećanje`. Kako proveriti tvrdnju?",
           "options": [
             {
               "key": "A",
-              "text": "Dodati await ispred setTimeout i prihvatiti tvrdnju",
-              "why": "Ne važi tvrdnja „Dodati await ispred setTimeout i prihvatiti tvrdnju”. Registracija timer-a ne izvršava njegov callback.",
-              "ok": false
+              "text": "Dodati `await` ispred `setTimeout` i prihvatiti tvrdnju.",
+              "ok": false,
+              "why": "Izmena koda ne proverava tvrdnju o ovom kodu."
             },
             {
               "key": "B",
-              "text": "Izvršiti kod u browseru i objasniti microtask red: P pre T.",
-              "why": "Tačan zaključak. Registracija timer-a ne izvršava njegov callback. Promise reakcija se izvršava u microtask checkpoint-u pre narednog timer taska, pa se tipično dobija P pa T. Tehnološku tvrdnju modela proverava konkretan mali eksperiment.",
-              "ok": true
+              "text": "Pokrenuti kod i objasniti red microtask-ova: `obećanje` pa `tajmer`.",
+              "ok": true,
+              "why": "Izvršavanje pokazuje stvarni redosled, a model redova ga objašnjava."
             },
             {
               "key": "C",
-              "text": "Vreme pisanja reda je jedini kriterijum redosleda",
-              "why": "Ne važi tvrdnja „Vreme pisanja reda je jedini kriterijum redosleda”. Registracija timer-a ne izvršava njegov callback.",
-              "ok": false
+              "text": "Redosled pisanja linija je jedini kriterijum.",
+              "ok": false,
+              "why": "Raspored određuju redovi, ne redosled pisanja."
             }
           ],
-          "correctAnswer": "Izvršiti kod u browseru i objasniti microtask red: P pre T.",
+          "correctAnswer": "Pokrenuti kod i objasniti red microtask-ova: `obećanje` pa `tajmer`.",
           "explanation": "Registracija timer-a ne izvršava njegov callback. Promise reakcija se izvršava u microtask checkpoint-u pre narednog timer taska, pa se tipično dobija P pa T. Tehnološku tvrdnju modela proverava konkretan mali eksperiment.",
           "changeAndVerify": "Promeni jedan ulaz ili pravilo, predvidi novi rezultat i pokreni u naznačenom okruženju. Kod primera sa kvarom prvo pokušaj samostalnu popravku.",
           "applicationRelation": "Prenesi isti mehanizam na Kontrolnu sobu: šta bi se promenilo u prikazu, HTTP zahtevu, serverskom stanju ili bazi?",
-          "expectedResult": "Izvršiti kod u browseru i objasniti microtask red: P pre T.",
+          "expectedResult": "Pokrenuti kod i objasniti red microtask-ova: `obećanje` pa `tajmer`.",
           "fixSuggestion": "Ispravljeno objašnjenje: Promise reakcija ide pre narednog timer taska; očekivani izlaz P, T.",
           "deferredAnswerText": "da",
           "applicationImpactText": "nema",
