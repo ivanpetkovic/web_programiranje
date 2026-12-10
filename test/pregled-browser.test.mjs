@@ -314,19 +314,19 @@ test("izabrana kartica Klijent ili Server ostaje dok se menjaju koraci", { timeo
 
   await strana.idi(`http://127.0.0.1:${portSajta}/#cas-7`);
   await strana.vrednost(`document.querySelector("#tab-editor").click()`);
-  await korak("3 Izvučen kabl");
+  await korak("8 Event loop na serveru");
   const ventilator = await sačekaj((s) => s.putanja === "server/ventilator.js");
   assert.equal(await kartica(), "tab-back");
   assert.equal(ventilator.fajlovi.includes("ventilator.js"), true);
   assert.equal(ventilator.fajlovi.some((put) => put.startsWith("lekcije/")), false);
 
   await strana.vrednost(`document.querySelector("#tab-front").click()`);
-  await korak("2 200");
+  await korak("6 Tri ishoda zahteva i tri stanja displeja");
   const klijent = await sačekaj((s) => s.putanja === "client/js/displej.js");
   assert.equal(await kartica(), "tab-front");
   assert.match(klijent.putanja, /^client\//);
 
-  await korak("3 Izvučen kabl");
+  await korak("8 Event loop na serveru");
   const ostaje = await sačekaj((s) => s.putanja.startsWith("client/"));
   assert.equal(await kartica(), "tab-front");
   assert.notEqual(ostaje.putanja, "server/ventilator.js");

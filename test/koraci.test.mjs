@@ -207,7 +207,7 @@ test("dvanaest časova ima naslov i 7 do 22 koraka", () => {
     "JavaScript: leksičko okruženje, prototip i modul",
     "DOM, događaji i prikaz stanja",
     "Node.js, HTTP server i Web API",
-    "Asinhronost, event loop i neuspeh",
+    "Asinhronost: event loop, async/await i neuspeh",
     "API komande, validacija i idempotentnost",
     "PostgreSQL, transakcije i Docker",
     "Svežina podataka, periodično čitanje i push",

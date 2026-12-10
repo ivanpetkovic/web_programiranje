@@ -10375,56 +10375,78 @@
       ]
     },
     {
-      "title": "Asynchrony, the event loop, and failure",
+      "title": "Asynchrony: the event loop, async/await, and failure",
       "image": "/icons/tema-07.png",
-      "subtitle": "Waiting, data, and errors. 200 is not 500; 500 is not a closed port.",
+      "subtitle": "One thread, two job queues, and three request outcomes.",
       "outcome": "Waiting, data, and errors. 200 is not 500; 500 is not a closed port.",
       "minutes": 90,
       "lectureMinutes": 55,
       "discussionMinutes": 35,
       "independentTasks": "van-casa",
       "prerequisite": "Node runs JavaScript outside the browser. An HTTP server returns a response.",
-      "problem": "fetch received HTTP 500. Does it enter catch?",
-      "assumption": "Every failure means catch, or 500 means no response.",
+      "problem": "The Control Room client has this code:\n\n```javascript\ntry {\n  const response = await fetch(\"/api/soba\");\n  const telo = await response.json();\n  displej.textContent = String(telo.temperatura);\n} catch {\n  displej.textContent = \"Err\";\n}\n```\n\nThe fan is unplugged, so the server returns `500` with the body `{\"greska\":\"ventilator nije priključen\"}`. What does the display show?",
+      "assumption": "Every bad status ends up in `catch`.",
       "options": [
         {
           "key": "A",
-          "text": "A response exists. Read status to determine success.",
-          "why": "500 does not automatically enter catch. A stopped server sends no such response.",
-          "ok": true
-        },
-        {
-          "key": "B",
-          "text": "Every failure means catch.",
-          "why": "An unsuccessful status is still a response.",
+          "text": "`Err`, because 500 is an error, and errors go to `catch`.",
+          "why": "This assumes `fetch` rejects its Promise for every bad status. A response with status 500 fulfills the Promise.",
           "ok": false
         },
         {
+          "key": "B",
+          "text": "`undefined`. `fetch` is fulfilled, the body is valid JSON but has no `temperatura` field, and the code never checks `response.ok`.",
+          "why": "Nothing throws, so `catch` does not run. `String(undefined)` is `undefined`.",
+          "ok": true
+        },
+        {
           "key": "C",
-          "text": "500 means there is no response.",
-          "why": "A response arrived. None arrives when the process is stopped.",
+          "text": "`Err`, because `response.json()` cannot parse a response with status 500.",
+          "why": "Parsing does not depend on the status. The body is valid JSON.",
+          "ok": false
+        },
+        {
+          "key": "D",
+          "text": "The old temperature stays, because an error does not change the DOM.",
+          "why": "The code assigns `textContent` without a check, so the DOM changes.",
           "ok": false
         }
       ],
       "reserve": {
-        "problem": "The request is still pending. Has the whole browser stopped?",
+        "problem": "A second click on Read arrives while the first request is still waiting. The first request takes 2 s, the second 0.5 s. Both return 200, with temperatures 22 and 25. The read function has no order check. What stays on the display?",
         "options": [
           {
             "key": "A",
-            "text": "No. await suspends this async function's continuation. Other clicks still work.",
-            "why": "Waiting does not block the browser.",
-            "ok": true
+            "text": "25, because the second click is newer.",
+            "why": "The response that finishes last writes last, and that is the slower first one.",
+            "ok": false
           },
           {
             "key": "B",
-            "text": "Yes. Nothing receives clicks until the response arrives.",
-            "why": "Only that function waits.",
-            "ok": false
+            "text": "22. The slower first response arrives last and overwrites the newer one.",
+            "why": "Without an order check the screen follows arrival order, not sending order.",
+            "ok": true
           }
         ]
       },
-      "exit": "Which error has a status, and which has no response?",
+      "exit": "Write one sentence: how do \"the server returned 500\" and \"the server is stopped\" differ in the Network panel and in code?",
       "lessonTerms": [
+        {
+          "id": "promise",
+          "name": "Promise",
+          "hint": "an outcome not known yet",
+          "body": "An object with three states: pending, fulfilled, and rejected. It settles once; the `then` and `catch` reactions go to the microtask queue.",
+          "code": "fetch(\"/api/soba\")\n  .then((response) => response.json())\n  .catch(() => \"Err\");",
+          "codeLanguage": "javascript"
+        },
+        {
+          "id": "microtask",
+          "name": "Microtask",
+          "hint": "runs before the next task",
+          "body": "A job from the microtask queue: a Promise reaction or the continuation after `await`. The queue is drained completely before the next task, such as a timer or a click.",
+          "code": "setTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));",
+          "codeLanguage": "javascript"
+        },
         {
           "id": "await",
           "name": "await",
@@ -10444,984 +10466,1703 @@
       ],
       "steps": [
         {
-          "title": "Three states",
+          "title": "One thread and callbacks",
           "level": "Osnovno",
-          "minutes": 4,
-          "exampleKind": "aplikacija",
-          "text": "The screen is waiting, has data, or has an error. The UI must distinguish loading, success, and error. Showing the last temperature while loading can mislead users into thinking it is fresh.",
-          "keyIdea": "A button loads temperature. The screen is in one of these three states.",
-          "path": "client/js/displej.js",
-          "snippetTitle": "Three states",
-          "snippetLanguage": "text",
-          "snippet": "waiting | digits | error",
-          "fragment": "waiting | digits | error",
-          "original": "displej.textContent = \"----\";",
-          "originalLanguage": "text",
-          "prompt": "How many visible display states are there?",
-          "options": [
+          "minutes": 6,
+          "exampleKind": "eksperiment",
+          "text": "### Why doesn't JavaScript wait?\n\nJavaScript in a page does one thing at a time. It has one call stack and one thread. While a function runs, nothing else in that page runs: a click does not reach its handler, a timer does not fire, and the browser does not paint a new frame.\n\nIf `fetch` waited for a response like an ordinary loop, the page would be dead until the server answered. On a slow network that is seconds; with a stopped server it lasts until the browser gives up on the connection.\n\nExperiment in the browser console: run the code and click the page several times during the three seconds.\n\nNothing is printed while the loop runs. After \"petlja gotova\" all the clicks arrive: the browser remembered them, but had no free thread to handle them.\n\n### Callback: a function for later\n\nThat is why JavaScript does not wait; it **schedules**. A callback is a function handed to other code so that code calls it later. You saw it in the DOM topic: `addEventListener(\"click\", fn)` does not call `fn`, it registers it. `setTimeout(fn, ms)` does the same: it returns immediately, and the environment calls `fn` once the time is up and the thread is free.\n\nCounting time, networking and reading files are not part of the JavaScript engine. The environment does that: Web APIs in the browser, libuv in Node. The engine only says \"let me know\", and that \"let me know\" is the callback.",
+          "keyIdea": "One thread means synchronous waiting stops the whole page. So work is scheduled with a callback instead of waited for.",
+          "blocks": [
             {
-              "key": "A",
-              "text": "One: always digits.",
-              "why": "Waiting and error are visible. The UI must distinguish loading, success, and error.",
-              "ok": false
+              "id": "t7k1b1",
+              "kind": "tekst",
+              "text": "### Why doesn't JavaScript wait?\n\nJavaScript in a page does one thing at a time. It has one call stack and one thread. While a function runs, nothing else in that page runs: a click does not reach its handler, a timer does not fire, and the browser does not paint a new frame.\n\nIf `fetch` waited for a response like an ordinary loop, the page would be dead until the server answered. On a slow network that is seconds; with a stopped server it lasts until the browser gives up on the connection.\n\nExperiment in the browser console: run the code and click the page several times during the three seconds."
             },
             {
-              "key": "B",
-              "text": "Three.",
-              "why": "Waiting is neither data nor error yet. The UI must distinguish loading, success, and error. Showing the last temperature while loading can mislead users into thinking it is fresh.",
-              "ok": true
+              "id": "t7k1b2",
+              "kind": "kod",
+              "title": "Three seconds of a busy thread",
+              "language": "javascript",
+              "text": "document.body.onclick = () => console.log(\"klik\");\nconst kraj = Date.now() + 3000;\nwhile (Date.now() < kraj) {}\nconsole.log(\"petlja gotova\");"
+            },
+            {
+              "id": "t7k1b3",
+              "kind": "tekst",
+              "text": "Nothing is printed while the loop runs. After \"petlja gotova\" all the clicks arrive: the browser remembered them, but had no free thread to handle them.\n\n### Callback: a function for later\n\nThat is why JavaScript does not wait; it **schedules**. A callback is a function handed to other code so that code calls it later. You saw it in the DOM topic: `addEventListener(\"click\", fn)` does not call `fn`, it registers it. `setTimeout(fn, ms)` does the same: it returns immediately, and the environment calls `fn` once the time is up and the thread is free.\n\nCounting time, networking and reading files are not part of the JavaScript engine. The environment does that: Web APIs in the browser, libuv in Node. The engine only says \"let me know\", and that \"let me know\" is the callback."
+            },
+            {
+              "id": "t7k1b4",
+              "kind": "kod",
+              "title": "setTimeout schedules, it does not wait",
+              "language": "javascript",
+              "text": "console.log(\"pre\");\nsetTimeout(() => console.log(\"tajmer\"), 1000);\nconsole.log(\"posle\");"
+            },
+            {
+              "id": "t7k1b5",
+              "kind": "highlight",
+              "role": "kljucna",
+              "text": "One thread means synchronous waiting stops the whole page. So work is scheduled with a callback instead of waited for."
             }
           ],
-          "promptAnalysis": "The UI must distinguish loading, success, and error. Showing the last temperature while loading can mislead users into thinking it is fresh.",
-          "prompts": [
+          "discussion": [
             {
-              "prompt": "How many visible display states are there?",
+              "id": "t7k1q1",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "A page runs this code, and the user clicks three times during the first second:\n\n```javascript\ndocument.body.onclick = () => console.log(\"klik\");\nconst kraj = Date.now() + 3000;\nwhile (Date.now() < kraj) {}\nconsole.log(\"petlja gotova\");\n```\n\nWhat appears in the console, and when?",
               "options": [
                 {
                   "key": "A",
-                  "text": "One: always digits.",
-                  "why": "Waiting and error are visible. The UI must distinguish loading, success, and error.",
-                  "ok": false
+                  "text": "`klik` three times right away, and `petlja gotova` after three seconds.",
+                  "ok": false,
+                  "why": "This assumes the browser interrupts code to handle a click. The click handler is JavaScript and cannot run while the thread spins the loop."
                 },
                 {
                   "key": "B",
-                  "text": "Three.",
-                  "why": "Waiting is neither data nor error yet. The UI must distinguish loading, success, and error. Showing the last temperature while loading can mislead users into thinking it is fresh.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "The UI must distinguish loading, success, and error. Showing the last temperature while loading can mislead users into thinking it is fresh."
-            },
-            {
-              "prompt": "Why does the display contain more than digits?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Because waiting and failure are not successful measurements and must look different.",
-                  "why": "Three states prevent the screen from claiming a number is valid when none is available.",
-                  "ok": true
-                },
-                {
-                  "key": "B",
-                  "text": "Because the server sends three temperatures at once.",
-                  "why": "The server sends a response. The three states belong to the client view, not three measurements.",
-                  "ok": false
-                }
-              ],
-              "promptAnalysis": "“Always digits” erases the difference between old data, waiting, and errors. Thus there are three states."
-            }
-          ]
-        },
-        {
-          "title": "200",
-          "level": "Osnovno",
-          "minutes": 4,
-          "exampleKind": "aplikacija",
-          "text": "Success includes temperature and mode. HTTP 200 reports successful server handling, but the client must parse the body and check its expected structure before displaying temperature.",
-          "keyIdea": "HTTP 200 with temperature and mode displays digits.",
-          "path": "client/js/displej.js",
-          "snippetTitle": "200",
-          "snippetLanguage": "text",
-          "snippet": "HTTP/1.1 200 OK\n{\"temperatura\":24,\"ukljucen\":false}",
-          "fragment": "HTTP/1.1 200 OK\n{\"temperatura\":24,\"ukljucen\":false}",
-          "original": "if (response.ok) displej.textContent = String(telo.temperatura);",
-          "originalLanguage": "javascript",
-          "prompt": "What does the display write?",
-          "options": [
-            {
-              "key": "A",
-              "text": "Err, because the number came from the server.",
-              "why": "200 is success. HTTP 200 reports successful server handling, but the client must still parse and validate body structure.",
-              "ok": false
-            },
-            {
-              "key": "B",
-              "text": "Digits from the body.",
-              "why": "response.ok indicates success. HTTP 200 reports successful server handling, but the client must parse the body and check its expected structure before displaying temperature.",
-              "ok": true
-            }
-          ],
-          "promptAnalysis": "HTTP 200 reports successful server handling, but the client must parse the body and check its expected structure before displaying temperature.",
-          "prompts": [
-            {
-              "prompt": "What does the display write?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Err, because the number came from the server.",
-                  "why": "200 is success. HTTP 200 reports successful server handling, but the client must still parse and validate body structure.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "Digits from the body.",
-                  "why": "response.ok indicates success. HTTP 200 reports successful server handling, but the client must parse the body and check its expected structure before displaying temperature.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "HTTP 200 reports successful server handling, but the client must parse the body and check its expected structure before displaying temperature."
-            },
-            {
-              "prompt": "Why does 200 with temperature not display Err?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Because every server number is an error until a human confirms it.",
-                  "why": "200 with a body is a successful read. Err represents another outcome.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "Because success carries digits in its body; Err belongs to an unsuccessful status.",
-                  "why": "The view follows the outcome. A success status is no reason for Err.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "If every response becomes Err, 200 loses meaning. Digits give success its own indication."
-            }
-          ]
-        },
-        {
-          "title": "Unplugged cable",
-          "level": "Osnovno",
-          "minutes": 4,
-          "exampleKind": "aplikacija",
-          "text": "The prepared 500 represents an unplugged fan. An explicit server 500 is an HTTP response visible in the Network panel, not connection loss. For an expected domain conflict, also consider 409.",
-          "keyIdea": "An unplugged fan returns HTTP 500. A response arrives.",
-          "path": "server/ventilator.js",
-          "snippetTitle": "Unplugged cable",
-          "snippetLanguage": "javascript",
-          "snippet": "if (!prikljucen) return 500;",
-          "fragment": "if (!prikljucen) return 500;",
-          "original": "return { status: 500 };",
-          "originalLanguage": "javascript",
-          "prompt": "Did a response arrive?",
-          "options": [
-            {
-              "key": "A",
-              "text": "No. 500 means silence.",
-              "why": "A status exists: 500.",
-              "ok": false
-            },
-            {
-              "key": "B",
-              "text": "Yes. The status is 500.",
-              "why": "The body lacks display temperature. An explicit server 500 is an HTTP response visible in the Network panel, not connection loss. For an expected domain conflict, also consider 409.",
-              "ok": true
-            }
-          ],
-          "promptAnalysis": "The status is 500. An explicit server 500 is an HTTP response visible in the Network panel, not connection loss. For an expected domain conflict, also consider 409.",
-          "promptCheck": "predvidi-pa-proveri",
-          "prompts": [
-            {
-              "prompt": "Did a response arrive?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "No. 500 means silence.",
-                  "why": "A status exists: 500.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "Yes. The status is 500.",
-                  "why": "The body lacks display temperature. An explicit server 500 is an HTTP response visible in the Network panel, not connection loss. For an expected domain conflict, also consider 409.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "The status is 500. An explicit server 500 is an HTTP response visible in the Network panel, not connection loss. For an expected domain conflict, also consider 409."
-            },
-            {
-              "prompt": "Why is 500 an arrived response rather than silence?",
-              "options": [
-                {
-                  "key": "B",
-                  "text": "Because 500 means the packet never left the machine.",
-                  "why": "That would be silence or network failure. 500 has a status line.",
-                  "ok": false
-                },
-                {
-                  "key": "A",
-                  "text": "Because the server could respond with a status even though the fan could not be read.",
-                  "why": "The unplugged cable causes an operation failure. The connection and HTTP still work.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "Distinguish the fan cable from the network cable. Treating 500 as silence sends you to catch rather than status."
-            },
-            {
-              "prompt": "What does 500 not imply?",
-              "options": [
-                {
-                  "key": "B",
-                  "text": "That fetch's Promise automatically enters catch.",
-                  "why": "A response exists. 500 is not a network rejection.",
-                  "ok": true
-                },
-                {
-                  "key": "A",
-                  "text": "That the HTTP exchange ended with a response.",
-                  "why": "That does follow. It does not imply a successful read or an exception.",
-                  "ok": false
-                }
-              ],
-              "promptAnalysis": "This question previews the code demonstration. For now, understand that 500 is not silence."
-            }
-          ]
-        },
-        {
-          "title": "Event loop: execution order",
-          "level": "Primena",
-          "minutes": 5,
-          "exampleKind": "pitalica-kod",
-          "text": "Code schedules work, but the callback need not be the next executed line. Synchronous JavaScript runs on the call stack. Promise reactions enter the microtask queue; setTimeout callbacks await a later task. Zero delay does not let a timer jump the queue.",
-          "keyIdea": "Synchronous code runs first, then Promise reactions (microtasks), then timer tasks when their turn arrives.",
-          "standaloneExample": {
-            "language": "javascript",
-            "isolated": true,
-            "text": "console.log(\"A\");\nsetTimeout(() => console.log(\"B\"), 0);\nPromise.resolve().then(() => console.log(\"C\"));\nconsole.log(\"D\");"
-          },
-          "diagram": {
-            "format": "text",
-            "text": "call stack: A → D\nmicrotasks: C\ntasks: B"
-          },
-          "prompt": "What will the browser print?",
-          "options": [
-            {
-              "key": "A",
-              "text": "A B C D",
-              "why": "The timer callback is not a synchronous continuation. Synchronous JavaScript runs on the call stack.",
-              "ok": false
-            },
-            {
-              "key": "B",
-              "text": "A D C B",
-              "why": "A and D are synchronous; C is a microtask; B a timer task. Synchronous JavaScript runs on the call stack. Promise reactions enter the microtask queue; setTimeout callbacks await a later task. Zero delay does not let a timer jump the queue.",
-              "ok": true
-            },
-            {
-              "key": "C",
-              "text": "A D B C",
-              "why": "The microtask queue drains before the next timer task. Synchronous JavaScript runs on the call stack.",
-              "ok": false
-            }
-          ],
-          "promptAnalysis": "Synchronous JavaScript runs on the call stack. Promise reactions enter the microtask queue; setTimeout callbacks await a later task. Zero delay does not let a timer jump the queue.",
-          "prompts": [
-            {
-              "prompt": "What will the browser print?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "A B C D",
-                  "why": "The timer callback is not a synchronous continuation. Synchronous JavaScript runs on the call stack.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "A D C B",
-                  "why": "A and D are synchronous; C is a microtask; B a timer task. Synchronous JavaScript runs on the call stack. Promise reactions enter the microtask queue; setTimeout callbacks await a later task. Zero delay does not let a timer jump the queue.",
-                  "ok": true
+                  "text": "After three seconds `petlja gotova`, then `klik` three times right away.",
+                  "ok": true,
+                  "why": "The clicks wait in a queue and are handled once the stack is empty."
                 },
                 {
                   "key": "C",
-                  "text": "A D B C",
-                  "why": "The microtask queue drains before the next timer task. Synchronous JavaScript runs on the call stack.",
-                  "ok": false
+                  "text": "Only `petlja gotova`. Clicks during the loop are lost.",
+                  "ok": false,
+                  "why": "This assumes the event is not remembered. The browser records events and handles them later."
                 }
               ],
-              "promptAnalysis": "Synchronous JavaScript runs on the call stack. Promise reactions enter the microtask queue; setTimeout callbacks await a later task. Zero delay does not let a timer jump the queue."
+              "analysis": "Answer: B.\n\nOne thread cannot spin the loop and run the click handler at the same time. The event does not disappear; it waits its turn. That is why synchronous waiting freezes the page without losing clicks."
             },
             {
-              "prompt": "Why does C arrive before B?",
+              "id": "t7k1q2",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "What does this code print, and roughly when?\n\n```javascript\nconsole.log(\"pre\");\nsetTimeout(() => console.log(\"tajmer\"), 1000);\nconsole.log(\"posle\");\n```",
               "options": [
                 {
                   "key": "A",
-                  "text": "Because a Promise reaction precedes an already scheduled timer.",
-                  "why": "Synchronous A and D, then microtask C, then timer B: A D C B.",
-                  "ok": true
+                  "text": "`pre`, then after one second `tajmer`, then `posle`.",
+                  "ok": false,
+                  "why": "This assumes `setTimeout` waits like a `while` loop. That would freeze the page for a second."
                 },
                 {
                   "key": "B",
-                  "text": "Because lines execute alphabetically.",
-                  "why": "Letters label the example; sync, microtask, and timer rules determine order.",
-                  "ok": false
-                }
-              ],
-              "promptAnalysis": "These rules make await and then predictable. Expecting A B C D confuses scheduling with execution."
-            },
-            {
-              "prompt": "What does scheduled setTimeout not do immediately?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "It never enters the queue, so B is never printed.",
-                  "why": "It is printed last; it was scheduled.",
-                  "ok": false
+                  "text": "`pre` and `posle` right away, `tajmer` after about one second.",
+                  "ok": true,
+                  "why": "`setTimeout` registers the callback and returns immediately."
                 },
                 {
-                  "key": "B",
-                  "text": "It does not overtake synchronous code or an already ready Promise reaction.",
-                  "why": "A timer is a task. It waits for the current flow and microtask queue to finish.",
-                  "ok": true
+                  "key": "C",
+                  "text": "`tajmer`, `pre`, `posle`.",
+                  "ok": false,
+                  "why": "Nothing can run before the first line of the script."
                 }
               ],
-              "promptAnalysis": "Zero delay does not mean “before everything immediately.” B is therefore not second."
-            }
-          ]
-        },
-        {
-          "title": "Err",
-          "level": "Osnovno",
-          "minutes": 4,
-          "exampleKind": "aplikacija",
-          "text": "A completed failure replaces the dashes. Only after the unsuccessful HTTP response completes does the app switch from loading to error. Our response.ok branch displays 'Err'; the browser does not do it automatically.",
-          "keyIdea": "A completed unsuccessful status displays Err.",
-          "path": "client/js/displej.js",
-          "snippetTitle": "Err",
-          "snippetLanguage": "javascript",
-          "snippet": "if (!response.ok) displej.textContent = \"Err\";",
-          "fragment": "if (!response.ok) displej.textContent = \"Err\";",
-          "prompt": "What does the switch room show for 500?",
-          "options": [
-            {
-              "key": "A",
-              "text": "The last digits, as if successful.",
-              "why": "Failure has its own branch. The app switches from loading to error only after the unsuccessful HTTP response completes.",
-              "ok": false
-            },
-            {
-              "key": "B",
-              "text": "Err.",
-              "why": "That response contains no number. The app switches from loading to error only after the unsuccessful HTTP response completes. Our response.ok branch displays 'Err', not the browser itself.",
-              "ok": true
+              "analysis": "Answer: B.\n\nPassing a function is not the same as calling it. `setTimeout` schedules the callback, and the script continues to its end."
             }
           ],
-          "promptAnalysis": "The app switches from loading to error only after the unsuccessful HTTP response completes. Our response.ok branch displays 'Err', not the browser itself.",
-          "promptCheck": "predvidi-pa-proveri",
           "prompts": [
             {
-              "prompt": "What does the switch room show for 500?",
+              "prompt": "A page runs this code, and the user clicks three times during the first second:\n\n```javascript\ndocument.body.onclick = () => console.log(\"klik\");\nconst kraj = Date.now() + 3000;\nwhile (Date.now() < kraj) {}\nconsole.log(\"petlja gotova\");\n```\n\nWhat appears in the console, and when?",
               "options": [
                 {
                   "key": "A",
-                  "text": "The last digits, as if successful.",
-                  "why": "Failure has its own branch. The app switches from loading to error only after the unsuccessful HTTP response completes.",
-                  "ok": false
+                  "text": "`klik` three times right away, and `petlja gotova` after three seconds.",
+                  "ok": false,
+                  "why": "This assumes the browser interrupts code to handle a click. The click handler is JavaScript and cannot run while the thread spins the loop."
                 },
                 {
                   "key": "B",
-                  "text": "Err.",
-                  "why": "That response contains no number. The app switches from loading to error only after the unsuccessful HTTP response completes. Our response.ok branch displays 'Err', not the browser itself.",
-                  "ok": true
+                  "text": "After three seconds `petlja gotova`, then `klik` three times right away.",
+                  "ok": true,
+                  "why": "The clicks wait in a queue and are handled once the stack is empty."
+                },
+                {
+                  "key": "C",
+                  "text": "Only `petlja gotova`. Clicks during the loop are lost.",
+                  "ok": false,
+                  "why": "This assumes the event is not remembered. The browser records events and handles them later."
                 }
               ],
-              "promptAnalysis": "The app switches from loading to error only after the unsuccessful HTTP response completes. Our response.ok branch displays 'Err', not the browser itself."
+              "promptAnalysis": "Answer: B.\n\nOne thread cannot spin the loop and run the click handler at the same time. The event does not disappear; it waits its turn. That is why synchronous waiting freezes the page without losing clicks."
             },
             {
-              "prompt": "Why does 500 not leave the last digits in the switch room?",
+              "prompt": "What does this code print, and roughly when?\n\n```javascript\nconsole.log(\"pre\");\nsetTimeout(() => console.log(\"tajmer\"), 1000);\nconsole.log(\"posle\");\n```",
               "options": [
                 {
-                  "key": "B",
-                  "text": "Because 500 always deletes the page file too.",
-                  "why": "It changes the state display, not the document file.",
-                  "ok": false
+                  "key": "A",
+                  "text": "`pre`, then after one second `tajmer`, then `posle`.",
+                  "ok": false,
+                  "why": "This assumes `setTimeout` waits like a `while` loop. That would freeze the page for a second."
                 },
                 {
-                  "key": "A",
-                  "text": "Because a completed unsuccessful status is not a new measurement.",
-                  "why": "Err marks the number invalid. Old digits would look like success.",
-                  "ok": true
+                  "key": "B",
+                  "text": "`pre` and `posle` right away, `tajmer` after about one second.",
+                  "ok": true,
+                  "why": "`setTimeout` registers the callback and returns immediately."
+                },
+                {
+                  "key": "C",
+                  "text": "`tajmer`, `pre`, `posle`.",
+                  "ok": false,
+                  "why": "Nothing can run before the first line of the script."
                 }
               ],
-              "promptAnalysis": "Err prevents failure from resembling the last good reading. Leaving digits falsely suggests the room was read."
-            }
-          ]
-        },
-        {
-          "title": "No status",
-          "level": "Osnovno",
-          "minutes": 5,
-          "exampleKind": "aplikacija",
-          "text": "The process stops, so the request has no HTTP status. A failed connection means no HTTP status; fetch rejects and catch can show an error. The display may match 500, but the technical cause and remedy differ.",
-          "keyIdea": "The snippet shows Err both for an unsuccessful status and for no response. The instructor can edit that line.",
-          "path": "client/js/displej.js",
-          "snippetTitle": "No status",
-          "snippetLanguage": "javascript",
-          "snippet": "catch { displej.textContent = \"Err\"; }",
-          "fragment": "catch { displej.textContent = \"Err\"; }",
-          "original": "catch {\n  displej.textContent = \"Err\";\n}",
-          "originalLanguage": "text",
-          "prompt": "How does this differ from 500?",
-          "options": [
-            {
-              "key": "A",
-              "text": "It does not. Both enter catch.",
-              "why": "500 appears with its status in the Network panel.",
-              "ok": false
-            },
-            {
-              "key": "B",
-              "text": "Network shows no status. 500 has status 500.",
-              "why": "The same Err does not erase the difference. A failed connection means no HTTP status; fetch rejects and catch can show an error. The display may match 500, but the technical cause and remedy differ.",
-              "ok": true
+              "promptAnalysis": "Answer: B.\n\nPassing a function is not the same as calling it. `setTimeout` schedules the callback, and the script continues to its end."
             }
           ],
-          "promptAnalysis": "500 has status 500. A failed connection means no HTTP status; fetch rejects and catch can show an error. The display may match 500, but the technical cause and remedy differ.",
-          "prompts": [
-            {
-              "prompt": "How does this differ from 500?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "It does not. Both enter catch.",
-                  "why": "500 appears with its status in the Network panel.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "Network shows no status. 500 has status 500.",
-                  "why": "The same Err does not erase the difference. A failed connection means no HTTP status; fetch rejects and catch can show an error. The display may match 500, but the technical cause and remedy differ.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "500 has status 500. A failed connection means no HTTP status; fetch rejects and catch can show an error. The display may match 500, but the technical cause and remedy differ."
-            },
-            {
-              "prompt": "Why is silence different evidence from 500 even if both display Err?",
-              "options": [
-                {
-                  "key": "B",
-                  "text": "500 has a status line; an absent response has no status.",
-                  "why": "One display can represent two causes. Diagnose using Network, not just the text.",
-                  "ok": true
-                },
-                {
-                  "key": "A",
-                  "text": "Both enter catch, so diagnosis is identical.",
-                  "why": "The snippet may show the same text. Network still distinguishes status from absence.",
-                  "ok": false
-                }
-              ],
-              "promptAnalysis": "A shared Err is a display choice, not identical errors. Editing that line does not remove the layer distinction."
-            }
-          ]
-        },
-        {
-          "title": "async/await does not block the page",
-          "level": "Primena",
-          "minutes": 5,
-          "exampleKind": "pitalica-kod",
-          "text": "While waiting for the network, the browser can process another click. await suspends this async function's continuation, not other events. Synchronous output and other clicks can run before the Promise settles.",
-          "keyIdea": "await suspends an async function's continuation; it does not block the event loop.",
-          "standaloneExample": {
-            "language": "javascript",
-            "isolated": true,
-            "text": "async function f() {\n console.log(1);\n await Promise.resolve();\n console.log(2);\n}\nf();\nconsole.log(3);"
-          },
-          "prompt": "In what order are the numbers printed?",
+          "prompt": "A page runs this code, and the user clicks three times during the first second:\n\n```javascript\ndocument.body.onclick = () => console.log(\"klik\");\nconst kraj = Date.now() + 3000;\nwhile (Date.now() < kraj) {}\nconsole.log(\"petlja gotova\");\n```\n\nWhat appears in the console, and when?",
           "options": [
             {
               "key": "A",
-              "text": "1, 2, 3",
-              "why": "The continuation after await is asynchronous and runs as a microtask. await suspends this async function, not other events.",
-              "ok": false
+              "text": "`klik` three times right away, and `petlja gotova` after three seconds.",
+              "ok": false,
+              "why": "This assumes the browser interrupts code to handle a click. The click handler is JavaScript and cannot run while the thread spins the loop."
             },
             {
               "key": "B",
-              "text": "1, 3, 2",
-              "why": "1 prints first, the caller continues to 3, then 2 resumes. await suspends this async function, not other events. Synchronous output and other clicks can run before the Promise settles.",
-              "ok": true
+              "text": "After three seconds `petlja gotova`, then `klik` three times right away.",
+              "ok": true,
+              "why": "The clicks wait in a queue and are handled once the stack is empty."
             },
             {
               "key": "C",
-              "text": "3, 1, 2",
-              "why": "f() is called before console.log(3). await suspends this async function, not other events.",
-              "ok": false
+              "text": "Only `petlja gotova`. Clicks during the loop are lost.",
+              "ok": false,
+              "why": "This assumes the event is not remembered. The browser records events and handles them later."
             }
           ],
-          "promptAnalysis": "await suspends this async function, not other events. Synchronous output and other clicks can run before the Promise settles.",
+          "promptAnalysis": "Answer: B.\n\nOne thread cannot spin the loop and run the click handler at the same time. The event does not disappear; it waits its turn. That is why synchronous waiting freezes the page without losing clicks."
+        },
+        {
+          "title": "The event loop: tasks and microtasks",
+          "level": "Primena",
+          "minutes": 9,
+          "exampleKind": "pitalica-kod",
+          "text": "### Three places\n\nThe event loop is the rule by which the environment picks what runs next. It has three places:\n\n- **Call stack.** The code running right now. Once a function starts, it stays on the stack until it returns. Nothing interrupts it.\n- **Microtask queue.** Promise reactions: `then`, `catch`, and the continuation after `await`. It is drained completely as soon as the stack is empty.\n- **Task queue.** Timers, clicks, network events. **One** task is taken per turn.\n\nThe first diagram shows where things wait.\n\n### One turn\n\nThe second diagram is a flowchart of one turn. After the microtasks, the browser may paint the page. A microtask that adds another microtask extends the same turn, so an endless chain of microtasks freezes the screen just like a `while` loop.\n\n### Applying it to code\n\nFirst label every line: synchronous, microtask, or task. Then follow the turn. This code prints `početak`, `kraj`, `obećanje`, `tajmer`.",
+          "keyIdea": "One turn: all the synchronous code, then every microtask, then possibly a paint, then one task. `setTimeout(fn, 0)` means \"at the earliest in the next task\", not \"immediately\".",
+          "blocks": [
+            {
+              "id": "t7k2b1",
+              "kind": "tekst",
+              "text": "### Three places\n\nThe event loop is the rule by which the environment picks what runs next. It has three places:\n\n- **Call stack.** The code running right now. Once a function starts, it stays on the stack until it returns. Nothing interrupts it.\n- **Microtask queue.** Promise reactions: `then`, `catch`, and the continuation after `await`. It is drained completely as soon as the stack is empty.\n- **Task queue.** Timers, clicks, network events. **One** task is taken per turn.\n\nThe first diagram shows where things wait."
+            },
+            {
+              "id": "t7k2b2",
+              "kind": "mermaid",
+              "title": "Where things wait",
+              "text": "flowchart LR\n  subgraph Motor[\"JavaScript motor (jedna nit)\"]\n    CS[\"Call stack\"]\n  end\n  subgraph Okruzenje[\"Okruženje: Web API u browseru, libuv u Node-u\"]\n    T[\"Tajmeri\"]\n    N[\"Mreža: fetch\"]\n    D[\"Događaji: klik, tastatura\"]\n  end\n  CS -- \"setTimeout, fetch, addEventListener\" --> Okruzenje\n  T -- \"vreme isteklo\" --> TQ[\"Red task-ova\"]\n  D -- \"korisnik kliknuo\" --> TQ\n  N -- \"odgovor ili greška razreši Promise\" --> MQ[\"Red microtask-ova\"]\n  MQ -- \"kad je stack prazan, svi\" --> CS\n  TQ -- \"kad su microtask-ovi prazni, jedan\" --> CS"
+            },
+            {
+              "id": "t7k2b3",
+              "kind": "tekst",
+              "text": "### One turn\n\nThe second diagram is a flowchart of one turn. After the microtasks, the browser may paint the page. A microtask that adds another microtask extends the same turn, so an endless chain of microtasks freezes the screen just like a `while` loop."
+            },
+            {
+              "id": "t7k2b4",
+              "kind": "mermaid",
+              "title": "Event loop flowchart",
+              "text": "flowchart TD\n  P([\"Skripta ili task počinje\"]) --> S[\"Izvršavaj sinhroni kod<br/>dok se call stack ne isprazni\"]\n  S --> M{\"Ima microtask-a?\"}\n  M -- \"da\" --> MI[\"Uzmi prvi microtask i izvrši ga do kraja<br/>then, catch, nastavak posle await\"]\n  MI --> M\n  M -- \"ne\" --> R{\"Browser: vreme za crtanje?\"}\n  R -- \"da\" --> C[\"Stil, raspored, iscrtavanje ekrana\"]\n  R -- \"ne\" --> T{\"Ima task-a u redu?\"}\n  C --> T\n  T -- \"da\" --> TI[\"Uzmi JEDAN task<br/>tajmer, klik, mrežni događaj\"]\n  TI --> S\n  T -- \"ne\" --> W[\"Čekaj da okruženje doda task\"]\n  W --> T"
+            },
+            {
+              "id": "t7k2b5",
+              "kind": "tekst",
+              "text": "### Applying it to code\n\nFirst label every line: synchronous, microtask, or task. Then follow the turn. This code prints `početak`, `kraj`, `obećanje`, `tajmer`."
+            },
+            {
+              "id": "t7k2b6",
+              "kind": "kod",
+              "title": "Synchronous, microtask, task",
+              "language": "javascript",
+              "text": "console.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");"
+            },
+            {
+              "id": "t7k2b7",
+              "kind": "dijagram",
+              "title": "The queues step by step",
+              "text": "step    call stack            microtask queue task queue\n1       log(\"početak\")        —               —\n2       setTimeout(...)       —               [tajmer]\n3       Promise.then(...)     [obećanje]      [tajmer]\n4       log(\"kraj\")           [obećanje]      [tajmer]\n5       — (empty)             → obećanje      [tajmer]\n6       — (empty)             —               → tajmer"
+            },
+            {
+              "id": "t7k2b8",
+              "kind": "highlight",
+              "role": "kljucna",
+              "text": "One turn: all the synchronous code, then every microtask, then possibly a paint, then one task. `setTimeout(fn, 0)` means \"at the earliest in the next task\", not \"immediately\"."
+            }
+          ],
+          "discussion": [
+            {
+              "id": "t7k2q1",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "In what order does this code print the words?\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`početak`, `tajmer`, `obećanje`, `kraj`",
+                  "ok": false,
+                  "why": "This assumes a callback runs where it is written. A callback is only registered; the synchronous code runs to the end."
+                },
+                {
+                  "key": "B",
+                  "text": "`početak`, `kraj`, `obećanje`, `tajmer`",
+                  "ok": true,
+                  "why": "Synchronous, then microtask, then task."
+                },
+                {
+                  "key": "C",
+                  "text": "`početak`, `kraj`, `tajmer`, `obećanje`",
+                  "ok": false,
+                  "why": "The timer was registered earlier, but it is a task. The microtask queue is drained before the next task."
+                },
+                {
+                  "key": "D",
+                  "text": "`početak`, `obećanje`, `tajmer`, `kraj`",
+                  "ok": false,
+                  "why": "No callback interrupts synchronous code."
+                }
+              ],
+              "analysis": "Answer: B.\n\n`početak` and `kraj` are synchronous. The Promise reaction goes to the microtask queue, and the timer callback goes to the task queue. Once the stack is empty, the microtasks are drained first, and only then does one task run."
+            },
+            {
+              "id": "t7k2q2",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "This code prints `početak`, `kraj`, `obećanje`, `tajmer`:\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");\n```\n\nThe timer is registered **before** the Promise reaction and has a 0 ms delay. Why does `obećanje` still print before `tajmer`?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Because the Promise reaction goes to the microtask queue, which is drained before the event loop takes the next task, no matter what was registered first.",
+                  "ok": true,
+                  "why": "The queues are not compared by registration time. The microtask queue has priority."
+                },
+                {
+                  "key": "B",
+                  "text": "Because `setTimeout` with 0 ms actually waits at least 4 ms.",
+                  "ok": false,
+                  "why": "The 4 ms minimum applies only to deeply nested timers. Even without it, the timer would be a task behind the microtask."
+                },
+                {
+                  "key": "C",
+                  "text": "Because the shorter callback runs faster.",
+                  "ok": false,
+                  "why": "The body of a callback does not affect scheduling."
+                }
+              ],
+              "analysis": "Answer: A.\n\nWhoever expects `tajmer` before `obećanje` reads registration order as execution order. The queues decide the order."
+            },
+            {
+              "id": "t7k2q3",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "The synchronous code has finished. The microtask queue holds two `then` reactions, and the task queue holds one expired `setTimeout` and one click. What does the event loop run next?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "The `setTimeout`, because it entered a queue first.",
+                  "ok": false,
+                  "why": "Queues are not compared by entry time. The microtask queue has priority."
+                },
+                {
+                  "key": "B",
+                  "text": "Both `then` reactions, one after the other. Only then one task.",
+                  "ok": true,
+                  "why": "The microtask queue is drained completely before the next task."
+                },
+                {
+                  "key": "C",
+                  "text": "The first `then` reaction, then the `setTimeout`, then the second `then` reaction.",
+                  "ok": false,
+                  "why": "This assumes the queues alternate one by one. The microtask queue is drained to the end."
+                },
+                {
+                  "key": "D",
+                  "text": "The click, because user events have priority.",
+                  "ok": false,
+                  "why": "A click is a task, just like a timer."
+                }
+              ],
+              "analysis": "Answer: B.\n\nIn one turn: all the synchronous code, then every microtask, then one task."
+            }
+          ],
           "prompts": [
             {
-              "prompt": "In what order are the numbers printed?",
+              "prompt": "In what order does this code print the words?\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`početak`, `tajmer`, `obećanje`, `kraj`",
+                  "ok": false,
+                  "why": "This assumes a callback runs where it is written. A callback is only registered; the synchronous code runs to the end."
+                },
+                {
+                  "key": "B",
+                  "text": "`početak`, `kraj`, `obećanje`, `tajmer`",
+                  "ok": true,
+                  "why": "Synchronous, then microtask, then task."
+                },
+                {
+                  "key": "C",
+                  "text": "`početak`, `kraj`, `tajmer`, `obećanje`",
+                  "ok": false,
+                  "why": "The timer was registered earlier, but it is a task. The microtask queue is drained before the next task."
+                },
+                {
+                  "key": "D",
+                  "text": "`početak`, `obećanje`, `tajmer`, `kraj`",
+                  "ok": false,
+                  "why": "No callback interrupts synchronous code."
+                }
+              ],
+              "promptAnalysis": "Answer: B.\n\n`početak` and `kraj` are synchronous. The Promise reaction goes to the microtask queue, and the timer callback goes to the task queue. Once the stack is empty, the microtasks are drained first, and only then does one task run."
+            },
+            {
+              "prompt": "This code prints `početak`, `kraj`, `obećanje`, `tajmer`:\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");\n```\n\nThe timer is registered **before** the Promise reaction and has a 0 ms delay. Why does `obećanje` still print before `tajmer`?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Because the Promise reaction goes to the microtask queue, which is drained before the event loop takes the next task, no matter what was registered first.",
+                  "ok": true,
+                  "why": "The queues are not compared by registration time. The microtask queue has priority."
+                },
+                {
+                  "key": "B",
+                  "text": "Because `setTimeout` with 0 ms actually waits at least 4 ms.",
+                  "ok": false,
+                  "why": "The 4 ms minimum applies only to deeply nested timers. Even without it, the timer would be a task behind the microtask."
+                },
+                {
+                  "key": "C",
+                  "text": "Because the shorter callback runs faster.",
+                  "ok": false,
+                  "why": "The body of a callback does not affect scheduling."
+                }
+              ],
+              "promptAnalysis": "Answer: A.\n\nWhoever expects `tajmer` before `obećanje` reads registration order as execution order. The queues decide the order."
+            },
+            {
+              "prompt": "The synchronous code has finished. The microtask queue holds two `then` reactions, and the task queue holds one expired `setTimeout` and one click. What does the event loop run next?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "The `setTimeout`, because it entered a queue first.",
+                  "ok": false,
+                  "why": "Queues are not compared by entry time. The microtask queue has priority."
+                },
+                {
+                  "key": "B",
+                  "text": "Both `then` reactions, one after the other. Only then one task.",
+                  "ok": true,
+                  "why": "The microtask queue is drained completely before the next task."
+                },
+                {
+                  "key": "C",
+                  "text": "The first `then` reaction, then the `setTimeout`, then the second `then` reaction.",
+                  "ok": false,
+                  "why": "This assumes the queues alternate one by one. The microtask queue is drained to the end."
+                },
+                {
+                  "key": "D",
+                  "text": "The click, because user events have priority.",
+                  "ok": false,
+                  "why": "A click is a task, just like a timer."
+                }
+              ],
+              "promptAnalysis": "Answer: B.\n\nIn one turn: all the synchronous code, then every microtask, then one task."
+            }
+          ],
+          "prompt": "In what order does this code print the words?\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");\n```",
+          "options": [
+            {
+              "key": "A",
+              "text": "`početak`, `tajmer`, `obećanje`, `kraj`",
+              "ok": false,
+              "why": "This assumes a callback runs where it is written. A callback is only registered; the synchronous code runs to the end."
+            },
+            {
+              "key": "B",
+              "text": "`početak`, `kraj`, `obećanje`, `tajmer`",
+              "ok": true,
+              "why": "Synchronous, then microtask, then task."
+            },
+            {
+              "key": "C",
+              "text": "`početak`, `kraj`, `tajmer`, `obećanje`",
+              "ok": false,
+              "why": "The timer was registered earlier, but it is a task. The microtask queue is drained before the next task."
+            },
+            {
+              "key": "D",
+              "text": "`početak`, `obećanje`, `tajmer`, `kraj`",
+              "ok": false,
+              "why": "No callback interrupts synchronous code."
+            }
+          ],
+          "promptAnalysis": "Answer: B.\n\n`početak` and `kraj` are synchronous. The Promise reaction goes to the microtask queue, and the timer callback goes to the task queue. Once the stack is empty, the microtasks are drained first, and only then does one task run.",
+          "standaloneExample": {
+            "language": "javascript",
+            "isolated": true,
+            "text": "console.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");"
+          }
+        },
+        {
+          "title": "Promise",
+          "level": "Osnovno",
+          "minutes": 5,
+          "exampleKind": "eksperiment",
+          "text": "### A promise of an outcome\n\nCallbacks do not compose well: every operation takes its own success callback and its own error callback, and a sequence of operations becomes a pyramid. A Promise is an object that represents an outcome that is not known yet. It has exactly three states:\n\n- **pending**: the outcome is not known yet;\n- **fulfilled**: the operation succeeded and has a value;\n- **rejected**: the operation failed and has a reason, usually an `Error`.\n\nA Promise settles **once**. It moves from pending to fulfilled or rejected and stays there. `then(fn)` registers a reaction to success, and `catch(fn)` a reaction to failure. The reaction goes to the microtask queue even if the Promise has already settled.",
+          "keyIdea": "A Promise is not a value but a promise of a value or an error. It settles once.",
+          "blocks": [
+            {
+              "id": "t7k3b1",
+              "kind": "tekst",
+              "text": "### A promise of an outcome\n\nCallbacks do not compose well: every operation takes its own success callback and its own error callback, and a sequence of operations becomes a pyramid. A Promise is an object that represents an outcome that is not known yet. It has exactly three states:\n\n- **pending**: the outcome is not known yet;\n- **fulfilled**: the operation succeeded and has a value;\n- **rejected**: the operation failed and has a reason, usually an `Error`.\n\nA Promise settles **once**. It moves from pending to fulfilled or rejected and stays there. `then(fn)` registers a reaction to success, and `catch(fn)` a reaction to failure. The reaction goes to the microtask queue even if the Promise has already settled."
+            },
+            {
+              "id": "t7k3b2",
+              "kind": "mermaid",
+              "title": "Promise states",
+              "text": "stateDiagram-v2\n  [*] --> pending: new Promise / fetch(...)\n  pending --> fulfilled: resolve(vrednost)\n  pending --> rejected: reject(greška) ili throw\n  fulfilled --> [*]: then(fn) dobija vrednost\n  rejected --> [*]: catch(fn) dobija grešku"
+            },
+            {
+              "id": "t7k3b3",
+              "kind": "kod",
+              "title": "A Promise fulfilled after one second",
+              "language": "javascript",
+              "text": "const p = new Promise((resolve) => setTimeout(() => resolve(24), 1000));\nconsole.log(p);            // Promise { <pending> }\np.then((t) => console.log(\"temperatura\", t));"
+            },
+            {
+              "id": "t7k3b4",
+              "kind": "highlight",
+              "role": "kljucna",
+              "text": "A Promise is not a value but a promise of a value or an error. It settles once."
+            }
+          ],
+          "discussion": [
+            {
+              "id": "t7k3q1",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "What does this code print?\n\n```javascript\nconst p = new Promise((resolve, reject) => {\n  resolve(\"prvo\");\n  reject(new Error(\"drugo\"));\n  resolve(\"treće\");\n});\np.then((v) => console.log(\"uspeh:\", v))\n .catch((e) => console.log(\"greška:\", e.message));\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`uspeh: prvo`",
+                  "ok": true,
+                  "why": "The first settlement wins. Later calls to `reject` and `resolve` change nothing."
+                },
+                {
+                  "key": "B",
+                  "text": "`greška: drugo`",
+                  "ok": false,
+                  "why": "This assumes an error takes priority. The Promise is already fulfilled."
+                },
+                {
+                  "key": "C",
+                  "text": "`uspeh: treće`",
+                  "ok": false,
+                  "why": "This assumes the last call wins, like assigning to a variable."
+                },
+                {
+                  "key": "D",
+                  "text": "`uspeh: prvo`, then `greška: drugo`",
+                  "ok": false,
+                  "why": "A Promise has one outcome."
+                }
+              ],
+              "analysis": "Answer: A.\n\nA Promise leaves pending only once. So it cannot first succeed and then fail."
+            },
+            {
+              "id": "t7k3q2",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "What does this code print?\n\n```javascript\nPromise.reject(new Error(\"mreža\"))\n  .then((v) => console.log(\"uspeh:\", v))\n  .catch((e) => console.log(\"greška:\", e.message))\n  .then(() => console.log(\"kraj\"));\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Only `greška: mreža`. The chain stops after `catch`.",
+                  "ok": false,
+                  "why": "`catch` returns a new Promise. When its reaction finishes without an error, that Promise is fulfilled, so the next `then` runs."
+                },
+                {
+                  "key": "B",
+                  "text": "`greška: mreža`, then `kraj`",
+                  "ok": true,
+                  "why": "The first `then` is skipped because the Promise is rejected. `catch` handles the error, and the chain continues."
+                },
+                {
+                  "key": "C",
+                  "text": "`uspeh: undefined`, then `greška: mreža`",
+                  "ok": false,
+                  "why": "A success reaction is not called for a rejected Promise."
+                }
+              ],
+              "analysis": "Answer: B.\n\nEvery `then` and `catch` returns a new Promise. A handled error does not break the chain."
+            }
+          ],
+          "prompts": [
+            {
+              "prompt": "What does this code print?\n\n```javascript\nconst p = new Promise((resolve, reject) => {\n  resolve(\"prvo\");\n  reject(new Error(\"drugo\"));\n  resolve(\"treće\");\n});\np.then((v) => console.log(\"uspeh:\", v))\n .catch((e) => console.log(\"greška:\", e.message));\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`uspeh: prvo`",
+                  "ok": true,
+                  "why": "The first settlement wins. Later calls to `reject` and `resolve` change nothing."
+                },
+                {
+                  "key": "B",
+                  "text": "`greška: drugo`",
+                  "ok": false,
+                  "why": "This assumes an error takes priority. The Promise is already fulfilled."
+                },
+                {
+                  "key": "C",
+                  "text": "`uspeh: treće`",
+                  "ok": false,
+                  "why": "This assumes the last call wins, like assigning to a variable."
+                },
+                {
+                  "key": "D",
+                  "text": "`uspeh: prvo`, then `greška: drugo`",
+                  "ok": false,
+                  "why": "A Promise has one outcome."
+                }
+              ],
+              "promptAnalysis": "Answer: A.\n\nA Promise leaves pending only once. So it cannot first succeed and then fail."
+            },
+            {
+              "prompt": "What does this code print?\n\n```javascript\nPromise.reject(new Error(\"mreža\"))\n  .then((v) => console.log(\"uspeh:\", v))\n  .catch((e) => console.log(\"greška:\", e.message))\n  .then(() => console.log(\"kraj\"));\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Only `greška: mreža`. The chain stops after `catch`.",
+                  "ok": false,
+                  "why": "`catch` returns a new Promise. When its reaction finishes without an error, that Promise is fulfilled, so the next `then` runs."
+                },
+                {
+                  "key": "B",
+                  "text": "`greška: mreža`, then `kraj`",
+                  "ok": true,
+                  "why": "The first `then` is skipped because the Promise is rejected. `catch` handles the error, and the chain continues."
+                },
+                {
+                  "key": "C",
+                  "text": "`uspeh: undefined`, then `greška: mreža`",
+                  "ok": false,
+                  "why": "A success reaction is not called for a rejected Promise."
+                }
+              ],
+              "promptAnalysis": "Answer: B.\n\nEvery `then` and `catch` returns a new Promise. A handled error does not break the chain."
+            }
+          ],
+          "prompt": "What does this code print?\n\n```javascript\nconst p = new Promise((resolve, reject) => {\n  resolve(\"prvo\");\n  reject(new Error(\"drugo\"));\n  resolve(\"treće\");\n});\np.then((v) => console.log(\"uspeh:\", v))\n .catch((e) => console.log(\"greška:\", e.message));\n```",
+          "options": [
+            {
+              "key": "A",
+              "text": "`uspeh: prvo`",
+              "ok": true,
+              "why": "The first settlement wins. Later calls to `reject` and `resolve` change nothing."
+            },
+            {
+              "key": "B",
+              "text": "`greška: drugo`",
+              "ok": false,
+              "why": "This assumes an error takes priority. The Promise is already fulfilled."
+            },
+            {
+              "key": "C",
+              "text": "`uspeh: treće`",
+              "ok": false,
+              "why": "This assumes the last call wins, like assigning to a variable."
+            },
+            {
+              "key": "D",
+              "text": "`uspeh: prvo`, then `greška: drugo`",
+              "ok": false,
+              "why": "A Promise has one outcome."
+            }
+          ],
+          "promptAnalysis": "Answer: A.\n\nA Promise leaves pending only once. So it cannot first succeed and then fail."
+        },
+        {
+          "title": "async/await",
+          "level": "Primena",
+          "minutes": 9,
+          "exampleKind": "pitalica-kod",
+          "text": "### The same work, two notations\n\n`async/await` is not a new mechanism. It is another notation for a `then`/`catch` chain, and it reads top to bottom like synchronous code. Both functions below do the same thing.\n\nRules of the notation:\n\n- `await` may appear only inside an `async` function (and at the top level of an ES module).\n- An `async` function **always** returns a Promise. `return 24` gives a Promise fulfilled with 24, and `throw` gives a rejected Promise.\n- `await p` gives the value of a fulfilled Promise or throws the reason of a rejected one, so an ordinary `try/catch` catches it.\n\n### The function's continuation\n\n`await p` does three things: if `p` is not ready, it **suspends the rest of that function**, returns control to the caller, and when `p` settles, it schedules the function's continuation as a microtask. `await` does not block the thread. It pauses one function, so the page keeps receiving clicks meanwhile.\n\n### An error in an async function\n\n`throw` inside an async function does not fly out to the caller like an ordinary error. It turns the returned Promise into a rejected one. So the error is caught with `.catch` on the Promise or with `try/catch` around `await`.\n\n`try/catch` catches a rejected Promise **only if it is awaited** inside the `try` block. `return neuspeh()` without `await` leaves `try` before the Promise settles, so the rejection arrives outside the block. A rejected Promise that nobody handles becomes an \"unhandled rejection\": a warning in the browser console, and by default the end of the process in Node.\n\n### In sequence or together\n\nTwo `await`s one after another wait in sequence: the second job does not start until the first finishes. If the jobs do not depend on each other, they can start together. `Promise.all([a, b])` waits for all of them and rejects as soon as one fails, and `Promise.allSettled` waits for all of them and returns each outcome.",
+          "keyIdea": "An `async` function returns a Promise. `await` suspends only that function, not the thread. `throw` becomes a rejected Promise, caught by `try/catch` around `await`. Two independent `await`s in sequence take the sum, and `Promise.all` takes the longest of them.",
+          "blocks": [
+            {
+              "id": "t7k4b1",
+              "kind": "tekst",
+              "text": "### The same work, two notations\n\n`async/await` is not a new mechanism. It is another notation for a `then`/`catch` chain, and it reads top to bottom like synchronous code. Both functions below do the same thing."
+            },
+            {
+              "id": "t7k4b2",
+              "kind": "kod",
+              "title": "then/catch and async/await",
+              "language": "javascript",
+              "text": "// then / catch\nfunction procitajThen() {\n  return fetch(\"/api/soba\")\n    .then((response) => response.json())\n    .then((telo) => { displej.textContent = String(telo.temperatura); })\n    .catch(() => { displej.textContent = \"Err\"; });\n}\n\n// async / await\nasync function procitajAwait() {\n  try {\n    const response = await fetch(\"/api/soba\");\n    const telo = await response.json();\n    displej.textContent = String(telo.temperatura);\n  } catch {\n    displej.textContent = \"Err\";\n  }\n}"
+            },
+            {
+              "id": "t7k4b3",
+              "kind": "tekst",
+              "text": "Rules of the notation:\n\n- `await` may appear only inside an `async` function (and at the top level of an ES module).\n- An `async` function **always** returns a Promise. `return 24` gives a Promise fulfilled with 24, and `throw` gives a rejected Promise.\n- `await p` gives the value of a fulfilled Promise or throws the reason of a rejected one, so an ordinary `try/catch` catches it.\n\n### The function's continuation\n\n`await p` does three things: if `p` is not ready, it **suspends the rest of that function**, returns control to the caller, and when `p` settles, it schedules the function's continuation as a microtask. `await` does not block the thread. It pauses one function, so the page keeps receiving clicks meanwhile."
+            },
+            {
+              "id": "t7k4b4",
+              "kind": "mermaid",
+              "title": "What await does with the caller",
+              "text": "sequenceDiagram\n  participant Poz as Pozivalac\n  participant F as async f()\n  participant MQ as Red microtask-ova\n  Poz->>F: f()\n  F->>F: console.log(1)\n  F-->>Poz: await: suspenduj, vrati Promise\n  Poz->>Poz: console.log(3)\n  Note over Poz: stack prazan\n  MQ->>F: nastavak posle await\n  F->>F: console.log(2)"
+            },
+            {
+              "id": "t7k4b5",
+              "kind": "kod",
+              "title": "Output 1, 3, 2",
+              "language": "javascript",
+              "text": "async function f() {\n  console.log(1);\n  await Promise.resolve();\n  console.log(2);\n}\nf();\nconsole.log(3);"
+            },
+            {
+              "id": "t7k4b6",
+              "kind": "tekst",
+              "text": "### An error in an async function\n\n`throw` inside an async function does not fly out to the caller like an ordinary error. It turns the returned Promise into a rejected one. So the error is caught with `.catch` on the Promise or with `try/catch` around `await`.\n\n`try/catch` catches a rejected Promise **only if it is awaited** inside the `try` block. `return neuspeh()` without `await` leaves `try` before the Promise settles, so the rejection arrives outside the block. A rejected Promise that nobody handles becomes an \"unhandled rejection\": a warning in the browser console, and by default the end of the process in Node.\n\n### In sequence or together\n\nTwo `await`s one after another wait in sequence: the second job does not start until the first finishes. If the jobs do not depend on each other, they can start together. `Promise.all([a, b])` waits for all of them and rejects as soon as one fails, and `Promise.allSettled` waits for all of them and returns each outcome."
+            },
+            {
+              "id": "t7k4b7",
+              "kind": "kod",
+              "title": "In sequence or together",
+              "language": "javascript",
+              "text": "const cekaj = (ms) => new Promise((r) => setTimeout(r, ms));\nasync function redom()   { await cekaj(1000); await cekaj(1000); }\nasync function zajedno() { await Promise.all([cekaj(1000), cekaj(1000)]); }"
+            },
+            {
+              "id": "t7k4b8",
+              "kind": "highlight",
+              "role": "kljucna",
+              "text": "An `async` function returns a Promise. `await` suspends only that function, not the thread. `throw` becomes a rejected Promise, caught by `try/catch` around `await`. Two independent `await`s in sequence take the sum, and `Promise.all` takes the longest of them."
+            }
+          ],
+          "discussion": [
+            {
+              "id": "t7k4q1",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "In what order does this code print the numbers?\n\n```javascript\nasync function f() {\n  console.log(1);\n  await Promise.resolve();\n  console.log(2);\n}\nf();\nconsole.log(3);\n```",
               "options": [
                 {
                   "key": "A",
                   "text": "1, 2, 3",
-                  "why": "The continuation after await is asynchronous and runs as a microtask. await suspends this async function, not other events.",
-                  "ok": false
+                  "ok": false,
+                  "why": "This reads `await` as \"wait here, then continue\". That would block the caller too."
                 },
                 {
                   "key": "B",
                   "text": "1, 3, 2",
-                  "why": "1 prints first, the caller continues to 3, then 2 resumes. await suspends this async function, not other events. Synchronous output and other clicks can run before the Promise settles.",
-                  "ok": true
+                  "ok": true,
+                  "why": "Code before the first `await` is synchronous. The continuation is a microtask, and the caller continues meanwhile."
                 },
                 {
                   "key": "C",
                   "text": "3, 1, 2",
-                  "why": "f() is called before console.log(3). await suspends this async function, not other events.",
-                  "ok": false
+                  "ok": false,
+                  "why": "The body of an async function starts immediately and synchronously when called."
                 }
               ],
-              "promptAnalysis": "await suspends this async function, not other events. Synchronous output and other clicks can run before the Promise settles."
+              "analysis": "Answer: B.\n\n`f()` prints 1, returns control at `await`, the caller prints 3, and the continuation prints 2 once the stack is empty."
             },
             {
-              "prompt": "Why does 3 print before 2?",
+              "id": "t7k4q2",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "A page has two buttons:\n\n```javascript\ndugmeProcitaj.onclick = async () => {\n  const response = await fetch(\"/api/soba\"); // server odgovara posle 5 s\n  displej.textContent = String((await response.json()).temperatura);\n};\ndugmeIskljuci.onclick = () => console.log(\"isključi\");\n```\n\nThe user clicks Read and, before the server answers, clicks Turn off. When is `isključi` printed?",
               "options": [
                 {
                   "key": "A",
-                  "text": "await lets the event loop finish the rest of the flow; the function's continuation resumes later.",
-                  "why": "1 starts, 3 runs synchronously after the call, 2 awaits continuation. The page is not frozen.",
-                  "ok": true
+                  "text": "Right after the second click.",
+                  "ok": true,
+                  "why": "The read handler is suspended at `await`, the stack is empty, and the second click is a new task."
                 },
                 {
                   "key": "B",
-                  "text": "await stops the browser until 2 finishes, so 3 happens to run earlier.",
-                  "why": "If the browser stopped, 3 could not print during await. The order is 1, 3, 2.",
-                  "ok": false
-                }
-              ],
-              "promptAnalysis": "await looks sequential, but 1, 3, 2 shows that only this function's continuation waits."
-            }
-          ]
-        },
-        {
-          "title": "fetch",
-          "level": "Osnovno",
-          "minutes": 4,
-          "exampleKind": "aplikacija",
-          "text": "Only now do we read from code. fetch sends HTTP without navigating to a new page. Response is not itself a JSON object: call json() or another body reader and check ok for 4xx/5xx.",
-          "keyIdea": "The same request now originates in code. The protocol is still HTTP/1.1.",
-          "path": "client/js/displej.js",
-          "snippetTitle": "fetch",
-          "snippetLanguage": "javascript",
-          "snippet": "const response = await fetch(\"/api/soba\");",
-          "fragment": "const response = await fetch(\"/api/soba\");",
-          "prompt": "Is fetch the first way to see the room?",
-          "options": [
-            {
-              "key": "A",
-              "text": "Yes, the browser address does not count.",
-              "why": "The address was used in class 4 and already showed the same response.",
-              "ok": false
-            },
-            {
-              "key": "B",
-              "text": "No. The address already showed the same response.",
-              "why": "fetch is a code call. It sends HTTP without navigating to a new page. Response is not itself a JSON object: call json() or another body reader and check ok for 4xx/5xx.",
-              "ok": true
-            }
-          ],
-          "promptAnalysis": "The address already showed the same response. fetch sends HTTP without navigating to a new page. Response is not itself a JSON object: call json() or another body reader and check ok for 4xx/5xx.",
-          "promptCheck": "predvidi-pa-proveri",
-          "prompts": [
-            {
-              "prompt": "Is fetch the first way to see the room?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Yes, the browser address does not count.",
-                  "why": "The address was used in class 4 and already showed the same response.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "No. The address already showed the same response.",
-                  "why": "fetch is a code call. It sends HTTP without navigating to a new page. Response is not itself a JSON object: call json() or another body reader and check ok for 4xx/5xx.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "The address already showed the same response. fetch sends HTTP without navigating to a new page. Response is not itself a JSON object: call json() or another body reader and check ok for 4xx/5xx."
-            },
-            {
-              "prompt": "Why is fetch not the first proof that a route exists?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "fetch uses a different protocol, so the browser address does not count.",
-                  "why": "It is still HTTP: a new client, the same contract.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "The same address already showed the same HTTP response before page code.",
-                  "why": "fetch changes who sends the request, not the protocol or the fact that the response was already seen.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "Code lets the page request the room itself. Thinking fetch invents the response prevents comparing its body with the address-bar response."
-            }
-          ]
-        },
-        {
-          "title": "Not catch",
-          "level": "Osnovno",
-          "minutes": 4,
-          "exampleKind": "aplikacija",
-          "text": "500 does not automatically enter catch. HTTP 500 does not reject fetch's Promise. Code decides what to treat as an error, e.g. if (!response.ok) throw new Error(...); parsing can fail separately.",
-          "keyIdea": "500 alone does not enter catch. A response exists.",
-          "path": "client/js/displej.js",
-          "snippetTitle": "Not catch",
-          "snippetLanguage": "javascript",
-          "snippet": "const response = await fetch(\"/api/soba\");\nif (!response.ok) { /* Err */ }",
-          "fragment": "const response = await fetch(\"/api/soba\");\nif (!response.ok) { /* Err */ }",
-          "original": "if (!response.ok) displej.textContent = \"Err\";",
-          "originalLanguage": "javascript",
-          "prompt": "Where is 500 visible?",
-          "options": [
-            {
-              "key": "A",
-              "text": "Only in catch.",
-              "why": "fetch resolves with a response. HTTP 500 does not automatically reject fetch's Promise.",
-              "ok": false
-            },
-            {
-              "key": "B",
-              "text": "In the response status.",
-              "why": "Read success from status. HTTP 500 does not reject fetch's Promise. Code decides what to treat as an error, e.g. if (!response.ok) throw new Error(...); parsing can fail separately.",
-              "ok": true
-            }
-          ],
-          "promptAnalysis": "HTTP 500 does not reject fetch's Promise. Code decides what to treat as an error, e.g. if (!response.ok) throw new Error(...); parsing can fail separately.",
-          "promptCheck": "predvidi-pa-proveri",
-          "prompts": [
-            {
-              "prompt": "Where is 500 visible?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Only in catch.",
-                  "why": "fetch resolves with a response. HTTP 500 does not automatically reject fetch's Promise.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "In the response status.",
-                  "why": "Read success from status. HTTP 500 does not reject fetch's Promise. Code decides what to treat as an error, e.g. if (!response.ok) throw new Error(...); parsing can fail separately.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "HTTP 500 does not reject fetch's Promise. Code decides what to treat as an error, e.g. if (!response.ok) throw new Error(...); parsing can fail separately."
-            },
-            {
-              "prompt": "Where is 500 missed when a student looks only in catch?",
-              "options": [
-                {
-                  "key": "B",
-                  "text": "It is not missed: catch is the only permitted place to read status.",
-                  "why": "Read status from the response. catch handles Promise rejection, not every bad status.",
-                  "ok": false
-                },
-                {
-                  "key": "A",
-                  "text": "It is missed in a branch that never sees status because the response actually arrived.",
-                  "why": "500 is in response.status. Looking only for catch treats it as successful flow.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "A status branch exists because an HTTP response can differ from 200. Catch does not replace r.ok."
-            }
-          ]
-        },
-        {
-          "title": "await",
-          "level": "Osnovno",
-          "minutes": 4,
-          "exampleKind": "aplikacija",
-          "text": "Waiting belongs to one function. await pauses that async continuation until Promise settlement and schedules it as a microtask. It does not pause the browser or other handlers and guarantees no success.",
-          "keyIdea": "await suspends this async function's continuation, not the browser.",
-          "path": "client/js/displej.js",
-          "snippetTitle": "await",
-          "snippetLanguage": "javascript",
-          "snippet": "async function procitaj() {\n  const response = await fetch(\"/api/soba\");\n}",
-          "fragment": "async function procitaj() {\n  const response = await fetch(\"/api/soba\");\n}",
-          "original": "const response = await fetch(\"/api/soba\");",
-          "originalLanguage": "javascript",
-          "prompt": "What does await stop?",
-          "options": [
-            {
-              "key": "A",
-              "text": "The entire browser.",
-              "why": "Other clicks still work. await pauses an async continuation until Promise settlement, then schedules it as a microtask.",
-              "ok": false
-            },
-            {
-              "key": "B",
-              "text": "That function.",
-              "why": "The rest of the page receives events. await pauses an async continuation until Promise settlement and schedules it as a microtask. It does not pause the browser or other handlers and guarantees no success.",
-              "ok": true
-            }
-          ],
-          "promptAnalysis": "await pauses an async continuation until Promise settlement and schedules it as a microtask. It does not pause the browser or other handlers and guarantees no success.",
-          "promptCheck": "predvidi-pa-proveri",
-          "prompts": [
-            {
-              "prompt": "What does await stop?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "The entire browser.",
-                  "why": "Other clicks still work. await pauses an async continuation until Promise settlement, then schedules it as a microtask.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "That function.",
-                  "why": "The rest of the page receives events. await pauses an async continuation until Promise settlement and schedules it as a microtask. It does not pause the browser or other handlers and guarantees no success.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "await pauses an async continuation until Promise settlement and schedules it as a microtask. It does not pause the browser or other handlers and guarantees no success."
-            },
-            {
-              "prompt": "What does await not stop?",
-              "options": [
-                {
-                  "key": "B",
-                  "text": "It does not stop the browser, only this async continuation.",
-                  "why": "Other clicks and code can still run. One continuation is suspended.",
-                  "ok": true
-                },
-                {
-                  "key": "A",
-                  "text": "It does not stop even this function, so code below await runs immediately.",
-                  "why": "Code below await waits to resume. The pause exists but is narrow.",
-                  "ok": false
-                }
-              ],
-              "promptAnalysis": "A narrow wait keeps the page alive. Treating await as a whole-page freeze also misrepresents the next click."
-            }
-          ]
-        },
-        {
-          "title": "HTTP 500 is not a network exception",
-          "level": "Primena",
-          "minutes": 4,
-          "exampleKind": "aplikacija",
-          "text": "500 is a response even when the operation failed. The status alone does not trigger catch; Response exists. Only explicit throws or failures in other async operations change control flow to catch.",
-          "keyIdea": "fetch does not reject merely for HTTP 4xx/5xx.",
-          "path": "client/js/displej.js",
-          "snippetTitle": "HTTP 500 is not a network exception",
-          "snippetLanguage": "javascript",
-          "snippet": "try {\n const r = await fetch(\"/api/soba\");\n console.log(r.ok); // HTTP 500\n} catch (e) { console.log(\"catch\"); }",
-          "fragment": "try {\n const r = await fetch(\"/api/soba\");\n console.log(r.ok); // HTTP 500\n} catch (e) { console.log(\"catch\"); }",
-          "prompt": "What happens if an HTTP response actually arrives with 500?",
-          "options": [
-            {
-              "key": "A",
-              "text": "It always enters catch.",
-              "why": "An HTTP error status alone does not reject fetch's Promise.",
-              "ok": false
-            },
-            {
-              "key": "B",
-              "text": "It prints false, barring other errors.",
-              "why": "response.ok is false for 500; catch handles rejection or thrown exceptions. Status 500 alone does not trigger catch; Response exists. Only explicit throws or failures in other async operations change control flow to catch.",
-              "ok": true
-            },
-            {
-              "key": "C",
-              "text": "It prints true.",
-              "why": "500 is not 2xx success. Its status alone does not trigger catch; Response exists.",
-              "ok": false
-            }
-          ],
-          "promptAnalysis": "Status 500 alone does not trigger catch; Response exists. Only explicit throws or failures in other async operations change control flow to catch.",
-          "promptCheck": "predvidi-pa-proveri",
-          "prompts": [
-            {
-              "prompt": "What happens if an HTTP response actually arrives with 500?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "It always enters catch.",
-                  "why": "An HTTP error status alone does not reject fetch's Promise.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "It prints false, barring other errors.",
-                  "why": "response.ok is false for 500; catch handles rejection or thrown exceptions. Status 500 alone does not trigger catch; Response exists. Only explicit throws or failures in other async operations change control flow to catch.",
-                  "ok": true
+                  "text": "Only when the server's response arrives, because the page is waiting in `await`.",
+                  "ok": false,
+                  "why": "This assumes `await` holds the thread like a `while` loop."
                 },
                 {
                   "key": "C",
-                  "text": "It prints true.",
-                  "why": "500 is not 2xx success. Its status alone does not trigger catch; Response exists.",
-                  "ok": false
+                  "text": "Never, because the click is discarded while a request is in progress.",
+                  "ok": false,
+                  "why": "The browser does not discard events because a request is in progress."
                 }
               ],
-              "promptAnalysis": "Status 500 alone does not trigger catch; Response exists. Only explicit throws or failures in other async operations change control flow to catch."
+              "analysis": "Answer: A.\n\n`await` pauses one function. Meanwhile the page receives and handles other events."
             },
             {
-              "prompt": "Why does fetch not reject solely for status 500?",
+              "id": "t7k4q3",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "What does this code print?\n\n```javascript\nasync function f() { throw new Error(\"x\"); }\nconst p = f();\nconsole.log(p instanceof Promise);\np.catch((e) => console.log(\"uhvaćeno:\", e.message));\nconsole.log(\"posle\");\n```",
               "options": [
                 {
                   "key": "A",
-                  "text": "The response arrived, so networking succeeded; its meaning is in the status.",
-                  "why": "catch handles interrupted exchange. 500 is a completed response, so it does not enter catch.",
-                  "ok": true
+                  "text": "Nothing. `throw` stops the script before the first `console.log`.",
+                  "ok": false,
+                  "why": "That holds for an ordinary function. An async function turns `throw` into a rejected Promise."
                 },
                 {
                   "key": "B",
-                  "text": "500 is always ok, so r.ok must be true.",
-                  "why": "r.ok is false for 500, yet the Promise is fulfilled.",
-                  "ok": false
+                  "text": "`true`, `posle`, `uhvaćeno: x`",
+                  "ok": true,
+                  "why": "The `catch` reaction is a microtask and comes after the synchronous `posle`."
+                },
+                {
+                  "key": "C",
+                  "text": "`true`, `uhvaćeno: x`, `posle`",
+                  "ok": false,
+                  "why": "A Promise reaction does not interrupt synchronous code."
                 }
               ],
-              "promptAnalysis": "This separates “arrived” from “succeeded.” Conflating them prevents checking status."
+              "analysis": "Answer: B.\n\nAn error from an async function does not fly out; it sits in the rejected Promise and waits for its reaction."
+            },
+            {
+              "id": "t7k4q4",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Roughly how long does `redom()` take, and how long does `zajedno()` take?\n\n```javascript\nconst cekaj = (ms) => new Promise((r) => setTimeout(r, ms));\nasync function redom()   { await cekaj(1000); await cekaj(1000); }\nasync function zajedno() { await Promise.all([cekaj(1000), cekaj(1000)]); }\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "2 s and 2 s",
+                  "ok": false,
+                  "why": "This assumes `Promise.all` runs things in sequence. Both timers start when `cekaj` is called, before `Promise.all`."
+                },
+                {
+                  "key": "B",
+                  "text": "2 s and 1 s",
+                  "ok": true,
+                  "why": "In `redom` the second timer starts only after the first. In `zajedno` both run at the same time."
+                },
+                {
+                  "key": "C",
+                  "text": "1 s and 1 s",
+                  "ok": false,
+                  "why": "In `redom` the second `cekaj` is called only after the first `await`."
+                }
+              ],
+              "analysis": "Answer: B.\n\n`await` waits where it stands. Jobs that do not depend on each other can start together."
             }
-          ]
-        },
-        {
-          "title": "After success",
-          "level": "Osnovno",
-          "minutes": 4,
-          "exampleKind": "aplikacija",
-          "text": "Success displays digits; the next failure replaces them. Last successful digits remain until another read changes the DOM. Temperature may have changed: data can become stale immediately after arrival.",
-          "keyIdea": "After HTTP 200, the display retains the last digits until the browser reads the box again.",
-          "path": "client/js/displej.js",
-          "snippetTitle": "After success",
-          "snippetLanguage": "text",
-          "snippet": "Err",
-          "fragment": "Err",
-          "original": "displej.textContent = String(telo.temperatura);",
-          "originalLanguage": "text",
-          "prompt": "What remains after 200 with no new read?",
+          ],
+          "prompts": [
+            {
+              "prompt": "In what order does this code print the numbers?\n\n```javascript\nasync function f() {\n  console.log(1);\n  await Promise.resolve();\n  console.log(2);\n}\nf();\nconsole.log(3);\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "1, 2, 3",
+                  "ok": false,
+                  "why": "This reads `await` as \"wait here, then continue\". That would block the caller too."
+                },
+                {
+                  "key": "B",
+                  "text": "1, 3, 2",
+                  "ok": true,
+                  "why": "Code before the first `await` is synchronous. The continuation is a microtask, and the caller continues meanwhile."
+                },
+                {
+                  "key": "C",
+                  "text": "3, 1, 2",
+                  "ok": false,
+                  "why": "The body of an async function starts immediately and synchronously when called."
+                }
+              ],
+              "promptAnalysis": "Answer: B.\n\n`f()` prints 1, returns control at `await`, the caller prints 3, and the continuation prints 2 once the stack is empty."
+            },
+            {
+              "prompt": "A page has two buttons:\n\n```javascript\ndugmeProcitaj.onclick = async () => {\n  const response = await fetch(\"/api/soba\"); // server odgovara posle 5 s\n  displej.textContent = String((await response.json()).temperatura);\n};\ndugmeIskljuci.onclick = () => console.log(\"isključi\");\n```\n\nThe user clicks Read and, before the server answers, clicks Turn off. When is `isključi` printed?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Right after the second click.",
+                  "ok": true,
+                  "why": "The read handler is suspended at `await`, the stack is empty, and the second click is a new task."
+                },
+                {
+                  "key": "B",
+                  "text": "Only when the server's response arrives, because the page is waiting in `await`.",
+                  "ok": false,
+                  "why": "This assumes `await` holds the thread like a `while` loop."
+                },
+                {
+                  "key": "C",
+                  "text": "Never, because the click is discarded while a request is in progress.",
+                  "ok": false,
+                  "why": "The browser does not discard events because a request is in progress."
+                }
+              ],
+              "promptAnalysis": "Answer: A.\n\n`await` pauses one function. Meanwhile the page receives and handles other events."
+            },
+            {
+              "prompt": "What does this code print?\n\n```javascript\nasync function f() { throw new Error(\"x\"); }\nconst p = f();\nconsole.log(p instanceof Promise);\np.catch((e) => console.log(\"uhvaćeno:\", e.message));\nconsole.log(\"posle\");\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Nothing. `throw` stops the script before the first `console.log`.",
+                  "ok": false,
+                  "why": "That holds for an ordinary function. An async function turns `throw` into a rejected Promise."
+                },
+                {
+                  "key": "B",
+                  "text": "`true`, `posle`, `uhvaćeno: x`",
+                  "ok": true,
+                  "why": "The `catch` reaction is a microtask and comes after the synchronous `posle`."
+                },
+                {
+                  "key": "C",
+                  "text": "`true`, `uhvaćeno: x`, `posle`",
+                  "ok": false,
+                  "why": "A Promise reaction does not interrupt synchronous code."
+                }
+              ],
+              "promptAnalysis": "Answer: B.\n\nAn error from an async function does not fly out; it sits in the rejected Promise and waits for its reaction."
+            },
+            {
+              "prompt": "Roughly how long does `redom()` take, and how long does `zajedno()` take?\n\n```javascript\nconst cekaj = (ms) => new Promise((r) => setTimeout(r, ms));\nasync function redom()   { await cekaj(1000); await cekaj(1000); }\nasync function zajedno() { await Promise.all([cekaj(1000), cekaj(1000)]); }\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "2 s and 2 s",
+                  "ok": false,
+                  "why": "This assumes `Promise.all` runs things in sequence. Both timers start when `cekaj` is called, before `Promise.all`."
+                },
+                {
+                  "key": "B",
+                  "text": "2 s and 1 s",
+                  "ok": true,
+                  "why": "In `redom` the second timer starts only after the first. In `zajedno` both run at the same time."
+                },
+                {
+                  "key": "C",
+                  "text": "1 s and 1 s",
+                  "ok": false,
+                  "why": "In `redom` the second `cekaj` is called only after the first `await`."
+                }
+              ],
+              "promptAnalysis": "Answer: B.\n\n`await` waits where it stands. Jobs that do not depend on each other can start together."
+            }
+          ],
+          "prompt": "In what order does this code print the numbers?\n\n```javascript\nasync function f() {\n  console.log(1);\n  await Promise.resolve();\n  console.log(2);\n}\nf();\nconsole.log(3);\n```",
           "options": [
             {
               "key": "A",
-              "text": "Dashes, because reading finished.",
-              "why": "Digits remain until the next read. A successful reading's last digits stay until another read changes the DOM.",
-              "ok": false
+              "text": "1, 2, 3",
+              "ok": false,
+              "why": "This reads `await` as \"wait here, then continue\". That would block the caller too."
             },
             {
               "key": "B",
-              "text": "The last digits.",
-              "why": "A command does not clear them. Last successful digits remain until another read changes the DOM. Temperature may have changed: data can become stale immediately after arrival.",
-              "ok": true
-            }
-          ],
-          "promptAnalysis": "Last successful digits remain until another read changes the DOM. Temperature may have changed: data can become stale immediately after arrival.",
-          "prompts": [
-            {
-              "prompt": "What remains after 200 with no new read?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Dashes, because reading finished.",
-                  "why": "Digits remain until the next read. A successful reading's last digits stay until another read changes the DOM.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "The last digits.",
-                  "why": "A command does not clear them. Last successful digits remain until another read changes the DOM. Temperature may have changed: data can become stale immediately after arrival.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "Last successful digits remain until another read changes the DOM. Temperature may have changed: data can become stale immediately after arrival."
+              "text": "1, 3, 2",
+              "ok": true,
+              "why": "Code before the first `await` is synchronous. The continuation is a microtask, and the caller continues meanwhile."
             },
             {
-              "prompt": "Why do digits remain after reading finishes?",
+              "key": "C",
+              "text": "3, 1, 2",
+              "ok": false,
+              "why": "The body of an async function starts immediately and synchronously when called."
+            }
+          ],
+          "promptAnalysis": "Answer: B.\n\n`f()` prints 1, returns control at `await`, the caller prints 3, and the continuation prints 2 once the stack is empty.",
+          "standaloneExample": {
+            "language": "javascript",
+            "isolated": true,
+            "text": "async function f() {\n  console.log(1);\n  await Promise.resolve();\n  console.log(2);\n}\nf();\nconsole.log(3);"
+          }
+        },
+        {
+          "title": "fetch with async/await",
+          "level": "Osnovno",
+          "minutes": 6,
+          "exampleKind": "eksperiment",
+          "text": "### A Response is not the body\n\nThe same `GET /api/soba` that was opened earlier from the address bar now starts from code, without a new page. The protocol is still HTTP/1.1. `fetch(url)` returns a Promise immediately. When the status line and headers arrive, that Promise is fulfilled with a `Response` object. The body may not have arrived yet.\n\n`response.json()` is a **second** Promise: it reads the body to the end and parses it as JSON. So reading the room has two waits and two places where it can fail.",
+          "keyIdea": "`await fetch(...)` gives a `Response` once the status line arrives. The body needs a second `await`: `await response.json()`.",
+          "blocks": [
+            {
+              "id": "t7k5b1",
+              "kind": "tekst",
+              "text": "### A Response is not the body\n\nThe same `GET /api/soba` that was opened earlier from the address bar now starts from code, without a new page. The protocol is still HTTP/1.1. `fetch(url)` returns a Promise immediately. When the status line and headers arrive, that Promise is fulfilled with a `Response` object. The body may not have arrived yet.\n\n`response.json()` is a **second** Promise: it reads the body to the end and parses it as JSON. So reading the room has two waits and two places where it can fail."
+            },
+            {
+              "id": "t7k5b2",
+              "kind": "kod",
+              "title": "Two waits",
+              "language": "javascript",
+              "text": "async function procitaj() {\n  const response = await fetch(\"/api/soba\"); // čekanje 1: statusna linija i zaglavlja\n  const telo = await response.json();        // čekanje 2: telo i JSON.parse\n  displej.textContent = String(telo.temperatura);\n}"
+            },
+            {
+              "id": "t7k5b3",
+              "kind": "highlight",
+              "role": "kljucna",
+              "text": "`await fetch(...)` gives a `Response` once the status line arrives. The body needs a second `await`: `await response.json()`."
+            }
+          ],
+          "discussion": [
+            {
+              "id": "t7k5q1",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "The server answers `200 OK` with the body `{\"temperatura\":24,\"ukljucen\":false}`. What does this code print?\n\n```javascript\nconst response = await fetch(\"/api/soba\");\nconsole.log(response.temperatura);\n```",
               "options": [
                 {
                   "key": "A",
-                  "text": "200 persists as a connection that updates the number itself.",
-                  "why": "200 is one response. It neither keeps the connection open nor measures again.",
-                  "ok": false
+                  "text": "`24`",
+                  "ok": false,
+                  "why": "This assumes a `Response` is the already parsed body."
                 },
                 {
                   "key": "B",
-                  "text": "The display retains its last success until a new reading arrives.",
-                  "why": "Ending a request does not erase data. Dashes would mean no known number remains.",
-                  "ok": true
+                  "text": "`undefined`",
+                  "ok": true,
+                  "why": "A `Response` has no `temperatura` field. It takes `(await response.json()).temperatura`."
+                },
+                {
+                  "key": "C",
+                  "text": "`Promise { <pending> }`",
+                  "ok": false,
+                  "why": "`await` has already resolved `fetch`. The `Response` did arrive."
                 }
               ],
-              "promptAnalysis": "Retaining digits prevents request completion from looking like data loss. Freshness is a separate later problem."
+              "analysis": "Answer: B.\n\nA `Response` carries the status, the headers, and methods for reading the body. The data in the body comes only from `json()`."
+            },
+            {
+              "id": "t7k5q2",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "The server answers `200 OK`, but the body is the text `Internal error`, not JSON. What does this code print?\n\n```javascript\ntry {\n  const r = await fetch(\"/api/soba\");\n  console.log(\"status\", r.status);\n  const t = await r.json();\n  console.log(\"telo\", t);\n} catch (e) {\n  console.log(\"catch\", e.name);\n}\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`status 200`, then `telo Internal error`",
+                  "ok": false,
+                  "why": "`json()` does not return text that is not JSON."
+                },
+                {
+                  "key": "B",
+                  "text": "`status 200`, then `catch SyntaxError`",
+                  "ok": true,
+                  "why": "`fetch` succeeded and parsing did not. That is the second source of failure."
+                },
+                {
+                  "key": "C",
+                  "text": "`catch TypeError`",
+                  "ok": false,
+                  "why": "The network succeeded. `TypeError` comes when there is no response."
+                }
+              ],
+              "analysis": "Answer: B.\n\nA successful `fetch` does not yet mean a successful read. The second `await` can fail for its own reason."
             }
-          ]
-        },
-        {
-          "title": "Second click",
-          "level": "Osnovno",
-          "minutes": 4,
-          "exampleKind": "aplikacija",
-          "text": "The first request waits; a second click arrives. await does not lock the UI, so requests can coexist. A slower earlier request may finish last and overwrite a newer view.",
-          "keyIdea": "A second click still works during waiting.",
-          "path": "client/js/displej.js",
-          "snippetTitle": "Second click",
-          "snippetLanguage": "javascript",
-          "snippet": "procitaj(); procitaj();",
-          "fragment": "procitaj(); procitaj();",
-          "original": "procitaj();\nprocitaj();",
-          "originalLanguage": "text",
-          "prompt": "Does the second click count?",
+          ],
+          "prompts": [
+            {
+              "prompt": "The server answers `200 OK` with the body `{\"temperatura\":24,\"ukljucen\":false}`. What does this code print?\n\n```javascript\nconst response = await fetch(\"/api/soba\");\nconsole.log(response.temperatura);\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`24`",
+                  "ok": false,
+                  "why": "This assumes a `Response` is the already parsed body."
+                },
+                {
+                  "key": "B",
+                  "text": "`undefined`",
+                  "ok": true,
+                  "why": "A `Response` has no `temperatura` field. It takes `(await response.json()).temperatura`."
+                },
+                {
+                  "key": "C",
+                  "text": "`Promise { <pending> }`",
+                  "ok": false,
+                  "why": "`await` has already resolved `fetch`. The `Response` did arrive."
+                }
+              ],
+              "promptAnalysis": "Answer: B.\n\nA `Response` carries the status, the headers, and methods for reading the body. The data in the body comes only from `json()`."
+            },
+            {
+              "prompt": "The server answers `200 OK`, but the body is the text `Internal error`, not JSON. What does this code print?\n\n```javascript\ntry {\n  const r = await fetch(\"/api/soba\");\n  console.log(\"status\", r.status);\n  const t = await r.json();\n  console.log(\"telo\", t);\n} catch (e) {\n  console.log(\"catch\", e.name);\n}\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`status 200`, then `telo Internal error`",
+                  "ok": false,
+                  "why": "`json()` does not return text that is not JSON."
+                },
+                {
+                  "key": "B",
+                  "text": "`status 200`, then `catch SyntaxError`",
+                  "ok": true,
+                  "why": "`fetch` succeeded and parsing did not. That is the second source of failure."
+                },
+                {
+                  "key": "C",
+                  "text": "`catch TypeError`",
+                  "ok": false,
+                  "why": "The network succeeded. `TypeError` comes when there is no response."
+                }
+              ],
+              "promptAnalysis": "Answer: B.\n\nA successful `fetch` does not yet mean a successful read. The second `await` can fail for its own reason."
+            }
+          ],
+          "prompt": "The server answers `200 OK` with the body `{\"temperatura\":24,\"ukljucen\":false}`. What does this code print?\n\n```javascript\nconst response = await fetch(\"/api/soba\");\nconsole.log(response.temperatura);\n```",
           "options": [
             {
               "key": "A",
-              "text": "No, the browser is inside await.",
-              "why": "await does not lock the page. Waiting does not block the browser.",
-              "ok": false
+              "text": "`24`",
+              "ok": false,
+              "why": "This assumes a `Response` is the already parsed body."
             },
             {
               "key": "B",
-              "text": "Yes. Waiting does not block the browser.",
-              "why": "Reserve if the main question already covered this. await does not lock the UI, so requests can coexist. A slower earlier request may finish last and overwrite a newer view.",
-              "ok": true
-            }
-          ],
-          "promptAnalysis": "Waiting does not block the browser. await does not lock the UI, so requests can coexist. A slower earlier request may finish last and overwrite a newer view.",
-          "prompts": [
-            {
-              "prompt": "Does the second click count?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "No, the browser is inside await.",
-                  "why": "await does not lock the page. Waiting does not block the browser.",
-                  "ok": false
-                },
-                {
-                  "key": "B",
-                  "text": "Yes. Waiting does not block the browser.",
-                  "why": "Reserve if the main question already covered this. await does not lock the UI, so requests can coexist. A slower earlier request may finish last and overwrite a newer view.",
-                  "ok": true
-                }
-              ],
-              "promptAnalysis": "Waiting does not block the browser. await does not lock the UI, so requests can coexist. A slower earlier request may finish last and overwrite a newer view."
+              "text": "`undefined`",
+              "ok": true,
+              "why": "A `Response` has no `temperatura` field. It takes `(await response.json()).temperatura`."
             },
             {
-              "prompt": "Why does a second click work while the first fetch waits?",
+              "key": "C",
+              "text": "`Promise { <pending> }`",
+              "ok": false,
+              "why": "`await` has already resolved `fetch`. The `Response` did arrive."
+            }
+          ],
+          "promptAnalysis": "Answer: B.\n\nA `Response` carries the status, the headers, and methods for reading the body. The data in the body comes only from `json()`."
+        },
+        {
+          "title": "Three request outcomes and three display states",
+          "level": "Primena",
+          "minutes": 9,
+          "exampleKind": "aplikacija",
+          "text": "### Three outcomes\n\nEvery `fetch` from the Control Room ends in one of three ways. The screen may show them the same, but the cause and the fix are not the same.\n\n| Outcome | Example in the room | `fetch` Promise | `response.ok` | Network panel |\n|---|---|---|---|---|\n| Response, success | Room read | fulfilled | `true` (200–299) | 200 |\n| Response, failure | Fan is unplugged | fulfilled | `false` | 500 |\n| No response | Node process stopped, no network | rejected, `TypeError` | none | no status |\n\n`fetch` rejects its Promise only when the HTTP exchange did not complete. Status 500 is a completed exchange: the server answered and said the job failed. Whether 500 is an error is decided by our code with `if (!response.ok)`, not by `fetch`.\n\n### A request that never finishes\n\nThere is a fourth case: the server accepts the connection but never answers, because a handler got stuck or is waiting for the database. `fetch` has no default deadline, so the display stays at `----` until the browser gives up, which can take minutes. The client therefore sets its own deadline with `AbortSignal.timeout(3000)`. After 3 s the Promise is rejected with `TimeoutError`.\n\n### Three display states\n\nThe screen must distinguish three states: **waiting** (`----`), **data** (digits), and **error** (`Err`). If old digits stay on screen while waiting, the user thinks they see a fresh reading. If old digits stay after an error, the screen claims the read succeeded. After a success the digits stay until the next read, but the data starts aging the moment it arrives. That is the problem of the freshness topic.\n\nThe switch room code separates reading from display: `procitajSobu` returns the text for the display, and `procitaj` sets `----` before the request.",
+          "keyIdea": "A 2xx response, a response that is not ok, and no response are three different outcomes. `fetch` rejects its Promise only in the third. The display distinguishes waiting, data, and error.",
+          "blocks": [
+            {
+              "id": "t7k6b1",
+              "kind": "tekst",
+              "text": "### Three outcomes\n\nEvery `fetch` from the Control Room ends in one of three ways. The screen may show them the same, but the cause and the fix are not the same.\n\n| Outcome | Example in the room | `fetch` Promise | `response.ok` | Network panel |\n|---|---|---|---|---|\n| Response, success | Room read | fulfilled | `true` (200–299) | 200 |\n| Response, failure | Fan is unplugged | fulfilled | `false` | 500 |\n| No response | Node process stopped, no network | rejected, `TypeError` | none | no status |\n\n`fetch` rejects its Promise only when the HTTP exchange did not complete. Status 500 is a completed exchange: the server answered and said the job failed. Whether 500 is an error is decided by our code with `if (!response.ok)`, not by `fetch`."
+            },
+            {
+              "id": "t7k6b2",
+              "kind": "mermaid",
+              "title": "Outcomes of one request",
+              "text": "flowchart TD\n  Z[\"await fetch('/api/soba')\"] --> Q{\"Stigao HTTP odgovor?\"}\n  Q -- \"ne: proces ugašen, nema mreže, rok istekao\" --> REJ[\"Promise rejected<br/>TypeError ili TimeoutError\"]\n  REJ --> C[\"catch: Err, uzrok: nema odgovora\"]\n  Q -- \"da\" --> OK{\"response.ok?<br/>status 200–299\"}\n  OK -- \"ne: 4xx, 5xx\" --> E[\"grana !response.ok<br/>Err, uzrok: status\"]\n  OK -- \"da\" --> J[\"await response.json()\"]\n  J --> JP{\"Telo je JSON?\"}\n  JP -- \"ne\" --> C2[\"catch: SyntaxError\"]\n  JP -- \"da\" --> D[\"displej: cifre\"]"
+            },
+            {
+              "id": "t7k6b3",
+              "kind": "tekst",
+              "text": "### A request that never finishes\n\nThere is a fourth case: the server accepts the connection but never answers, because a handler got stuck or is waiting for the database. `fetch` has no default deadline, so the display stays at `----` until the browser gives up, which can take minutes. The client therefore sets its own deadline with `AbortSignal.timeout(3000)`. After 3 s the Promise is rejected with `TimeoutError`.\n\n### Three display states\n\nThe screen must distinguish three states: **waiting** (`----`), **data** (digits), and **error** (`Err`). If old digits stay on screen while waiting, the user thinks they see a fresh reading. If old digits stay after an error, the screen claims the read succeeded. After a success the digits stay until the next read, but the data starts aging the moment it arrives. That is the problem of the freshness topic."
+            },
+            {
+              "id": "t7k6b4",
+              "kind": "mermaid",
+              "title": "Display states",
+              "text": "stateDiagram-v2\n  [*] --> ceka: klik „Pročitaj”\n  ceka: čeka (----)\n  podatak: podatak (cifre)\n  greska: greška (Err)\n  ceka --> podatak: 2xx i ispravan JSON\n  ceka --> greska: status nije ok\n  ceka --> greska: rejected (nema veze, rok, loš JSON)\n  podatak --> ceka: novo čitanje\n  greska --> ceka: novo čitanje"
+            },
+            {
+              "id": "t7k6b5",
+              "kind": "tekst",
+              "text": "The switch room code separates reading from display: `procitajSobu` returns the text for the display, and `procitaj` sets `----` before the request."
+            },
+            {
+              "id": "t7k6b6",
+              "kind": "kod",
+              "title": "client/js/displej.js",
+              "language": "javascript",
+              "text": "// Čita sobu i vraća tekst za displej. Ne dira DOM.\nasync function procitajSobu() {\n  try {\n    const response = await fetch(\"/api/soba\", { signal: AbortSignal.timeout(3000) });\n    if (!response.ok) return \"Err\";          // odgovor stigao, posao nije uspeo\n    const telo = await response.json();      // drugi izvor greške: telo nije JSON\n    return String(telo.temperatura);\n  } catch {\n    return \"Err\";                            // nema odgovora: ugašen proces, mreža, rok\n  }\n}\n\nasync function procitaj() {\n  displej.textContent = \"----\";              // stanje: čeka\n  displej.textContent = await procitajSobu(); // stanje: podatak ili greška\n}"
+            },
+            {
+              "id": "t7k6b7",
+              "kind": "highlight",
+              "role": "kljucna",
+              "text": "A 2xx response, a response that is not ok, and no response are three different outcomes. `fetch` rejects its Promise only in the third. The display distinguishes waiting, data, and error."
+            }
+          ],
+          "discussion": [
+            {
+              "id": "t7k6q1",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "The server is running, and for `/api/soba` it returns `500 Internal Server Error` with the JSON body `{\"greska\":\"ventilator nije priključen\"}`. What does this code print?\n\n```javascript\ntry {\n  const r = await fetch(\"/api/soba\");\n  console.log(\"status\", r.status, \"ok\", r.ok);\n} catch (e) {\n  console.log(\"catch\", e.name);\n}\n```",
               "options": [
                 {
-                  "key": "B",
-                  "text": "The browser discards the first request when the second click arrives.",
-                  "why": "The first may still finish. A second click does not prove cancellation.",
-                  "ok": false
+                  "key": "A",
+                  "text": "`catch TypeError`",
+                  "ok": false,
+                  "why": "This assumes `fetch` rejects its Promise for every status that is not a success."
                 },
                 {
-                  "key": "A",
-                  "text": "await does not block the event loop, so the new event can be handled.",
-                  "why": "Waiting for one request does not lock the page.",
-                  "ok": true
+                  "key": "B",
+                  "text": "`status 500 ok false`",
+                  "ok": true,
+                  "why": "The response arrived, so the `fetch` Promise is fulfilled. The failure is read from the status."
+                },
+                {
+                  "key": "C",
+                  "text": "`status 500 ok true`",
+                  "ok": false,
+                  "why": "`ok` is `true` only for 200–299."
                 }
               ],
-              "promptAnalysis": "A second click demonstrates a live page, not that response arrival order is safe for the display to trust."
+              "analysis": "Answer: B.\n\n`catch` is for an exchange that did not complete. Status 500 is a completed response, so the code checks it with `response.ok`."
+            },
+            {
+              "id": "t7k6q2",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "The Control Room's Node process is stopped and nobody listens on the port. What does this code print, and what does the Network panel show for the request?\n\n```javascript\ntry {\n  const r = await fetch(\"/api/soba\");\n  console.log(\"status\", r.status, \"ok\", r.ok);\n} catch (e) {\n  console.log(\"catch\", e.name);\n}\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`status 500 ok false`. Network: 500.",
+                  "ok": false,
+                  "why": "Status 500 is sent by a server. A stopped server sends nothing."
+                },
+                {
+                  "key": "B",
+                  "text": "`catch TypeError`. Network: a request with no status (failed).",
+                  "ok": true,
+                  "why": "The connection is refused, so the exchange did not complete and `fetch` rejects its Promise."
+                },
+                {
+                  "key": "C",
+                  "text": "Nothing. `await` waits forever.",
+                  "ok": false,
+                  "why": "A refused connection fails immediately. Waiting forever happens when a server accepts the connection and never answers."
+                }
+              ],
+              "analysis": "Answer: B.\n\nThe display may show `Err` for both 500 and a stopped process, but the Network panel tells them apart: one has a status, the other does not."
+            },
+            {
+              "id": "t7k6q3",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "The server receives `GET /api/soba`, but the handler never calls `odgovor.end()`. Before the request, the client sets the display to `----` and calls `await fetch(\"/api/soba\")` with no options. What happens to the display?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "It switches to `Err` immediately, because the server did not answer.",
+                  "ok": false,
+                  "why": "The client does not know the response will never come. The connection is open."
+                },
+                {
+                  "key": "B",
+                  "text": "It stays at `----` until the browser gives up on the connection, which the code does not control.",
+                  "ok": true,
+                  "why": "Without a deadline `await` keeps waiting. `AbortSignal.timeout(3000)` sets one."
+                },
+                {
+                  "key": "C",
+                  "text": "It shows 0, because an empty body gives 0.",
+                  "ok": false,
+                  "why": "The body has not started arriving. The code after `await` has not run yet."
+                }
+              ],
+              "analysis": "Answer: B.\n\nWaiting without a deadline is not an error but an endless \"waiting\" state. That is why the client sets its own deadline."
+            },
+            {
+              "id": "t7k6q4",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "The Control Room display shows `24`. The user clicks Read. The code does **not** set `----` before `fetch`, and the server answers with status 500 only after 10 s. What does the user see during those 10 seconds, and why is that a problem?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`24`, which looks like a fresh reading although the read is in progress and will fail.",
+                  "ok": true,
+                  "why": "That is why the \"waiting\" state must be visible."
+                },
+                {
+                  "key": "B",
+                  "text": "`Err`, because the browser knows a 500 is coming.",
+                  "ok": false,
+                  "why": "The client does not know the outcome until the response arrives."
+                },
+                {
+                  "key": "C",
+                  "text": "An empty display, because `fetch` clears the DOM.",
+                  "ok": false,
+                  "why": "`fetch` does not change the DOM. Only our code does."
+                }
+              ],
+              "analysis": "Answer: A.\n\nAn old number on screen while waiting claims something nobody measured. The three states exist so the screen does not lie."
             }
-          ]
+          ],
+          "prompts": [
+            {
+              "prompt": "The server is running, and for `/api/soba` it returns `500 Internal Server Error` with the JSON body `{\"greska\":\"ventilator nije priključen\"}`. What does this code print?\n\n```javascript\ntry {\n  const r = await fetch(\"/api/soba\");\n  console.log(\"status\", r.status, \"ok\", r.ok);\n} catch (e) {\n  console.log(\"catch\", e.name);\n}\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`catch TypeError`",
+                  "ok": false,
+                  "why": "This assumes `fetch` rejects its Promise for every status that is not a success."
+                },
+                {
+                  "key": "B",
+                  "text": "`status 500 ok false`",
+                  "ok": true,
+                  "why": "The response arrived, so the `fetch` Promise is fulfilled. The failure is read from the status."
+                },
+                {
+                  "key": "C",
+                  "text": "`status 500 ok true`",
+                  "ok": false,
+                  "why": "`ok` is `true` only for 200–299."
+                }
+              ],
+              "promptAnalysis": "Answer: B.\n\n`catch` is for an exchange that did not complete. Status 500 is a completed response, so the code checks it with `response.ok`."
+            },
+            {
+              "prompt": "The Control Room's Node process is stopped and nobody listens on the port. What does this code print, and what does the Network panel show for the request?\n\n```javascript\ntry {\n  const r = await fetch(\"/api/soba\");\n  console.log(\"status\", r.status, \"ok\", r.ok);\n} catch (e) {\n  console.log(\"catch\", e.name);\n}\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`status 500 ok false`. Network: 500.",
+                  "ok": false,
+                  "why": "Status 500 is sent by a server. A stopped server sends nothing."
+                },
+                {
+                  "key": "B",
+                  "text": "`catch TypeError`. Network: a request with no status (failed).",
+                  "ok": true,
+                  "why": "The connection is refused, so the exchange did not complete and `fetch` rejects its Promise."
+                },
+                {
+                  "key": "C",
+                  "text": "Nothing. `await` waits forever.",
+                  "ok": false,
+                  "why": "A refused connection fails immediately. Waiting forever happens when a server accepts the connection and never answers."
+                }
+              ],
+              "promptAnalysis": "Answer: B.\n\nThe display may show `Err` for both 500 and a stopped process, but the Network panel tells them apart: one has a status, the other does not."
+            },
+            {
+              "prompt": "The server receives `GET /api/soba`, but the handler never calls `odgovor.end()`. Before the request, the client sets the display to `----` and calls `await fetch(\"/api/soba\")` with no options. What happens to the display?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "It switches to `Err` immediately, because the server did not answer.",
+                  "ok": false,
+                  "why": "The client does not know the response will never come. The connection is open."
+                },
+                {
+                  "key": "B",
+                  "text": "It stays at `----` until the browser gives up on the connection, which the code does not control.",
+                  "ok": true,
+                  "why": "Without a deadline `await` keeps waiting. `AbortSignal.timeout(3000)` sets one."
+                },
+                {
+                  "key": "C",
+                  "text": "It shows 0, because an empty body gives 0.",
+                  "ok": false,
+                  "why": "The body has not started arriving. The code after `await` has not run yet."
+                }
+              ],
+              "promptAnalysis": "Answer: B.\n\nWaiting without a deadline is not an error but an endless \"waiting\" state. That is why the client sets its own deadline."
+            },
+            {
+              "prompt": "The Control Room display shows `24`. The user clicks Read. The code does **not** set `----` before `fetch`, and the server answers with status 500 only after 10 s. What does the user see during those 10 seconds, and why is that a problem?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`24`, which looks like a fresh reading although the read is in progress and will fail.",
+                  "ok": true,
+                  "why": "That is why the \"waiting\" state must be visible."
+                },
+                {
+                  "key": "B",
+                  "text": "`Err`, because the browser knows a 500 is coming.",
+                  "ok": false,
+                  "why": "The client does not know the outcome until the response arrives."
+                },
+                {
+                  "key": "C",
+                  "text": "An empty display, because `fetch` clears the DOM.",
+                  "ok": false,
+                  "why": "`fetch` does not change the DOM. Only our code does."
+                }
+              ],
+              "promptAnalysis": "Answer: A.\n\nAn old number on screen while waiting claims something nobody measured. The three states exist so the screen does not lie."
+            }
+          ],
+          "prompt": "The server is running, and for `/api/soba` it returns `500 Internal Server Error` with the JSON body `{\"greska\":\"ventilator nije priključen\"}`. What does this code print?\n\n```javascript\ntry {\n  const r = await fetch(\"/api/soba\");\n  console.log(\"status\", r.status, \"ok\", r.ok);\n} catch (e) {\n  console.log(\"catch\", e.name);\n}\n```",
+          "options": [
+            {
+              "key": "A",
+              "text": "`catch TypeError`",
+              "ok": false,
+              "why": "This assumes `fetch` rejects its Promise for every status that is not a success."
+            },
+            {
+              "key": "B",
+              "text": "`status 500 ok false`",
+              "ok": true,
+              "why": "The response arrived, so the `fetch` Promise is fulfilled. The failure is read from the status."
+            },
+            {
+              "key": "C",
+              "text": "`status 500 ok true`",
+              "ok": false,
+              "why": "`ok` is `true` only for 200–299."
+            }
+          ],
+          "promptAnalysis": "Answer: B.\n\n`catch` is for an exchange that did not complete. Status 500 is a completed response, so the code checks it with `response.ok`.",
+          "path": "client/js/displej.js",
+          "fragment": "if (!response.ok) return \"Err\";",
+          "original": "// Čita sobu i vraća tekst za displej. Ne dira DOM.\nasync function procitajSobu() {\n  try {\n    const response = await fetch(\"/api/soba\", { signal: AbortSignal.timeout(3000) });\n    if (!response.ok) return \"Err\";          // odgovor stigao, posao nije uspeo\n    const telo = await response.json();      // drugi izvor greške: telo nije JSON\n    return String(telo.temperatura);\n  } catch {\n    return \"Err\";                            // nema odgovora: ugašen proces, mreža, rok\n  }\n}\n\nasync function procitaj() {\n  displej.textContent = \"----\";              // stanje: čeka\n  displej.textContent = await procitajSobu(); // stanje: podatak ili greška\n}",
+          "originalLanguage": "javascript"
+        },
+        {
+          "title": "Two clicks, two responses",
+          "level": "Primena",
+          "minutes": 6,
+          "exampleKind": "aplikacija",
+          "text": "### A race\n\nSince `await` does not block the page, the user can click Read twice before the first response arrives. Two requests are then in flight. The network does not guarantee the order of responses: a slower, earlier request may arrive last and write older data over newer data. That is a **race condition**.\n\nSolutions, simplest first:\n\n1. Disable the button while a request is in progress (`dugme.disabled = true`).\n2. Number the requests and accept only the response to the last one sent.\n3. Cancel the previous request with `AbortController`.\n\nThe switch room uses the second solution. `procitajPoslednje` keeps the request's sequence number and drops a response that is not the last one.",
+          "keyIdea": "Since `await` does not block the page, two requests can be in flight. Responses do not necessarily arrive in order, so a stale response must be recognized.",
+          "blocks": [
+            {
+              "id": "t7k7b1",
+              "kind": "tekst",
+              "text": "### A race\n\nSince `await` does not block the page, the user can click Read twice before the first response arrives. Two requests are then in flight. The network does not guarantee the order of responses: a slower, earlier request may arrive last and write older data over newer data. That is a **race condition**."
+            },
+            {
+              "id": "t7k7b2",
+              "kind": "mermaid",
+              "title": "An older response overwrites a newer one",
+              "text": "sequenceDiagram\n  participant K as Korisnik\n  participant D as displej.js\n  participant S as Server\n  K->>D: klik 1\n  D->>S: GET /api/soba (zahtev 1)\n  K->>D: klik 2\n  D->>S: GET /api/soba (zahtev 2)\n  S-->>D: odgovor 2: 25 °C (brz)\n  D->>D: displej = 25\n  S-->>D: odgovor 1: 22 °C (spor, stariji)\n  D->>D: displej = 22 (pregazi noviji)"
+            },
+            {
+              "id": "t7k7b3",
+              "kind": "tekst",
+              "text": "Solutions, simplest first:\n\n1. Disable the button while a request is in progress (`dugme.disabled = true`).\n2. Number the requests and accept only the response to the last one sent.\n3. Cancel the previous request with `AbortController`.\n\nThe switch room uses the second solution. `procitajPoslednje` keeps the request's sequence number and drops a response that is not the last one."
+            },
+            {
+              "id": "t7k7b4",
+              "kind": "kod",
+              "title": "client/js/displej.js",
+              "language": "javascript",
+              "text": "// Čita sobu i vraća tekst za displej. Ne dira DOM.\nasync function procitajSobu() {\n  try {\n    const response = await fetch(\"/api/soba\", { signal: AbortSignal.timeout(3000) });\n    if (!response.ok) return \"Err\";          // odgovor stigao, posao nije uspeo\n    const telo = await response.json();      // drugi izvor greške: telo nije JSON\n    return String(telo.temperatura);\n  } catch {\n    return \"Err\";                            // nema odgovora: ugašen proces, mreža, rok\n  }\n}\n\nasync function procitaj() {\n  displej.textContent = \"----\";              // stanje: čeka\n  displej.textContent = await procitajSobu(); // stanje: podatak ili greška\n}\n\n// Dva klika, dva zahteva: upisuje samo poslednji poslati.\nlet poslednji = 0;\nasync function procitajPoslednje() {\n  const broj = ++poslednji;\n  displej.textContent = \"----\";\n  const tekst = await procitajSobu();\n  if (broj !== poslednji) return;            // stigao je zastareli odgovor\n  displej.textContent = tekst;\n}"
+            },
+            {
+              "id": "t7k7b5",
+              "kind": "highlight",
+              "role": "kljucna",
+              "text": "Since `await` does not block the page, two requests can be in flight. Responses do not necessarily arrive in order, so a stale response must be recognized."
+            }
+          ],
+          "discussion": [
+            {
+              "id": "t7k7q1",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "What does this code print after 500 ms?\n\n```javascript\nlet prikaz = \"\";\nconst cekaj = (ms, v) => new Promise((r) => setTimeout(() => r(v), ms));\nasync function procitaj(ms, v) { prikaz = await cekaj(ms, v); }\n\nprocitaj(300, \"22 °C\");   // prvi klik, sporiji odgovor\nprocitaj(100, \"25 °C\");   // drugi klik, brži odgovor\nsetTimeout(() => console.log(prikaz), 500);\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`25 °C`, because the second click is newer.",
+                  "ok": false,
+                  "why": "This assumes the order of clicks decides the order of writes. Whoever finishes last writes last."
+                },
+                {
+                  "key": "B",
+                  "text": "`22 °C`",
+                  "ok": true,
+                  "why": "The slower first response arrives after the faster one and overwrites it."
+                },
+                {
+                  "key": "C",
+                  "text": "An empty string, because the second call cancels the first.",
+                  "ok": false,
+                  "why": "Nothing in the code cancels a request."
+                }
+              ],
+              "analysis": "Answer: B.\n\nTwo requests in flight write in the order they finish, not in the order they were sent."
+            },
+            {
+              "id": "t7k7q2",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "What does this code print after 500 ms, and why?\n\n```javascript\nlet prikaz = \"\";\nconst cekaj = (ms, v) => new Promise((r) => setTimeout(() => r(v), ms));\nlet poslednji = 0;\nasync function procitaj(ms, v) {\n  const broj = ++poslednji;\n  const t = await cekaj(ms, v);\n  if (broj !== poslednji) return;\n  prikaz = t;\n}\n\nprocitaj(300, \"22 °C\");   // prvi klik, sporiji odgovor\nprocitaj(100, \"25 °C\");   // drugi klik, brži odgovor\nsetTimeout(() => console.log(prikaz), 500);\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`25 °C`. The first call has `broj` 1, and when it finishes `poslednji` is 2, so it returns without writing.",
+                  "ok": true,
+                  "why": "The check compares the request's number with the last one sent."
+                },
+                {
+                  "key": "B",
+                  "text": "`22 °C`. The check changes nothing because both calls share `poslednji`.",
+                  "ok": false,
+                  "why": "Precisely because they share `poslednji`, the first call sees it is not the last."
+                },
+                {
+                  "key": "C",
+                  "text": "An empty string. Both calls return early.",
+                  "ok": false,
+                  "why": "The second call has `broj` 2, and `poslednji` is 2."
+                }
+              ],
+              "analysis": "Answer: A.\n\nA response is accepted by which request was sent last, not by which arrived last."
+            }
+          ],
+          "prompts": [
+            {
+              "prompt": "What does this code print after 500 ms?\n\n```javascript\nlet prikaz = \"\";\nconst cekaj = (ms, v) => new Promise((r) => setTimeout(() => r(v), ms));\nasync function procitaj(ms, v) { prikaz = await cekaj(ms, v); }\n\nprocitaj(300, \"22 °C\");   // prvi klik, sporiji odgovor\nprocitaj(100, \"25 °C\");   // drugi klik, brži odgovor\nsetTimeout(() => console.log(prikaz), 500);\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`25 °C`, because the second click is newer.",
+                  "ok": false,
+                  "why": "This assumes the order of clicks decides the order of writes. Whoever finishes last writes last."
+                },
+                {
+                  "key": "B",
+                  "text": "`22 °C`",
+                  "ok": true,
+                  "why": "The slower first response arrives after the faster one and overwrites it."
+                },
+                {
+                  "key": "C",
+                  "text": "An empty string, because the second call cancels the first.",
+                  "ok": false,
+                  "why": "Nothing in the code cancels a request."
+                }
+              ],
+              "promptAnalysis": "Answer: B.\n\nTwo requests in flight write in the order they finish, not in the order they were sent."
+            },
+            {
+              "prompt": "What does this code print after 500 ms, and why?\n\n```javascript\nlet prikaz = \"\";\nconst cekaj = (ms, v) => new Promise((r) => setTimeout(() => r(v), ms));\nlet poslednji = 0;\nasync function procitaj(ms, v) {\n  const broj = ++poslednji;\n  const t = await cekaj(ms, v);\n  if (broj !== poslednji) return;\n  prikaz = t;\n}\n\nprocitaj(300, \"22 °C\");   // prvi klik, sporiji odgovor\nprocitaj(100, \"25 °C\");   // drugi klik, brži odgovor\nsetTimeout(() => console.log(prikaz), 500);\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`25 °C`. The first call has `broj` 1, and when it finishes `poslednji` is 2, so it returns without writing.",
+                  "ok": true,
+                  "why": "The check compares the request's number with the last one sent."
+                },
+                {
+                  "key": "B",
+                  "text": "`22 °C`. The check changes nothing because both calls share `poslednji`.",
+                  "ok": false,
+                  "why": "Precisely because they share `poslednji`, the first call sees it is not the last."
+                },
+                {
+                  "key": "C",
+                  "text": "An empty string. Both calls return early.",
+                  "ok": false,
+                  "why": "The second call has `broj` 2, and `poslednji` is 2."
+                }
+              ],
+              "promptAnalysis": "Answer: A.\n\nA response is accepted by which request was sent last, not by which arrived last."
+            }
+          ],
+          "prompt": "What does this code print after 500 ms?\n\n```javascript\nlet prikaz = \"\";\nconst cekaj = (ms, v) => new Promise((r) => setTimeout(() => r(v), ms));\nasync function procitaj(ms, v) { prikaz = await cekaj(ms, v); }\n\nprocitaj(300, \"22 °C\");   // prvi klik, sporiji odgovor\nprocitaj(100, \"25 °C\");   // drugi klik, brži odgovor\nsetTimeout(() => console.log(prikaz), 500);\n```",
+          "options": [
+            {
+              "key": "A",
+              "text": "`25 °C`, because the second click is newer.",
+              "ok": false,
+              "why": "This assumes the order of clicks decides the order of writes. Whoever finishes last writes last."
+            },
+            {
+              "key": "B",
+              "text": "`22 °C`",
+              "ok": true,
+              "why": "The slower first response arrives after the faster one and overwrites it."
+            },
+            {
+              "key": "C",
+              "text": "An empty string, because the second call cancels the first.",
+              "ok": false,
+              "why": "Nothing in the code cancels a request."
+            }
+          ],
+          "promptAnalysis": "Answer: B.\n\nTwo requests in flight write in the order they finish, not in the order they were sent.",
+          "path": "client/js/displej.js",
+          "fragment": "if (broj !== poslednji) return;",
+          "original": "// Čita sobu i vraća tekst za displej. Ne dira DOM.\nasync function procitajSobu() {\n  try {\n    const response = await fetch(\"/api/soba\", { signal: AbortSignal.timeout(3000) });\n    if (!response.ok) return \"Err\";          // odgovor stigao, posao nije uspeo\n    const telo = await response.json();      // drugi izvor greške: telo nije JSON\n    return String(telo.temperatura);\n  } catch {\n    return \"Err\";                            // nema odgovora: ugašen proces, mreža, rok\n  }\n}\n\nasync function procitaj() {\n  displej.textContent = \"----\";              // stanje: čeka\n  displej.textContent = await procitajSobu(); // stanje: podatak ili greška\n}\n\n// Dva klika, dva zahteva: upisuje samo poslednji poslati.\nlet poslednji = 0;\nasync function procitajPoslednje() {\n  const broj = ++poslednji;\n  displej.textContent = \"----\";\n  const tekst = await procitajSobu();\n  if (broj !== poslednji) return;            // stigao je zastareli odgovor\n  displej.textContent = tekst;\n}",
+          "originalLanguage": "javascript"
+        },
+        {
+          "title": "The event loop on the server",
+          "level": "Primena",
+          "minutes": 5,
+          "exampleKind": "aplikacija",
+          "text": "### One thread in Node too\n\nThe Control Room's Node server has the same model: one thread and one event loop. The tick (`setInterval` that changes the temperature) and every HTTP handler share that thread. A handler that waits, for example `await kontekst.db.query(...)`, does not get in anyone's way: while the database works, the thread is free. A handler that **computes** synchronously for three seconds stops everything: other clients, the tick, and every other request.\n\nThe fan handler in this topic returns 500 for an unplugged cable. That response does not occupy the thread: it checks a condition and returns the status at once.\n\nThat is why a Node handler does not use synchronous I/O functions such as `fs.readFileSync`, and long computations go to `worker_threads` or a separate process.",
+          "keyIdea": "A handler that waits (`await`) does not get in anyone's way. A handler that computes synchronously stops the whole server.",
+          "blocks": [
+            {
+              "id": "t7k8b1",
+              "kind": "tekst",
+              "text": "### One thread in Node too\n\nThe Control Room's Node server has the same model: one thread and one event loop. The tick (`setInterval` that changes the temperature) and every HTTP handler share that thread. A handler that waits, for example `await kontekst.db.query(...)`, does not get in anyone's way: while the database works, the thread is free. A handler that **computes** synchronously for three seconds stops everything: other clients, the tick, and every other request.\n\nThe fan handler in this topic returns 500 for an unplugged cable. That response does not occupy the thread: it checks a condition and returns the status at once.\n\nThat is why a Node handler does not use synchronous I/O functions such as `fs.readFileSync`, and long computations go to `worker_threads` or a separate process."
+            },
+            {
+              "id": "t7k8b2",
+              "kind": "kod",
+              "title": "A handler that stops the server",
+              "language": "javascript",
+              "text": "setInterval(() => { temperatura += 0.5; }, 1000); // takt\n\nfunction izvestaj() {               // GET /api/izvestaj\n  const kraj = Date.now() + 5000;\n  while (Date.now() < kraj) {}      // pet sekundi računa\n  return { status: 200 };\n}"
+            },
+            {
+              "id": "t7k8b3",
+              "kind": "kod",
+              "title": "server/ventilator.js",
+              "language": "javascript",
+              "text": "// Handler ventilatora deli jednu nit sa taktom i svim drugim zahtevima.\n// Izvučen kabl: odgovor 500 vraća se odmah i nit ostaje slobodna.\nif (!prikljucen) return { status: 500 };"
+            },
+            {
+              "id": "t7k8b4",
+              "kind": "highlight",
+              "role": "kljucna",
+              "text": "A handler that waits (`await`) does not get in anyone's way. A handler that computes synchronously stops the whole server."
+            }
+          ],
+          "discussion": [
+            {
+              "id": "t7k8q1",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "The Control Room's Node server has a tick and a report route:\n\n```javascript\nsetInterval(() => { temperatura += 0.5; }, 1000); // takt\n\nfunction izvestaj() {               // GET /api/izvestaj\n  const kraj = Date.now() + 5000;\n  while (Date.now() < kraj) {}      // pet sekundi računa\n  return { status: 200 };\n}\n```\n\nWhile the report is being computed, another student opens `GET /api/soba`. What happens?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`/api/soba` answers immediately, because it is a different request.",
+                  "ok": false,
+                  "why": "This assumes one thread per request, as in some Java or PHP servers. Node runs JavaScript on one thread."
+                },
+                {
+                  "key": "B",
+                  "text": "`/api/soba` waits until the report is done, and the tick does not raise the temperature meanwhile.",
+                  "ok": true,
+                  "why": "The synchronous loop holds the only thread. The timer and the new request wait in the task queue."
+                },
+                {
+                  "key": "C",
+                  "text": "The server rejects `/api/soba` with status 503.",
+                  "ok": false,
+                  "why": "Node does not reject requests by itself. It simply does not handle them while the thread is busy."
+                }
+              ],
+              "analysis": "Answer: B.\n\nThe event loop on the server works as it does in the browser. A long synchronous job stops everything else."
+            },
+            {
+              "id": "t7k8q2",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "The handler for `GET /api/soba` in the Control Room's Node server looks like this, and the query takes 2 seconds:\n\n```javascript\nasync function soba(kontekst) {         // GET /api/soba\n  const redovi = await kontekst.db.query(\"SELECT ukljucen FROM ventilator\"); // 2 s\n  return { status: 200, telo: redovi.rows[0] };\n}\n```\n\nMeanwhile a second request reaches the same server. What happens to it?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "It is handled immediately. While the database works, the first handler is suspended at `await` and the thread is free.",
+                  "ok": true,
+                  "why": "Waiting for the database is not computing. The query runs in the database, not on the JavaScript thread."
+                },
+                {
+                  "key": "B",
+                  "text": "It waits 2 s, because one process has one thread.",
+                  "ok": false,
+                  "why": "The single thread is busy only while it runs code. `await` frees it."
+                },
+                {
+                  "key": "C",
+                  "text": "Node opens a new thread for the second request.",
+                  "ok": false,
+                  "why": "Node does not create a thread per request. The same event loop accepts the second request."
+                }
+              ],
+              "analysis": "Answer: A.\n\nThe difference from a blocking handler is not the number of threads but whether the handler waits or computes."
+            }
+          ],
+          "prompts": [
+            {
+              "prompt": "The Control Room's Node server has a tick and a report route:\n\n```javascript\nsetInterval(() => { temperatura += 0.5; }, 1000); // takt\n\nfunction izvestaj() {               // GET /api/izvestaj\n  const kraj = Date.now() + 5000;\n  while (Date.now() < kraj) {}      // pet sekundi računa\n  return { status: 200 };\n}\n```\n\nWhile the report is being computed, another student opens `GET /api/soba`. What happens?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`/api/soba` answers immediately, because it is a different request.",
+                  "ok": false,
+                  "why": "This assumes one thread per request, as in some Java or PHP servers. Node runs JavaScript on one thread."
+                },
+                {
+                  "key": "B",
+                  "text": "`/api/soba` waits until the report is done, and the tick does not raise the temperature meanwhile.",
+                  "ok": true,
+                  "why": "The synchronous loop holds the only thread. The timer and the new request wait in the task queue."
+                },
+                {
+                  "key": "C",
+                  "text": "The server rejects `/api/soba` with status 503.",
+                  "ok": false,
+                  "why": "Node does not reject requests by itself. It simply does not handle them while the thread is busy."
+                }
+              ],
+              "promptAnalysis": "Answer: B.\n\nThe event loop on the server works as it does in the browser. A long synchronous job stops everything else."
+            },
+            {
+              "prompt": "The handler for `GET /api/soba` in the Control Room's Node server looks like this, and the query takes 2 seconds:\n\n```javascript\nasync function soba(kontekst) {         // GET /api/soba\n  const redovi = await kontekst.db.query(\"SELECT ukljucen FROM ventilator\"); // 2 s\n  return { status: 200, telo: redovi.rows[0] };\n}\n```\n\nMeanwhile a second request reaches the same server. What happens to it?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "It is handled immediately. While the database works, the first handler is suspended at `await` and the thread is free.",
+                  "ok": true,
+                  "why": "Waiting for the database is not computing. The query runs in the database, not on the JavaScript thread."
+                },
+                {
+                  "key": "B",
+                  "text": "It waits 2 s, because one process has one thread.",
+                  "ok": false,
+                  "why": "The single thread is busy only while it runs code. `await` frees it."
+                },
+                {
+                  "key": "C",
+                  "text": "Node opens a new thread for the second request.",
+                  "ok": false,
+                  "why": "Node does not create a thread per request. The same event loop accepts the second request."
+                }
+              ],
+              "promptAnalysis": "Answer: A.\n\nThe difference from a blocking handler is not the number of threads but whether the handler waits or computes."
+            }
+          ],
+          "prompt": "The Control Room's Node server has a tick and a report route:\n\n```javascript\nsetInterval(() => { temperatura += 0.5; }, 1000); // takt\n\nfunction izvestaj() {               // GET /api/izvestaj\n  const kraj = Date.now() + 5000;\n  while (Date.now() < kraj) {}      // pet sekundi računa\n  return { status: 200 };\n}\n```\n\nWhile the report is being computed, another student opens `GET /api/soba`. What happens?",
+          "options": [
+            {
+              "key": "A",
+              "text": "`/api/soba` answers immediately, because it is a different request.",
+              "ok": false,
+              "why": "This assumes one thread per request, as in some Java or PHP servers. Node runs JavaScript on one thread."
+            },
+            {
+              "key": "B",
+              "text": "`/api/soba` waits until the report is done, and the tick does not raise the temperature meanwhile.",
+              "ok": true,
+              "why": "The synchronous loop holds the only thread. The timer and the new request wait in the task queue."
+            },
+            {
+              "key": "C",
+              "text": "The server rejects `/api/soba` with status 503.",
+              "ok": false,
+              "why": "Node does not reject requests by itself. It simply does not handle them while the thread is busy."
+            }
+          ],
+          "promptAnalysis": "Answer: B.\n\nThe event loop on the server works as it does in the browser. A long synchronous job stops everything else.",
+          "path": "server/ventilator.js",
+          "fragment": "if (!prikljucen) return { status: 500 };",
+          "original": "// Handler ventilatora deli jednu nit sa taktom i svim drugim zahtevima.\n// Izvučen kabl: odgovor 500 vraća se odmah i nit ostaje slobodna.\nif (!prikljucen) return { status: 500 };",
+          "originalLanguage": "javascript"
         }
       ],
       "independentLearning": {
         "introduction": "This topic develops the Control Room through a familiar problem. Promise and await manage async continuations; the event loop processes task and microtask queues. HTTP error responses differ from network failures. Before opening an explanation, write your hypothesis, run the code, and compare actual and expected outcomes.",
         "detailedMaterial": [
-          "JavaScript has a synchronous call stack and async-continuation mechanisms. A Promise represents an unknown outcome; await suspends one async continuation, not the browser. The event loop follows environment scheduling rules; browser and Node details differ.",
-          "After synchronous code, browsers process microtasks before the next ordinary task. Promise.then therefore often precedes setTimeout(...,0) even if the timer was registered first. Zero delay does not guarantee immediate execution. Confirm predictions with a short executable experiment, then explain queues and stack.",
-          "fetch returns Response even for HTTP 500; response.ok tests HTTP success. Network failure rejects; parsing may fail independently. The Control Room UI has waiting, data, and error states. Parallel reads can finish in reverse order, later requiring freshness checks.",
-          "Study the event loop as execution, not metaphor. Draw the synchronous call stack, then Promise microtasks, then timer tasks. await suspends one async continuation until Promise settlement. This explains why another click works during a network wait.",
-          "Separate fetch outcomes: (1) successful HTTP response, (2) HTTP 4xx/5xx response, (3) network failure without a response. The first two return Response; response.ok distinguishes success. The third may reject. JSON parsing errors are another independent failure.",
-          "Control Room UI needs explicit loading/success/error states. Another request does not make old data fresh. Predict reversed completion of concurrent requests: correct async code alone does not guarantee the final view is correct."
+          "JavaScript in a page has one thread and one call stack. Synchronous waiting therefore stops the whole page. That is why work is scheduled with callbacks: `setTimeout`, `addEventListener`, and `fetch` hand the job to the environment and return immediately.",
+          "In one turn the event loop runs all synchronous code, drains the microtask queue, paints the page if needed, and takes one task. That is why `Promise.then` arrives before `setTimeout(..., 0)` even though the timer was registered earlier. Check every predicted output by running it, then explain the queues.",
+          "A Promise has three states and settles once. `async/await` is another notation for a `then`/`catch` chain: `await` suspends only its own function, `throw` in an async function gives a rejected Promise, and `try/catch` catches a rejection only if the Promise is awaited inside the block.",
+          "`fetch` has three outcomes: a 2xx response, a response that is not ok (for example 500), and no response. Only the third rejects the Promise. `response.json()` is a second source of failure. A request without a deadline can wait forever, so the client sets `AbortSignal.timeout`.",
+          "The Control Room display distinguishes waiting, data, and error. Two requests in flight can finish in reverse order, so only the response to the last request sent is accepted. The same event loop applies on the server: a handler that waits is harmless, while a handler that computes synchronously stops everything."
         ],
         "workflow": "1) Read the problem and predict. 2) Answer without running. 3) Read every option's detailed explanation. 4) Run the isolated editor example. 5) Change one detail and repeat. 6) Connect the result to Control Room files.",
         "knowledgeBounds": "Promise and await manage async continuations; the event loop processes tasks and microtasks. HTTP error responses differ from network failures. State assumptions about server, browser, and database explicitly; configuration-dependent answers are not universal.",
@@ -11438,35 +12179,35 @@
           "deferredAnswer": true,
           "applicationImpact": "nema",
           "editorExample": true,
-          "title": "Event loop: microtask",
+          "title": "Event loop: a microtask before a timer",
           "introduction": "First predict the result without running. Explain one assumption behind your answer. Then run the example or verify it in the appropriate environment and compare with the explanation.",
-          "code": "console.log(\"A\");\nsetTimeout(()=>console.log(\"B\"),0);\nPromise.resolve().then(()=>console.log(\"C\"));\nconsole.log(\"D\");",
-          "question": "What is the output order?",
+          "code": "console.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");",
+          "question": "In what order does this code print the words?",
           "options": [
             {
               "key": "A",
-              "text": "A B C D",
-              "why": "This assumption is incorrect: A B C D. Synchronous code prints A, schedules the timer and microtask, then prints D. After the current JS task, the browser drains microtasks and prints C before running timer callback B.",
-              "ok": false
+              "text": "`početak` `tajmer` `obećanje` `kraj`",
+              "ok": false,
+              "why": "A callback does not run where it is written; the synchronous code runs to the end."
             },
             {
               "key": "B",
-              "text": "A D B C",
-              "why": "This assumption is incorrect: A D B C. Synchronous code prints A, schedules the timer and microtask, then prints D. After the current JS task, the browser drains microtasks and prints C before running timer callback B.",
-              "ok": false
+              "text": "`početak` `kraj` `tajmer` `obećanje`",
+              "ok": false,
+              "why": "The timer is a task. The microtask queue is drained before the next task."
             },
             {
               "key": "C",
-              "text": "A D C B",
-              "why": "Synchronous code prints A, schedules the timer and microtask, then prints D. After the current JS task, the browser drains microtasks and prints C before running timer callback B.",
-              "ok": true
+              "text": "`početak` `kraj` `obećanje` `tajmer`",
+              "ok": true,
+              "why": "Synchronous, then microtask, then task."
             }
           ],
-          "correctAnswer": "A D C B",
-          "explanation": "Synchronous code prints A, schedules the timer and microtask, then prints D. After the current JS task, the browser drains microtasks and prints C before running timer callback B. Zero delay does not mean immediate invocation. Display order is not determined solely by source-line order.",
+          "correctAnswer": "`početak` `kraj` `obećanje` `tajmer`",
+          "explanation": "The synchronous code prints `početak` and `kraj` and registers the timer and the Promise reaction. Once the stack is empty, the event loop drains the microtask queue and prints `obećanje`, and only then takes the timer task and prints `tajmer`. A 0 ms delay does not mean \"immediately\".",
           "changeAndVerify": "Change one condition, write a new prediction, and only then repeat the check. Browser code needs a DOM environment; run HTTP/SQL scenarios only in the appropriate simulated service.",
           "applicationRelation": "Promise and await manage async continuations; the event loop processes tasks and microtasks. HTTP error responses differ from network failures.",
-          "expectedResult": "A D C B"
+          "expectedResult": "`početak` `kraj` `obećanje` `tajmer`"
         },
         {
           "id": "06-e02",
@@ -11478,35 +12219,35 @@
           "deferredAnswer": true,
           "applicationImpact": "nema",
           "editorExample": true,
-          "title": "await and continuation",
+          "title": "await and the continuation",
           "introduction": "First predict the result without running. Explain one assumption behind your answer. Then run the example or verify it in the appropriate environment and compare with the explanation.",
-          "code": "async function f(){console.log(\"A\");await Promise.resolve();console.log(\"B\")}\nconsole.log(\"C\");f();console.log(\"D\");",
-          "question": "What is the order?",
+          "code": "async function f() {\n  console.log(\"f-početak\");\n  await Promise.resolve();\n  console.log(\"f-nastavak\");\n}\nconsole.log(\"pre\");\nf();\nconsole.log(\"posle\");",
+          "question": "In what order does this code print the words?",
           "options": [
             {
               "key": "A",
-              "text": "A B C D",
-              "why": "This assumption is incorrect: A B C D. Calling an async function runs its synchronous portion immediately: C is followed by A. await suspends its continuation and schedules a microtask after Promise settlement, even if already settled. The main code therefore prints D before B.",
-              "ok": false
+              "text": "`pre` `f-početak` `f-nastavak` `posle`",
+              "ok": false,
+              "why": "`await` does not hold the caller. The continuation is a microtask."
             },
             {
               "key": "B",
-              "text": "C A D B",
-              "why": "Calling an async function runs its synchronous portion immediately: C is followed by A. await suspends its continuation and schedules a microtask after Promise settlement, even if already settled. The main code therefore prints D before B.",
-              "ok": true
+              "text": "`pre` `f-početak` `posle` `f-nastavak`",
+              "ok": true,
+              "why": "The body up to the first `await` is synchronous; the continuation comes once the stack is empty."
             },
             {
               "key": "C",
-              "text": "C A B D",
-              "why": "This assumption is incorrect: C A B D. Calling an async function runs its synchronous portion immediately: C is followed by A. await suspends its continuation and schedules a microtask after Promise settlement, even if already settled. The main code therefore prints D before B.",
-              "ok": false
+              "text": "`f-početak` `pre` `posle` `f-nastavak`",
+              "ok": false,
+              "why": "`f()` is called after the first print."
             }
           ],
-          "correctAnswer": "C A D B",
-          "explanation": "Calling an async function runs its synchronous portion immediately: C is followed by A. await suspends its continuation and schedules a microtask after Promise settlement, even if already settled. The main code therefore prints D before B. Event loop does not mean parallel JavaScript execution.",
+          "correctAnswer": "`pre` `f-početak` `posle` `f-nastavak`",
+          "explanation": "Calling `f()` runs the body synchronously up to `await`, then returns control to the caller. The caller prints `posle`, and the continuation runs as a microtask and prints `f-nastavak`.",
           "changeAndVerify": "Change one condition, write a new prediction, and only then repeat the check. Browser code needs a DOM environment; run HTTP/SQL scenarios only in the appropriate simulated service.",
           "applicationRelation": "Promise and await manage async continuations; the event loop processes tasks and microtasks. HTTP error responses differ from network failures.",
-          "expectedResult": "C A D B"
+          "expectedResult": "`pre` `f-početak` `posle` `f-nastavak`"
         },
         {
           "id": "06-e03",
@@ -11521,7 +12262,7 @@
           "title": "HTTP 500 and catch",
           "introduction": "First predict the result without running. Explain one assumption behind your answer. Then run the example or verify it in the appropriate environment and compare with the explanation.",
           "code": "try {const r=await fetch(\"/api/soba\");show(await r.json())}\ncatch(e){showError(e)}",
-          "question": "Why need HTTP 500 not end in catch?",
+          "question": "For `/api/soba` the server returns status 500 with the JSON body `{\"greska\":\"simulirano\"}`. Why does this code not end up in `catch`, and what should be added?",
           "options": [
             {
               "key": "A",
@@ -11563,33 +12304,33 @@
           "editorExample": true,
           "title": "Two conflicting responses",
           "introduction": "First predict the result without running. Explain one assumption behind your answer. Then run the example or verify it in the appropriate environment and compare with the explanation.",
-          "code": "Zahtev A start: 10:00:01, odgovara 10:00:05 (t=24)\nZahtev B start: 10:00:03, odgovara 10:00:04 (t=26)",
-          "question": "What can happen if the UI always displays the last response to arrive?",
+          "code": "Prvi zahtev: poslat 10:00:01, odgovor stiže 10:00:05 (t=24)\nDrugi zahtev: poslat 10:00:03, odgovor stiže 10:00:04 (t=26)",
+          "question": "Two temperature requests are in flight, with the times shown. The display always writes the last response to arrive. What does the display show after 10:00:05?",
           "options": [
             {
               "key": "A",
-              "text": "B always arrives last because it is newer.",
-              "why": "This assumption is incorrect: B always arrives last because it is newer. Request order differs from response order, especially with parallel requests or connections. The last arrival may contain older data.",
-              "ok": false
+              "text": "26, because the second request is newer.",
+              "ok": false,
+              "why": "The last response to arrive writes, and that is the first request."
             },
             {
               "key": "B",
-              "text": "TCP guarantees two HTTP requests complete in order.",
-              "why": "This assumption is incorrect: TCP guarantees two HTTP requests complete in order. Request order differs from response order, especially with parallel requests or connections. The last arrival may contain older data.",
-              "ok": false
+              "text": "26, because TCP guarantees responses arrive in sending order.",
+              "ok": false,
+              "why": "TCP keeps byte order within one connection, not the order in which two requests finish."
             },
             {
               "key": "C",
-              "text": "A may overwrite newer 26 with older 24.",
-              "why": "Request order differs from response order, especially with parallel requests or connections. The last arrival may contain older data.",
-              "ok": true
+              "text": "24; older data overwrites newer data.",
+              "ok": true,
+              "why": "Sending order is not response order."
             }
           ],
-          "correctAnswer": "A may overwrite newer 26 with older 24.",
+          "correctAnswer": "24; older data overwrites newer data.",
           "explanation": "Request order differs from response order, especially with parallel requests or connections. The last arrival may contain older data. Compare server-side measurement time or version and reject older data. This becomes essential with Control Room polling.",
           "changeAndVerify": "Change one condition, write a new prediction, and only then repeat the check. Browser code needs a DOM environment; run HTTP/SQL scenarios only in the appropriate simulated service.",
           "applicationRelation": "Promise and await manage async continuations; the event loop processes tasks and microtasks. HTTP error responses differ from network failures.",
-          "expectedResult": "A may overwrite newer 26 with older 24."
+          "expectedResult": "24; older data overwrites newer data."
         },
         {
           "id": "06-r01",
@@ -11601,35 +12342,35 @@
           "deferredAnswer": false,
           "applicationImpact": null,
           "editorExample": true,
-          "title": "Microtask before timer",
+          "title": "A timer scheduled inside then",
           "introduction": "Predict the answer or find the bug before running. Record your assumption, then verify after choosing; this work is independent of Control Room files.",
-          "code": "console.log(\"1\");\nsetTimeout(()=>console.log(\"2\"),0);\nPromise.resolve().then(()=>console.log(\"3\"));\nconsole.log(\"4\");",
-          "question": "What is the browser order?",
+          "code": "setTimeout(() => console.log(\"t1\"), 0);\nPromise.resolve().then(() => {\n  console.log(\"p1\");\n  setTimeout(() => console.log(\"t2\"), 0);\n});\nPromise.resolve().then(() => console.log(\"p2\"));\nconsole.log(\"s\");",
+          "question": "In what order does this code print the labels?",
           "options": [
             {
               "key": "A",
-              "text": "1 2 3 4",
-              "why": "“1 2 3 4” is incorrect. Synchronous 1 and 4 print before the initial task ends.",
-              "ok": false
+              "text": "`s` `p1` `t2` `p2` `t1`",
+              "ok": false,
+              "why": "A timer scheduled inside `then` does not jump the queue."
             },
             {
               "key": "B",
-              "text": "1 4 3 2",
-              "why": "Correct. Synchronous 1 and 4 print before the initial task ends. Promise reactions run as microtasks before the next timer task. Timeout 0 does not mean execute immediately.",
-              "ok": true
+              "text": "`s` `p1` `p2` `t1` `t2`",
+              "ok": true,
+              "why": "Both microtasks run before the timers; `t2` enters the task queue behind `t1`."
             },
             {
               "key": "C",
-              "text": "1 4 2 3",
-              "why": "“1 4 2 3” is incorrect. Synchronous 1 and 4 print before the initial task ends.",
-              "ok": false
+              "text": "`s` `t1` `p1` `p2` `t2`",
+              "ok": false,
+              "why": "`t1` is a task and waits for the microtask queue to drain."
             }
           ],
-          "correctAnswer": "1 4 3 2",
-          "explanation": "Synchronous 1 and 4 print before the initial task ends. Promise reactions run as microtasks before the next timer task. Timeout 0 does not mean execute immediately.",
+          "correctAnswer": "`s` `p1` `p2` `t1` `t2`",
+          "explanation": "`s` prints synchronously. Then the microtask queue drains: `p1` (which schedules `t2`) and `p2`. Only then do the tasks run in order of entry: `t1`, then `t2`.",
           "changeAndVerify": "Change one input or rule, predict the new result, and run in the indicated environment. For a faulty example, first try fixing it yourself.",
           "applicationRelation": "Apply the same mechanism to the Control Room: what changes in the display, HTTP request, server state, or database?",
-          "expectedResult": "1 4 3 2",
+          "expectedResult": "`s` `p1` `p2` `t1` `t2`",
           "deferredAnswerText": "da",
           "applicationImpactText": "nema"
         },
@@ -11643,35 +12384,35 @@
           "deferredAnswer": false,
           "applicationImpact": null,
           "editorExample": true,
-          "title": "Await and continuation",
+          "title": "return without await in try",
           "introduction": "Predict the answer or find the bug before running. Record your assumption, then verify after choosing; this work is independent of Control Room files.",
-          "code": "async function f(){console.log(\"A\"); await 0; console.log(\"B\");}\nconsole.log(\"C\"); f(); console.log(\"D\");",
-          "question": "What is the output order?",
+          "code": "const neuspeh = () => Promise.reject(new Error(\"mreža\"));\nasync function procitaj() {\n  try {\n    return neuspeh();\n  } catch {\n    return \"rezerva\";\n  }\n}\nprocitaj().then(\n  (v) => console.log(\"vrednost:\", v),\n  (e) => console.log(\"odbijeno:\", e.message),\n);",
+          "question": "The author expected `vrednost: rezerva`. What does this code print?",
           "options": [
             {
               "key": "A",
-              "text": "C A D B",
-              "why": "Correct. f() prints A immediately, but await suspends its continuation even for a non-Promise value. After synchronous D, a microtask resumes f and prints B. No network is needed, isolating await's mechanism.",
-              "ok": true
+              "text": "`odbijeno: mreža`",
+              "ok": true,
+              "why": "Without `await` the function leaves `try` with an unsettled Promise; the rejection arrives outside the block."
             },
             {
               "key": "B",
-              "text": "C A B D",
-              "why": "“C A B D” is incorrect. f() prints A immediately, but await suspends its continuation even for a non-Promise value.",
-              "ok": false
+              "text": "`vrednost: rezerva`",
+              "ok": false,
+              "why": "`try` catches only what is thrown while execution is inside the block. The fix is `return await neuspeh();`."
             },
             {
               "key": "C",
-              "text": "A B C D",
-              "why": "“A B C D” is incorrect. f() prints A immediately, but await suspends its continuation even for a non-Promise value.",
-              "ok": false
+              "text": "`vrednost: undefined`",
+              "ok": false,
+              "why": "The function returns a rejected Promise, not `undefined`."
             }
           ],
-          "correctAnswer": "C A D B",
-          "explanation": "f() prints A immediately, but await suspends its continuation even for a non-Promise value. After synchronous D, a microtask resumes f and prints B. No network is needed, isolating await's mechanism.",
+          "correctAnswer": "`odbijeno: mreža`",
+          "explanation": "`return neuspeh()` returns a Promise that is rejected only later. By then the function is no longer inside the `try` block, so `catch` does not run. With `return await neuspeh();` the rejection is thrown inside `try` and the function returns `rezerva`.",
           "changeAndVerify": "Change one input or rule, predict the new result, and run in the indicated environment. For a faulty example, first try fixing it yourself.",
           "applicationRelation": "Apply the same mechanism to the Control Room: what changes in the display, HTTP request, server state, or database?",
-          "expectedResult": "C A D B",
+          "expectedResult": "`odbijeno: mreža`",
           "deferredAnswerText": "da",
           "applicationImpactText": "nema"
         },
@@ -11688,7 +12429,7 @@
           "title": "Fetch and status 500",
           "introduction": "Predict the answer or find the bug before running. Record your assumption, then verify after choosing; this work is independent of Control Room files.",
           "code": "async function procitaj(){\n const r=await fetch(\"/api/soba\");\n return await r.json();\n}",
-          "question": "How do you prevent HTTP 500 from being treated as a successful read?",
+          "question": "For `/api/soba` the server returns status 500 with the JSON body `{\"greska\":\"simulirano\"}`. This function returns that body as if the read succeeded. How do you prevent that?",
           "options": [
             {
               "key": "A",
@@ -11731,33 +12472,33 @@
           "editorExample": true,
           "title": "The LLM got the order wrong",
           "introduction": "Predict the answer or find the bug before running. Record your assumption, then verify after choosing; this work is independent of Control Room files.",
-          "code": "// LLM: \"timer uvek prethodi Promise, jer je ranije napisan\"\nsetTimeout(()=>console.log(\"T\"),0);\nPromise.resolve().then(()=>console.log(\"P\"));",
-          "question": "How can you disprove the LLM's claim?",
+          "code": "// LLM: \"tajmer uvek prethodi Promise reakciji, jer je ranije napisan\"\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));",
+          "question": "An LLM claims this code prints `tajmer` and then `obećanje`. How do you check the claim?",
           "options": [
             {
               "key": "A",
-              "text": "Add await before setTimeout and accept the claim",
-              "why": "“Add await before setTimeout and accept the claim” is incorrect. Registering a timer does not run its callback.",
-              "ok": false
+              "text": "Add `await` before `setTimeout` and accept the claim.",
+              "ok": false,
+              "why": "Changing the code does not check a claim about this code."
             },
             {
               "key": "B",
-              "text": "Run it in a browser and explain the microtask queue: P before T.",
-              "why": "Correct. Registering a timer does not run its callback. Promise reactions run at the microtask checkpoint before the next timer task, typically producing P then T. Verify the model's technical claim with a small concrete experiment.",
-              "ok": true
+              "text": "Run the code and explain the microtask queue: `obećanje`, then `tajmer`.",
+              "ok": true,
+              "why": "Running shows the actual order, and the queue model explains it."
             },
             {
               "key": "C",
-              "text": "Line-writing time alone determines order",
-              "why": "“Line-writing time alone determines order” is incorrect. Registering a timer does not run its callback.",
-              "ok": false
+              "text": "The order in which lines are written is the only criterion.",
+              "ok": false,
+              "why": "The queues decide the order, not the order of writing."
             }
           ],
-          "correctAnswer": "Run it in a browser and explain the microtask queue: P before T.",
+          "correctAnswer": "Run the code and explain the microtask queue: `obećanje`, then `tajmer`.",
           "explanation": "Registering a timer does not run its callback. Promise reactions run at the microtask checkpoint before the next timer task, typically producing P then T. Verify the model's technical claim with a small concrete experiment.",
           "changeAndVerify": "Change one input or rule, predict the new result, and run in the indicated environment. For a faulty example, first try fixing it yourself.",
           "applicationRelation": "Apply the same mechanism to the Control Room: what changes in the display, HTTP request, server state, or database?",
-          "expectedResult": "Run it in a browser and explain the microtask queue: P before T.",
+          "expectedResult": "Run the code and explain the microtask queue: `obećanje`, then `tajmer`.",
           "fixSuggestion": "Corrected explanation: Promise reaction precedes the next timer task; expected output P, T.",
           "deferredAnswerText": "da",
           "applicationImpactText": "nema",

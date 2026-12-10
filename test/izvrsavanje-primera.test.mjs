@@ -280,10 +280,10 @@ test("svi primeri se izvršavaju, a namerno pogrešni ne daju ispravan ishod", {
     ["05-e05", '{"a":1,"c":null}'],
     ["05-r02", "string 25"],
     ["05-r04", "syntax"],
-    ["06-e01", "A D C B"],
-    ["06-e02", "C A D B"],
-    ["06-r01", "1 4 3 2"],
-    ["06-r02", "C A D B"],
+    ["06-e01", "početak kraj obećanje tajmer"],
+    ["06-e02", "pre f-početak posle f-nastavak"],
+    ["06-r01", "s p1 p2 t1 t2"],
+    ["06-r02", "odbijeno: mreža"],
     ["07-e01", "true"],
     ["07-e02", "false"],
     ["07-r01", "true"],
@@ -326,7 +326,7 @@ test("svi primeri se izvršavaju, a namerno pogrešni ne daju ispravan ishod", {
   {
     const id = "06-r04";
     const tekst = stdout(await runNode(primer(id).kod));
-    evidentiraj(id, tekst === "P T", `tvrdnja da timer prethodi je netačna, izlaz je ${tekst}`);
+    evidentiraj(id, tekst === "obećanje tajmer", `tvrdnja da tajmer prethodi je netačna, izlaz je ${tekst}`);
   }
 
   const browser = async (id, parts, width, predikat, opis) => {
@@ -727,9 +727,9 @@ console.log("poslednje", shown.at(-1).t);
   evidentiraj("sam-proto", proto === "off", proto);
   const metod = logsOf(await runNode(korak("Metode, this i klase").samostalniPrimer.tekst));
   evidentiraj("sam-this", metod.logs.join(" ") === "3" && metod.throw === "TypeError", JSON.stringify(metod));
-  const petlja = stdout(await runNode(korak("Event loop: redosled izvršavanja").samostalniPrimer.tekst));
-  evidentiraj("sam-loop", petlja === "A D C B", petlja);
-  const cekanje = stdout(await runNode(korak("async/await ne blokira stranicu").samostalniPrimer.tekst));
+  const petlja = stdout(await runNode(korak("Event loop: task i microtask").samostalniPrimer.tekst));
+  evidentiraj("sam-loop", petlja === "početak kraj obećanje tajmer", petlja);
+  const cekanje = stdout(await runNode(korak("async/await").samostalniPrimer.tekst));
   evidentiraj("sam-async", cekanje === "1 3 2", cekanje);
   const propagacija = korak("Propagacija događaja: capture, target i bubbling");
   const mehurKod = propagacija.blokovi.find((blok) => blok.vrsta === "kod" && blok.tekst.includes('console.log("dugme")')).tekst;
