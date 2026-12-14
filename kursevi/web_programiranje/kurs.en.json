@@ -10828,26 +10828,84 @@
           "level": "Osnovno",
           "minutes": 5,
           "exampleKind": "eksperiment",
-          "text": "### An outcome that is not known yet\n\nCallbacks do not compose well: every operation takes its own success callback and its own error callback, and a sequence of operations becomes a pyramid. A Promise is an object that represents an outcome that is not known yet. It has exactly three states:\n\n- **pending**: the outcome is not known yet;\n- **fulfilled**: the operation succeeded and has a value;\n- **rejected**: the operation failed and has a reason, usually an `Error`.\n\nA Promise settles **once**. It moves from pending to fulfilled or rejected and stays there. `then(fn)` registers a reaction to success, and `catch(fn)` a reaction to failure. The reaction waits for the stack to empty, even if the Promise has already settled.",
+          "text": "### LOTO: three numbers, one after another\n\nThree random numbers have to be drawn sequentially: the next draw starts only when the previous one finishes. One draw takes up to three seconds.\n\nThis is not sequential. `getRandomNumber` only schedules a timer and returns immediately, so all three draws run at the same time. The numbers arrive at random intervals, and nothing shows which call drew which number.\n\n### Can `return` help?\n\nFor the second draw to wait for the first, the caller has to learn when the number has been drawn. The first idea is for the function to return the number, right after `console.log`.\n\n`x` is `undefined`. That `return` belongs to the callback, and the callback is called by the timer, not by whoever called `getRandomNumber`. Nobody receives the returned number.\n\nA `return` after `setTimeout` does not help either. The function then finishes before the number is drawn, so it has nothing to return.\n\n### Callback\n\nIf the number cannot be returned, it can be handed over. The caller passes a function `cb`, and `getRandomNumber` calls it once the number exists.\n\nThis works: each draw starts inside the callback of the previous one. But three draws already mean three levels of nesting, and error handling would be repeated at every level. Such code is called **callback hell**.\n\n### Promise\n\nThe function can return something immediately after all: not the number, but an object that represents an outcome that is not known yet. That object is a **Promise**. The function passed to `new Promise` receives two functions: `res(broj)` reports success, and `rej(broj)` reports failure. The rule of this game is that a number below 2 is a failure.\n\nA Promise has exactly three states:\n\n- **pending**: the outcome is not known yet;\n- **fulfilled**: the operation succeeded and has a value;\n- **rejected**: the operation failed and has a reason, usually an `Error`. Here the reason is the number itself.\n\nA Promise settles **once**. It moves from pending to fulfilled or rejected and stays there.\n\nIn the example above nobody handles failure yet, so for a number below 2 the console reports an unhandled error. `catch` solves that.\n\n### A chain instead of a pyramid\n\n`then(fn)` registers a reaction to success, and `catch(fn)` a reaction to failure. The reaction waits for the stack to empty, even if the Promise has already settled.\n\n`then` itself returns a Promise. When `fn` returns a new Promise, the next `then` in the chain waits for it to settle. That makes the draws sequential, while the code stays on one level.\n\n`x` is the number from the previous draw. If a number is below 2, the remaining `then` calls are skipped and `catch` runs. One `catch` covers the whole chain.",
           "keyIdea": "A Promise is not the value itself but an object that represents a future outcome: a value or an error. It settles once.",
           "blocks": [
             {
               "id": "t7k3b1",
               "kind": "tekst",
-              "text": "### An outcome that is not known yet\n\nCallbacks do not compose well: every operation takes its own success callback and its own error callback, and a sequence of operations becomes a pyramid. A Promise is an object that represents an outcome that is not known yet. It has exactly three states:\n\n- **pending**: the outcome is not known yet;\n- **fulfilled**: the operation succeeded and has a value;\n- **rejected**: the operation failed and has a reason, usually an `Error`.\n\nA Promise settles **once**. It moves from pending to fulfilled or rejected and stays there. `then(fn)` registers a reaction to success, and `catch(fn)` a reaction to failure. The reaction waits for the stack to empty, even if the Promise has already settled."
+              "text": "### LOTO: three numbers, one after another\n\nThree random numbers have to be drawn sequentially: the next draw starts only when the previous one finishes. One draw takes up to three seconds."
+            },
+            {
+              "id": "t7k3b5",
+              "kind": "kod",
+              "title": "Three calls in a row",
+              "language": "javascript",
+              "text": "function getRandomNumber() {\n  setTimeout(() => {\n    const broj = Math.floor(Math.random() * 10) + 1;\n    console.log(broj);\n  }, Math.random() * 3000);\n}\n\ngetRandomNumber();\ngetRandomNumber();\ngetRandomNumber();"
+            },
+            {
+              "id": "t7k3b6",
+              "kind": "tekst",
+              "text": "This is not sequential. `getRandomNumber` only schedules a timer and returns immediately, so all three draws run at the same time. The numbers arrive at random intervals, and nothing shows which call drew which number.\n\n### Can `return` help?\n\nFor the second draw to wait for the first, the caller has to learn when the number has been drawn. The first idea is for the function to return the number, right after `console.log`."
+            },
+            {
+              "id": "t7k3b7",
+              "kind": "kod",
+              "title": "return inside the callback",
+              "language": "javascript",
+              "text": "function getRandomNumber() {\n  setTimeout(() => {\n    const broj = Math.floor(Math.random() * 10) + 1;\n    console.log(broj);\n    return broj;\n  }, Math.random() * 3000);\n}\n\nconst x = getRandomNumber();\nconsole.log(\"x je\", x); // x je undefined"
+            },
+            {
+              "id": "t7k3b8",
+              "kind": "tekst",
+              "text": "`x` is `undefined`. That `return` belongs to the callback, and the callback is called by the timer, not by whoever called `getRandomNumber`. Nobody receives the returned number.\n\nA `return` after `setTimeout` does not help either. The function then finishes before the number is drawn, so it has nothing to return.\n\n### Callback\n\nIf the number cannot be returned, it can be handed over. The caller passes a function `cb`, and `getRandomNumber` calls it once the number exists."
+            },
+            {
+              "id": "t7k3b9",
+              "kind": "kod",
+              "title": "Callback and callback hell",
+              "language": "javascript",
+              "text": "function getRandomNumber(cb) {\n  setTimeout(() => {\n    const broj = Math.floor(Math.random() * 10) + 1;\n    cb(broj);\n  }, Math.random() * 3000);\n}\n\ngetRandomNumber((x) => {\n  console.log(\"vaš broj je\", x);\n  getRandomNumber((x) => {\n    console.log(\"vaš broj je\", x);\n    getRandomNumber((x) => {\n      console.log(\"vaš broj je\", x);\n    });\n  });\n});"
+            },
+            {
+              "id": "t7k3b10",
+              "kind": "tekst",
+              "text": "This works: each draw starts inside the callback of the previous one. But three draws already mean three levels of nesting, and error handling would be repeated at every level. Such code is called **callback hell**.\n\n### Promise\n\nThe function can return something immediately after all: not the number, but an object that represents an outcome that is not known yet. That object is a **Promise**. The function passed to `new Promise` receives two functions: `res(broj)` reports success, and `rej(broj)` reports failure. The rule of this game is that a number below 2 is a failure."
             },
             {
               "id": "t7k3b3",
               "kind": "kod",
-              "title": "A Promise fulfilled after one second",
+              "title": "getRandomNumber returns a Promise",
               "language": "javascript",
-              "text": "const p = new Promise((resolve) => setTimeout(() => resolve(24), 1000));\nconsole.log(p);            // Promise { <pending> }\np.then((t) => console.log(\"temperatura\", t));"
+              "text": "function getRandomNumber() {\n  return new Promise((res, rej) => {\n    setTimeout(() => {\n      const broj = Math.floor(Math.random() * 10) + 1;\n      console.log(broj);\n      if (broj >= 2) res(broj);\n      else rej(broj);\n    }, Math.random() * 3000);\n  });\n}\n\nconst p = getRandomNumber();\nconsole.log(p); // Promise { <pending> }"
+            },
+            {
+              "id": "t7k3b11",
+              "kind": "tekst",
+              "text": "A Promise has exactly three states:\n\n- **pending**: the outcome is not known yet;\n- **fulfilled**: the operation succeeded and has a value;\n- **rejected**: the operation failed and has a reason, usually an `Error`. Here the reason is the number itself.\n\nA Promise settles **once**. It moves from pending to fulfilled or rejected and stays there.\n\nIn the example above nobody handles failure yet, so for a number below 2 the console reports an unhandled error. `catch` solves that."
             },
             {
               "id": "t7k3b2",
               "kind": "mermaid",
               "title": "Promise states",
               "text": "stateDiagram-v2\n  [*] --> pending: new Promise / fetch(...)\n  pending --> fulfilled: resolve(vrednost)\n  pending --> rejected: reject(greška) ili throw\n  fulfilled --> [*]: then(fn) dobija vrednost\n  rejected --> [*]: catch(fn) dobija grešku"
+            },
+            {
+              "id": "t7k3b12",
+              "kind": "tekst",
+              "text": "### A chain instead of a pyramid\n\n`then(fn)` registers a reaction to success, and `catch(fn)` a reaction to failure. The reaction waits for the stack to empty, even if the Promise has already settled.\n\n`then` itself returns a Promise. When `fn` returns a new Promise, the next `then` in the chain waits for it to settle. That makes the draws sequential, while the code stays on one level."
+            },
+            {
+              "id": "t7k3b13",
+              "kind": "kod",
+              "title": "Three draws in a chain",
+              "language": "javascript",
+              "text": "function getRandomNumber() {\n  return new Promise((res, rej) => {\n    setTimeout(() => {\n      const broj = Math.floor(Math.random() * 10) + 1;\n      console.log(broj);\n      if (broj >= 2) res(broj);\n      else rej(broj);\n    }, Math.random() * 3000);\n  });\n}\n\ngetRandomNumber()\n  .then((x) => getRandomNumber())\n  .then((x) => getRandomNumber())\n  .catch((razlog) => console.log(\"greška jer je broj =\", razlog));"
+            },
+            {
+              "id": "t7k3b14",
+              "kind": "tekst",
+              "text": "`x` is the number from the previous draw. If a number is below 2, the remaining `then` calls are skipped and `catch` runs. One `catch` covers the whole chain."
             },
             {
               "id": "t7k3b4",
@@ -11008,13 +11066,25 @@
           "level": "Primena",
           "minutes": 8,
           "exampleKind": "pitalica-kod",
-          "text": "### The same work, two notations\n\n`async/await` is not a new mechanism. It is another notation for a `then`/`catch` chain, and it reads top to bottom like synchronous code. Both functions below do the same thing.\n\nRules of the notation:\n\n- `await` may appear only inside an `async` function (and at the top level of an ES module).\n- An `async` function **always** returns a Promise. `return 24` gives a Promise fulfilled with 24, and `throw` gives a rejected Promise.\n- `await p` gives the value of a fulfilled Promise or throws the reason of a rejected one, so an ordinary `try/catch` catches it.\n\n### The function's continuation\n\n`await p` does three things: if `p` is not ready, it **suspends the rest of that function**, returns control to the caller, and when `p` settles, it schedules the function's continuation. The continuation runs when the stack is empty. `await` does not block the thread. It pauses one function, so the page keeps receiving clicks meanwhile.\n\n### An error in an async function\n\n`throw` inside an async function does not fly out to the caller like an ordinary error. It turns the returned Promise into a rejected one. So the error is caught with `.catch` on the Promise or with `try/catch` around `await`.\n\n`try/catch` catches a rejected Promise **only if it is awaited** inside the `try` block. `return neuspeh()` without `await` leaves `try` before the Promise settles, so the rejection arrives outside the block. A rejected Promise that nobody handles becomes an \"unhandled rejection\": a warning in the browser console, and by default the end of the process in Node.\n\n### In sequence or together\n\nTwo `await`s one after another wait in sequence: the second job does not start until the first finishes. If the jobs do not depend on each other, they can start together. `Promise.all([a, b])` waits for all of them and rejects as soon as one fails, and `Promise.allSettled` waits for all of them and returns each outcome.",
+          "text": "### The same work, two notations\n\n`async/await` is not a new mechanism. It is another notation for a `then`/`catch` chain, and it reads top to bottom like synchronous code.\n\nThe three LOTO draws from the previous step become an ordinary loop. `getRandomNumber` does not change: it still returns a Promise, and `await` waits for it to settle before the next iteration.\n\nMore draws only change the loop limit, while the chain would gain another `then` for each one. A number below 2 ends the loop and lands in `catch`.\n\nThe same holds for `fetch`. Both functions below do the same thing.\n\nRules of the notation:\n\n- `await` may appear only inside an `async` function (and at the top level of an ES module).\n- An `async` function **always** returns a Promise. `return 24` gives a Promise fulfilled with 24, and `throw` gives a rejected Promise.\n- `await p` gives the value of a fulfilled Promise or throws the reason of a rejected one, so an ordinary `try/catch` catches it.\n\n### The function's continuation\n\n`await p` does three things: if `p` is not ready, it **suspends the rest of that function**, returns control to the caller, and when `p` settles, it schedules the function's continuation. The continuation runs when the stack is empty. `await` does not block the thread. It pauses one function, so the page keeps receiving clicks meanwhile.\n\n### An error in an async function\n\n`throw` inside an async function does not fly out to the caller like an ordinary error. It turns the returned Promise into a rejected one. So the error is caught with `.catch` on the Promise or with `try/catch` around `await`.\n\n`try/catch` catches a rejected Promise **only if it is awaited** inside the `try` block. `return neuspeh()` without `await` leaves `try` before the Promise settles, so the rejection arrives outside the block. A rejected Promise that nobody handles becomes an \"unhandled rejection\": a warning in the browser console, and by default the end of the process in Node.\n\n### In sequence or together\n\nTwo `await`s one after another wait in sequence: the second job does not start until the first finishes. If the jobs do not depend on each other, they can start together. `Promise.all([a, b])` waits for all of them and rejects as soon as one fails, and `Promise.allSettled` waits for all of them and returns each outcome.",
           "keyIdea": "An `async` function returns a Promise. `await` suspends only that function, not the thread. `throw` becomes a rejected Promise, caught by `try/catch` around `await`. Two independent `await`s in sequence take the sum, and `Promise.all` takes the longest of them.",
           "blocks": [
             {
               "id": "t7k4b1",
               "kind": "tekst",
-              "text": "### The same work, two notations\n\n`async/await` is not a new mechanism. It is another notation for a `then`/`catch` chain, and it reads top to bottom like synchronous code. Both functions below do the same thing."
+              "text": "### The same work, two notations\n\n`async/await` is not a new mechanism. It is another notation for a `then`/`catch` chain, and it reads top to bottom like synchronous code.\n\nThe three LOTO draws from the previous step become an ordinary loop. `getRandomNumber` does not change: it still returns a Promise, and `await` waits for it to settle before the next iteration."
+            },
+            {
+              "id": "t7k4b9",
+              "kind": "kod",
+              "title": "LOTO draws in a loop",
+              "language": "javascript",
+              "text": "function getRandomNumber() {\n  return new Promise((res, rej) => {\n    setTimeout(() => {\n      const broj = Math.floor(Math.random() * 10) + 1;\n      console.log(broj);\n      if (broj >= 2) res(broj);\n      else rej(broj);\n    }, Math.random() * 3000);\n  });\n}\n\nasync function izvlacenje() {\n  try {\n    for (let i = 0; i < 3; i++) {\n      await getRandomNumber();\n    }\n  } catch (razlog) {\n    console.log(\"greška jer je broj =\", razlog);\n  }\n}\n\nizvlacenje();"
+            },
+            {
+              "id": "t7k4b10",
+              "kind": "tekst",
+              "text": "More draws only change the loop limit, while the chain would gain another `then` for each one. A number below 2 ends the loop and lands in `catch`.\n\nThe same holds for `fetch`. Both functions below do the same thing."
             },
             {
               "id": "t7k4b2",

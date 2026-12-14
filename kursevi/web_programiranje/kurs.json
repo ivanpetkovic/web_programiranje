@@ -10828,26 +10828,84 @@
           "level": "Osnovno",
           "minutes": 5,
           "exampleKind": "eksperiment",
-          "text": "### Ishod koji još nije poznat\n\nCallback-ovi se teško slažu: svaka operacija prima svoj callback za uspeh i svoj za grešku, a niz operacija postane piramida. Promise je objekat koji predstavlja ishod koji još nije poznat. Ima tačno tri stanja:\n\n- **pending**: ishod još nije poznat;\n- **fulfilled**: operacija je uspela i ima vrednost;\n- **rejected**: operacija nije uspela i ima razlog, obično `Error`.\n\nPromise se razreši **jednom**. Iz pending prelazi u fulfilled ili rejected i tu ostaje. `then(fn)` registruje reakciju na uspeh, a `catch(fn)` reakciju na neuspeh. Reakcija čeka da se stack isprazni, čak i ako je Promise već razrešen.",
+          "text": "### LOTO: tri broja, jedan za drugim\n\nTreba izvući tri slučajna broja sekvencijalno: sledeće izvlačenje počinje tek kad se prethodno završi. Jedno izvlačenje traje do tri sekunde.\n\nOvo nije sekvencijalno. `getRandomNumber` samo zakaže tajmer i odmah se vrati, pa sva tri izvlačenja teku istovremeno. Brojevi stižu u razmaku koji zavisi od slučaja, a ne vidi se ni koji poziv je izvukao koji broj.\n\n### Može li `return`?\n\nDa bi drugo izvlačenje sačekalo prvo, pozivalac mora da sazna kada je broj izvučen. Prva ideja je da funkcija vrati broj, odmah posle `console.log`.\n\n`x` je `undefined`. Taj `return` pripada callback-u, a callback poziva tajmer, ne onaj ko je pozvao `getRandomNumber`. Vraćeni broj niko ne primi.\n\nNe pomaže ni `return` iza `setTimeout`. Funkcija se tada završi pre nego što je broj izvučen, pa nema šta da vrati.\n\n### Callback\n\nAko broj ne može da se vrati, može da se preda. Pozivalac šalje funkciju `cb`, a `getRandomNumber` je pozove kad broj postoji.\n\nOvo radi: svako izvlačenje počinje unutar callback-a prethodnog. Ali tri izvlačenja su već tri nivoa uvlačenja, a obrada greške bi se ponavljala na svakom nivou. Takav kod se zove **callback hell**.\n\n### Promise\n\nFunkcija ipak može odmah da vrati nešto: ne broj, nego objekat koji predstavlja ishod koji još nije poznat. Taj objekat je **Promise**. Funkcija koja se predaje u `new Promise` dobija dve funkcije: `res(broj)` javlja uspeh, a `rej(broj)` neuspeh. Ovde je pravilo igre da je broj manji od 2 neuspeh.\n\nPromise ima tačno tri stanja:\n\n- **pending**: ishod još nije poznat;\n- **fulfilled**: operacija je uspela i ima vrednost;\n- **rejected**: operacija nije uspela i ima razlog, obično `Error`. Ovde je razlog sam broj.\n\nPromise se razreši **jednom**. Iz pending prelazi u fulfilled ili rejected i tu ostaje.\n\nU primeru iznad neuspeh još niko ne obrađuje, pa konzola za broj manji od 2 prijavi neobrađenu grešku. To rešava `catch`.\n\n### Lanac umesto piramide\n\n`then(fn)` registruje reakciju na uspeh, a `catch(fn)` reakciju na neuspeh. Reakcija čeka da se stack isprazni, čak i ako je Promise već razrešen.\n\n`then` i sam vraća Promise. Kad `fn` vrati novi Promise, sledeći `then` u lancu čeka da se on razreši. Zato su izvlačenja sekvencijalna, a kod ostaje na jednom nivou.\n\n`x` je broj iz prethodnog izvlačenja. Ako je neki broj manji od 2, preostali `then` se preskaču i izvršava se `catch`. Jedan `catch` pokriva ceo lanac.",
           "keyIdea": "Promise nije sama vrednost, nego objekat koji predstavlja budući ishod: vrednost ili grešku. Razrešava se jednom.",
           "blocks": [
             {
               "id": "t7k3b1",
               "kind": "tekst",
-              "text": "### Ishod koji još nije poznat\n\nCallback-ovi se teško slažu: svaka operacija prima svoj callback za uspeh i svoj za grešku, a niz operacija postane piramida. Promise je objekat koji predstavlja ishod koji još nije poznat. Ima tačno tri stanja:\n\n- **pending**: ishod još nije poznat;\n- **fulfilled**: operacija je uspela i ima vrednost;\n- **rejected**: operacija nije uspela i ima razlog, obično `Error`.\n\nPromise se razreši **jednom**. Iz pending prelazi u fulfilled ili rejected i tu ostaje. `then(fn)` registruje reakciju na uspeh, a `catch(fn)` reakciju na neuspeh. Reakcija čeka da se stack isprazni, čak i ako je Promise već razrešen."
+              "text": "### LOTO: tri broja, jedan za drugim\n\nTreba izvući tri slučajna broja sekvencijalno: sledeće izvlačenje počinje tek kad se prethodno završi. Jedno izvlačenje traje do tri sekunde."
+            },
+            {
+              "id": "t7k3b5",
+              "kind": "kod",
+              "title": "Tri poziva zaredom",
+              "language": "javascript",
+              "text": "function getRandomNumber() {\n  setTimeout(() => {\n    const broj = Math.floor(Math.random() * 10) + 1;\n    console.log(broj);\n  }, Math.random() * 3000);\n}\n\ngetRandomNumber();\ngetRandomNumber();\ngetRandomNumber();"
+            },
+            {
+              "id": "t7k3b6",
+              "kind": "tekst",
+              "text": "Ovo nije sekvencijalno. `getRandomNumber` samo zakaže tajmer i odmah se vrati, pa sva tri izvlačenja teku istovremeno. Brojevi stižu u razmaku koji zavisi od slučaja, a ne vidi se ni koji poziv je izvukao koji broj.\n\n### Može li `return`?\n\nDa bi drugo izvlačenje sačekalo prvo, pozivalac mora da sazna kada je broj izvučen. Prva ideja je da funkcija vrati broj, odmah posle `console.log`."
+            },
+            {
+              "id": "t7k3b7",
+              "kind": "kod",
+              "title": "return unutar callback-a",
+              "language": "javascript",
+              "text": "function getRandomNumber() {\n  setTimeout(() => {\n    const broj = Math.floor(Math.random() * 10) + 1;\n    console.log(broj);\n    return broj;\n  }, Math.random() * 3000);\n}\n\nconst x = getRandomNumber();\nconsole.log(\"x je\", x); // x je undefined"
+            },
+            {
+              "id": "t7k3b8",
+              "kind": "tekst",
+              "text": "`x` je `undefined`. Taj `return` pripada callback-u, a callback poziva tajmer, ne onaj ko je pozvao `getRandomNumber`. Vraćeni broj niko ne primi.\n\nNe pomaže ni `return` iza `setTimeout`. Funkcija se tada završi pre nego što je broj izvučen, pa nema šta da vrati.\n\n### Callback\n\nAko broj ne može da se vrati, može da se preda. Pozivalac šalje funkciju `cb`, a `getRandomNumber` je pozove kad broj postoji."
+            },
+            {
+              "id": "t7k3b9",
+              "kind": "kod",
+              "title": "Callback i callback hell",
+              "language": "javascript",
+              "text": "function getRandomNumber(cb) {\n  setTimeout(() => {\n    const broj = Math.floor(Math.random() * 10) + 1;\n    cb(broj);\n  }, Math.random() * 3000);\n}\n\ngetRandomNumber((x) => {\n  console.log(\"vaš broj je\", x);\n  getRandomNumber((x) => {\n    console.log(\"vaš broj je\", x);\n    getRandomNumber((x) => {\n      console.log(\"vaš broj je\", x);\n    });\n  });\n});"
+            },
+            {
+              "id": "t7k3b10",
+              "kind": "tekst",
+              "text": "Ovo radi: svako izvlačenje počinje unutar callback-a prethodnog. Ali tri izvlačenja su već tri nivoa uvlačenja, a obrada greške bi se ponavljala na svakom nivou. Takav kod se zove **callback hell**.\n\n### Promise\n\nFunkcija ipak može odmah da vrati nešto: ne broj, nego objekat koji predstavlja ishod koji još nije poznat. Taj objekat je **Promise**. Funkcija koja se predaje u `new Promise` dobija dve funkcije: `res(broj)` javlja uspeh, a `rej(broj)` neuspeh. Ovde je pravilo igre da je broj manji od 2 neuspeh."
             },
             {
               "id": "t7k3b3",
               "kind": "kod",
-              "title": "Promise koji se ispuni posle jedne sekunde",
+              "title": "getRandomNumber vraća Promise",
               "language": "javascript",
-              "text": "const p = new Promise((resolve) => setTimeout(() => resolve(24), 1000));\nconsole.log(p);            // Promise { <pending> }\np.then((t) => console.log(\"temperatura\", t));"
+              "text": "function getRandomNumber() {\n  return new Promise((res, rej) => {\n    setTimeout(() => {\n      const broj = Math.floor(Math.random() * 10) + 1;\n      console.log(broj);\n      if (broj >= 2) res(broj);\n      else rej(broj);\n    }, Math.random() * 3000);\n  });\n}\n\nconst p = getRandomNumber();\nconsole.log(p); // Promise { <pending> }"
+            },
+            {
+              "id": "t7k3b11",
+              "kind": "tekst",
+              "text": "Promise ima tačno tri stanja:\n\n- **pending**: ishod još nije poznat;\n- **fulfilled**: operacija je uspela i ima vrednost;\n- **rejected**: operacija nije uspela i ima razlog, obično `Error`. Ovde je razlog sam broj.\n\nPromise se razreši **jednom**. Iz pending prelazi u fulfilled ili rejected i tu ostaje.\n\nU primeru iznad neuspeh još niko ne obrađuje, pa konzola za broj manji od 2 prijavi neobrađenu grešku. To rešava `catch`."
             },
             {
               "id": "t7k3b2",
               "kind": "mermaid",
               "title": "Stanja Promise-a",
               "text": "stateDiagram-v2\n  [*] --> pending: new Promise / fetch(...)\n  pending --> fulfilled: resolve(vrednost)\n  pending --> rejected: reject(greška) ili throw\n  fulfilled --> [*]: then(fn) dobija vrednost\n  rejected --> [*]: catch(fn) dobija grešku"
+            },
+            {
+              "id": "t7k3b12",
+              "kind": "tekst",
+              "text": "### Lanac umesto piramide\n\n`then(fn)` registruje reakciju na uspeh, a `catch(fn)` reakciju na neuspeh. Reakcija čeka da se stack isprazni, čak i ako je Promise već razrešen.\n\n`then` i sam vraća Promise. Kad `fn` vrati novi Promise, sledeći `then` u lancu čeka da se on razreši. Zato su izvlačenja sekvencijalna, a kod ostaje na jednom nivou."
+            },
+            {
+              "id": "t7k3b13",
+              "kind": "kod",
+              "title": "Tri izvlačenja u lancu",
+              "language": "javascript",
+              "text": "function getRandomNumber() {\n  return new Promise((res, rej) => {\n    setTimeout(() => {\n      const broj = Math.floor(Math.random() * 10) + 1;\n      console.log(broj);\n      if (broj >= 2) res(broj);\n      else rej(broj);\n    }, Math.random() * 3000);\n  });\n}\n\ngetRandomNumber()\n  .then((x) => getRandomNumber())\n  .then((x) => getRandomNumber())\n  .catch((razlog) => console.log(\"greška jer je broj =\", razlog));"
+            },
+            {
+              "id": "t7k3b14",
+              "kind": "tekst",
+              "text": "`x` je broj iz prethodnog izvlačenja. Ako je neki broj manji od 2, preostali `then` se preskaču i izvršava se `catch`. Jedan `catch` pokriva ceo lanac."
             },
             {
               "id": "t7k3b4",
@@ -11008,13 +11066,25 @@
           "level": "Primena",
           "minutes": 8,
           "exampleKind": "pitalica-kod",
-          "text": "### Isti posao, dva zapisa\n\n`async/await` nije novi mehanizam. To je drugi zapis lanca `then`/`catch`, koji se čita odozgo nadole kao sinhroni kod. Obe funkcije ispod rade isto.\n\nPravila zapisa:\n\n- `await` sme da stoji samo u `async` funkciji (i na najvišem nivou ES modula).\n- `async` funkcija **uvek** vraća Promise. `return 24` daje Promise ispunjen sa 24, a `throw` daje odbijen Promise.\n- `await p` daje vrednost ispunjenog Promise-a ili baca razlog odbijenog, pa ga hvata običan `try/catch`.\n\n### Nastavak funkcije\n\n`await p` radi tri stvari: ako `p` nije spreman, **suspenduje ostatak te funkcije**, vraća kontrolu pozivaocu, a kad se `p` razreši, zakazuje nastavak funkcije. Nastavak se izvršava kad je stack prazan. `await` ne blokira nit. Pauzira samo jednu funkciju, pa stranica za to vreme prima klikove.\n\n### Greška u async funkciji\n\n`throw` unutar async funkcije ne izleti pozivaocu kao obična greška. Pretvori vraćeni Promise u rejected. Greška se zato hvata sa `.catch` na Promise-u ili sa `try/catch` oko `await`.\n\n`try/catch` hvata odbijen Promise **samo ako se na njega čeka** unutar `try` bloka. `return neuspeh()` bez `await` napušta `try` pre nego što se Promise razreši, pa odbijanje stiže van bloka. Odbijen Promise koji niko ne obradi postaje „unhandled rejection”: upozorenje u browser konzoli, a u Node-u podrazumevano prekid procesa.\n\n### Redom ili zajedno\n\nDva `await` jedan za drugim čekaju redom: drugi posao ne počinje dok prvi ne završi. Ako poslovi ne zavise jedan od drugog, mogu da krenu zajedno. `Promise.all([a, b])` čeka sve i odbija se čim jedan ne uspe, a `Promise.allSettled` čeka sve i vraća ishod svakog.",
+          "text": "### Isti posao, dva zapisa\n\n`async/await` nije novi mehanizam. To je drugi zapis lanca `then`/`catch`, koji se čita odozgo nadole kao sinhroni kod.\n\nTri LOTO izvlačenja iz prethodnog koraka postaju obična petlja. `getRandomNumber` se ne menja: i dalje vraća Promise, a `await` čeka da se on razreši pre sledećeg prolaza.\n\nZa više izvlačenja menja se samo granica petlje, dok bi lanac dobio još jedan `then` za svako. Broj manji od 2 prekida petlju i završava u `catch`.\n\nIsto važi za `fetch`. Obe funkcije ispod rade isto.\n\nPravila zapisa:\n\n- `await` sme da stoji samo u `async` funkciji (i na najvišem nivou ES modula).\n- `async` funkcija **uvek** vraća Promise. `return 24` daje Promise ispunjen sa 24, a `throw` daje odbijen Promise.\n- `await p` daje vrednost ispunjenog Promise-a ili baca razlog odbijenog, pa ga hvata običan `try/catch`.\n\n### Nastavak funkcije\n\n`await p` radi tri stvari: ako `p` nije spreman, **suspenduje ostatak te funkcije**, vraća kontrolu pozivaocu, a kad se `p` razreši, zakazuje nastavak funkcije. Nastavak se izvršava kad je stack prazan. `await` ne blokira nit. Pauzira samo jednu funkciju, pa stranica za to vreme prima klikove.\n\n### Greška u async funkciji\n\n`throw` unutar async funkcije ne izleti pozivaocu kao obična greška. Pretvori vraćeni Promise u rejected. Greška se zato hvata sa `.catch` na Promise-u ili sa `try/catch` oko `await`.\n\n`try/catch` hvata odbijen Promise **samo ako se na njega čeka** unutar `try` bloka. `return neuspeh()` bez `await` napušta `try` pre nego što se Promise razreši, pa odbijanje stiže van bloka. Odbijen Promise koji niko ne obradi postaje „unhandled rejection”: upozorenje u browser konzoli, a u Node-u podrazumevano prekid procesa.\n\n### Redom ili zajedno\n\nDva `await` jedan za drugim čekaju redom: drugi posao ne počinje dok prvi ne završi. Ako poslovi ne zavise jedan od drugog, mogu da krenu zajedno. `Promise.all([a, b])` čeka sve i odbija se čim jedan ne uspe, a `Promise.allSettled` čeka sve i vraća ishod svakog.",
           "keyIdea": "`async` funkcija vraća Promise. `await` suspenduje samo tu funkciju, a ne nit. `throw` postaje odbijen Promise, koji hvata `try/catch` oko `await`. Dva nezavisna `await`-a redom traju zbir, a `Promise.all` najduži od njih.",
           "blocks": [
             {
               "id": "t7k4b1",
               "kind": "tekst",
-              "text": "### Isti posao, dva zapisa\n\n`async/await` nije novi mehanizam. To je drugi zapis lanca `then`/`catch`, koji se čita odozgo nadole kao sinhroni kod. Obe funkcije ispod rade isto."
+              "text": "### Isti posao, dva zapisa\n\n`async/await` nije novi mehanizam. To je drugi zapis lanca `then`/`catch`, koji se čita odozgo nadole kao sinhroni kod.\n\nTri LOTO izvlačenja iz prethodnog koraka postaju obična petlja. `getRandomNumber` se ne menja: i dalje vraća Promise, a `await` čeka da se on razreši pre sledećeg prolaza."
+            },
+            {
+              "id": "t7k4b9",
+              "kind": "kod",
+              "title": "LOTO izvlačenja u petlji",
+              "language": "javascript",
+              "text": "function getRandomNumber() {\n  return new Promise((res, rej) => {\n    setTimeout(() => {\n      const broj = Math.floor(Math.random() * 10) + 1;\n      console.log(broj);\n      if (broj >= 2) res(broj);\n      else rej(broj);\n    }, Math.random() * 3000);\n  });\n}\n\nasync function izvlacenje() {\n  try {\n    for (let i = 0; i < 3; i++) {\n      await getRandomNumber();\n    }\n  } catch (razlog) {\n    console.log(\"greška jer je broj =\", razlog);\n  }\n}\n\nizvlacenje();"
+            },
+            {
+              "id": "t7k4b10",
+              "kind": "tekst",
+              "text": "Za više izvlačenja menja se samo granica petlje, dok bi lanac dobio još jedan `then` za svako. Broj manji od 2 prekida petlju i završava u `catch`.\n\nIsto važi za `fetch`. Obe funkcije ispod rade isto."
             },
             {
               "id": "t7k4b2",
