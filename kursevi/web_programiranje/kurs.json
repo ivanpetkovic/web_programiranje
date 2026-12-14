@@ -10638,30 +10638,31 @@
           "level": "Primena",
           "minutes": 9,
           "exampleKind": "pitalica-kod",
-          "text": "### Tri mesta\n\nEvent loop je pravilo po kojem okruženje bira šta se sledeće izvršava. Ima tri mesta:\n\n- **Call stack.** Kod koji se izvršava upravo sada. Kad funkcija počne, ostaje na stack-u dok se ne vrati. Ništa je ne prekida.\n- **Red microtask-ova.** Reakcije na Promise: `then`, `catch` i nastavak posle `await`. Prazni se ceo, čim se stack isprazni.\n- **Red task-ova.** Tajmeri, klikovi, mrežni događaji. Uzima se **jedan** task po krugu.\n\nPrvi crtež pokazuje gde šta čeka.\n\n### Jedan krug\n\nDrugi crtež je dijagram toka jednog kruga. Posle microtask-ova browser sme da iscrta stranicu. Microtask koji doda novi microtask produžava isti krug, pa beskonačan lanac microtask-ova zamrzne ekran isto kao `while` petlja.\n\n### Primena na kod\n\nPrvo se označi svaka linija: sinhrono, microtask ili task. Zatim se prati krug. Ovaj kod ispisuje `početak`, `kraj`, `obećanje`, `tajmer`.",
+          "text": "### Tri mesta\n\nEvent loop je pravilo po kojem okruženje bira šta se sledeće izvršava. Ima tri mesta:\n\n- **Call stack.** Kod koji se izvršava upravo sada. Kad funkcija počne, ostaje na stack-u dok se ne vrati. Ništa je ne prekida.\n- **Red microtask-ova.** Reakcije na Promise: `then`, `catch` i nastavak posle `await`. Prazni se ceo, čim se stack isprazni.\n- **Red task-ova.** Tajmeri, klikovi, mrežni događaji. Uzima se **jedan** task po krugu.\n\n### Šta je microtask\n\nTask dolazi spolja: korisnik je kliknuo, tajmer je istekao, stigao je paket sa mreže. Microtask ne dolazi spolja. To je nastavak koji je kod već obećao: reakcija na razrešen Promise ili ostatak `async` funkcije posle `await`. Zato ima prednost: započeti posao se završi pre nego što stigne išta novo spolja.\n\nDijagram ispod prati ovaj kod. Svaki čvor dijagrama je ime iz koda.\n\n### Kako se čita dijagram\n\n1. **Pokreni posao.** `main()` poziva `logger(\"a\")`, a on `console.log`. Sva tri su na stack-u jedan na drugom. Zatim `main` predaje tri posla okruženju: `addEventListener`, `setTimeout` i `fetch`. Svaki poziv se odmah vrati, pa `main` ispiše i `b` i završi.\n2. **Posao gotov.** Okruženje radi posao van niti. Kad tajmer istekne, `onTimeout` ulazi u red task-ova. Kad korisnik klikne, isto važi za `onClick`. Kad stigne odgovor, Promise od `fetch` se razreši i `onDone` ulazi u red microtask-ova.\n3. **Sledeći callback.** Event loop prvo uzima **sve** microtask-ove, pa tek onda **jedan** task.\n4. **Kad je stack prazan.** Callback ide na stack samo kad je prazan. Zato nijedan callback ne prekida `main`.\n\nIspis je `a`, `b`, pa ostalo redom kojim se poslovi završe: `tajmer` posle 0 ms, `odgovor` kad stigne mreža, `klik` kad korisnik klikne. Posle microtask-ova browser sme da iscrta stranicu. Microtask koji doda novi microtask produžava isti krug, pa beskonačan lanac microtask-ova zamrzne ekran isto kao `while` petlja.\n\n### Primena na kod\n\nPrvo se označi svaka linija: sinhrono, microtask ili task. Zatim se prati krug. Ovaj kod ispisuje `početak`, `kraj`, `obećanje`, `tajmer`.",
           "keyIdea": "Jedan krug: ceo sinhroni kod, pa svi microtask-ovi, pa eventualno crtanje, pa jedan task. `setTimeout(fn, 0)` znači „najranije u sledećem task-u”, ne „odmah”.",
           "blocks": [
             {
               "id": "t7k2b1",
               "kind": "tekst",
-              "text": "### Tri mesta\n\nEvent loop je pravilo po kojem okruženje bira šta se sledeće izvršava. Ima tri mesta:\n\n- **Call stack.** Kod koji se izvršava upravo sada. Kad funkcija počne, ostaje na stack-u dok se ne vrati. Ništa je ne prekida.\n- **Red microtask-ova.** Reakcije na Promise: `then`, `catch` i nastavak posle `await`. Prazni se ceo, čim se stack isprazni.\n- **Red task-ova.** Tajmeri, klikovi, mrežni događaji. Uzima se **jedan** task po krugu.\n\nPrvi crtež pokazuje gde šta čeka."
+              "text": "### Tri mesta\n\nEvent loop je pravilo po kojem okruženje bira šta se sledeće izvršava. Ima tri mesta:\n\n- **Call stack.** Kod koji se izvršava upravo sada. Kad funkcija počne, ostaje na stack-u dok se ne vrati. Ništa je ne prekida.\n- **Red microtask-ova.** Reakcije na Promise: `then`, `catch` i nastavak posle `await`. Prazni se ceo, čim se stack isprazni.\n- **Red task-ova.** Tajmeri, klikovi, mrežni događaji. Uzima se **jedan** task po krugu.\n\n### Šta je microtask\n\nTask dolazi spolja: korisnik je kliknuo, tajmer je istekao, stigao je paket sa mreže. Microtask ne dolazi spolja. To je nastavak koji je kod već obećao: reakcija na razrešen Promise ili ostatak `async` funkcije posle `await`. Zato ima prednost: započeti posao se završi pre nego što stigne išta novo spolja.\n\nDijagram ispod prati ovaj kod. Svaki čvor dijagrama je ime iz koda."
             },
             {
               "id": "t7k2b2",
-              "kind": "mermaid",
-              "title": "Gde šta čeka",
-              "text": "flowchart LR\n  subgraph Motor[\"JavaScript motor (jedna nit)\"]\n    CS[\"Call stack\"]\n  end\n  subgraph Okruzenje[\"Okruženje: Web API u browseru, libuv u Node-u\"]\n    T[\"Tajmeri\"]\n    N[\"Mreža: fetch\"]\n    D[\"Događaji: klik, tastatura\"]\n  end\n  CS -- \"setTimeout, fetch, addEventListener\" --> Okruzenje\n  T -- \"vreme isteklo\" --> TQ[\"Red task-ova\"]\n  D -- \"korisnik kliknuo\" --> TQ\n  N -- \"odgovor ili greška razreši Promise\" --> MQ[\"Red microtask-ova\"]\n  MQ -- \"kad je stack prazan, svi\" --> CS\n  TQ -- \"kad su microtask-ovi prazni, jedan\" --> CS"
+              "kind": "kod",
+              "title": "Kod sa dijagrama",
+              "language": "javascript",
+              "text": "function logger(poruka) {\n  console.log(poruka);\n}\n\nfunction main() {\n  logger(\"a\");                          // call stack: main → logger → console.log\n\n  dugme.addEventListener(\"click\", function onClick() {\n    logger(\"klik\");                     // task: kad korisnik klikne\n  });\n  setTimeout(function onTimeout() {\n    logger(\"tajmer\");                   // task: kad istekne 0 ms\n  }, 0);\n  fetch(\"/api/soba\").then(function onDone() {\n    logger(\"odgovor\");                  // microtask: kad se Promise razreši\n  });\n\n  logger(\"b\");\n}\n\nmain();"
             },
             {
               "id": "t7k2b3",
-              "kind": "tekst",
-              "text": "### Jedan krug\n\nDrugi crtež je dijagram toka jednog kruga. Posle microtask-ova browser sme da iscrta stranicu. Microtask koji doda novi microtask produžava isti krug, pa beskonačan lanac microtask-ova zamrzne ekran isto kao `while` petlja."
+              "kind": "mermaid",
+              "title": "Event loop",
+              "text": "block-beta\n  columns 3\n  block:CS:1\n    columns 1\n    cst[\"Call stack\"]\n    c3[\"console.log(#quot;a#quot;)\"]\n    c2[\"logger(#quot;a#quot;)\"]\n    c1[\"main()\"]\n  end\n  space\n  block:API:1\n    columns 1\n    wt[\"Web API (okruženje)\"]\n    w1[\"setTimeout\"]\n    w2[\"DOM: click\"]\n    w3[\"fetch\"]\n  end\n  space:3\n  EL((\"Event loop\"))\n  space\n  block:Q:1\n    columns 1\n    mt[\"Red microtask-ova: prvo svi\"]\n    m1[\"onDone (then, posle await)\"]\n    qt[\"Red task-ova: zatim jedan\"]\n    q1[\"onTimeout\"]\n    q2[\"onClick\"]\n  end\n  CS -- \"1. pokreni posao\" --> API\n  API -- \"2. posao gotov\" --> Q\n  Q -- \"3. sledeći callback\" --> EL\n  EL -- \"4. kad je stack prazan\" --> CS\n  style cst fill:none,stroke:none,font-weight:bold\n  style wt fill:none,stroke:none,font-weight:bold\n  style qt fill:none,stroke:none,font-weight:bold\n  style mt fill:none,stroke:none,font-weight:bold\n  style m1 fill:#fde2c8,stroke:#d08a3c"
             },
             {
               "id": "t7k2b4",
-              "kind": "mermaid",
-              "title": "Dijagram toka event loop-a",
-              "text": "flowchart TD\n  P([\"Skripta ili task počinje\"]) --> S[\"Izvršavaj sinhroni kod<br/>dok se call stack ne isprazni\"]\n  S --> M{\"Ima microtask-a?\"}\n  M -- \"da\" --> MI[\"Uzmi prvi microtask i izvrši ga do kraja<br/>then, catch, nastavak posle await\"]\n  MI --> M\n  M -- \"ne\" --> R{\"Browser: vreme za crtanje?\"}\n  R -- \"da\" --> C[\"Stil, raspored, iscrtavanje ekrana\"]\n  R -- \"ne\" --> T{\"Ima task-a u redu?\"}\n  C --> T\n  T -- \"da\" --> TI[\"Uzmi JEDAN task<br/>tajmer, klik, mrežni događaj\"]\n  TI --> S\n  T -- \"ne\" --> W[\"Čekaj da okruženje doda task\"]\n  W --> T"
+              "kind": "tekst",
+              "text": "### Kako se čita dijagram\n\n1. **Pokreni posao.** `main()` poziva `logger(\"a\")`, a on `console.log`. Sva tri su na stack-u jedan na drugom. Zatim `main` predaje tri posla okruženju: `addEventListener`, `setTimeout` i `fetch`. Svaki poziv se odmah vrati, pa `main` ispiše i `b` i završi.\n2. **Posao gotov.** Okruženje radi posao van niti. Kad tajmer istekne, `onTimeout` ulazi u red task-ova. Kad korisnik klikne, isto važi za `onClick`. Kad stigne odgovor, Promise od `fetch` se razreši i `onDone` ulazi u red microtask-ova.\n3. **Sledeći callback.** Event loop prvo uzima **sve** microtask-ove, pa tek onda **jedan** task.\n4. **Kad je stack prazan.** Callback ide na stack samo kad je prazan. Zato nijedan callback ne prekida `main`.\n\nIspis je `a`, `b`, pa ostalo redom kojim se poslovi završe: `tajmer` posle 0 ms, `odgovor` kad stigne mreža, `klik` kad korisnik klikne. Posle microtask-ova browser sme da iscrta stranicu. Microtask koji doda novi microtask produžava isti krug, pa beskonačan lanac microtask-ova zamrzne ekran isto kao `while` petlja."
             },
             {
               "id": "t7k2b5",
@@ -10753,6 +10754,39 @@
               "id": "t7k2q3",
               "kind": "pitanje",
               "form": "izbor",
+              "text": "Ovaj kod registruje tri callback-a:\n\n```javascript\nfunction logger(poruka) {\n  console.log(poruka);\n}\n\nfunction main() {\n  logger(\"a\");                          // call stack: main → logger → console.log\n\n  dugme.addEventListener(\"click\", function onClick() {\n    logger(\"klik\");                     // task: kad korisnik klikne\n  });\n  setTimeout(function onTimeout() {\n    logger(\"tajmer\");                   // task: kad istekne 0 ms\n  }, 0);\n  fetch(\"/api/soba\").then(function onDone() {\n    logger(\"odgovor\");                  // microtask: kad se Promise razreši\n  });\n\n  logger(\"b\");\n}\n\nmain();\n```\n\nKoji od njih ide u red microtask-ova?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`onClick`, jer klik mora da se obradi što pre.",
+                  "ok": false,
+                  "why": "Klik dolazi spolja, od korisnika. To je task."
+                },
+                {
+                  "key": "B",
+                  "text": "`onDone`, jer je reakcija `then` na Promise koji vraća `fetch`.",
+                  "ok": true,
+                  "why": "Reakcije na Promise su microtask-ovi."
+                },
+                {
+                  "key": "C",
+                  "text": "`onTimeout`, jer ima kašnjenje 0 ms.",
+                  "ok": false,
+                  "why": "Tajmer je task i sa kašnjenjem 0 ms."
+                },
+                {
+                  "key": "D",
+                  "text": "Sva tri, jer su sva tri callback-ovi.",
+                  "ok": false,
+                  "why": "Callback može biti task ili microtask. Odlučuje izvor: okruženje ili Promise."
+                }
+              ],
+              "analysis": "Odgovor: B.\n\n`onTimeout` i `onClick` stavlja okruženje u red task-ova kad tajmer istekne ili korisnik klikne. `onDone` je reakcija na Promise, pa kad se Promise razreši, ide u red microtask-ova."
+            },
+            {
+              "id": "t7k2q4",
+              "kind": "pitanje",
+              "form": "izbor",
               "text": "Sinhroni kod je završen. U redu microtask-ova su dve `then` reakcije, a u redu task-ova jedan istekao `setTimeout` i jedan klik. Šta event loop izvršava sledeće?",
               "options": [
                 {
@@ -10837,6 +10871,36 @@
                 }
               ],
               "promptAnalysis": "Odgovor: A.\n\nKo očekuje `tajmer` pre `obećanje`, čita redosled registracije kao redosled izvršavanja. Raspored određuju redovi."
+            },
+            {
+              "prompt": "Ovaj kod registruje tri callback-a:\n\n```javascript\nfunction logger(poruka) {\n  console.log(poruka);\n}\n\nfunction main() {\n  logger(\"a\");                          // call stack: main → logger → console.log\n\n  dugme.addEventListener(\"click\", function onClick() {\n    logger(\"klik\");                     // task: kad korisnik klikne\n  });\n  setTimeout(function onTimeout() {\n    logger(\"tajmer\");                   // task: kad istekne 0 ms\n  }, 0);\n  fetch(\"/api/soba\").then(function onDone() {\n    logger(\"odgovor\");                  // microtask: kad se Promise razreši\n  });\n\n  logger(\"b\");\n}\n\nmain();\n```\n\nKoji od njih ide u red microtask-ova?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`onClick`, jer klik mora da se obradi što pre.",
+                  "ok": false,
+                  "why": "Klik dolazi spolja, od korisnika. To je task."
+                },
+                {
+                  "key": "B",
+                  "text": "`onDone`, jer je reakcija `then` na Promise koji vraća `fetch`.",
+                  "ok": true,
+                  "why": "Reakcije na Promise su microtask-ovi."
+                },
+                {
+                  "key": "C",
+                  "text": "`onTimeout`, jer ima kašnjenje 0 ms.",
+                  "ok": false,
+                  "why": "Tajmer je task i sa kašnjenjem 0 ms."
+                },
+                {
+                  "key": "D",
+                  "text": "Sva tri, jer su sva tri callback-ovi.",
+                  "ok": false,
+                  "why": "Callback može biti task ili microtask. Odlučuje izvor: okruženje ili Promise."
+                }
+              ],
+              "promptAnalysis": "Odgovor: B.\n\n`onTimeout` i `onClick` stavlja okruženje u red task-ova kad tajmer istekne ili korisnik klikne. `onDone` je reakcija na Promise, pa kad se Promise razreši, ide u red microtask-ova."
             },
             {
               "prompt": "Sinhroni kod je završen. U redu microtask-ova su dve `then` reakcije, a u redu task-ova jedan istekao `setTimeout` i jedan klik. Šta event loop izvršava sledeće?",

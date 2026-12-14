@@ -10638,30 +10638,31 @@
           "level": "Primena",
           "minutes": 9,
           "exampleKind": "pitalica-kod",
-          "text": "### Three places\n\nThe event loop is the rule by which the environment picks what runs next. It has three places:\n\n- **Call stack.** The code running right now. Once a function starts, it stays on the stack until it returns. Nothing interrupts it.\n- **Microtask queue.** Promise reactions: `then`, `catch`, and the continuation after `await`. It is drained completely as soon as the stack is empty.\n- **Task queue.** Timers, clicks, network events. **One** task is taken per turn.\n\nThe first diagram shows where things wait.\n\n### One turn\n\nThe second diagram is a flowchart of one turn. After the microtasks, the browser may paint the page. A microtask that adds another microtask extends the same turn, so an endless chain of microtasks freezes the screen just like a `while` loop.\n\n### Applying it to code\n\nFirst label every line: synchronous, microtask, or task. Then follow the turn. This code prints `početak`, `kraj`, `obećanje`, `tajmer`.",
+          "text": "### Three places\n\nThe event loop is the rule by which the environment picks what runs next. It has three places:\n\n- **Call stack.** The code running right now. Once a function starts, it stays on the stack until it returns. Nothing interrupts it.\n- **Microtask queue.** Promise reactions: `then`, `catch`, and the continuation after `await`. It is drained completely as soon as the stack is empty.\n- **Task queue.** Timers, clicks, network events. **One** task is taken per turn.\n\n### What a microtask is\n\nA task comes from outside: the user clicked, a timer expired, a packet arrived from the network. A microtask does not come from outside. It is a continuation the code has already promised: a reaction to a settled Promise, or the rest of an `async` function after `await`. That is why it has priority: work already started finishes before anything new arrives from outside.\n\nThe diagram below follows this code. Every node in the diagram is a name from the code.\n\n### How to read the diagram\n\n1. **Start the job.** `main()` calls `logger(\"a\")`, which calls `console.log`. All three sit on the stack, one on top of another. Then `main` hands three jobs to the environment: `addEventListener`, `setTimeout`, and `fetch`. Each call returns immediately, so `main` also prints `b` and finishes.\n2. **Job done.** The environment does the work outside the thread. When the timer expires, `onTimeout` enters the task queue. When the user clicks, the same goes for `onClick`. When the response arrives, the Promise from `fetch` settles and `onDone` enters the microtask queue.\n3. **Next callback.** The event loop takes **all** microtasks first, and only then **one** task.\n4. **When the stack is empty.** A callback goes onto the stack only when it is empty. That is why no callback interrupts `main`.\n\nThe output is `a`, `b`, then the rest in the order the jobs finish: `tajmer` after 0 ms, `odgovor` when the network answers, `klik` when the user clicks. After the microtasks, the browser may paint the page. A microtask that adds another microtask extends the same turn, so an endless chain of microtasks freezes the screen just like a `while` loop.\n\n### Applying it to code\n\nFirst label every line: synchronous, microtask, or task. Then follow the turn. This code prints `početak`, `kraj`, `obećanje`, `tajmer`.",
           "keyIdea": "One turn: all the synchronous code, then every microtask, then possibly a paint, then one task. `setTimeout(fn, 0)` means \"at the earliest in the next task\", not \"immediately\".",
           "blocks": [
             {
               "id": "t7k2b1",
               "kind": "tekst",
-              "text": "### Three places\n\nThe event loop is the rule by which the environment picks what runs next. It has three places:\n\n- **Call stack.** The code running right now. Once a function starts, it stays on the stack until it returns. Nothing interrupts it.\n- **Microtask queue.** Promise reactions: `then`, `catch`, and the continuation after `await`. It is drained completely as soon as the stack is empty.\n- **Task queue.** Timers, clicks, network events. **One** task is taken per turn.\n\nThe first diagram shows where things wait."
+              "text": "### Three places\n\nThe event loop is the rule by which the environment picks what runs next. It has three places:\n\n- **Call stack.** The code running right now. Once a function starts, it stays on the stack until it returns. Nothing interrupts it.\n- **Microtask queue.** Promise reactions: `then`, `catch`, and the continuation after `await`. It is drained completely as soon as the stack is empty.\n- **Task queue.** Timers, clicks, network events. **One** task is taken per turn.\n\n### What a microtask is\n\nA task comes from outside: the user clicked, a timer expired, a packet arrived from the network. A microtask does not come from outside. It is a continuation the code has already promised: a reaction to a settled Promise, or the rest of an `async` function after `await`. That is why it has priority: work already started finishes before anything new arrives from outside.\n\nThe diagram below follows this code. Every node in the diagram is a name from the code."
             },
             {
               "id": "t7k2b2",
-              "kind": "mermaid",
-              "title": "Where things wait",
-              "text": "flowchart LR\n  subgraph Motor[\"JavaScript motor (jedna nit)\"]\n    CS[\"Call stack\"]\n  end\n  subgraph Okruzenje[\"Okruženje: Web API u browseru, libuv u Node-u\"]\n    T[\"Tajmeri\"]\n    N[\"Mreža: fetch\"]\n    D[\"Događaji: klik, tastatura\"]\n  end\n  CS -- \"setTimeout, fetch, addEventListener\" --> Okruzenje\n  T -- \"vreme isteklo\" --> TQ[\"Red task-ova\"]\n  D -- \"korisnik kliknuo\" --> TQ\n  N -- \"odgovor ili greška razreši Promise\" --> MQ[\"Red microtask-ova\"]\n  MQ -- \"kad je stack prazan, svi\" --> CS\n  TQ -- \"kad su microtask-ovi prazni, jedan\" --> CS"
+              "kind": "kod",
+              "title": "The code in the diagram",
+              "language": "javascript",
+              "text": "function logger(poruka) {\n  console.log(poruka);\n}\n\nfunction main() {\n  logger(\"a\");                          // call stack: main → logger → console.log\n\n  dugme.addEventListener(\"click\", function onClick() {\n    logger(\"klik\");                     // task: kad korisnik klikne\n  });\n  setTimeout(function onTimeout() {\n    logger(\"tajmer\");                   // task: kad istekne 0 ms\n  }, 0);\n  fetch(\"/api/soba\").then(function onDone() {\n    logger(\"odgovor\");                  // microtask: kad se Promise razreši\n  });\n\n  logger(\"b\");\n}\n\nmain();"
             },
             {
               "id": "t7k2b3",
-              "kind": "tekst",
-              "text": "### One turn\n\nThe second diagram is a flowchart of one turn. After the microtasks, the browser may paint the page. A microtask that adds another microtask extends the same turn, so an endless chain of microtasks freezes the screen just like a `while` loop."
+              "kind": "mermaid",
+              "title": "The event loop",
+              "text": "block-beta\n  columns 3\n  block:CS:1\n    columns 1\n    cst[\"Call stack\"]\n    c3[\"console.log(#quot;a#quot;)\"]\n    c2[\"logger(#quot;a#quot;)\"]\n    c1[\"main()\"]\n  end\n  space\n  block:API:1\n    columns 1\n    wt[\"Web API (okruženje)\"]\n    w1[\"setTimeout\"]\n    w2[\"DOM: click\"]\n    w3[\"fetch\"]\n  end\n  space:3\n  EL((\"Event loop\"))\n  space\n  block:Q:1\n    columns 1\n    mt[\"Red microtask-ova: prvo svi\"]\n    m1[\"onDone (then, posle await)\"]\n    qt[\"Red task-ova: zatim jedan\"]\n    q1[\"onTimeout\"]\n    q2[\"onClick\"]\n  end\n  CS -- \"1. pokreni posao\" --> API\n  API -- \"2. posao gotov\" --> Q\n  Q -- \"3. sledeći callback\" --> EL\n  EL -- \"4. kad je stack prazan\" --> CS\n  style cst fill:none,stroke:none,font-weight:bold\n  style wt fill:none,stroke:none,font-weight:bold\n  style qt fill:none,stroke:none,font-weight:bold\n  style mt fill:none,stroke:none,font-weight:bold\n  style m1 fill:#fde2c8,stroke:#d08a3c"
             },
             {
               "id": "t7k2b4",
-              "kind": "mermaid",
-              "title": "Event loop flowchart",
-              "text": "flowchart TD\n  P([\"Skripta ili task počinje\"]) --> S[\"Izvršavaj sinhroni kod<br/>dok se call stack ne isprazni\"]\n  S --> M{\"Ima microtask-a?\"}\n  M -- \"da\" --> MI[\"Uzmi prvi microtask i izvrši ga do kraja<br/>then, catch, nastavak posle await\"]\n  MI --> M\n  M -- \"ne\" --> R{\"Browser: vreme za crtanje?\"}\n  R -- \"da\" --> C[\"Stil, raspored, iscrtavanje ekrana\"]\n  R -- \"ne\" --> T{\"Ima task-a u redu?\"}\n  C --> T\n  T -- \"da\" --> TI[\"Uzmi JEDAN task<br/>tajmer, klik, mrežni događaj\"]\n  TI --> S\n  T -- \"ne\" --> W[\"Čekaj da okruženje doda task\"]\n  W --> T"
+              "kind": "tekst",
+              "text": "### How to read the diagram\n\n1. **Start the job.** `main()` calls `logger(\"a\")`, which calls `console.log`. All three sit on the stack, one on top of another. Then `main` hands three jobs to the environment: `addEventListener`, `setTimeout`, and `fetch`. Each call returns immediately, so `main` also prints `b` and finishes.\n2. **Job done.** The environment does the work outside the thread. When the timer expires, `onTimeout` enters the task queue. When the user clicks, the same goes for `onClick`. When the response arrives, the Promise from `fetch` settles and `onDone` enters the microtask queue.\n3. **Next callback.** The event loop takes **all** microtasks first, and only then **one** task.\n4. **When the stack is empty.** A callback goes onto the stack only when it is empty. That is why no callback interrupts `main`.\n\nThe output is `a`, `b`, then the rest in the order the jobs finish: `tajmer` after 0 ms, `odgovor` when the network answers, `klik` when the user clicks. After the microtasks, the browser may paint the page. A microtask that adds another microtask extends the same turn, so an endless chain of microtasks freezes the screen just like a `while` loop."
             },
             {
               "id": "t7k2b5",
@@ -10753,6 +10754,39 @@
               "id": "t7k2q3",
               "kind": "pitanje",
               "form": "izbor",
+              "text": "This code registers three callbacks:\n\n```javascript\nfunction logger(poruka) {\n  console.log(poruka);\n}\n\nfunction main() {\n  logger(\"a\");                          // call stack: main → logger → console.log\n\n  dugme.addEventListener(\"click\", function onClick() {\n    logger(\"klik\");                     // task: kad korisnik klikne\n  });\n  setTimeout(function onTimeout() {\n    logger(\"tajmer\");                   // task: kad istekne 0 ms\n  }, 0);\n  fetch(\"/api/soba\").then(function onDone() {\n    logger(\"odgovor\");                  // microtask: kad se Promise razreši\n  });\n\n  logger(\"b\");\n}\n\nmain();\n```\n\nWhich of them goes to the microtask queue?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`onClick`, because a click must be handled as soon as possible.",
+                  "ok": false,
+                  "why": "A click comes from outside, from the user. It is a task."
+                },
+                {
+                  "key": "B",
+                  "text": "`onDone`, because it is a `then` reaction to the Promise that `fetch` returns.",
+                  "ok": true,
+                  "why": "Promise reactions are microtasks."
+                },
+                {
+                  "key": "C",
+                  "text": "`onTimeout`, because it has a 0 ms delay.",
+                  "ok": false,
+                  "why": "A timer is a task even with a 0 ms delay."
+                },
+                {
+                  "key": "D",
+                  "text": "All three, because all three are callbacks.",
+                  "ok": false,
+                  "why": "A callback can be a task or a microtask. The source decides: the environment or a Promise."
+                }
+              ],
+              "analysis": "Answer: B.\n\nThe environment puts `onTimeout` and `onClick` in the task queue when the timer expires or the user clicks. `onDone` is a reaction to a Promise, so when the Promise settles, it goes to the microtask queue."
+            },
+            {
+              "id": "t7k2q4",
+              "kind": "pitanje",
+              "form": "izbor",
               "text": "The synchronous code has finished. The microtask queue holds two `then` reactions, and the task queue holds one expired `setTimeout` and one click. What does the event loop run next?",
               "options": [
                 {
@@ -10837,6 +10871,36 @@
                 }
               ],
               "promptAnalysis": "Answer: A.\n\nWhoever expects `tajmer` before `obećanje` reads registration order as execution order. The queues decide the order."
+            },
+            {
+              "prompt": "This code registers three callbacks:\n\n```javascript\nfunction logger(poruka) {\n  console.log(poruka);\n}\n\nfunction main() {\n  logger(\"a\");                          // call stack: main → logger → console.log\n\n  dugme.addEventListener(\"click\", function onClick() {\n    logger(\"klik\");                     // task: kad korisnik klikne\n  });\n  setTimeout(function onTimeout() {\n    logger(\"tajmer\");                   // task: kad istekne 0 ms\n  }, 0);\n  fetch(\"/api/soba\").then(function onDone() {\n    logger(\"odgovor\");                  // microtask: kad se Promise razreši\n  });\n\n  logger(\"b\");\n}\n\nmain();\n```\n\nWhich of them goes to the microtask queue?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`onClick`, because a click must be handled as soon as possible.",
+                  "ok": false,
+                  "why": "A click comes from outside, from the user. It is a task."
+                },
+                {
+                  "key": "B",
+                  "text": "`onDone`, because it is a `then` reaction to the Promise that `fetch` returns.",
+                  "ok": true,
+                  "why": "Promise reactions are microtasks."
+                },
+                {
+                  "key": "C",
+                  "text": "`onTimeout`, because it has a 0 ms delay.",
+                  "ok": false,
+                  "why": "A timer is a task even with a 0 ms delay."
+                },
+                {
+                  "key": "D",
+                  "text": "All three, because all three are callbacks.",
+                  "ok": false,
+                  "why": "A callback can be a task or a microtask. The source decides: the environment or a Promise."
+                }
+              ],
+              "promptAnalysis": "Answer: B.\n\nThe environment puts `onTimeout` and `onClick` in the task queue when the timer expires or the user clicks. `onDone` is a reaction to a Promise, so when the Promise settles, it goes to the microtask queue."
             },
             {
               "prompt": "The synchronous code has finished. The microtask queue holds two `then` reactions, and the task queue holds one expired `setTimeout` and one click. What does the event loop run next?",
