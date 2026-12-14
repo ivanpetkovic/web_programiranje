@@ -10435,7 +10435,7 @@
           "id": "promise",
           "name": "Promise",
           "hint": "an outcome not known yet",
-          "body": "An object with three states: pending, fulfilled, and rejected. It settles once; the `then` and `catch` reactions go to the microtask queue.",
+          "body": "An object with three states: pending, fulfilled, and rejected. It settles once; the `then` and `catch` reactions wait for the stack to empty.",
           "code": "fetch(\"/api/soba\")\n  .then((response) => response.json())\n  .catch(() => \"Err\");",
           "codeLanguage": "javascript"
         },
@@ -10444,7 +10444,7 @@
           "name": "Microtask",
           "hint": "runs before the next task",
           "body": "A job from the microtask queue: a Promise reaction or the continuation after `await`. The queue is drained completely before the next task, such as a timer or a click.",
-          "code": "setTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));",
+          "code": "setTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"Promise\"));",
           "codeLanguage": "javascript"
         },
         {
@@ -10468,7 +10468,7 @@
         {
           "title": "One thread and callbacks",
           "level": "Osnovno",
-          "minutes": 6,
+          "minutes": 5,
           "exampleKind": "eksperiment",
           "text": "### Why doesn't JavaScript wait?\n\nJavaScript in a page does one thing at a time. It has one call stack and one thread. While a function runs, nothing else in that page runs: a click does not reach its handler, a timer does not fire, and the browser does not paint a new frame.\n\nIf `fetch` waited for a response like an ordinary loop, the page would be dead until the server answered. On a slow network that is seconds; with a stopped server it lasts until the browser gives up on the connection.\n\nExperiment in the browser console: run the code and click the page several times during the three seconds.\n\nNothing is printed while the loop runs. After \"petlja gotova\" all the clicks arrive: the browser remembered them, but had no free thread to handle them.\n\n### Callback: a function for later\n\nThat is why JavaScript does not wait; it **schedules**. A callback is a function handed to other code so that code calls it later. You saw it in the DOM topic: `addEventListener(\"click\", fn)` does not call `fn`, it registers it. `setTimeout(fn, ms)` does the same: it returns immediately, and the environment calls `fn` once the time is up and the thread is free.\n\nCounting time, networking and reading files are not part of the JavaScript engine. The environment does that: Web APIs in the browser, libuv in Node. The engine only says \"let me know\", and that \"let me know\" is the callback.",
           "keyIdea": "One thread means synchronous waiting stops the whole page. So work is scheduled with a callback instead of waited for.",
@@ -10634,351 +10634,207 @@
           "promptAnalysis": "Answer: B.\n\nOne thread cannot spin the loop and run the click handler at the same time. The event does not disappear; it waits its turn. That is why synchronous waiting freezes the page without losing clicks."
         },
         {
-          "title": "The event loop: tasks and microtasks",
-          "level": "Primena",
-          "minutes": 9,
-          "exampleKind": "pitalica-kod",
-          "text": "### Three places\n\nThe event loop is the rule by which the environment picks what runs next. It has three places:\n\n- **Call stack.** The code running right now. Once a function starts, it stays on the stack until it returns. Nothing interrupts it.\n- **Microtask queue.** Promise reactions: `then`, `catch`, and the continuation after `await`. It is drained completely as soon as the stack is empty.\n- **Task queue.** Timers, clicks, network events. **One** task is taken per turn.\n\n### What a microtask is\n\nA task comes from outside: the user clicked, a timer expired, a packet arrived from the network. A microtask does not come from outside. It is a continuation the code has already promised: a reaction to a settled Promise, or the rest of an `async` function after `await`. That is why it has priority: work already started finishes before anything new arrives from outside.\n\nThe diagram below follows this code. Every node in the diagram is a name from the code.\n\n### How to read the diagram\n\n1. **Start the job.** `main()` calls `logger(\"a\")`, which calls `console.log`. All three sit on the stack, one on top of another. Then `main` hands three jobs to the environment: `addEventListener`, `setTimeout`, and `fetch`. Each call returns immediately, so `main` also prints `b` and finishes.\n2. **Job done.** The environment does the work outside the thread. When the timer expires, `onTimeout` enters the task queue. When the user clicks, the same goes for `onClick`. When the response arrives, the Promise from `fetch` settles and `onDone` enters the microtask queue.\n3. **Next callback.** The event loop takes **all** microtasks first, and only then **one** task.\n4. **When the stack is empty.** A callback goes onto the stack only when it is empty. That is why no callback interrupts `main`.\n\nThe output is `a`, `b`, then the rest in the order the jobs finish: `tajmer` after 0 ms, `odgovor` when the network answers, `klik` when the user clicks. After the microtasks, the browser may paint the page. A microtask that adds another microtask extends the same turn, so an endless chain of microtasks freezes the screen just like a `while` loop.\n\n### Applying it to code\n\nFirst label every line: synchronous, microtask, or task. Then follow the turn. This code prints `početak`, `kraj`, `obećanje`, `tajmer`.",
-          "keyIdea": "One turn: all the synchronous code, then every microtask, then possibly a paint, then one task. `setTimeout(fn, 0)` means \"at the earliest in the next task\", not \"immediately\".",
+          "title": "The event loop: the basic picture",
+          "level": "Osnovno",
+          "minutes": 5,
+          "exampleKind": "eksperiment",
+          "text": "### Where a callback waits\n\nIn the previous step, a timer may expire while the thread is busy. Its callback cannot run at that moment, and it must not be lost either. So it waits in a queue.\n\nA **queue** is a list of callbacks waiting to be called. A new one joins at the end, and the one at the front is called first, like a line at a counter.\n\nThe diagram shows the whole path of one callback. The names in it come from the code below. Its labels are in Serbian: \"Okruženje\" is the environment with timers, clicks, and the network, and \"Red callback-ova\" is the callback queue. The arrows say: hand over the callback, it happened, next callback, when the stack is empty.\n\n### What it consists of\n\n- **Call stack.** The functions running right now.\n- **Environment** (Web API in the browser). It measures time, watches for clicks, and waits for the network, outside the JavaScript thread. When something happens, it puts a callback in the queue.\n- **Callback queue.** Functions whose moment has come but which have not been called yet.\n- **Event loop.** A loop that keeps repeating the same thing: when the stack is empty, take the next callback from the queue and call it.\n\n### What happens\n\n1. The script prints `početak`. Both `setTimeout` calls hand a callback to the environment and return immediately.\n2. The delay is 0 ms, so the environment queues `tajmer1`, then `tajmer2`. Both wait, because the script is still running.\n3. The script prints `kraj` and finishes. This is the moment in the diagram, just before the stack empties.\n4. The event loop takes `tajmer1` and calls it. When it finishes, the loop takes `tajmer2`.\n\nThe output is `početak`, `kraj`, `tajmer 1`, `tajmer 2`. This picture is simplified. A more detailed one comes after Promise and `async/await`.",
+          "keyIdea": "A callback waits in a queue. The event loop calls it only when the stack is empty. So `setTimeout(fn, 0)` does not mean \"immediately\", but \"as soon as the running code finishes\".",
           "blocks": [
             {
-              "id": "t7k2b1",
+              "id": "t7k9b1",
               "kind": "tekst",
-              "text": "### Three places\n\nThe event loop is the rule by which the environment picks what runs next. It has three places:\n\n- **Call stack.** The code running right now. Once a function starts, it stays on the stack until it returns. Nothing interrupts it.\n- **Microtask queue.** Promise reactions: `then`, `catch`, and the continuation after `await`. It is drained completely as soon as the stack is empty.\n- **Task queue.** Timers, clicks, network events. **One** task is taken per turn.\n\n### What a microtask is\n\nA task comes from outside: the user clicked, a timer expired, a packet arrived from the network. A microtask does not come from outside. It is a continuation the code has already promised: a reaction to a settled Promise, or the rest of an `async` function after `await`. That is why it has priority: work already started finishes before anything new arrives from outside.\n\nThe diagram below follows this code. Every node in the diagram is a name from the code."
+              "text": "### Where a callback waits\n\nIn the previous step, a timer may expire while the thread is busy. Its callback cannot run at that moment, and it must not be lost either. So it waits in a queue.\n\nA **queue** is a list of callbacks waiting to be called. A new one joins at the end, and the one at the front is called first, like a line at a counter.\n\nThe diagram shows the whole path of one callback. The names in it come from the code below. Its labels are in Serbian: \"Okruženje\" is the environment with timers, clicks, and the network, and \"Red callback-ova\" is the callback queue. The arrows say: hand over the callback, it happened, next callback, when the stack is empty."
             },
             {
-              "id": "t7k2b2",
-              "kind": "kod",
-              "title": "The code in the diagram",
-              "language": "javascript",
-              "text": "function logger(poruka) {\n  console.log(poruka);\n}\n\nfunction main() {\n  logger(\"a\");                          // call stack: main → logger → console.log\n\n  dugme.addEventListener(\"click\", function onClick() {\n    logger(\"klik\");                     // task: kad korisnik klikne\n  });\n  setTimeout(function onTimeout() {\n    logger(\"tajmer\");                   // task: kad istekne 0 ms\n  }, 0);\n  fetch(\"/api/soba\").then(function onDone() {\n    logger(\"odgovor\");                  // microtask: kad se Promise razreši\n  });\n\n  logger(\"b\");\n}\n\nmain();"
-            },
-            {
-              "id": "t7k2b3",
+              "id": "t7k9b2",
               "kind": "mermaid",
-              "title": "The event loop",
-              "text": "block-beta\n  columns 3\n  block:CS:1\n    columns 1\n    cst[\"Call stack\"]\n    c3[\"console.log(#quot;a#quot;)\"]\n    c2[\"logger(#quot;a#quot;)\"]\n    c1[\"main()\"]\n  end\n  space\n  block:API:1\n    columns 1\n    wt[\"Web API (okruženje)\"]\n    w1[\"setTimeout\"]\n    w2[\"DOM: click\"]\n    w3[\"fetch\"]\n  end\n  space:3\n  EL((\"Event loop\"))\n  space\n  block:Q:1\n    columns 1\n    mt[\"Red microtask-ova: prvo svi\"]\n    m1[\"onDone (then, posle await)\"]\n    qt[\"Red task-ova: zatim jedan\"]\n    q1[\"onTimeout\"]\n    q2[\"onClick\"]\n  end\n  CS -- \"1. pokreni posao\" --> API\n  API -- \"2. posao gotov\" --> Q\n  Q -- \"3. sledeći callback\" --> EL\n  EL -- \"4. kad je stack prazan\" --> CS\n  style cst fill:none,stroke:none,font-weight:bold\n  style wt fill:none,stroke:none,font-weight:bold\n  style qt fill:none,stroke:none,font-weight:bold\n  style mt fill:none,stroke:none,font-weight:bold\n  style m1 fill:#fde2c8,stroke:#d08a3c,color:#1c1a16"
+              "title": "The four parts of the event loop",
+              "text": "block-beta\n  columns 3\n  block:CS:1\n    columns 1\n    cst[\"Call stack\"]\n    c2[\"console.log(#quot;kraj#quot;)\"]\n    c1[\"skripta\"]\n  end\n  space\n  block:API:1\n    columns 1\n    wt[\"Okruženje (Web API)\"]\n    w1[\"tajmeri, klikovi, mreža\"]\n  end\n  space:3\n  EL((\"Event loop\"))\n  space\n  block:Q:1\n    columns 1\n    qt[\"Red callback-ova\"]\n    q1[\"tajmer1\"]\n    q2[\"tajmer2\"]\n  end\n  CS -- \"1. predaj callback\" --> API\n  API -- \"2. desilo se\" --> Q\n  Q -- \"3. sledeći callback\" --> EL\n  EL -- \"4. kad je stack prazan\" --> CS\n  style cst fill:none,stroke:none,font-weight:bold\n  style wt fill:none,stroke:none,font-weight:bold\n  style qt fill:none,stroke:none,font-weight:bold"
             },
             {
-              "id": "t7k2b4",
+              "id": "t7k9b3",
               "kind": "tekst",
-              "text": "### How to read the diagram\n\n1. **Start the job.** `main()` calls `logger(\"a\")`, which calls `console.log`. All three sit on the stack, one on top of another. Then `main` hands three jobs to the environment: `addEventListener`, `setTimeout`, and `fetch`. Each call returns immediately, so `main` also prints `b` and finishes.\n2. **Job done.** The environment does the work outside the thread. When the timer expires, `onTimeout` enters the task queue. When the user clicks, the same goes for `onClick`. When the response arrives, the Promise from `fetch` settles and `onDone` enters the microtask queue.\n3. **Next callback.** The event loop takes **all** microtasks first, and only then **one** task.\n4. **When the stack is empty.** A callback goes onto the stack only when it is empty. That is why no callback interrupts `main`.\n\nThe output is `a`, `b`, then the rest in the order the jobs finish: `tajmer` after 0 ms, `odgovor` when the network answers, `klik` when the user clicks. After the microtasks, the browser may paint the page. A microtask that adds another microtask extends the same turn, so an endless chain of microtasks freezes the screen just like a `while` loop."
+              "text": "### What it consists of\n\n- **Call stack.** The functions running right now.\n- **Environment** (Web API in the browser). It measures time, watches for clicks, and waits for the network, outside the JavaScript thread. When something happens, it puts a callback in the queue.\n- **Callback queue.** Functions whose moment has come but which have not been called yet.\n- **Event loop.** A loop that keeps repeating the same thing: when the stack is empty, take the next callback from the queue and call it."
             },
             {
-              "id": "t7k2b5",
-              "kind": "tekst",
-              "text": "### Applying it to code\n\nFirst label every line: synchronous, microtask, or task. Then follow the turn. This code prints `početak`, `kraj`, `obećanje`, `tajmer`."
-            },
-            {
-              "id": "t7k2b6",
+              "id": "t7k9b4",
               "kind": "kod",
-              "title": "Synchronous, microtask, task",
+              "title": "Two timers",
               "language": "javascript",
-              "text": "console.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");"
+              "text": "console.log(\"početak\");\n\nsetTimeout(function tajmer1() {\n  console.log(\"tajmer 1\");\n}, 0);\n\nsetTimeout(function tajmer2() {\n  console.log(\"tajmer 2\");\n}, 0);\n\nconsole.log(\"kraj\");"
             },
             {
-              "id": "t7k2b7",
-              "kind": "dijagram",
-              "title": "The queues step by step",
-              "text": "step    call stack            microtask queue task queue\n1       log(\"početak\")        —               —\n2       setTimeout(...)       —               [tajmer]\n3       Promise.then(...)     [obećanje]      [tajmer]\n4       log(\"kraj\")           [obećanje]      [tajmer]\n5       — (empty)             → obećanje      [tajmer]\n6       — (empty)             —               → tajmer"
+              "id": "t7k9b5",
+              "kind": "tekst",
+              "text": "### What happens\n\n1. The script prints `početak`. Both `setTimeout` calls hand a callback to the environment and return immediately.\n2. The delay is 0 ms, so the environment queues `tajmer1`, then `tajmer2`. Both wait, because the script is still running.\n3. The script prints `kraj` and finishes. This is the moment in the diagram, just before the stack empties.\n4. The event loop takes `tajmer1` and calls it. When it finishes, the loop takes `tajmer2`.\n\nThe output is `početak`, `kraj`, `tajmer 1`, `tajmer 2`. This picture is simplified. A more detailed one comes after Promise and `async/await`."
             },
             {
-              "id": "t7k2b8",
+              "id": "t7k9b6",
               "kind": "highlight",
               "role": "kljucna",
-              "text": "One turn: all the synchronous code, then every microtask, then possibly a paint, then one task. `setTimeout(fn, 0)` means \"at the earliest in the next task\", not \"immediately\"."
+              "text": "A callback waits in a queue. The event loop calls it only when the stack is empty. So `setTimeout(fn, 0)` does not mean \"immediately\", but \"as soon as the running code finishes\"."
             }
           ],
           "discussion": [
             {
-              "id": "t7k2q1",
+              "id": "t7k9q1",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "In what order does this code print the words?\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");\n```",
+              "text": "In what order does this code print the letters?\n\n```javascript\nconsole.log(\"A\");\nsetTimeout(() => console.log(\"B\"), 1000);\nsetTimeout(() => console.log(\"C\"), 0);\nconsole.log(\"D\");\n```",
               "options": [
                 {
                   "key": "A",
-                  "text": "`početak`, `tajmer`, `obećanje`, `kraj`",
+                  "text": "A, B, C, D",
                   "ok": false,
-                  "why": "This assumes a callback runs where it is written. A callback is only registered; the synchronous code runs to the end."
+                  "why": "This assumes a callback runs where it is written. `setTimeout` only hands it to the environment."
                 },
                 {
                   "key": "B",
-                  "text": "`početak`, `kraj`, `obećanje`, `tajmer`",
+                  "text": "A, D, C, B",
                   "ok": true,
-                  "why": "Synchronous, then microtask, then task."
+                  "why": "The script finishes first. The 0 ms callback enters the queue before the 1000 ms callback."
                 },
                 {
                   "key": "C",
-                  "text": "`početak`, `kraj`, `tajmer`, `obećanje`",
+                  "text": "A, D, B, C",
                   "ok": false,
-                  "why": "The timer was registered earlier, but it is a task. The microtask queue is drained before the next task."
+                  "why": "This assumes callbacks are queued in the order the code is written. They are queued when their time is up."
                 },
                 {
                   "key": "D",
-                  "text": "`početak`, `obećanje`, `tajmer`, `kraj`",
+                  "text": "A, C, D, B",
                   "ok": false,
-                  "why": "No callback interrupts synchronous code."
+                  "why": "Even a 0 ms callback does not interrupt the script. It waits for the stack to empty."
                 }
               ],
-              "analysis": "Answer: B.\n\n`početak` and `kraj` are synchronous. The Promise reaction goes to the microtask queue, and the timer callback goes to the task queue. Once the stack is empty, the microtasks are drained first, and only then does one task run."
+              "analysis": "Answer: B.\n\nThe script prints `A` and `D`. Then the event loop takes the callbacks in the order they entered the queue: `C` right away, `B` after one second."
             },
             {
-              "id": "t7k2q2",
+              "id": "t7k9q2",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "This code prints `početak`, `kraj`, `obećanje`, `tajmer`:\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");\n```\n\nThe timer is registered **before** the Promise reaction and has a 0 ms delay. Why does `obećanje` still print before `tajmer`?",
+              "text": "The user clicks a button while a long function is running. What happens to the click handler?",
               "options": [
                 {
                   "key": "A",
-                  "text": "Because the Promise reaction goes to the microtask queue, which is drained before the event loop takes the next task, no matter what was registered first.",
-                  "ok": true,
-                  "why": "The queues are not compared by registration time. The microtask queue has priority."
+                  "text": "The event loop interrupts the function, runs the handler, then resumes the function.",
+                  "ok": false,
+                  "why": "The event loop does not interrupt running code. It waits for an empty stack."
                 },
                 {
                   "key": "B",
-                  "text": "Because `setTimeout` with 0 ms actually waits at least 4 ms.",
+                  "text": "The handler runs at the same time, because the environment watches for clicks.",
                   "ok": false,
-                  "why": "The 4 ms minimum applies only to deeply nested timers. Even without it, the timer would be a task behind the microtask."
+                  "why": "The environment only watches for the click. The handler is JavaScript and runs on the same thread."
                 },
                 {
                   "key": "C",
-                  "text": "Because the shorter callback runs faster.",
-                  "ok": false,
-                  "why": "The body of a callback does not affect scheduling."
-                }
-              ],
-              "analysis": "Answer: A.\n\nWhoever expects `tajmer` before `obećanje` reads registration order as execution order. The queues decide the order."
-            },
-            {
-              "id": "t7k2q3",
-              "kind": "pitanje",
-              "form": "izbor",
-              "text": "This code registers three callbacks:\n\n```javascript\nfunction logger(poruka) {\n  console.log(poruka);\n}\n\nfunction main() {\n  logger(\"a\");                          // call stack: main → logger → console.log\n\n  dugme.addEventListener(\"click\", function onClick() {\n    logger(\"klik\");                     // task: kad korisnik klikne\n  });\n  setTimeout(function onTimeout() {\n    logger(\"tajmer\");                   // task: kad istekne 0 ms\n  }, 0);\n  fetch(\"/api/soba\").then(function onDone() {\n    logger(\"odgovor\");                  // microtask: kad se Promise razreši\n  });\n\n  logger(\"b\");\n}\n\nmain();\n```\n\nWhich of them goes to the microtask queue?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "`onClick`, because a click must be handled as soon as possible.",
-                  "ok": false,
-                  "why": "A click comes from outside, from the user. It is a task."
-                },
-                {
-                  "key": "B",
-                  "text": "`onDone`, because it is a `then` reaction to the Promise that `fetch` returns.",
+                  "text": "The handler enters the queue and waits for the stack to empty.",
                   "ok": true,
-                  "why": "Promise reactions are microtasks."
-                },
-                {
-                  "key": "C",
-                  "text": "`onTimeout`, because it has a 0 ms delay.",
-                  "ok": false,
-                  "why": "A timer is a task even with a 0 ms delay."
-                },
-                {
-                  "key": "D",
-                  "text": "All three, because all three are callbacks.",
-                  "ok": false,
-                  "why": "A callback can be a task or a microtask. The source decides: the environment or a Promise."
+                  "why": "The environment queues it, and the event loop calls it when the function finishes."
                 }
               ],
-              "analysis": "Answer: B.\n\nThe environment puts `onTimeout` and `onClick` in the task queue when the timer expires or the user clicks. `onDone` is a reaction to a Promise, so when the Promise settles, it goes to the microtask queue."
-            },
-            {
-              "id": "t7k2q4",
-              "kind": "pitanje",
-              "form": "izbor",
-              "text": "The synchronous code has finished. The microtask queue holds two `then` reactions, and the task queue holds one expired `setTimeout` and one click. What does the event loop run next?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "The `setTimeout`, because it entered a queue first.",
-                  "ok": false,
-                  "why": "Queues are not compared by entry time. The microtask queue has priority."
-                },
-                {
-                  "key": "B",
-                  "text": "Both `then` reactions, one after the other. Only then one task.",
-                  "ok": true,
-                  "why": "The microtask queue is drained completely before the next task."
-                },
-                {
-                  "key": "C",
-                  "text": "The first `then` reaction, then the `setTimeout`, then the second `then` reaction.",
-                  "ok": false,
-                  "why": "This assumes the queues alternate one by one. The microtask queue is drained to the end."
-                },
-                {
-                  "key": "D",
-                  "text": "The click, because user events have priority.",
-                  "ok": false,
-                  "why": "A click is a task, just like a timer."
-                }
-              ],
-              "analysis": "Answer: B.\n\nIn one turn: all the synchronous code, then every microtask, then one task."
+              "analysis": "Answer: C.\n\nA click takes the same path as a timer: the environment, the queue, then the stack once it is empty."
             }
           ],
           "prompts": [
             {
-              "prompt": "In what order does this code print the words?\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");\n```",
+              "prompt": "In what order does this code print the letters?\n\n```javascript\nconsole.log(\"A\");\nsetTimeout(() => console.log(\"B\"), 1000);\nsetTimeout(() => console.log(\"C\"), 0);\nconsole.log(\"D\");\n```",
               "options": [
                 {
                   "key": "A",
-                  "text": "`početak`, `tajmer`, `obećanje`, `kraj`",
+                  "text": "A, B, C, D",
                   "ok": false,
-                  "why": "This assumes a callback runs where it is written. A callback is only registered; the synchronous code runs to the end."
+                  "why": "This assumes a callback runs where it is written. `setTimeout` only hands it to the environment."
                 },
                 {
                   "key": "B",
-                  "text": "`početak`, `kraj`, `obećanje`, `tajmer`",
+                  "text": "A, D, C, B",
                   "ok": true,
-                  "why": "Synchronous, then microtask, then task."
+                  "why": "The script finishes first. The 0 ms callback enters the queue before the 1000 ms callback."
                 },
                 {
                   "key": "C",
-                  "text": "`početak`, `kraj`, `tajmer`, `obećanje`",
+                  "text": "A, D, B, C",
                   "ok": false,
-                  "why": "The timer was registered earlier, but it is a task. The microtask queue is drained before the next task."
+                  "why": "This assumes callbacks are queued in the order the code is written. They are queued when their time is up."
                 },
                 {
                   "key": "D",
-                  "text": "`početak`, `obećanje`, `tajmer`, `kraj`",
+                  "text": "A, C, D, B",
                   "ok": false,
-                  "why": "No callback interrupts synchronous code."
+                  "why": "Even a 0 ms callback does not interrupt the script. It waits for the stack to empty."
                 }
               ],
-              "promptAnalysis": "Answer: B.\n\n`početak` and `kraj` are synchronous. The Promise reaction goes to the microtask queue, and the timer callback goes to the task queue. Once the stack is empty, the microtasks are drained first, and only then does one task run."
+              "promptAnalysis": "Answer: B.\n\nThe script prints `A` and `D`. Then the event loop takes the callbacks in the order they entered the queue: `C` right away, `B` after one second."
             },
             {
-              "prompt": "This code prints `početak`, `kraj`, `obećanje`, `tajmer`:\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");\n```\n\nThe timer is registered **before** the Promise reaction and has a 0 ms delay. Why does `obećanje` still print before `tajmer`?",
+              "prompt": "The user clicks a button while a long function is running. What happens to the click handler?",
               "options": [
                 {
                   "key": "A",
-                  "text": "Because the Promise reaction goes to the microtask queue, which is drained before the event loop takes the next task, no matter what was registered first.",
-                  "ok": true,
-                  "why": "The queues are not compared by registration time. The microtask queue has priority."
+                  "text": "The event loop interrupts the function, runs the handler, then resumes the function.",
+                  "ok": false,
+                  "why": "The event loop does not interrupt running code. It waits for an empty stack."
                 },
                 {
                   "key": "B",
-                  "text": "Because `setTimeout` with 0 ms actually waits at least 4 ms.",
+                  "text": "The handler runs at the same time, because the environment watches for clicks.",
                   "ok": false,
-                  "why": "The 4 ms minimum applies only to deeply nested timers. Even without it, the timer would be a task behind the microtask."
+                  "why": "The environment only watches for the click. The handler is JavaScript and runs on the same thread."
                 },
                 {
                   "key": "C",
-                  "text": "Because the shorter callback runs faster.",
-                  "ok": false,
-                  "why": "The body of a callback does not affect scheduling."
-                }
-              ],
-              "promptAnalysis": "Answer: A.\n\nWhoever expects `tajmer` before `obećanje` reads registration order as execution order. The queues decide the order."
-            },
-            {
-              "prompt": "This code registers three callbacks:\n\n```javascript\nfunction logger(poruka) {\n  console.log(poruka);\n}\n\nfunction main() {\n  logger(\"a\");                          // call stack: main → logger → console.log\n\n  dugme.addEventListener(\"click\", function onClick() {\n    logger(\"klik\");                     // task: kad korisnik klikne\n  });\n  setTimeout(function onTimeout() {\n    logger(\"tajmer\");                   // task: kad istekne 0 ms\n  }, 0);\n  fetch(\"/api/soba\").then(function onDone() {\n    logger(\"odgovor\");                  // microtask: kad se Promise razreši\n  });\n\n  logger(\"b\");\n}\n\nmain();\n```\n\nWhich of them goes to the microtask queue?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "`onClick`, because a click must be handled as soon as possible.",
-                  "ok": false,
-                  "why": "A click comes from outside, from the user. It is a task."
-                },
-                {
-                  "key": "B",
-                  "text": "`onDone`, because it is a `then` reaction to the Promise that `fetch` returns.",
+                  "text": "The handler enters the queue and waits for the stack to empty.",
                   "ok": true,
-                  "why": "Promise reactions are microtasks."
-                },
-                {
-                  "key": "C",
-                  "text": "`onTimeout`, because it has a 0 ms delay.",
-                  "ok": false,
-                  "why": "A timer is a task even with a 0 ms delay."
-                },
-                {
-                  "key": "D",
-                  "text": "All three, because all three are callbacks.",
-                  "ok": false,
-                  "why": "A callback can be a task or a microtask. The source decides: the environment or a Promise."
+                  "why": "The environment queues it, and the event loop calls it when the function finishes."
                 }
               ],
-              "promptAnalysis": "Answer: B.\n\nThe environment puts `onTimeout` and `onClick` in the task queue when the timer expires or the user clicks. `onDone` is a reaction to a Promise, so when the Promise settles, it goes to the microtask queue."
-            },
-            {
-              "prompt": "The synchronous code has finished. The microtask queue holds two `then` reactions, and the task queue holds one expired `setTimeout` and one click. What does the event loop run next?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "The `setTimeout`, because it entered a queue first.",
-                  "ok": false,
-                  "why": "Queues are not compared by entry time. The microtask queue has priority."
-                },
-                {
-                  "key": "B",
-                  "text": "Both `then` reactions, one after the other. Only then one task.",
-                  "ok": true,
-                  "why": "The microtask queue is drained completely before the next task."
-                },
-                {
-                  "key": "C",
-                  "text": "The first `then` reaction, then the `setTimeout`, then the second `then` reaction.",
-                  "ok": false,
-                  "why": "This assumes the queues alternate one by one. The microtask queue is drained to the end."
-                },
-                {
-                  "key": "D",
-                  "text": "The click, because user events have priority.",
-                  "ok": false,
-                  "why": "A click is a task, just like a timer."
-                }
-              ],
-              "promptAnalysis": "Answer: B.\n\nIn one turn: all the synchronous code, then every microtask, then one task."
+              "promptAnalysis": "Answer: C.\n\nA click takes the same path as a timer: the environment, the queue, then the stack once it is empty."
             }
           ],
-          "prompt": "In what order does this code print the words?\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");\n```",
+          "prompt": "In what order does this code print the letters?\n\n```javascript\nconsole.log(\"A\");\nsetTimeout(() => console.log(\"B\"), 1000);\nsetTimeout(() => console.log(\"C\"), 0);\nconsole.log(\"D\");\n```",
           "options": [
             {
               "key": "A",
-              "text": "`početak`, `tajmer`, `obećanje`, `kraj`",
+              "text": "A, B, C, D",
               "ok": false,
-              "why": "This assumes a callback runs where it is written. A callback is only registered; the synchronous code runs to the end."
+              "why": "This assumes a callback runs where it is written. `setTimeout` only hands it to the environment."
             },
             {
               "key": "B",
-              "text": "`početak`, `kraj`, `obećanje`, `tajmer`",
+              "text": "A, D, C, B",
               "ok": true,
-              "why": "Synchronous, then microtask, then task."
+              "why": "The script finishes first. The 0 ms callback enters the queue before the 1000 ms callback."
             },
             {
               "key": "C",
-              "text": "`početak`, `kraj`, `tajmer`, `obećanje`",
+              "text": "A, D, B, C",
               "ok": false,
-              "why": "The timer was registered earlier, but it is a task. The microtask queue is drained before the next task."
+              "why": "This assumes callbacks are queued in the order the code is written. They are queued when their time is up."
             },
             {
               "key": "D",
-              "text": "`početak`, `obećanje`, `tajmer`, `kraj`",
+              "text": "A, C, D, B",
               "ok": false,
-              "why": "No callback interrupts synchronous code."
+              "why": "Even a 0 ms callback does not interrupt the script. It waits for the stack to empty."
             }
           ],
-          "promptAnalysis": "Answer: B.\n\n`početak` and `kraj` are synchronous. The Promise reaction goes to the microtask queue, and the timer callback goes to the task queue. Once the stack is empty, the microtasks are drained first, and only then does one task run.",
-          "standaloneExample": {
-            "language": "javascript",
-            "isolated": true,
-            "text": "console.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");"
-          }
+          "promptAnalysis": "Answer: B.\n\nThe script prints `A` and `D`. Then the event loop takes the callbacks in the order they entered the queue: `C` right away, `B` after one second."
         },
         {
           "title": "Promise",
           "level": "Osnovno",
           "minutes": 5,
           "exampleKind": "eksperiment",
-          "text": "### A promise of an outcome\n\nCallbacks do not compose well: every operation takes its own success callback and its own error callback, and a sequence of operations becomes a pyramid. A Promise is an object that represents an outcome that is not known yet. It has exactly three states:\n\n- **pending**: the outcome is not known yet;\n- **fulfilled**: the operation succeeded and has a value;\n- **rejected**: the operation failed and has a reason, usually an `Error`.\n\nA Promise settles **once**. It moves from pending to fulfilled or rejected and stays there. `then(fn)` registers a reaction to success, and `catch(fn)` a reaction to failure. The reaction goes to the microtask queue even if the Promise has already settled.",
-          "keyIdea": "A Promise is not a value but a promise of a value or an error. It settles once.",
+          "text": "### An outcome that is not known yet\n\nCallbacks do not compose well: every operation takes its own success callback and its own error callback, and a sequence of operations becomes a pyramid. A Promise is an object that represents an outcome that is not known yet. It has exactly three states:\n\n- **pending**: the outcome is not known yet;\n- **fulfilled**: the operation succeeded and has a value;\n- **rejected**: the operation failed and has a reason, usually an `Error`.\n\nA Promise settles **once**. It moves from pending to fulfilled or rejected and stays there. `then(fn)` registers a reaction to success, and `catch(fn)` a reaction to failure. The reaction waits for the stack to empty, even if the Promise has already settled.",
+          "keyIdea": "A Promise is not the value itself but an object that represents a future outcome: a value or an error. It settles once.",
           "blocks": [
             {
               "id": "t7k3b1",
               "kind": "tekst",
-              "text": "### A promise of an outcome\n\nCallbacks do not compose well: every operation takes its own success callback and its own error callback, and a sequence of operations becomes a pyramid. A Promise is an object that represents an outcome that is not known yet. It has exactly three states:\n\n- **pending**: the outcome is not known yet;\n- **fulfilled**: the operation succeeded and has a value;\n- **rejected**: the operation failed and has a reason, usually an `Error`.\n\nA Promise settles **once**. It moves from pending to fulfilled or rejected and stays there. `then(fn)` registers a reaction to success, and `catch(fn)` a reaction to failure. The reaction goes to the microtask queue even if the Promise has already settled."
+              "text": "### An outcome that is not known yet\n\nCallbacks do not compose well: every operation takes its own success callback and its own error callback, and a sequence of operations becomes a pyramid. A Promise is an object that represents an outcome that is not known yet. It has exactly three states:\n\n- **pending**: the outcome is not known yet;\n- **fulfilled**: the operation succeeded and has a value;\n- **rejected**: the operation failed and has a reason, usually an `Error`.\n\nA Promise settles **once**. It moves from pending to fulfilled or rejected and stays there. `then(fn)` registers a reaction to success, and `catch(fn)` a reaction to failure. The reaction waits for the stack to empty, even if the Promise has already settled."
             },
             {
               "id": "t7k3b2",
@@ -10997,7 +10853,7 @@
               "id": "t7k3b4",
               "kind": "highlight",
               "role": "kljucna",
-              "text": "A Promise is not a value but a promise of a value or an error. It settles once."
+              "text": "A Promise is not the value itself but an object that represents a future outcome: a value or an error. It settles once."
             }
           ],
           "discussion": [
@@ -11150,9 +11006,9 @@
         {
           "title": "async/await",
           "level": "Primena",
-          "minutes": 9,
+          "minutes": 8,
           "exampleKind": "pitalica-kod",
-          "text": "### The same work, two notations\n\n`async/await` is not a new mechanism. It is another notation for a `then`/`catch` chain, and it reads top to bottom like synchronous code. Both functions below do the same thing.\n\nRules of the notation:\n\n- `await` may appear only inside an `async` function (and at the top level of an ES module).\n- An `async` function **always** returns a Promise. `return 24` gives a Promise fulfilled with 24, and `throw` gives a rejected Promise.\n- `await p` gives the value of a fulfilled Promise or throws the reason of a rejected one, so an ordinary `try/catch` catches it.\n\n### The function's continuation\n\n`await p` does three things: if `p` is not ready, it **suspends the rest of that function**, returns control to the caller, and when `p` settles, it schedules the function's continuation as a microtask. `await` does not block the thread. It pauses one function, so the page keeps receiving clicks meanwhile.\n\n### An error in an async function\n\n`throw` inside an async function does not fly out to the caller like an ordinary error. It turns the returned Promise into a rejected one. So the error is caught with `.catch` on the Promise or with `try/catch` around `await`.\n\n`try/catch` catches a rejected Promise **only if it is awaited** inside the `try` block. `return neuspeh()` without `await` leaves `try` before the Promise settles, so the rejection arrives outside the block. A rejected Promise that nobody handles becomes an \"unhandled rejection\": a warning in the browser console, and by default the end of the process in Node.\n\n### In sequence or together\n\nTwo `await`s one after another wait in sequence: the second job does not start until the first finishes. If the jobs do not depend on each other, they can start together. `Promise.all([a, b])` waits for all of them and rejects as soon as one fails, and `Promise.allSettled` waits for all of them and returns each outcome.",
+          "text": "### The same work, two notations\n\n`async/await` is not a new mechanism. It is another notation for a `then`/`catch` chain, and it reads top to bottom like synchronous code. Both functions below do the same thing.\n\nRules of the notation:\n\n- `await` may appear only inside an `async` function (and at the top level of an ES module).\n- An `async` function **always** returns a Promise. `return 24` gives a Promise fulfilled with 24, and `throw` gives a rejected Promise.\n- `await p` gives the value of a fulfilled Promise or throws the reason of a rejected one, so an ordinary `try/catch` catches it.\n\n### The function's continuation\n\n`await p` does three things: if `p` is not ready, it **suspends the rest of that function**, returns control to the caller, and when `p` settles, it schedules the function's continuation. The continuation runs when the stack is empty. `await` does not block the thread. It pauses one function, so the page keeps receiving clicks meanwhile.\n\n### An error in an async function\n\n`throw` inside an async function does not fly out to the caller like an ordinary error. It turns the returned Promise into a rejected one. So the error is caught with `.catch` on the Promise or with `try/catch` around `await`.\n\n`try/catch` catches a rejected Promise **only if it is awaited** inside the `try` block. `return neuspeh()` without `await` leaves `try` before the Promise settles, so the rejection arrives outside the block. A rejected Promise that nobody handles becomes an \"unhandled rejection\": a warning in the browser console, and by default the end of the process in Node.\n\n### In sequence or together\n\nTwo `await`s one after another wait in sequence: the second job does not start until the first finishes. If the jobs do not depend on each other, they can start together. `Promise.all([a, b])` waits for all of them and rejects as soon as one fails, and `Promise.allSettled` waits for all of them and returns each outcome.",
           "keyIdea": "An `async` function returns a Promise. `await` suspends only that function, not the thread. `throw` becomes a rejected Promise, caught by `try/catch` around `await`. Two independent `await`s in sequence take the sum, and `Promise.all` takes the longest of them.",
           "blocks": [
             {
@@ -11170,13 +11026,13 @@
             {
               "id": "t7k4b3",
               "kind": "tekst",
-              "text": "Rules of the notation:\n\n- `await` may appear only inside an `async` function (and at the top level of an ES module).\n- An `async` function **always** returns a Promise. `return 24` gives a Promise fulfilled with 24, and `throw` gives a rejected Promise.\n- `await p` gives the value of a fulfilled Promise or throws the reason of a rejected one, so an ordinary `try/catch` catches it.\n\n### The function's continuation\n\n`await p` does three things: if `p` is not ready, it **suspends the rest of that function**, returns control to the caller, and when `p` settles, it schedules the function's continuation as a microtask. `await` does not block the thread. It pauses one function, so the page keeps receiving clicks meanwhile."
+              "text": "Rules of the notation:\n\n- `await` may appear only inside an `async` function (and at the top level of an ES module).\n- An `async` function **always** returns a Promise. `return 24` gives a Promise fulfilled with 24, and `throw` gives a rejected Promise.\n- `await p` gives the value of a fulfilled Promise or throws the reason of a rejected one, so an ordinary `try/catch` catches it.\n\n### The function's continuation\n\n`await p` does three things: if `p` is not ready, it **suspends the rest of that function**, returns control to the caller, and when `p` settles, it schedules the function's continuation. The continuation runs when the stack is empty. `await` does not block the thread. It pauses one function, so the page keeps receiving clicks meanwhile."
             },
             {
               "id": "t7k4b4",
               "kind": "mermaid",
               "title": "What await does with the caller",
-              "text": "sequenceDiagram\n  participant Poz as Pozivalac\n  participant F as async f()\n  participant MQ as Red microtask-ova\n  Poz->>F: f()\n  F->>F: console.log(1)\n  F-->>Poz: await: suspenduj, vrati Promise\n  Poz->>Poz: console.log(3)\n  Note over Poz: stack prazan\n  MQ->>F: nastavak posle await\n  F->>F: console.log(2)"
+              "text": "sequenceDiagram\n  participant Poz as Pozivalac\n  participant F as async f()\n  participant EL as Event loop\n  Poz->>F: f()\n  F->>F: console.log(1)\n  F-->>Poz: await: suspenduj, vrati Promise\n  Poz->>Poz: console.log(3)\n  Note over Poz: stack prazan\n  EL->>F: nastavak posle await\n  F->>F: console.log(2)"
             },
             {
               "id": "t7k4b5",
@@ -11221,7 +11077,7 @@
                   "key": "B",
                   "text": "1, 3, 2",
                   "ok": true,
-                  "why": "Code before the first `await` is synchronous. The continuation is a microtask, and the caller continues meanwhile."
+                  "why": "Code before the first `await` is synchronous. The continuation waits for an empty stack, and the caller continues meanwhile."
                 },
                 {
                   "key": "C",
@@ -11242,7 +11098,7 @@
                   "key": "A",
                   "text": "Right after the second click.",
                   "ok": true,
-                  "why": "The read handler is suspended at `await`, the stack is empty, and the second click is a new task."
+                  "why": "The read handler is suspended at `await`, the stack is empty, so the event loop calls the second click handler right away."
                 },
                 {
                   "key": "B",
@@ -11275,7 +11131,7 @@
                   "key": "B",
                   "text": "`true`, `posle`, `uhvaćeno: x`",
                   "ok": true,
-                  "why": "The `catch` reaction is a microtask and comes after the synchronous `posle`."
+                  "why": "The `catch` reaction waits for an empty stack, so it comes after the synchronous `posle`."
                 },
                 {
                   "key": "C",
@@ -11328,7 +11184,7 @@
                   "key": "B",
                   "text": "1, 3, 2",
                   "ok": true,
-                  "why": "Code before the first `await` is synchronous. The continuation is a microtask, and the caller continues meanwhile."
+                  "why": "Code before the first `await` is synchronous. The continuation waits for an empty stack, and the caller continues meanwhile."
                 },
                 {
                   "key": "C",
@@ -11346,7 +11202,7 @@
                   "key": "A",
                   "text": "Right after the second click.",
                   "ok": true,
-                  "why": "The read handler is suspended at `await`, the stack is empty, and the second click is a new task."
+                  "why": "The read handler is suspended at `await`, the stack is empty, so the event loop calls the second click handler right away."
                 },
                 {
                   "key": "B",
@@ -11376,7 +11232,7 @@
                   "key": "B",
                   "text": "`true`, `posle`, `uhvaćeno: x`",
                   "ok": true,
-                  "why": "The `catch` reaction is a microtask and comes after the synchronous `posle`."
+                  "why": "The `catch` reaction waits for an empty stack, so it comes after the synchronous `posle`."
                 },
                 {
                   "key": "C",
@@ -11424,7 +11280,7 @@
               "key": "B",
               "text": "1, 3, 2",
               "ok": true,
-              "why": "Code before the first `await` is synchronous. The continuation is a microtask, and the caller continues meanwhile."
+              "why": "Code before the first `await` is synchronous. The continuation waits for an empty stack, and the caller continues meanwhile."
             },
             {
               "key": "C",
@@ -11438,6 +11294,333 @@
             "language": "javascript",
             "isolated": true,
             "text": "async function f() {\n  console.log(1);\n  await Promise.resolve();\n  console.log(2);\n}\nf();\nconsole.log(3);"
+          }
+        },
+        {
+          "title": "The event loop: tasks and microtasks",
+          "level": "Primena",
+          "minutes": 8,
+          "exampleKind": "pitalica-kod",
+          "text": "### One queue is not enough\n\nThe basic picture from the start of the topic has one queue. Now that Promise and `await` are familiar, the picture can be more precise. Callbacks wait in **two** queues:\n\n- **Task queue.** Callbacks put there by the environment: a timer expired, the user clicked. One such callback is a **task**. The first run of the whole script is also a task.\n- **Microtask queue.** Callbacks put there by a Promise: the function from `then` or `catch`, and the continuation of a function after `await`. One such callback is a **microtask**.\n\nThe queues do not have the same priority. The event loop keeps repeating the same turn:\n\n1. Take **one** task and run it to the end.\n2. Run **all** microtasks, including those added along the way, until that queue is empty.\n3. The browser paints the page if needed.\n4. Back to 1. If there are no tasks, wait.\n\n### Example\n\n`Promise.resolve()` is an already settled Promise, so `then` puts its callback in the microtask queue immediately.\n\n### What happens, turn by turn\n\nThe diagram uses the course's Serbian labels: \"Okruženje\" is the environment, \"vreme isteklo\" means the time is up, \"prvo svi\" means all of them first, \"zatim jedan\" means then one, and \"kad je stack prazan\" means when the stack is empty.\n\n**Turn 1. The task is the whole script.**\n\n- It prints `početak`.\n- Both `setTimeout` calls hand a function to the environment and return immediately. The delay is 0 ms, so the environment puts `tajmer1`, then `tajmer2`, in the task queue.\n- `then` puts `promise1` in the microtask queue.\n- It prints `kraj`. This is the moment shown in the diagram. The script is done and the stack is empty.\n- Now the microtasks get their turn: `promise1` runs.\n\n**Turn 2. The task is** `tajmer1`\n\n- It prints `tajmer 1`, and `then` puts `promise2` in the microtask queue.\n- `tajmer1` is done. `tajmer2` has been waiting longer, but it is a task. The microtask queue is drained before it, so `promise2` runs.\n\n**Turn 3. The task is** `tajmer2`\n\n- It prints `tajmer 2`. Both queues are empty and the loop waits.\n\nThe table shows the queues after each run.\n\n### The difference between a task and a microtask\n\nBoth are callbacks waiting in a queue. The difference is who puts them there and when they run. A task is queued by the environment and waits for its own turn of the loop. A microtask is queued by a Promise and runs at the end of the current turn. That is why `promise2` comes before `tajmer2`, even though it joined its queue later.\n\nIf every microtask adds a new one, the queue never empties. The turn never ends, so the screen freezes just as it does with a `while` loop.",
+          "keyIdea": "One turn: one task run to the end, then every microtask, then possibly a paint. The first task is the whole script. `setTimeout(fn, 0)` means \"at the earliest in the next task\", not \"immediately\".",
+          "blocks": [
+            {
+              "id": "t7k2b1",
+              "kind": "tekst",
+              "text": "### One queue is not enough\n\nThe basic picture from the start of the topic has one queue. Now that Promise and `await` are familiar, the picture can be more precise. Callbacks wait in **two** queues:\n\n- **Task queue.** Callbacks put there by the environment: a timer expired, the user clicked. One such callback is a **task**. The first run of the whole script is also a task.\n- **Microtask queue.** Callbacks put there by a Promise: the function from `then` or `catch`, and the continuation of a function after `await`. One such callback is a **microtask**.\n\nThe queues do not have the same priority. The event loop keeps repeating the same turn:\n\n1. Take **one** task and run it to the end.\n2. Run **all** microtasks, including those added along the way, until that queue is empty.\n3. The browser paints the page if needed.\n4. Back to 1. If there are no tasks, wait.\n\n### Example\n\n`Promise.resolve()` is an already settled Promise, so `then` puts its callback in the microtask queue immediately."
+            },
+            {
+              "id": "t7k2b2",
+              "kind": "kod",
+              "title": "Two timers and two Promises",
+              "language": "javascript",
+              "text": "console.log(\"početak\");\n\nsetTimeout(function tajmer1() {\n  console.log(\"tajmer 1\");\n  Promise.resolve().then(function promise2() {\n    console.log(\"Promise 2\");\n  });\n}, 0);\n\nsetTimeout(function tajmer2() {\n  console.log(\"tajmer 2\");\n}, 0);\n\nPromise.resolve().then(function promise1() {\n  console.log(\"Promise 1\");\n});\n\nconsole.log(\"kraj\");"
+            },
+            {
+              "id": "t7k2b3",
+              "kind": "mermaid",
+              "title": "The moment the last line runs",
+              "text": "block-beta\n  columns 3\n  block:CS:1\n    columns 1\n    cst[\"Call stack\"]\n    c2[\"console.log(#quot;kraj#quot;)\"]\n    c1[\"skripta\"]\n  end\n  space\n  block:API:1\n    columns 1\n    wt[\"Okruženje (Web API)\"]\n    w1[\"setTimeout\"]\n  end\n  space\n  EL((\"Event loop\"))\n  space\n  block:MQ:1\n    columns 1\n    mt[\"Red microtask-ova\"]\n    m1[\"promise1\"]\n  end\n  space\n  block:TQ:1\n    columns 1\n    qt[\"Red task-ova\"]\n    q1[\"tajmer1\"]\n    q2[\"tajmer2\"]\n  end\n  CS -- \"setTimeout\" --> API\n  CS -- \"then\" --> MQ\n  API -- \"vreme isteklo\" --> TQ\n  MQ -- \"prvo svi\" --> EL\n  TQ -- \"zatim jedan\" --> EL\n  EL -- \"kad je stack prazan\" --> CS\n  style cst fill:none,stroke:none,font-weight:bold\n  style wt fill:none,stroke:none,font-weight:bold\n  style qt fill:none,stroke:none,font-weight:bold\n  style mt fill:none,stroke:none,font-weight:bold\n  style m1 fill:#fde2c8,stroke:#d08a3c,color:#1c1a16"
+            },
+            {
+              "id": "t7k2b4",
+              "kind": "tekst",
+              "text": "### What happens, turn by turn\n\nThe diagram uses the course's Serbian labels: \"Okruženje\" is the environment, \"vreme isteklo\" means the time is up, \"prvo svi\" means all of them first, \"zatim jedan\" means then one, and \"kad je stack prazan\" means when the stack is empty.\n\n**Turn 1. The task is the whole script.**\n\n- It prints `početak`.\n- Both `setTimeout` calls hand a function to the environment and return immediately. The delay is 0 ms, so the environment puts `tajmer1`, then `tajmer2`, in the task queue.\n- `then` puts `promise1` in the microtask queue.\n- It prints `kraj`. This is the moment shown in the diagram. The script is done and the stack is empty.\n- Now the microtasks get their turn: `promise1` runs.\n\n**Turn 2. The task is** `tajmer1`\n\n- It prints `tajmer 1`, and `then` puts `promise2` in the microtask queue.\n- `tajmer1` is done. `tajmer2` has been waiting longer, but it is a task. The microtask queue is drained before it, so `promise2` runs.\n\n**Turn 3. The task is** `tajmer2`\n\n- It prints `tajmer 2`. Both queues are empty and the loop waits.\n\nThe table shows the queues after each run."
+            },
+            {
+              "id": "t7k2b7",
+              "kind": "dijagram",
+              "title": "The queues in each turn",
+              "text": "turn  runs      microtask queue  task queue        output\n1     script    promise1         tajmer1, tajmer2  početak, kraj\n1     promise1  —                tajmer1, tajmer2  Promise 1\n2     tajmer1   promise2         tajmer2           tajmer 1\n2     promise2  —                tajmer2           Promise 2\n3     tajmer2   —                —                 tajmer 2"
+            },
+            {
+              "id": "t7k2b5",
+              "kind": "tekst",
+              "text": "### The difference between a task and a microtask\n\nBoth are callbacks waiting in a queue. The difference is who puts them there and when they run. A task is queued by the environment and waits for its own turn of the loop. A microtask is queued by a Promise and runs at the end of the current turn. That is why `promise2` comes before `tajmer2`, even though it joined its queue later.\n\nIf every microtask adds a new one, the queue never empties. The turn never ends, so the screen freezes just as it does with a `while` loop."
+            },
+            {
+              "id": "t7k2b8",
+              "kind": "highlight",
+              "role": "kljucna",
+              "text": "One turn: one task run to the end, then every microtask, then possibly a paint. The first task is the whole script. `setTimeout(fn, 0)` means \"at the earliest in the next task\", not \"immediately\"."
+            }
+          ],
+          "discussion": [
+            {
+              "id": "t7k2q1",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "In what order does this code print the words?\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"Promise\"));\nconsole.log(\"kraj\");\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`početak`, `tajmer`, `Promise`, `kraj`",
+                  "ok": false,
+                  "why": "This assumes a callback runs where it is written. A callback is only registered; the synchronous code runs to the end."
+                },
+                {
+                  "key": "B",
+                  "text": "`početak`, `kraj`, `Promise`, `tajmer`",
+                  "ok": true,
+                  "why": "Synchronous, then microtask, then task."
+                },
+                {
+                  "key": "C",
+                  "text": "`početak`, `kraj`, `tajmer`, `Promise`",
+                  "ok": false,
+                  "why": "The timer was registered earlier, but it is a task. The microtask queue is drained before the next task."
+                },
+                {
+                  "key": "D",
+                  "text": "`početak`, `Promise`, `tajmer`, `kraj`",
+                  "ok": false,
+                  "why": "No callback interrupts synchronous code."
+                }
+              ],
+              "analysis": "Answer: B.\n\n`početak` and `kraj` are synchronous. The Promise reaction goes to the microtask queue, and the timer callback goes to the task queue. Once the stack is empty, the microtasks are drained first, and only then does one task run."
+            },
+            {
+              "id": "t7k2q2",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "This code prints `početak`, `kraj`, `Promise`, `tajmer`:\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"Promise\"));\nconsole.log(\"kraj\");\n```\n\nThe timer is registered **before** the Promise reaction and has a 0 ms delay. Why does `Promise` still print before `tajmer`?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Because the Promise reaction goes to the microtask queue, which is drained before the event loop takes the next task, no matter what was registered first.",
+                  "ok": true,
+                  "why": "The queues are not compared by registration time. The microtask queue has priority."
+                },
+                {
+                  "key": "B",
+                  "text": "Because `setTimeout` with 0 ms actually waits at least 4 ms.",
+                  "ok": false,
+                  "why": "The 4 ms minimum applies only to deeply nested timers. Even without it, the timer would be a task behind the microtask."
+                },
+                {
+                  "key": "C",
+                  "text": "Because the shorter callback runs faster.",
+                  "ok": false,
+                  "why": "The body of a callback does not affect scheduling."
+                }
+              ],
+              "analysis": "Answer: A.\n\nWhoever expects `tajmer` before `Promise` reads registration order as execution order. The queues decide the order."
+            },
+            {
+              "id": "t7k2q3",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "This code registers three callbacks:\n\n```javascript\nfunction logger(poruka) {\n  console.log(poruka);\n}\n\nfunction main() {\n  logger(\"a\");                          // call stack: main → logger → console.log\n\n  dugme.addEventListener(\"click\", function onClick() {\n    logger(\"klik\");                     // task: kad korisnik klikne\n  });\n  setTimeout(function onTimeout() {\n    logger(\"tajmer\");                   // task: kad istekne 0 ms\n  }, 0);\n  fetch(\"/api/soba\").then(function onDone() {\n    logger(\"odgovor\");                  // microtask: kad se Promise razreši\n  });\n\n  logger(\"b\");\n}\n\nmain();\n```\n\nWhich of them goes to the microtask queue?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`onClick`, because a click must be handled as soon as possible.",
+                  "ok": false,
+                  "why": "A click comes from outside, from the user. It is a task."
+                },
+                {
+                  "key": "B",
+                  "text": "`onDone`, because it is a `then` reaction to the Promise that `fetch` returns.",
+                  "ok": true,
+                  "why": "Promise reactions are microtasks."
+                },
+                {
+                  "key": "C",
+                  "text": "`onTimeout`, because it has a 0 ms delay.",
+                  "ok": false,
+                  "why": "A timer is a task even with a 0 ms delay."
+                },
+                {
+                  "key": "D",
+                  "text": "All three, because all three are callbacks.",
+                  "ok": false,
+                  "why": "A callback can be a task or a microtask. The source decides: the environment or a Promise."
+                }
+              ],
+              "analysis": "Answer: B.\n\nThe environment puts `onTimeout` and `onClick` in the task queue when the timer expires or the user clicks. `onDone` is a reaction to a Promise, so when the Promise settles, it goes to the microtask queue."
+            },
+            {
+              "id": "t7k2q4",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "The synchronous code has finished. The microtask queue holds two `then` reactions, and the task queue holds one expired `setTimeout` and one click. What does the event loop run next?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "The `setTimeout`, because it entered a queue first.",
+                  "ok": false,
+                  "why": "Queues are not compared by entry time. The microtask queue has priority."
+                },
+                {
+                  "key": "B",
+                  "text": "Both `then` reactions, one after the other. Only then one task.",
+                  "ok": true,
+                  "why": "The microtask queue is drained completely before the next task."
+                },
+                {
+                  "key": "C",
+                  "text": "The first `then` reaction, then the `setTimeout`, then the second `then` reaction.",
+                  "ok": false,
+                  "why": "This assumes the queues alternate one by one. The microtask queue is drained to the end."
+                },
+                {
+                  "key": "D",
+                  "text": "The click, because user events have priority.",
+                  "ok": false,
+                  "why": "A click is a task, just like a timer."
+                }
+              ],
+              "analysis": "Answer: B.\n\nIn one turn: all the synchronous code, then every microtask, then one task."
+            }
+          ],
+          "prompts": [
+            {
+              "prompt": "In what order does this code print the words?\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"Promise\"));\nconsole.log(\"kraj\");\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`početak`, `tajmer`, `Promise`, `kraj`",
+                  "ok": false,
+                  "why": "This assumes a callback runs where it is written. A callback is only registered; the synchronous code runs to the end."
+                },
+                {
+                  "key": "B",
+                  "text": "`početak`, `kraj`, `Promise`, `tajmer`",
+                  "ok": true,
+                  "why": "Synchronous, then microtask, then task."
+                },
+                {
+                  "key": "C",
+                  "text": "`početak`, `kraj`, `tajmer`, `Promise`",
+                  "ok": false,
+                  "why": "The timer was registered earlier, but it is a task. The microtask queue is drained before the next task."
+                },
+                {
+                  "key": "D",
+                  "text": "`početak`, `Promise`, `tajmer`, `kraj`",
+                  "ok": false,
+                  "why": "No callback interrupts synchronous code."
+                }
+              ],
+              "promptAnalysis": "Answer: B.\n\n`početak` and `kraj` are synchronous. The Promise reaction goes to the microtask queue, and the timer callback goes to the task queue. Once the stack is empty, the microtasks are drained first, and only then does one task run."
+            },
+            {
+              "prompt": "This code prints `početak`, `kraj`, `Promise`, `tajmer`:\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"Promise\"));\nconsole.log(\"kraj\");\n```\n\nThe timer is registered **before** the Promise reaction and has a 0 ms delay. Why does `Promise` still print before `tajmer`?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Because the Promise reaction goes to the microtask queue, which is drained before the event loop takes the next task, no matter what was registered first.",
+                  "ok": true,
+                  "why": "The queues are not compared by registration time. The microtask queue has priority."
+                },
+                {
+                  "key": "B",
+                  "text": "Because `setTimeout` with 0 ms actually waits at least 4 ms.",
+                  "ok": false,
+                  "why": "The 4 ms minimum applies only to deeply nested timers. Even without it, the timer would be a task behind the microtask."
+                },
+                {
+                  "key": "C",
+                  "text": "Because the shorter callback runs faster.",
+                  "ok": false,
+                  "why": "The body of a callback does not affect scheduling."
+                }
+              ],
+              "promptAnalysis": "Answer: A.\n\nWhoever expects `tajmer` before `Promise` reads registration order as execution order. The queues decide the order."
+            },
+            {
+              "prompt": "This code registers three callbacks:\n\n```javascript\nfunction logger(poruka) {\n  console.log(poruka);\n}\n\nfunction main() {\n  logger(\"a\");                          // call stack: main → logger → console.log\n\n  dugme.addEventListener(\"click\", function onClick() {\n    logger(\"klik\");                     // task: kad korisnik klikne\n  });\n  setTimeout(function onTimeout() {\n    logger(\"tajmer\");                   // task: kad istekne 0 ms\n  }, 0);\n  fetch(\"/api/soba\").then(function onDone() {\n    logger(\"odgovor\");                  // microtask: kad se Promise razreši\n  });\n\n  logger(\"b\");\n}\n\nmain();\n```\n\nWhich of them goes to the microtask queue?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`onClick`, because a click must be handled as soon as possible.",
+                  "ok": false,
+                  "why": "A click comes from outside, from the user. It is a task."
+                },
+                {
+                  "key": "B",
+                  "text": "`onDone`, because it is a `then` reaction to the Promise that `fetch` returns.",
+                  "ok": true,
+                  "why": "Promise reactions are microtasks."
+                },
+                {
+                  "key": "C",
+                  "text": "`onTimeout`, because it has a 0 ms delay.",
+                  "ok": false,
+                  "why": "A timer is a task even with a 0 ms delay."
+                },
+                {
+                  "key": "D",
+                  "text": "All three, because all three are callbacks.",
+                  "ok": false,
+                  "why": "A callback can be a task or a microtask. The source decides: the environment or a Promise."
+                }
+              ],
+              "promptAnalysis": "Answer: B.\n\nThe environment puts `onTimeout` and `onClick` in the task queue when the timer expires or the user clicks. `onDone` is a reaction to a Promise, so when the Promise settles, it goes to the microtask queue."
+            },
+            {
+              "prompt": "The synchronous code has finished. The microtask queue holds two `then` reactions, and the task queue holds one expired `setTimeout` and one click. What does the event loop run next?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "The `setTimeout`, because it entered a queue first.",
+                  "ok": false,
+                  "why": "Queues are not compared by entry time. The microtask queue has priority."
+                },
+                {
+                  "key": "B",
+                  "text": "Both `then` reactions, one after the other. Only then one task.",
+                  "ok": true,
+                  "why": "The microtask queue is drained completely before the next task."
+                },
+                {
+                  "key": "C",
+                  "text": "The first `then` reaction, then the `setTimeout`, then the second `then` reaction.",
+                  "ok": false,
+                  "why": "This assumes the queues alternate one by one. The microtask queue is drained to the end."
+                },
+                {
+                  "key": "D",
+                  "text": "The click, because user events have priority.",
+                  "ok": false,
+                  "why": "A click is a task, just like a timer."
+                }
+              ],
+              "promptAnalysis": "Answer: B.\n\nIn one turn: all the synchronous code, then every microtask, then one task."
+            }
+          ],
+          "prompt": "In what order does this code print the words?\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"Promise\"));\nconsole.log(\"kraj\");\n```",
+          "options": [
+            {
+              "key": "A",
+              "text": "`početak`, `tajmer`, `Promise`, `kraj`",
+              "ok": false,
+              "why": "This assumes a callback runs where it is written. A callback is only registered; the synchronous code runs to the end."
+            },
+            {
+              "key": "B",
+              "text": "`početak`, `kraj`, `Promise`, `tajmer`",
+              "ok": true,
+              "why": "Synchronous, then microtask, then task."
+            },
+            {
+              "key": "C",
+              "text": "`početak`, `kraj`, `tajmer`, `Promise`",
+              "ok": false,
+              "why": "The timer was registered earlier, but it is a task. The microtask queue is drained before the next task."
+            },
+            {
+              "key": "D",
+              "text": "`početak`, `Promise`, `tajmer`, `kraj`",
+              "ok": false,
+              "why": "No callback interrupts synchronous code."
+            }
+          ],
+          "promptAnalysis": "Answer: B.\n\n`početak` and `kraj` are synchronous. The Promise reaction goes to the microtask queue, and the timer callback goes to the task queue. Once the stack is empty, the microtasks are drained first, and only then does one task run.",
+          "standaloneExample": {
+            "language": "javascript",
+            "isolated": true,
+            "text": "console.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"Promise\"));\nconsole.log(\"kraj\");"
           }
         },
         {
@@ -11599,7 +11782,7 @@
         {
           "title": "Three request outcomes and three display states",
           "level": "Primena",
-          "minutes": 9,
+          "minutes": 7,
           "exampleKind": "aplikacija",
           "text": "### Three outcomes\n\nEvery `fetch` from the Control Room ends in one of three ways. The screen may show them the same, but the cause and the fix are not the same.\n\n| Outcome | Example in the room | `fetch` Promise | `response.ok` | Network panel |\n|---|---|---|---|---|\n| Response, success | Room read | fulfilled | `true` (200–299) | 200 |\n| Response, failure | Fan is unplugged | fulfilled | `false` | 500 |\n| No response | Node process stopped, no network | rejected, `TypeError` | none | no status |\n\n`fetch` rejects its Promise only when the HTTP exchange did not complete. Status 500 is a completed exchange: the server answered and said the job failed. Whether 500 is an error is decided by our code with `if (!response.ok)`, not by `fetch`.\n\n### A request that never finishes\n\nThere is a fourth case: the server accepts the connection but never answers, because a handler got stuck or is waiting for the database. `fetch` has no default deadline, so the display stays at `----` until the browser gives up, which can take minutes. The client therefore sets its own deadline with `AbortSignal.timeout(3000)`. After 3 s the Promise is rejected with `TimeoutError`.\n\n### Three display states\n\nThe screen must distinguish three states: **waiting** (`----`), **data** (digits), and **error** (`Err`). If old digits stay on screen while waiting, the user thinks they see a fresh reading. If old digits stay after an error, the screen claims the read succeeded. After a success the digits stay until the next read, but the data starts aging the moment it arrives. That is the problem of the freshness topic.\n\nThe switch room code separates reading from display: `procitajSobu` returns the text for the display, and `procitaj` sets `----` before the request.",
           "keyIdea": "A 2xx response, a response that is not ok, and no response are three different outcomes. `fetch` rejects its Promise only in the third. The display distinguishes waiting, data, and error.",
@@ -12245,33 +12428,33 @@
           "editorExample": true,
           "title": "Event loop: a microtask before a timer",
           "introduction": "First predict the result without running. Explain one assumption behind your answer. Then run the example or verify it in the appropriate environment and compare with the explanation.",
-          "code": "console.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");",
+          "code": "console.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"Promise\"));\nconsole.log(\"kraj\");",
           "question": "In what order does this code print the words?",
           "options": [
             {
               "key": "A",
-              "text": "`početak` `tajmer` `obećanje` `kraj`",
+              "text": "`početak` `tajmer` `Promise` `kraj`",
               "ok": false,
               "why": "A callback does not run where it is written; the synchronous code runs to the end."
             },
             {
               "key": "B",
-              "text": "`početak` `kraj` `tajmer` `obećanje`",
+              "text": "`početak` `kraj` `tajmer` `Promise`",
               "ok": false,
               "why": "The timer is a task. The microtask queue is drained before the next task."
             },
             {
               "key": "C",
-              "text": "`početak` `kraj` `obećanje` `tajmer`",
+              "text": "`početak` `kraj` `Promise` `tajmer`",
               "ok": true,
               "why": "Synchronous, then microtask, then task."
             }
           ],
-          "correctAnswer": "`početak` `kraj` `obećanje` `tajmer`",
-          "explanation": "The synchronous code prints `početak` and `kraj` and registers the timer and the Promise reaction. Once the stack is empty, the event loop drains the microtask queue and prints `obećanje`, and only then takes the timer task and prints `tajmer`. A 0 ms delay does not mean \"immediately\".",
+          "correctAnswer": "`početak` `kraj` `Promise` `tajmer`",
+          "explanation": "The synchronous code prints `početak` and `kraj` and registers the timer and the Promise reaction. Once the stack is empty, the event loop drains the microtask queue and prints `Promise`, and only then takes the timer task and prints `tajmer`. A 0 ms delay does not mean \"immediately\".",
           "changeAndVerify": "Change one condition, write a new prediction, and only then repeat the check. Browser code needs a DOM environment; run HTTP/SQL scenarios only in the appropriate simulated service.",
           "applicationRelation": "Promise and await manage async continuations; the event loop processes tasks and microtasks. HTTP error responses differ from network failures.",
-          "expectedResult": "`početak` `kraj` `obećanje` `tajmer`"
+          "expectedResult": "`početak` `kraj` `Promise` `tajmer`"
         },
         {
           "id": "06-e02",
@@ -12536,8 +12719,8 @@
           "editorExample": true,
           "title": "The LLM got the order wrong",
           "introduction": "Predict the answer or find the bug before running. Record your assumption, then verify after choosing; this work is independent of Control Room files.",
-          "code": "// LLM: \"tajmer uvek prethodi Promise reakciji, jer je ranije napisan\"\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));",
-          "question": "An LLM claims this code prints `tajmer` and then `obećanje`. How do you check the claim?",
+          "code": "// LLM: \"tajmer uvek prethodi Promise reakciji, jer je ranije napisan\"\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"Promise\"));",
+          "question": "An LLM claims this code prints `tajmer` and then `Promise`. How do you check the claim?",
           "options": [
             {
               "key": "A",
@@ -12547,7 +12730,7 @@
             },
             {
               "key": "B",
-              "text": "Run the code and explain the microtask queue: `obećanje`, then `tajmer`.",
+              "text": "Run the code and explain the microtask queue: `Promise`, then `tajmer`.",
               "ok": true,
               "why": "Running shows the actual order, and the queue model explains it."
             },
@@ -12558,11 +12741,11 @@
               "why": "The queues decide the order, not the order of writing."
             }
           ],
-          "correctAnswer": "Run the code and explain the microtask queue: `obećanje`, then `tajmer`.",
+          "correctAnswer": "Run the code and explain the microtask queue: `Promise`, then `tajmer`.",
           "explanation": "Registering a timer does not run its callback. Promise reactions run at the microtask checkpoint before the next timer task, typically producing P then T. Verify the model's technical claim with a small concrete experiment.",
           "changeAndVerify": "Change one input or rule, predict the new result, and run in the indicated environment. For a faulty example, first try fixing it yourself.",
           "applicationRelation": "Apply the same mechanism to the Control Room: what changes in the display, HTTP request, server state, or database?",
-          "expectedResult": "Run the code and explain the microtask queue: `obećanje`, then `tajmer`.",
+          "expectedResult": "Run the code and explain the microtask queue: `Promise`, then `tajmer`.",
           "fixSuggestion": "Corrected explanation: Promise reaction precedes the next timer task; expected output P, T.",
           "deferredAnswerText": "da",
           "applicationImpactText": "nema",
