@@ -71,3 +71,12 @@ test("čas i studio crtaju vendored mermaid iz bloka u prozi", () => {
   assert.match(biblioteka, /globalThis\["mermaid"\]/);
   assert.match(biblioteka, /version:"11\.17\.2"/);
 });
+
+test("čvor sa fiksnom pozadinom ima i fiksnu boju teksta", () => {
+  for (const ime of ["kurs.json", "kurs.en.json"]) {
+    const kurs = fs.readFileSync(new URL(`../kursevi/web_programiranje/${ime}`, import.meta.url), "utf8");
+    const stilovi = kurs.match(/\b(?:style|classDef) [\w,]+ [^\\"]*fill:#[^\\"]*/g) || [];
+    // Bez color: tekst uzima boju teme, pa je u tamnoj temi svetao na svetlom.
+    for (const stil of stilovi) assert.match(stil, /(?:^|[ ,])color:#/, `${ime}: ${stil}`);
+  }
+});
