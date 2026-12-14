@@ -69,6 +69,7 @@ import { fajloviStrane, stabloDo } from "./stablo.js";
 import { fajloviKorakaLekcije, jeTemaLekcije, prikazLekcije, resiLekciju, stranaLekcije, temaZaFajl, temeLekcija } from "./teme-lekcija.js";
 import { praznaSesija, primeni } from "./verzija.js";
 import { prihvatiOcitavanje } from "./svezina.js";
+import { bezServera, samoCitanje } from "./rezim.js";
 import { ikonica, ucitajIkonice } from "./ikonice.js";
 import { napraviBeleske } from "./beleske.js";
 import { napraviKviz } from "./kviz.js";
@@ -3417,7 +3418,7 @@ function fitPanel() {
     primeniFajlIzAdrese(trazeni);
   }
   if (cas < 9) zaustaviPeriodicno();
-  if (cas >= 5 && !dovod) connectDovod();
+  if (cas >= 5 && !dovod && !bezServera) connectDovod();
   uskladiKutiju();
 }
 
@@ -3430,6 +3431,7 @@ function zaustaviPeriodicno() {
 function uskladiZastavicu(ime, put, ukljucen) {
   if (poslato[ime] === ukljucen) return Promise.resolve();
   poslato[ime] = ukljucen;
+  if (samoCitanje) return Promise.resolve();
   return fetch(put, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -3458,7 +3460,7 @@ function nacrtajIstoriju(komande) {
 }
 
 async function osveziIstoriju() {
-  if (cas < 8) return;
+  if (cas < 8 || bezServera) return;
   const response = await fetch("/api/soba");
   const data = await response.json().catch(() => null);
   if (!data || !data.istorija) return;
@@ -3664,6 +3666,7 @@ function sklopiIframe(klijent) {
 }
 
 async function upisiServere(tela) {
+  if (samoCitanje) return;
   const token = ++upisRedni;
   for (const [putanja, izvor] of Object.entries(tela)) {
     let odgovor;
@@ -3977,6 +3980,7 @@ function nacrtajMeniPrimera() {
 }
 
 async function ucitajSpisakPrimera() {
+  if (bezServera) return;
   try {
     const odgovor = await fetch("/api/primeri");
     if (!odgovor.ok) return;
@@ -4188,6 +4192,15 @@ async function chooseSession(koja) {
 document.querySelector("#ses-pos").addEventListener("click", () => chooseSession("posmatrac"));
 document.querySelector("#ses-ope").addEventListener("click", () => chooseSession("operater"));
 document.querySelector("#ses-ne").addEventListener("click", () => chooseSession(""));
+
+if (samoCitanje) {
+  // Javni sajt ne menja stanje kutije. Bez servera nema ni šta da se pročita.
+  const sesije = ["#ses-pos", "#ses-ope", "#ses-ne"].map((id) => document.querySelector(id));
+  for (const dugme of [kabl, ...sesije, ...(bezServera ? [procitaj, svezina, polling] : [])]) dugme.disabled = true;
+  kutijaMsg.textContent = bezServera
+    ? t("Soba uživo radi samo uz lokalni server: npm start.")
+    : t("Javni sajt je samo za čitanje.");
+}
 
 function izaberiKarticu(strana) {
   if (strana === "server" && !serverTabVidljiv(cas)) return;
@@ -4895,6 +4908,7 @@ if (!primeniHash()) {
   }
 }
 async function pripremiUredjivanje() {
+  if (bezServera) return;
   try {
     const odgovor = await fetch(`/kurs${jezik() === "en" ? ".en" : ""}.json?sveze=${Date.now()}`, { cache: "no-store" });
     if (!odgovor.ok) return;
@@ -4910,7 +4924,7 @@ async function pripremiUredjivanje() {
 }
 
 Promise.all([
-  fetch(`/recnik?lang=${jezik()}`)
+  (bezServera ? Promise.resolve({ ok: false }) : fetch(`/recnik?lang=${jezik()}`))
     .then(odgovor => odgovor.ok ? odgovor : fetch(new URL(jezik() === "en" ? "../../kursevi/web_programiranje/GLOSSARY.en.md" : "../../kursevi/web_programiranje/GLOSSARY.md", import.meta.url)))
     .then((odgovor) => odgovor.ok ? odgovor.text() : "")
     .catch(() => ""),

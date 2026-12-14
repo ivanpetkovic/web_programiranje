@@ -104,10 +104,19 @@ for (const name of ["kurs.json", "kurs.en.json"]) {
   }
   assets(course);
   fs.writeFileSync(file, JSON.stringify(course, null, 2) + "\n");
+  // Studio reads the course from the site root, as on the Node server.
+  fs.copyFileSync(file, path.join(outDir, name));
 }
 copyTree(path.join(root, "client"), path.join(outDir, "client"), { rewrite: true });
 fs.copyFileSync(path.join(root, "kursevi", "web_programiranje", "GLOSSARY.md"), path.join(outDir, "pojmovnik"));
 fs.copyFileSync(path.join(root, "kursevi", "web_programiranje", "GLOSSARY.en.md"), path.join(outDir, "pojmovnik.en"));
+// There is no server behind Pages: the client must not send state changes or wait for live data.
+for (const name of ["index.html", "studio.html"]) {
+  const file = path.join(outDir, name);
+  const html = fs.readFileSync(file, "utf8");
+  if (!html.includes("<head>")) throw new Error(`${name}: missing <head>`);
+  fs.writeFileSync(file, html.replace("<head>", '<head>\n    <meta name="rezim-sajta" content="staticki" />'));
+}
 fs.copyFileSync(path.join(outDir, "index.html"), path.join(outDir, "404.html"));
 fs.writeFileSync(path.join(outDir, ".nojekyll"), "");
 console.log(`GitHub Pages artifact: ${outDir} (base ${base})`);

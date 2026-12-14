@@ -14,6 +14,10 @@ const GRANICA_KURSA = 2000000;
 const GRANICA_IZVORA = 200000;
 const NAJDUZA_PUTANJA = 200;
 const PORT = Number(process.env.PORT) || PODRAZUMEVANI_PORT;
+// Javni server ne menja ni fajlove, ni stanje, ni bazu. Render sam postavlja RENDER,
+// pa zabrana važi i kad SAMO_CITANJE nije podešen.
+const SAMO_CITANJE = process.env.SAMO_CITANJE === "1" || Boolean(process.env.RENDER);
+const OZNAKA_CITANJA = '<meta name="rezim-sajta" content="citanje" />';
 const SAJT = path.join(__dirname, "..", "site");
 const KURSEVI = path.join(__dirname, "..", "kursevi");
 const KURS = process.env.KURS_DATOTEKA
@@ -101,6 +105,10 @@ function posaljiFajl(odgovor, fajl) {
     }
     const tip = TIPOVI[path.extname(fajl)] || "application/octet-stream";
     odgovor.writeHead(200, { "content-type": tip, "cache-control": "no-store" });
+    if (SAMO_CITANJE && path.dirname(fajl) === SAJT && path.extname(fajl) === ".html") {
+      odgovor.end(sadrzaj.toString("utf8").replace("<head>", `<head>\n    ${OZNAKA_CITANJA}`));
+      return;
+    }
     odgovor.end(sadrzaj);
   });
 }
@@ -439,6 +447,9 @@ function stranicaSajta(odgovor, url) {
 }
 
 async function razvrstaj(zahtev, odgovor) {
+  if (SAMO_CITANJE && zahtev.method !== "GET") {
+    return posaljiJson(odgovor, 403, { greska: "javni sajt je samo za čitanje" });
+  }
   const url = new URL(zahtev.url, `http://${zahtev.headers.host}`);
   if (zahtev.method === "PUT" && url.pathname === "/api/kurs") return sacuvajKurs(zahtev, odgovor, url);
   if (zahtev.method === "GET" && (url.pathname === "/studio" || url.pathname === "/studio/")) {
@@ -477,7 +488,8 @@ const server = http.createServer(async (zahtev, odgovor) => {
   }
 });
 
-pripremiBazu()
+// Priprema baze pravi tabele i početni red, pa se javni server na bazu i ne povezuje.
+(SAMO_CITANJE ? Promise.resolve() : pripremiBazu())
   .catch((greska) => {
     console.error("baza nije dostupna:", greska.message);
   })

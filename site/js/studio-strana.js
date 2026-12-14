@@ -1,4 +1,5 @@
 import { t, jezik } from "./i18n.js";
+import { samoCitanje } from "./rezim.js";
 import { nacrtajFiguru } from "./crtez.js";
 import { bezRucneNumeracije, oznakaPitanja } from "./pitanje-broj.js";
 import { porukaOdbijanja } from "./uredi-sadrzaj.js";
@@ -851,6 +852,11 @@ function preuzmiTekst(tekst) {
 
 async function sacuvaj() {
   const tekst = spremiTekst(kurs);
+  if (samoCitanje) {
+    preuzmiTekst(tekst);
+    postaviPoruku(t("Javni sajt je samo za čitanje. Preuzet je kurs.json."), "greska");
+    return;
+  }
   const dugmeSacuvaj = document.querySelector("#sacuvaj");
   dugmeSacuvaj.disabled = true;
   try {

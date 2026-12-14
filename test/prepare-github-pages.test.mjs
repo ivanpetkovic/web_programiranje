@@ -14,6 +14,10 @@ test("prepare-github-pages pravi artifact sa prefiksom repoa", async () => {
   assert.match(index, /\/web_programiranje\/css\/site\.css/);
   assert.ok(fs.existsSync(path.join(root, "_site/pojmovnik")));
   assert.ok(fs.existsSync(path.join(root, "_site/client/css/soba.css")));
+  for (const name of ["index.html", "404.html", "studio.html"]) {
+    assert.match(fs.readFileSync(path.join(root, "_site", name), "utf8"), /<meta name="rezim-sajta" content="staticki" \/>/, name);
+  }
+  for (const name of ["kurs.json", "kurs.en.json"]) assert.ok(fs.existsSync(path.join(root, "_site", name)), name);
   const importMap = JSON.parse(index.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]);
   for (const address of Object.values(importMap.imports)) {
     assert.ok(address.startsWith("/web_programiranje/vendor/"), address);

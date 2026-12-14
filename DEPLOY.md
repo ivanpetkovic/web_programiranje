@@ -23,6 +23,17 @@ U **Settings → Pages** izaberi izvor **GitHub Actions** ako dashboard to traž
 
 ---
 
+## Javni sajt je samo za čitanje
+
+Javna verzija ne sme da menja fajlove na serveru, stanje sobe ni bazu.
+
+- **Render:** server odbija sa `403` svaki zahtev koji nije `GET` i ne povezuje se na bazu. Zabranu uključuje `SAMO_CITANJE=1` iz `render.yaml`, a važi i bez nje, jer Render sam postavlja `RENDER`.
+- **GitHub Pages:** servera nema, a klijent ne šalje izmene.
+
+Lokalno (`npm start`) upis radi kao i do sada. Ako lokalni server treba da bude vidljiv drugima, pokreni ga sa `SAMO_CITANJE=1 npm start`.
+
+---
+
 Trajna adresa sa Node API-jem: **Render** (besplatan *Web Service*, `plan: free` u [`render.yaml`](render.yaml)).
 
 ## Render (Node + API, bez baze)

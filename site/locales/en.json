@@ -494,5 +494,8 @@
   "nema primera": "example not found",
   "nepoznata sesija": "unknown session",
   "nema putanje": "path not found",
-  "kvar": "server error"
+  "kvar": "server error",
+  "Javni sajt je samo za čitanje.": "The public site is read-only.",
+  "Javni sajt je samo za čitanje. Preuzet je kurs.json.": "The public site is read-only. kurs.en.json was downloaded.",
+  "Soba uživo radi samo uz lokalni server: npm start.": "The live room works only with a local server: npm start."
 }
