@@ -11,3 +11,5 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22.13.1"
+      - key: SAMO_CITANJE
+        value: "1"

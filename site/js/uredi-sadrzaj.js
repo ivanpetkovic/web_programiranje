@@ -3,6 +3,7 @@ import { uEngleski } from "./kljucevi-kursa.js";
 import { oznakaPitanja } from "./pitanje-broj.js";
 import { dodajOpciju, oznaciOdgovor, ukloniOpciju } from "./studio.js";
 import { ikonica } from "./ikonice.js";
+import { samoCitanje } from "./rezim.js";
 
 export function imaParametarUredjivanja(pretraga) {
   return new URLSearchParams(pretraga).get("edit") === "true";
@@ -609,6 +610,10 @@ function zaglavljaOdgovora(odgovor) {
 }
 
 export async function sacuvajKursNaServeru(dokument) {
+  if (samoCitanje) {
+    const poruka = t("Javni sajt je samo za čitanje.");
+    throw greskaCuvanja(poruka, poruka);
+  }
   const zahtev = {
     method: "PUT",
     url: jezik() === "en" ? "/api/kurs?lang=en" : "/api/kurs",

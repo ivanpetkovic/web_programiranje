@@ -494,5 +494,8 @@
   "nema primera": "nema primera",
   "nepoznata sesija": "nepoznata sesija",
   "nema putanje": "nema putanje",
-  "kvar": "kvar"
+  "kvar": "kvar",
+  "Javni sajt je samo za čitanje.": "Javni sajt je samo za čitanje.",
+  "Javni sajt je samo za čitanje. Preuzet je kurs.json.": "Javni sajt je samo za čitanje. Preuzet je kurs.json.",
+  "Soba uživo radi samo uz lokalni server: npm start.": "Soba uživo radi samo uz lokalni server: npm start."
 }
