@@ -10435,7 +10435,7 @@
           "id": "promise",
           "name": "Promise",
           "hint": "ishod koji još nije poznat",
-          "body": "Objekat sa tri stanja: pending, fulfilled i rejected. Razrešava se jednom; reakcije `then` i `catch` idu u red microtask-ova.",
+          "body": "Objekat sa tri stanja: pending, fulfilled i rejected. Razrešava se jednom; reakcije `then` i `catch` čekaju da se stack isprazni.",
           "code": "fetch(\"/api/soba\")\n  .then((response) => response.json())\n  .catch(() => \"Err\");",
           "codeLanguage": "javascript"
         },
@@ -10444,7 +10444,7 @@
           "name": "Microtask",
           "hint": "ide pre sledećeg task-a",
           "body": "Posao iz reda microtask-ova: reakcija na Promise ili nastavak posle `await`. Red se prazni ceo pre sledećeg task-a, kao što su tajmer ili klik.",
-          "code": "setTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));",
+          "code": "setTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"Promise\"));",
           "codeLanguage": "javascript"
         },
         {
@@ -10468,7 +10468,7 @@
         {
           "title": "Jedna nit i callback",
           "level": "Osnovno",
-          "minutes": 6,
+          "minutes": 5,
           "exampleKind": "eksperiment",
           "text": "### Zašto JavaScript ne čeka?\n\nJavaScript u jednoj stranici izvršava jednu stvar u jednom trenutku. Ima jedan call stack i jednu nit. Dok se izvršava funkcija, ništa drugo iz te stranice ne radi: klik ne stiže do handler-a, tajmer ne okida, a browser ne crta novi izgled.\n\nAko bi `fetch` čekao odgovor kao obična petlja, stranica bi bila mrtva sve dok server ne odgovori. Sa sporom mrežom to su sekunde, a sa ugašenim serverom traje dok browser ne odustane od veze.\n\nEksperiment u browser konzoli: pokreni kod i klikni stranicu više puta tokom tri sekunde.\n\nNišta se ne ispisuje dok petlja traje. Posle „petlja gotova” stižu svi klikovi: browser ih je zapamtio, ali nije imao nit da ih obradi.\n\n### Callback: funkcija za kasnije\n\nZato JavaScript ne čeka, nego **zakazuje**. Callback je funkcija koja se predaje drugom kodu da je on pozove kasnije. Već je viđen u temi o DOM-u: `addEventListener(\"click\", fn)` ne poziva `fn`, nego je registruje. Isto radi `setTimeout(fn, ms)`: vraća se odmah, a `fn` će pozvati okruženje kad istekne vreme i kad nit bude slobodna.\n\nBrojanje vremena, mreža i čitanje fajla nisu deo JavaScript motora. To radi okruženje: Web API u browseru, libuv u Node-u. Motor samo kaže „javi mi”, i to „javi mi” je callback.",
           "keyIdea": "Jedna nit znači da sinhrono čekanje zaustavlja celu stranicu. Zato se posao zakazuje callback-om, a ne čeka.",
@@ -10634,351 +10634,207 @@
           "promptAnalysis": "Odgovor: B.\n\nJedna nit ne može istovremeno da vrti petlju i da izvrši handler klika. Događaj ne nestaje, nego čeka svoj red. Zato sinhrono čekanje zamrzne stranicu, a ne izgubi klikove."
         },
         {
-          "title": "Event loop: task i microtask",
-          "level": "Primena",
-          "minutes": 9,
-          "exampleKind": "pitalica-kod",
-          "text": "### Tri mesta\n\nEvent loop je pravilo po kojem okruženje bira šta se sledeće izvršava. Ima tri mesta:\n\n- **Call stack.** Kod koji se izvršava upravo sada. Kad funkcija počne, ostaje na stack-u dok se ne vrati. Ništa je ne prekida.\n- **Red microtask-ova.** Reakcije na Promise: `then`, `catch` i nastavak posle `await`. Prazni se ceo, čim se stack isprazni.\n- **Red task-ova.** Tajmeri, klikovi, mrežni događaji. Uzima se **jedan** task po krugu.\n\n### Šta je microtask\n\nTask dolazi spolja: korisnik je kliknuo, tajmer je istekao, stigao je paket sa mreže. Microtask ne dolazi spolja. To je nastavak koji je kod već obećao: reakcija na razrešen Promise ili ostatak `async` funkcije posle `await`. Zato ima prednost: započeti posao se završi pre nego što stigne išta novo spolja.\n\nDijagram ispod prati ovaj kod. Svaki čvor dijagrama je ime iz koda.\n\n### Kako se čita dijagram\n\n1. **Pokreni posao.** `main()` poziva `logger(\"a\")`, a on `console.log`. Sva tri su na stack-u jedan na drugom. Zatim `main` predaje tri posla okruženju: `addEventListener`, `setTimeout` i `fetch`. Svaki poziv se odmah vrati, pa `main` ispiše i `b` i završi.\n2. **Posao gotov.** Okruženje radi posao van niti. Kad tajmer istekne, `onTimeout` ulazi u red task-ova. Kad korisnik klikne, isto važi za `onClick`. Kad stigne odgovor, Promise od `fetch` se razreši i `onDone` ulazi u red microtask-ova.\n3. **Sledeći callback.** Event loop prvo uzima **sve** microtask-ove, pa tek onda **jedan** task.\n4. **Kad je stack prazan.** Callback ide na stack samo kad je prazan. Zato nijedan callback ne prekida `main`.\n\nIspis je `a`, `b`, pa ostalo redom kojim se poslovi završe: `tajmer` posle 0 ms, `odgovor` kad stigne mreža, `klik` kad korisnik klikne. Posle microtask-ova browser sme da iscrta stranicu. Microtask koji doda novi microtask produžava isti krug, pa beskonačan lanac microtask-ova zamrzne ekran isto kao `while` petlja.\n\n### Primena na kod\n\nPrvo se označi svaka linija: sinhrono, microtask ili task. Zatim se prati krug. Ovaj kod ispisuje `početak`, `kraj`, `obećanje`, `tajmer`.",
-          "keyIdea": "Jedan krug: ceo sinhroni kod, pa svi microtask-ovi, pa eventualno crtanje, pa jedan task. `setTimeout(fn, 0)` znači „najranije u sledećem task-u”, ne „odmah”.",
+          "title": "Event loop: osnovna slika",
+          "level": "Osnovno",
+          "minutes": 5,
+          "exampleKind": "eksperiment",
+          "text": "### Gde callback čeka\n\nU prethodnom koraku tajmer može da istekne dok je nit zauzeta. Njegov callback tada ne može da se izvrši, a ne sme ni da se izgubi. Zato čeka u redu.\n\n**Red** (queue) je lista callback-ova koji čekaju da budu pozvani. Novi staje na kraj, a poziva se onaj sa početka, kao u redu pred šalterom.\n\nDijagram prikazuje ceo put jednog callback-a. Imena u njemu su iz koda ispod.\n\n### Od čega se sastoji\n\n- **Call stack.** Funkcije koje se izvršavaju upravo sada.\n- **Okruženje** (Web API u browseru). Meri vreme, prati klikove i čeka mrežu, van JavaScript niti. Kad se nešto desi, stavlja callback u red.\n- **Red callback-ova.** Funkcije čiji je trenutak došao, ali još nisu pozvane.\n- **Event loop.** Petlja koja stalno ponavlja isto: kad je stack prazan, uzmi sledeći callback iz reda i pozovi ga.\n\n### Šta se dešava\n\n1. Skripta ispiše `početak`. Oba `setTimeout` poziva predaju callback okruženju i odmah se vrate.\n2. Vreme je 0 ms, pa okruženje stavi u red `tajmer1`, a zatim `tajmer2`. Oba čekaju, jer skripta još traje.\n3. Skripta ispiše `kraj` i završi. Ovo je trenutak sa dijagrama, neposredno pre nego što se stack isprazni.\n4. Event loop uzme `tajmer1` i pozove ga. Kad on završi, uzme `tajmer2`.\n\nIspis je `početak`, `kraj`, `tajmer 1`, `tajmer 2`. Ova slika je uprošćena. Detaljnija dolazi posle Promise-a i `async/await`.",
+          "keyIdea": "Callback čeka u redu. Event loop ga poziva tek kad je stack prazan. `setTimeout(fn, 0)` zato ne znači „odmah”, nego „čim kod koji se izvršava završi”.",
           "blocks": [
             {
-              "id": "t7k2b1",
+              "id": "t7k9b1",
               "kind": "tekst",
-              "text": "### Tri mesta\n\nEvent loop je pravilo po kojem okruženje bira šta se sledeće izvršava. Ima tri mesta:\n\n- **Call stack.** Kod koji se izvršava upravo sada. Kad funkcija počne, ostaje na stack-u dok se ne vrati. Ništa je ne prekida.\n- **Red microtask-ova.** Reakcije na Promise: `then`, `catch` i nastavak posle `await`. Prazni se ceo, čim se stack isprazni.\n- **Red task-ova.** Tajmeri, klikovi, mrežni događaji. Uzima se **jedan** task po krugu.\n\n### Šta je microtask\n\nTask dolazi spolja: korisnik je kliknuo, tajmer je istekao, stigao je paket sa mreže. Microtask ne dolazi spolja. To je nastavak koji je kod već obećao: reakcija na razrešen Promise ili ostatak `async` funkcije posle `await`. Zato ima prednost: započeti posao se završi pre nego što stigne išta novo spolja.\n\nDijagram ispod prati ovaj kod. Svaki čvor dijagrama je ime iz koda."
+              "text": "### Gde callback čeka\n\nU prethodnom koraku tajmer može da istekne dok je nit zauzeta. Njegov callback tada ne može da se izvrši, a ne sme ni da se izgubi. Zato čeka u redu.\n\n**Red** (queue) je lista callback-ova koji čekaju da budu pozvani. Novi staje na kraj, a poziva se onaj sa početka, kao u redu pred šalterom.\n\nDijagram prikazuje ceo put jednog callback-a. Imena u njemu su iz koda ispod."
             },
             {
-              "id": "t7k2b2",
-              "kind": "kod",
-              "title": "Kod sa dijagrama",
-              "language": "javascript",
-              "text": "function logger(poruka) {\n  console.log(poruka);\n}\n\nfunction main() {\n  logger(\"a\");                          // call stack: main → logger → console.log\n\n  dugme.addEventListener(\"click\", function onClick() {\n    logger(\"klik\");                     // task: kad korisnik klikne\n  });\n  setTimeout(function onTimeout() {\n    logger(\"tajmer\");                   // task: kad istekne 0 ms\n  }, 0);\n  fetch(\"/api/soba\").then(function onDone() {\n    logger(\"odgovor\");                  // microtask: kad se Promise razreši\n  });\n\n  logger(\"b\");\n}\n\nmain();"
-            },
-            {
-              "id": "t7k2b3",
+              "id": "t7k9b2",
               "kind": "mermaid",
-              "title": "Event loop",
-              "text": "block-beta\n  columns 3\n  block:CS:1\n    columns 1\n    cst[\"Call stack\"]\n    c3[\"console.log(#quot;a#quot;)\"]\n    c2[\"logger(#quot;a#quot;)\"]\n    c1[\"main()\"]\n  end\n  space\n  block:API:1\n    columns 1\n    wt[\"Web API (okruženje)\"]\n    w1[\"setTimeout\"]\n    w2[\"DOM: click\"]\n    w3[\"fetch\"]\n  end\n  space:3\n  EL((\"Event loop\"))\n  space\n  block:Q:1\n    columns 1\n    mt[\"Red microtask-ova: prvo svi\"]\n    m1[\"onDone (then, posle await)\"]\n    qt[\"Red task-ova: zatim jedan\"]\n    q1[\"onTimeout\"]\n    q2[\"onClick\"]\n  end\n  CS -- \"1. pokreni posao\" --> API\n  API -- \"2. posao gotov\" --> Q\n  Q -- \"3. sledeći callback\" --> EL\n  EL -- \"4. kad je stack prazan\" --> CS\n  style cst fill:none,stroke:none,font-weight:bold\n  style wt fill:none,stroke:none,font-weight:bold\n  style qt fill:none,stroke:none,font-weight:bold\n  style mt fill:none,stroke:none,font-weight:bold\n  style m1 fill:#fde2c8,stroke:#d08a3c,color:#1c1a16"
+              "title": "Četiri dela event loop-a",
+              "text": "block-beta\n  columns 3\n  block:CS:1\n    columns 1\n    cst[\"Call stack\"]\n    c2[\"console.log(#quot;kraj#quot;)\"]\n    c1[\"skripta\"]\n  end\n  space\n  block:API:1\n    columns 1\n    wt[\"Okruženje (Web API)\"]\n    w1[\"tajmeri, klikovi, mreža\"]\n  end\n  space:3\n  EL((\"Event loop\"))\n  space\n  block:Q:1\n    columns 1\n    qt[\"Red callback-ova\"]\n    q1[\"tajmer1\"]\n    q2[\"tajmer2\"]\n  end\n  CS -- \"1. predaj callback\" --> API\n  API -- \"2. desilo se\" --> Q\n  Q -- \"3. sledeći callback\" --> EL\n  EL -- \"4. kad je stack prazan\" --> CS\n  style cst fill:none,stroke:none,font-weight:bold\n  style wt fill:none,stroke:none,font-weight:bold\n  style qt fill:none,stroke:none,font-weight:bold"
             },
             {
-              "id": "t7k2b4",
+              "id": "t7k9b3",
               "kind": "tekst",
-              "text": "### Kako se čita dijagram\n\n1. **Pokreni posao.** `main()` poziva `logger(\"a\")`, a on `console.log`. Sva tri su na stack-u jedan na drugom. Zatim `main` predaje tri posla okruženju: `addEventListener`, `setTimeout` i `fetch`. Svaki poziv se odmah vrati, pa `main` ispiše i `b` i završi.\n2. **Posao gotov.** Okruženje radi posao van niti. Kad tajmer istekne, `onTimeout` ulazi u red task-ova. Kad korisnik klikne, isto važi za `onClick`. Kad stigne odgovor, Promise od `fetch` se razreši i `onDone` ulazi u red microtask-ova.\n3. **Sledeći callback.** Event loop prvo uzima **sve** microtask-ove, pa tek onda **jedan** task.\n4. **Kad je stack prazan.** Callback ide na stack samo kad je prazan. Zato nijedan callback ne prekida `main`.\n\nIspis je `a`, `b`, pa ostalo redom kojim se poslovi završe: `tajmer` posle 0 ms, `odgovor` kad stigne mreža, `klik` kad korisnik klikne. Posle microtask-ova browser sme da iscrta stranicu. Microtask koji doda novi microtask produžava isti krug, pa beskonačan lanac microtask-ova zamrzne ekran isto kao `while` petlja."
+              "text": "### Od čega se sastoji\n\n- **Call stack.** Funkcije koje se izvršavaju upravo sada.\n- **Okruženje** (Web API u browseru). Meri vreme, prati klikove i čeka mrežu, van JavaScript niti. Kad se nešto desi, stavlja callback u red.\n- **Red callback-ova.** Funkcije čiji je trenutak došao, ali još nisu pozvane.\n- **Event loop.** Petlja koja stalno ponavlja isto: kad je stack prazan, uzmi sledeći callback iz reda i pozovi ga."
             },
             {
-              "id": "t7k2b5",
-              "kind": "tekst",
-              "text": "### Primena na kod\n\nPrvo se označi svaka linija: sinhrono, microtask ili task. Zatim se prati krug. Ovaj kod ispisuje `početak`, `kraj`, `obećanje`, `tajmer`."
-            },
-            {
-              "id": "t7k2b6",
+              "id": "t7k9b4",
               "kind": "kod",
-              "title": "Sinhrono, microtask, task",
+              "title": "Dva tajmera",
               "language": "javascript",
-              "text": "console.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");"
+              "text": "console.log(\"početak\");\n\nsetTimeout(function tajmer1() {\n  console.log(\"tajmer 1\");\n}, 0);\n\nsetTimeout(function tajmer2() {\n  console.log(\"tajmer 2\");\n}, 0);\n\nconsole.log(\"kraj\");"
             },
             {
-              "id": "t7k2b7",
-              "kind": "dijagram",
-              "title": "Redovi korak po korak",
-              "text": "korak   call stack            microtask red   task red\n1       log(\"početak\")        —               —\n2       setTimeout(...)       —               [tajmer]\n3       Promise.then(...)     [obećanje]      [tajmer]\n4       log(\"kraj\")           [obećanje]      [tajmer]\n5       — (prazan)            → obećanje      [tajmer]\n6       — (prazan)            —               → tajmer"
+              "id": "t7k9b5",
+              "kind": "tekst",
+              "text": "### Šta se dešava\n\n1. Skripta ispiše `početak`. Oba `setTimeout` poziva predaju callback okruženju i odmah se vrate.\n2. Vreme je 0 ms, pa okruženje stavi u red `tajmer1`, a zatim `tajmer2`. Oba čekaju, jer skripta još traje.\n3. Skripta ispiše `kraj` i završi. Ovo je trenutak sa dijagrama, neposredno pre nego što se stack isprazni.\n4. Event loop uzme `tajmer1` i pozove ga. Kad on završi, uzme `tajmer2`.\n\nIspis je `početak`, `kraj`, `tajmer 1`, `tajmer 2`. Ova slika je uprošćena. Detaljnija dolazi posle Promise-a i `async/await`."
             },
             {
-              "id": "t7k2b8",
+              "id": "t7k9b6",
               "kind": "highlight",
               "role": "kljucna",
-              "text": "Jedan krug: ceo sinhroni kod, pa svi microtask-ovi, pa eventualno crtanje, pa jedan task. `setTimeout(fn, 0)` znači „najranije u sledećem task-u”, ne „odmah”."
+              "text": "Callback čeka u redu. Event loop ga poziva tek kad je stack prazan. `setTimeout(fn, 0)` zato ne znači „odmah”, nego „čim kod koji se izvršava završi”."
             }
           ],
           "discussion": [
             {
-              "id": "t7k2q1",
+              "id": "t7k9q1",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "Kojim redom ovaj kod ispisuje reči?\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");\n```",
+              "text": "Kojim redom ovaj kod ispisuje slova?\n\n```javascript\nconsole.log(\"A\");\nsetTimeout(() => console.log(\"B\"), 1000);\nsetTimeout(() => console.log(\"C\"), 0);\nconsole.log(\"D\");\n```",
               "options": [
                 {
                   "key": "A",
-                  "text": "`početak`, `tajmer`, `obećanje`, `kraj`",
+                  "text": "A, B, C, D",
                   "ok": false,
-                  "why": "Pretpostavka je da se callback izvršava na mestu gde je napisan. Callback se samo registruje; sinhroni kod ide do kraja."
+                  "why": "Pretpostavka je da se callback izvršava na mestu gde je napisan. `setTimeout` ga samo predaje okruženju."
                 },
                 {
                   "key": "B",
-                  "text": "`početak`, `kraj`, `obećanje`, `tajmer`",
+                  "text": "A, D, C, B",
                   "ok": true,
-                  "why": "Sinhrono, pa microtask, pa task."
+                  "why": "Skripta prvo završi. Callback od 0 ms ulazi u red pre callback-a od 1000 ms."
                 },
                 {
                   "key": "C",
-                  "text": "`početak`, `kraj`, `tajmer`, `obećanje`",
+                  "text": "A, D, B, C",
                   "ok": false,
-                  "why": "Tajmer je registrovan ranije, ali je task. Red microtask-ova se prazni pre sledećeg task-a."
+                  "why": "Pretpostavka je da se u red ulazi redom kojim je napisan kod. U red se ulazi kad vreme istekne."
                 },
                 {
                   "key": "D",
-                  "text": "`početak`, `obećanje`, `tajmer`, `kraj`",
+                  "text": "A, C, D, B",
                   "ok": false,
-                  "why": "Nijedan callback ne prekida sinhroni kod."
+                  "why": "Ni callback od 0 ms ne prekida skriptu. Čeka da se stack isprazni."
                 }
               ],
-              "analysis": "Odgovor: B.\n\n`početak` i `kraj` su sinhroni. Reakcija na Promise ide u red microtask-ova, a callback tajmera u red task-ova. Kad se stack isprazni, prvo se prazne microtask-ovi, pa tek onda dolazi jedan task."
+              "analysis": "Odgovor: B.\n\n`A` i `D` ispisuje skripta. Zatim event loop uzima callback-ove redom kojim su ušli u red: `C` odmah, `B` posle jedne sekunde."
             },
             {
-              "id": "t7k2q2",
+              "id": "t7k9q2",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "Ovaj kod ispisuje `početak`, `kraj`, `obećanje`, `tajmer`:\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");\n```\n\nTajmer je registrovan **pre** Promise reakcije i ima kašnjenje 0 ms. Zašto se ipak `obećanje` ispiše pre `tajmer`?",
+              "text": "Korisnik klikne na dugme dok se izvršava duga funkcija. Šta se dešava sa handler-om klika?",
               "options": [
                 {
                   "key": "A",
-                  "text": "Zato što Promise reakcija ide u red microtask-ova, a on se prazni pre nego što event loop uzme sledeći task, bez obzira na to šta je ranije registrovano.",
-                  "ok": true,
-                  "why": "Redovi se ne porede po vremenu registracije. Microtask red ima prednost."
+                  "text": "Event loop prekine funkciju, izvrši handler, pa nastavi funkciju.",
+                  "ok": false,
+                  "why": "Event loop ne prekida kod koji se izvršava. Čeka prazan stack."
                 },
                 {
                   "key": "B",
-                  "text": "Zato što `setTimeout` sa 0 ms zapravo čeka najmanje 4 ms.",
+                  "text": "Handler se izvrši istovremeno, jer klik prati okruženje.",
                   "ok": false,
-                  "why": "Donja granica od 4 ms važi samo za duboko ugnežđene tajmere. I bez nje bi tajmer bio task iza microtask-a."
+                  "why": "Okruženje samo prati klik. Handler je JavaScript i izvršava se na istoj niti."
                 },
                 {
                   "key": "C",
-                  "text": "Zato što se kraći callback izvrši brže.",
-                  "ok": false,
-                  "why": "Sadržaj callback-a ne utiče na raspored."
-                }
-              ],
-              "analysis": "Odgovor: A.\n\nKo očekuje `tajmer` pre `obećanje`, čita redosled registracije kao redosled izvršavanja. Raspored određuju redovi."
-            },
-            {
-              "id": "t7k2q3",
-              "kind": "pitanje",
-              "form": "izbor",
-              "text": "Ovaj kod registruje tri callback-a:\n\n```javascript\nfunction logger(poruka) {\n  console.log(poruka);\n}\n\nfunction main() {\n  logger(\"a\");                          // call stack: main → logger → console.log\n\n  dugme.addEventListener(\"click\", function onClick() {\n    logger(\"klik\");                     // task: kad korisnik klikne\n  });\n  setTimeout(function onTimeout() {\n    logger(\"tajmer\");                   // task: kad istekne 0 ms\n  }, 0);\n  fetch(\"/api/soba\").then(function onDone() {\n    logger(\"odgovor\");                  // microtask: kad se Promise razreši\n  });\n\n  logger(\"b\");\n}\n\nmain();\n```\n\nKoji od njih ide u red microtask-ova?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "`onClick`, jer klik mora da se obradi što pre.",
-                  "ok": false,
-                  "why": "Klik dolazi spolja, od korisnika. To je task."
-                },
-                {
-                  "key": "B",
-                  "text": "`onDone`, jer je reakcija `then` na Promise koji vraća `fetch`.",
+                  "text": "Handler uđe u red i čeka da se stack isprazni.",
                   "ok": true,
-                  "why": "Reakcije na Promise su microtask-ovi."
-                },
-                {
-                  "key": "C",
-                  "text": "`onTimeout`, jer ima kašnjenje 0 ms.",
-                  "ok": false,
-                  "why": "Tajmer je task i sa kašnjenjem 0 ms."
-                },
-                {
-                  "key": "D",
-                  "text": "Sva tri, jer su sva tri callback-ovi.",
-                  "ok": false,
-                  "why": "Callback može biti task ili microtask. Odlučuje izvor: okruženje ili Promise."
+                  "why": "Okruženje ga stavi u red, a event loop ga pozove kad funkcija završi."
                 }
               ],
-              "analysis": "Odgovor: B.\n\n`onTimeout` i `onClick` stavlja okruženje u red task-ova kad tajmer istekne ili korisnik klikne. `onDone` je reakcija na Promise, pa kad se Promise razreši, ide u red microtask-ova."
-            },
-            {
-              "id": "t7k2q4",
-              "kind": "pitanje",
-              "form": "izbor",
-              "text": "Sinhroni kod je završen. U redu microtask-ova su dve `then` reakcije, a u redu task-ova jedan istekao `setTimeout` i jedan klik. Šta event loop izvršava sledeće?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "`setTimeout`, jer je prvi ušao u neki red.",
-                  "ok": false,
-                  "why": "Redovi se ne porede po vremenu ulaska. Microtask red ima prednost."
-                },
-                {
-                  "key": "B",
-                  "text": "Obe `then` reakcije, jednu za drugom. Tek posle toga jedan task.",
-                  "ok": true,
-                  "why": "Red microtask-ova se prazni ceo pre sledećeg task-a."
-                },
-                {
-                  "key": "C",
-                  "text": "Prvu `then` reakciju, pa `setTimeout`, pa drugu `then` reakciju.",
-                  "ok": false,
-                  "why": "Pretpostavka je da se redovi smenjuju po jedan. Microtask red se prazni do kraja."
-                },
-                {
-                  "key": "D",
-                  "text": "Klik, jer korisnički događaji imaju prednost.",
-                  "ok": false,
-                  "why": "Klik je task kao i tajmer."
-                }
-              ],
-              "analysis": "Odgovor: B.\n\nU jednom krugu: ceo sinhroni kod, pa svi microtask-ovi, pa jedan task."
+              "analysis": "Odgovor: C.\n\nKlik prolazi isti put kao tajmer: okruženje, red, pa stack kad je prazan."
             }
           ],
           "prompts": [
             {
-              "prompt": "Kojim redom ovaj kod ispisuje reči?\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");\n```",
+              "prompt": "Kojim redom ovaj kod ispisuje slova?\n\n```javascript\nconsole.log(\"A\");\nsetTimeout(() => console.log(\"B\"), 1000);\nsetTimeout(() => console.log(\"C\"), 0);\nconsole.log(\"D\");\n```",
               "options": [
                 {
                   "key": "A",
-                  "text": "`početak`, `tajmer`, `obećanje`, `kraj`",
+                  "text": "A, B, C, D",
                   "ok": false,
-                  "why": "Pretpostavka je da se callback izvršava na mestu gde je napisan. Callback se samo registruje; sinhroni kod ide do kraja."
+                  "why": "Pretpostavka je da se callback izvršava na mestu gde je napisan. `setTimeout` ga samo predaje okruženju."
                 },
                 {
                   "key": "B",
-                  "text": "`početak`, `kraj`, `obećanje`, `tajmer`",
+                  "text": "A, D, C, B",
                   "ok": true,
-                  "why": "Sinhrono, pa microtask, pa task."
+                  "why": "Skripta prvo završi. Callback od 0 ms ulazi u red pre callback-a od 1000 ms."
                 },
                 {
                   "key": "C",
-                  "text": "`početak`, `kraj`, `tajmer`, `obećanje`",
+                  "text": "A, D, B, C",
                   "ok": false,
-                  "why": "Tajmer je registrovan ranije, ali je task. Red microtask-ova se prazni pre sledećeg task-a."
+                  "why": "Pretpostavka je da se u red ulazi redom kojim je napisan kod. U red se ulazi kad vreme istekne."
                 },
                 {
                   "key": "D",
-                  "text": "`početak`, `obećanje`, `tajmer`, `kraj`",
+                  "text": "A, C, D, B",
                   "ok": false,
-                  "why": "Nijedan callback ne prekida sinhroni kod."
+                  "why": "Ni callback od 0 ms ne prekida skriptu. Čeka da se stack isprazni."
                 }
               ],
-              "promptAnalysis": "Odgovor: B.\n\n`početak` i `kraj` su sinhroni. Reakcija na Promise ide u red microtask-ova, a callback tajmera u red task-ova. Kad se stack isprazni, prvo se prazne microtask-ovi, pa tek onda dolazi jedan task."
+              "promptAnalysis": "Odgovor: B.\n\n`A` i `D` ispisuje skripta. Zatim event loop uzima callback-ove redom kojim su ušli u red: `C` odmah, `B` posle jedne sekunde."
             },
             {
-              "prompt": "Ovaj kod ispisuje `početak`, `kraj`, `obećanje`, `tajmer`:\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");\n```\n\nTajmer je registrovan **pre** Promise reakcije i ima kašnjenje 0 ms. Zašto se ipak `obećanje` ispiše pre `tajmer`?",
+              "prompt": "Korisnik klikne na dugme dok se izvršava duga funkcija. Šta se dešava sa handler-om klika?",
               "options": [
                 {
                   "key": "A",
-                  "text": "Zato što Promise reakcija ide u red microtask-ova, a on se prazni pre nego što event loop uzme sledeći task, bez obzira na to šta je ranije registrovano.",
-                  "ok": true,
-                  "why": "Redovi se ne porede po vremenu registracije. Microtask red ima prednost."
+                  "text": "Event loop prekine funkciju, izvrši handler, pa nastavi funkciju.",
+                  "ok": false,
+                  "why": "Event loop ne prekida kod koji se izvršava. Čeka prazan stack."
                 },
                 {
                   "key": "B",
-                  "text": "Zato što `setTimeout` sa 0 ms zapravo čeka najmanje 4 ms.",
+                  "text": "Handler se izvrši istovremeno, jer klik prati okruženje.",
                   "ok": false,
-                  "why": "Donja granica od 4 ms važi samo za duboko ugnežđene tajmere. I bez nje bi tajmer bio task iza microtask-a."
+                  "why": "Okruženje samo prati klik. Handler je JavaScript i izvršava se na istoj niti."
                 },
                 {
                   "key": "C",
-                  "text": "Zato što se kraći callback izvrši brže.",
-                  "ok": false,
-                  "why": "Sadržaj callback-a ne utiče na raspored."
-                }
-              ],
-              "promptAnalysis": "Odgovor: A.\n\nKo očekuje `tajmer` pre `obećanje`, čita redosled registracije kao redosled izvršavanja. Raspored određuju redovi."
-            },
-            {
-              "prompt": "Ovaj kod registruje tri callback-a:\n\n```javascript\nfunction logger(poruka) {\n  console.log(poruka);\n}\n\nfunction main() {\n  logger(\"a\");                          // call stack: main → logger → console.log\n\n  dugme.addEventListener(\"click\", function onClick() {\n    logger(\"klik\");                     // task: kad korisnik klikne\n  });\n  setTimeout(function onTimeout() {\n    logger(\"tajmer\");                   // task: kad istekne 0 ms\n  }, 0);\n  fetch(\"/api/soba\").then(function onDone() {\n    logger(\"odgovor\");                  // microtask: kad se Promise razreši\n  });\n\n  logger(\"b\");\n}\n\nmain();\n```\n\nKoji od njih ide u red microtask-ova?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "`onClick`, jer klik mora da se obradi što pre.",
-                  "ok": false,
-                  "why": "Klik dolazi spolja, od korisnika. To je task."
-                },
-                {
-                  "key": "B",
-                  "text": "`onDone`, jer je reakcija `then` na Promise koji vraća `fetch`.",
+                  "text": "Handler uđe u red i čeka da se stack isprazni.",
                   "ok": true,
-                  "why": "Reakcije na Promise su microtask-ovi."
-                },
-                {
-                  "key": "C",
-                  "text": "`onTimeout`, jer ima kašnjenje 0 ms.",
-                  "ok": false,
-                  "why": "Tajmer je task i sa kašnjenjem 0 ms."
-                },
-                {
-                  "key": "D",
-                  "text": "Sva tri, jer su sva tri callback-ovi.",
-                  "ok": false,
-                  "why": "Callback može biti task ili microtask. Odlučuje izvor: okruženje ili Promise."
+                  "why": "Okruženje ga stavi u red, a event loop ga pozove kad funkcija završi."
                 }
               ],
-              "promptAnalysis": "Odgovor: B.\n\n`onTimeout` i `onClick` stavlja okruženje u red task-ova kad tajmer istekne ili korisnik klikne. `onDone` je reakcija na Promise, pa kad se Promise razreši, ide u red microtask-ova."
-            },
-            {
-              "prompt": "Sinhroni kod je završen. U redu microtask-ova su dve `then` reakcije, a u redu task-ova jedan istekao `setTimeout` i jedan klik. Šta event loop izvršava sledeće?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "`setTimeout`, jer je prvi ušao u neki red.",
-                  "ok": false,
-                  "why": "Redovi se ne porede po vremenu ulaska. Microtask red ima prednost."
-                },
-                {
-                  "key": "B",
-                  "text": "Obe `then` reakcije, jednu za drugom. Tek posle toga jedan task.",
-                  "ok": true,
-                  "why": "Red microtask-ova se prazni ceo pre sledećeg task-a."
-                },
-                {
-                  "key": "C",
-                  "text": "Prvu `then` reakciju, pa `setTimeout`, pa drugu `then` reakciju.",
-                  "ok": false,
-                  "why": "Pretpostavka je da se redovi smenjuju po jedan. Microtask red se prazni do kraja."
-                },
-                {
-                  "key": "D",
-                  "text": "Klik, jer korisnički događaji imaju prednost.",
-                  "ok": false,
-                  "why": "Klik je task kao i tajmer."
-                }
-              ],
-              "promptAnalysis": "Odgovor: B.\n\nU jednom krugu: ceo sinhroni kod, pa svi microtask-ovi, pa jedan task."
+              "promptAnalysis": "Odgovor: C.\n\nKlik prolazi isti put kao tajmer: okruženje, red, pa stack kad je prazan."
             }
           ],
-          "prompt": "Kojim redom ovaj kod ispisuje reči?\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");\n```",
+          "prompt": "Kojim redom ovaj kod ispisuje slova?\n\n```javascript\nconsole.log(\"A\");\nsetTimeout(() => console.log(\"B\"), 1000);\nsetTimeout(() => console.log(\"C\"), 0);\nconsole.log(\"D\");\n```",
           "options": [
             {
               "key": "A",
-              "text": "`početak`, `tajmer`, `obećanje`, `kraj`",
+              "text": "A, B, C, D",
               "ok": false,
-              "why": "Pretpostavka je da se callback izvršava na mestu gde je napisan. Callback se samo registruje; sinhroni kod ide do kraja."
+              "why": "Pretpostavka je da se callback izvršava na mestu gde je napisan. `setTimeout` ga samo predaje okruženju."
             },
             {
               "key": "B",
-              "text": "`početak`, `kraj`, `obećanje`, `tajmer`",
+              "text": "A, D, C, B",
               "ok": true,
-              "why": "Sinhrono, pa microtask, pa task."
+              "why": "Skripta prvo završi. Callback od 0 ms ulazi u red pre callback-a od 1000 ms."
             },
             {
               "key": "C",
-              "text": "`početak`, `kraj`, `tajmer`, `obećanje`",
+              "text": "A, D, B, C",
               "ok": false,
-              "why": "Tajmer je registrovan ranije, ali je task. Red microtask-ova se prazni pre sledećeg task-a."
+              "why": "Pretpostavka je da se u red ulazi redom kojim je napisan kod. U red se ulazi kad vreme istekne."
             },
             {
               "key": "D",
-              "text": "`početak`, `obećanje`, `tajmer`, `kraj`",
+              "text": "A, C, D, B",
               "ok": false,
-              "why": "Nijedan callback ne prekida sinhroni kod."
+              "why": "Ni callback od 0 ms ne prekida skriptu. Čeka da se stack isprazni."
             }
           ],
-          "promptAnalysis": "Odgovor: B.\n\n`početak` i `kraj` su sinhroni. Reakcija na Promise ide u red microtask-ova, a callback tajmera u red task-ova. Kad se stack isprazni, prvo se prazne microtask-ovi, pa tek onda dolazi jedan task.",
-          "standaloneExample": {
-            "language": "javascript",
-            "isolated": true,
-            "text": "console.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");"
-          }
+          "promptAnalysis": "Odgovor: B.\n\n`A` i `D` ispisuje skripta. Zatim event loop uzima callback-ove redom kojim su ušli u red: `C` odmah, `B` posle jedne sekunde."
         },
         {
           "title": "Promise",
           "level": "Osnovno",
           "minutes": 5,
           "exampleKind": "eksperiment",
-          "text": "### Obećanje ishoda\n\nCallback-ovi se teško slažu: svaka operacija prima svoj callback za uspeh i svoj za grešku, a niz operacija postane piramida. Promise je objekat koji predstavlja ishod koji još nije poznat. Ima tačno tri stanja:\n\n- **pending**: ishod još nije poznat;\n- **fulfilled**: operacija je uspela i ima vrednost;\n- **rejected**: operacija nije uspela i ima razlog, obično `Error`.\n\nPromise se razreši **jednom**. Iz pending prelazi u fulfilled ili rejected i tu ostaje. `then(fn)` registruje reakciju na uspeh, a `catch(fn)` reakciju na neuspeh. Reakcija ide u red microtask-ova, čak i ako je Promise već razrešen.",
-          "keyIdea": "Promise nije vrednost, nego obećanje vrednosti ili greške. Razrešava se jednom.",
+          "text": "### Ishod koji još nije poznat\n\nCallback-ovi se teško slažu: svaka operacija prima svoj callback za uspeh i svoj za grešku, a niz operacija postane piramida. Promise je objekat koji predstavlja ishod koji još nije poznat. Ima tačno tri stanja:\n\n- **pending**: ishod još nije poznat;\n- **fulfilled**: operacija je uspela i ima vrednost;\n- **rejected**: operacija nije uspela i ima razlog, obično `Error`.\n\nPromise se razreši **jednom**. Iz pending prelazi u fulfilled ili rejected i tu ostaje. `then(fn)` registruje reakciju na uspeh, a `catch(fn)` reakciju na neuspeh. Reakcija čeka da se stack isprazni, čak i ako je Promise već razrešen.",
+          "keyIdea": "Promise nije sama vrednost, nego objekat koji predstavlja budući ishod: vrednost ili grešku. Razrešava se jednom.",
           "blocks": [
             {
               "id": "t7k3b1",
               "kind": "tekst",
-              "text": "### Obećanje ishoda\n\nCallback-ovi se teško slažu: svaka operacija prima svoj callback za uspeh i svoj za grešku, a niz operacija postane piramida. Promise je objekat koji predstavlja ishod koji još nije poznat. Ima tačno tri stanja:\n\n- **pending**: ishod još nije poznat;\n- **fulfilled**: operacija je uspela i ima vrednost;\n- **rejected**: operacija nije uspela i ima razlog, obično `Error`.\n\nPromise se razreši **jednom**. Iz pending prelazi u fulfilled ili rejected i tu ostaje. `then(fn)` registruje reakciju na uspeh, a `catch(fn)` reakciju na neuspeh. Reakcija ide u red microtask-ova, čak i ako je Promise već razrešen."
+              "text": "### Ishod koji još nije poznat\n\nCallback-ovi se teško slažu: svaka operacija prima svoj callback za uspeh i svoj za grešku, a niz operacija postane piramida. Promise je objekat koji predstavlja ishod koji još nije poznat. Ima tačno tri stanja:\n\n- **pending**: ishod još nije poznat;\n- **fulfilled**: operacija je uspela i ima vrednost;\n- **rejected**: operacija nije uspela i ima razlog, obično `Error`.\n\nPromise se razreši **jednom**. Iz pending prelazi u fulfilled ili rejected i tu ostaje. `then(fn)` registruje reakciju na uspeh, a `catch(fn)` reakciju na neuspeh. Reakcija čeka da se stack isprazni, čak i ako je Promise već razrešen."
             },
             {
               "id": "t7k3b2",
@@ -10997,7 +10853,7 @@
               "id": "t7k3b4",
               "kind": "highlight",
               "role": "kljucna",
-              "text": "Promise nije vrednost, nego obećanje vrednosti ili greške. Razrešava se jednom."
+              "text": "Promise nije sama vrednost, nego objekat koji predstavlja budući ishod: vrednost ili grešku. Razrešava se jednom."
             }
           ],
           "discussion": [
@@ -11150,9 +11006,9 @@
         {
           "title": "async/await",
           "level": "Primena",
-          "minutes": 9,
+          "minutes": 8,
           "exampleKind": "pitalica-kod",
-          "text": "### Isti posao, dva zapisa\n\n`async/await` nije novi mehanizam. To je drugi zapis lanca `then`/`catch`, koji se čita odozgo nadole kao sinhroni kod. Obe funkcije ispod rade isto.\n\nPravila zapisa:\n\n- `await` sme da stoji samo u `async` funkciji (i na najvišem nivou ES modula).\n- `async` funkcija **uvek** vraća Promise. `return 24` daje Promise ispunjen sa 24, a `throw` daje odbijen Promise.\n- `await p` daje vrednost ispunjenog Promise-a ili baca razlog odbijenog, pa ga hvata običan `try/catch`.\n\n### Nastavak funkcije\n\n`await p` radi tri stvari: ako `p` nije spreman, **suspenduje ostatak te funkcije**, vraća kontrolu pozivaocu, a kad se `p` razreši, zakazuje nastavak funkcije kao microtask. `await` ne blokira nit. Pauzira samo jednu funkciju, pa stranica za to vreme prima klikove.\n\n### Greška u async funkciji\n\n`throw` unutar async funkcije ne izleti pozivaocu kao obična greška. Pretvori vraćeni Promise u rejected. Greška se zato hvata sa `.catch` na Promise-u ili sa `try/catch` oko `await`.\n\n`try/catch` hvata odbijen Promise **samo ako se na njega čeka** unutar `try` bloka. `return neuspeh()` bez `await` napušta `try` pre nego što se Promise razreši, pa odbijanje stiže van bloka. Odbijen Promise koji niko ne obradi postaje „unhandled rejection”: upozorenje u browser konzoli, a u Node-u podrazumevano prekid procesa.\n\n### Redom ili zajedno\n\nDva `await` jedan za drugim čekaju redom: drugi posao ne počinje dok prvi ne završi. Ako poslovi ne zavise jedan od drugog, mogu da krenu zajedno. `Promise.all([a, b])` čeka sve i odbija se čim jedan ne uspe, a `Promise.allSettled` čeka sve i vraća ishod svakog.",
+          "text": "### Isti posao, dva zapisa\n\n`async/await` nije novi mehanizam. To je drugi zapis lanca `then`/`catch`, koji se čita odozgo nadole kao sinhroni kod. Obe funkcije ispod rade isto.\n\nPravila zapisa:\n\n- `await` sme da stoji samo u `async` funkciji (i na najvišem nivou ES modula).\n- `async` funkcija **uvek** vraća Promise. `return 24` daje Promise ispunjen sa 24, a `throw` daje odbijen Promise.\n- `await p` daje vrednost ispunjenog Promise-a ili baca razlog odbijenog, pa ga hvata običan `try/catch`.\n\n### Nastavak funkcije\n\n`await p` radi tri stvari: ako `p` nije spreman, **suspenduje ostatak te funkcije**, vraća kontrolu pozivaocu, a kad se `p` razreši, zakazuje nastavak funkcije. Nastavak se izvršava kad je stack prazan. `await` ne blokira nit. Pauzira samo jednu funkciju, pa stranica za to vreme prima klikove.\n\n### Greška u async funkciji\n\n`throw` unutar async funkcije ne izleti pozivaocu kao obična greška. Pretvori vraćeni Promise u rejected. Greška se zato hvata sa `.catch` na Promise-u ili sa `try/catch` oko `await`.\n\n`try/catch` hvata odbijen Promise **samo ako se na njega čeka** unutar `try` bloka. `return neuspeh()` bez `await` napušta `try` pre nego što se Promise razreši, pa odbijanje stiže van bloka. Odbijen Promise koji niko ne obradi postaje „unhandled rejection”: upozorenje u browser konzoli, a u Node-u podrazumevano prekid procesa.\n\n### Redom ili zajedno\n\nDva `await` jedan za drugim čekaju redom: drugi posao ne počinje dok prvi ne završi. Ako poslovi ne zavise jedan od drugog, mogu da krenu zajedno. `Promise.all([a, b])` čeka sve i odbija se čim jedan ne uspe, a `Promise.allSettled` čeka sve i vraća ishod svakog.",
           "keyIdea": "`async` funkcija vraća Promise. `await` suspenduje samo tu funkciju, a ne nit. `throw` postaje odbijen Promise, koji hvata `try/catch` oko `await`. Dva nezavisna `await`-a redom traju zbir, a `Promise.all` najduži od njih.",
           "blocks": [
             {
@@ -11170,13 +11026,13 @@
             {
               "id": "t7k4b3",
               "kind": "tekst",
-              "text": "Pravila zapisa:\n\n- `await` sme da stoji samo u `async` funkciji (i na najvišem nivou ES modula).\n- `async` funkcija **uvek** vraća Promise. `return 24` daje Promise ispunjen sa 24, a `throw` daje odbijen Promise.\n- `await p` daje vrednost ispunjenog Promise-a ili baca razlog odbijenog, pa ga hvata običan `try/catch`.\n\n### Nastavak funkcije\n\n`await p` radi tri stvari: ako `p` nije spreman, **suspenduje ostatak te funkcije**, vraća kontrolu pozivaocu, a kad se `p` razreši, zakazuje nastavak funkcije kao microtask. `await` ne blokira nit. Pauzira samo jednu funkciju, pa stranica za to vreme prima klikove."
+              "text": "Pravila zapisa:\n\n- `await` sme da stoji samo u `async` funkciji (i na najvišem nivou ES modula).\n- `async` funkcija **uvek** vraća Promise. `return 24` daje Promise ispunjen sa 24, a `throw` daje odbijen Promise.\n- `await p` daje vrednost ispunjenog Promise-a ili baca razlog odbijenog, pa ga hvata običan `try/catch`.\n\n### Nastavak funkcije\n\n`await p` radi tri stvari: ako `p` nije spreman, **suspenduje ostatak te funkcije**, vraća kontrolu pozivaocu, a kad se `p` razreši, zakazuje nastavak funkcije. Nastavak se izvršava kad je stack prazan. `await` ne blokira nit. Pauzira samo jednu funkciju, pa stranica za to vreme prima klikove."
             },
             {
               "id": "t7k4b4",
               "kind": "mermaid",
               "title": "Šta await radi sa pozivaocem",
-              "text": "sequenceDiagram\n  participant Poz as Pozivalac\n  participant F as async f()\n  participant MQ as Red microtask-ova\n  Poz->>F: f()\n  F->>F: console.log(1)\n  F-->>Poz: await: suspenduj, vrati Promise\n  Poz->>Poz: console.log(3)\n  Note over Poz: stack prazan\n  MQ->>F: nastavak posle await\n  F->>F: console.log(2)"
+              "text": "sequenceDiagram\n  participant Poz as Pozivalac\n  participant F as async f()\n  participant EL as Event loop\n  Poz->>F: f()\n  F->>F: console.log(1)\n  F-->>Poz: await: suspenduj, vrati Promise\n  Poz->>Poz: console.log(3)\n  Note over Poz: stack prazan\n  EL->>F: nastavak posle await\n  F->>F: console.log(2)"
             },
             {
               "id": "t7k4b5",
@@ -11221,7 +11077,7 @@
                   "key": "B",
                   "text": "1, 3, 2",
                   "ok": true,
-                  "why": "Kod pre prvog `await` je sinhron. Nastavak funkcije je microtask, a pozivalac za to vreme nastavlja."
+                  "why": "Kod pre prvog `await` je sinhron. Nastavak funkcije čeka prazan stack, a pozivalac za to vreme nastavlja."
                 },
                 {
                   "key": "C",
@@ -11242,7 +11098,7 @@
                   "key": "A",
                   "text": "Odmah posle drugog klika.",
                   "ok": true,
-                  "why": "Handler čitanja je suspendovan na `await`, stack je prazan, a drugi klik je novi task."
+                  "why": "Handler čitanja je suspendovan na `await`, stack je prazan, pa event loop odmah pozove handler drugog klika."
                 },
                 {
                   "key": "B",
@@ -11275,7 +11131,7 @@
                   "key": "B",
                   "text": "`true`, `posle`, `uhvaćeno: x`",
                   "ok": true,
-                  "why": "`catch` reakcija je microtask i ide posle sinhronog `posle`."
+                  "why": "`catch` reakcija čeka prazan stack, pa ide posle sinhronog `posle`."
                 },
                 {
                   "key": "C",
@@ -11328,7 +11184,7 @@
                   "key": "B",
                   "text": "1, 3, 2",
                   "ok": true,
-                  "why": "Kod pre prvog `await` je sinhron. Nastavak funkcije je microtask, a pozivalac za to vreme nastavlja."
+                  "why": "Kod pre prvog `await` je sinhron. Nastavak funkcije čeka prazan stack, a pozivalac za to vreme nastavlja."
                 },
                 {
                   "key": "C",
@@ -11346,7 +11202,7 @@
                   "key": "A",
                   "text": "Odmah posle drugog klika.",
                   "ok": true,
-                  "why": "Handler čitanja je suspendovan na `await`, stack je prazan, a drugi klik je novi task."
+                  "why": "Handler čitanja je suspendovan na `await`, stack je prazan, pa event loop odmah pozove handler drugog klika."
                 },
                 {
                   "key": "B",
@@ -11376,7 +11232,7 @@
                   "key": "B",
                   "text": "`true`, `posle`, `uhvaćeno: x`",
                   "ok": true,
-                  "why": "`catch` reakcija je microtask i ide posle sinhronog `posle`."
+                  "why": "`catch` reakcija čeka prazan stack, pa ide posle sinhronog `posle`."
                 },
                 {
                   "key": "C",
@@ -11424,7 +11280,7 @@
               "key": "B",
               "text": "1, 3, 2",
               "ok": true,
-              "why": "Kod pre prvog `await` je sinhron. Nastavak funkcije je microtask, a pozivalac za to vreme nastavlja."
+              "why": "Kod pre prvog `await` je sinhron. Nastavak funkcije čeka prazan stack, a pozivalac za to vreme nastavlja."
             },
             {
               "key": "C",
@@ -11438,6 +11294,333 @@
             "language": "javascript",
             "isolated": true,
             "text": "async function f() {\n  console.log(1);\n  await Promise.resolve();\n  console.log(2);\n}\nf();\nconsole.log(3);"
+          }
+        },
+        {
+          "title": "Event loop: task i microtask",
+          "level": "Primena",
+          "minutes": 8,
+          "exampleKind": "pitalica-kod",
+          "text": "### Jedan red nije dovoljan\n\nOsnovna slika sa početka teme ima jedan red. Sada su poznati Promise i `await`, pa slika može da bude preciznija. Callback-ovi čekaju u **dva** reda:\n\n- **Red task-ova.** Callback-ovi koje stavlja okruženje: tajmer je istekao, korisnik je kliknuo. Jedan takav callback je **task**. I prvo izvršavanje cele skripte je task.\n- **Red microtask-ova.** Callback-ovi koje stavlja Promise: funkcija iz `then` ili `catch` i nastavak funkcije posle `await`. Jedan takav callback je **microtask**.\n\nRedovi nemaju isti prioritet. Event loop stalno ponavlja isti krug:\n\n1. Uzmi **jedan** task i izvrši ga do kraja.\n2. Izvrši **sve** microtask-ove, i one koji se usput dodaju, dok se taj red ne isprazni.\n3. Browser po potrebi iscrta stranicu.\n4. Nazad na 1. Ako task-ova nema, čekaj.\n\n### Primer\n\n`Promise.resolve()` je već razrešen Promise, pa `then` svoj callback odmah stavlja u red microtask-ova.\n\n### Šta se dešava, krug po krug\n\n**Krug 1. Task je cela skripta.**\n\n- Ispiše se `početak`.\n- Oba `setTimeout` poziva predaju funkciju okruženju i odmah se vrate. Vreme je 0 ms, pa okruženje stavi `tajmer1`, zatim `tajmer2`, u red task-ova.\n- `then` stavi `promise1` u red microtask-ova.\n- Ispiše se `kraj`. Ovaj trenutak je na dijagramu. Skripta je gotova i stack je prazan.\n- Sada na red dolaze microtask-ovi: izvrši se `promise1`.\n\n**Krug 2. Task je** `tajmer1`\n\n- Ispiše se `tajmer 1`, a `then` stavi `promise2` u red microtask-ova.\n- `tajmer1` je gotov. `tajmer2` čeka duže, ali je task. Pre njega se prazni red microtask-ova, pa se izvrši `promise2`.\n\n**Krug 3. Task je** `tajmer2`\n\n- Ispiše se `tajmer 2`. Oba reda su prazna i petlja čeka.\n\nU tabeli su redovi posle svakog izvršavanja.\n\n### Razlika između task-a i microtask-a\n\nI jedno i drugo je callback koji čeka u redu. Razlika je u tome ko ga stavlja u red i kada se izvršava. Task stavlja okruženje i čeka svoj krug. Microtask stavlja Promise i izvršava se na kraju tekućeg kruga. Zato je `promise2` ispred `tajmer2`, iako je u red ušlo kasnije.\n\nAko svaki microtask doda novi, red se nikad ne isprazni. Krug se ne završava, pa se ekran zamrzne isto kao kod `while` petlje.",
+          "keyIdea": "Jedan krug: jedan task do kraja, pa svi microtask-ovi, pa eventualno crtanje. Prvi task je cela skripta. `setTimeout(fn, 0)` znači „najranije u sledećem task-u”, ne „odmah”.",
+          "blocks": [
+            {
+              "id": "t7k2b1",
+              "kind": "tekst",
+              "text": "### Jedan red nije dovoljan\n\nOsnovna slika sa početka teme ima jedan red. Sada su poznati Promise i `await`, pa slika može da bude preciznija. Callback-ovi čekaju u **dva** reda:\n\n- **Red task-ova.** Callback-ovi koje stavlja okruženje: tajmer je istekao, korisnik je kliknuo. Jedan takav callback je **task**. I prvo izvršavanje cele skripte je task.\n- **Red microtask-ova.** Callback-ovi koje stavlja Promise: funkcija iz `then` ili `catch` i nastavak funkcije posle `await`. Jedan takav callback je **microtask**.\n\nRedovi nemaju isti prioritet. Event loop stalno ponavlja isti krug:\n\n1. Uzmi **jedan** task i izvrši ga do kraja.\n2. Izvrši **sve** microtask-ove, i one koji se usput dodaju, dok se taj red ne isprazni.\n3. Browser po potrebi iscrta stranicu.\n4. Nazad na 1. Ako task-ova nema, čekaj.\n\n### Primer\n\n`Promise.resolve()` je već razrešen Promise, pa `then` svoj callback odmah stavlja u red microtask-ova."
+            },
+            {
+              "id": "t7k2b2",
+              "kind": "kod",
+              "title": "Dva tajmera i dva Promise-a",
+              "language": "javascript",
+              "text": "console.log(\"početak\");\n\nsetTimeout(function tajmer1() {\n  console.log(\"tajmer 1\");\n  Promise.resolve().then(function promise2() {\n    console.log(\"Promise 2\");\n  });\n}, 0);\n\nsetTimeout(function tajmer2() {\n  console.log(\"tajmer 2\");\n}, 0);\n\nPromise.resolve().then(function promise1() {\n  console.log(\"Promise 1\");\n});\n\nconsole.log(\"kraj\");"
+            },
+            {
+              "id": "t7k2b3",
+              "kind": "mermaid",
+              "title": "Trenutak kad se izvršava poslednja linija",
+              "text": "block-beta\n  columns 3\n  block:CS:1\n    columns 1\n    cst[\"Call stack\"]\n    c2[\"console.log(#quot;kraj#quot;)\"]\n    c1[\"skripta\"]\n  end\n  space\n  block:API:1\n    columns 1\n    wt[\"Okruženje (Web API)\"]\n    w1[\"setTimeout\"]\n  end\n  space\n  EL((\"Event loop\"))\n  space\n  block:MQ:1\n    columns 1\n    mt[\"Red microtask-ova\"]\n    m1[\"promise1\"]\n  end\n  space\n  block:TQ:1\n    columns 1\n    qt[\"Red task-ova\"]\n    q1[\"tajmer1\"]\n    q2[\"tajmer2\"]\n  end\n  CS -- \"setTimeout\" --> API\n  CS -- \"then\" --> MQ\n  API -- \"vreme isteklo\" --> TQ\n  MQ -- \"prvo svi\" --> EL\n  TQ -- \"zatim jedan\" --> EL\n  EL -- \"kad je stack prazan\" --> CS\n  style cst fill:none,stroke:none,font-weight:bold\n  style wt fill:none,stroke:none,font-weight:bold\n  style qt fill:none,stroke:none,font-weight:bold\n  style mt fill:none,stroke:none,font-weight:bold\n  style m1 fill:#fde2c8,stroke:#d08a3c,color:#1c1a16"
+            },
+            {
+              "id": "t7k2b4",
+              "kind": "tekst",
+              "text": "### Šta se dešava, krug po krug\n\n**Krug 1. Task je cela skripta.**\n\n- Ispiše se `početak`.\n- Oba `setTimeout` poziva predaju funkciju okruženju i odmah se vrate. Vreme je 0 ms, pa okruženje stavi `tajmer1`, zatim `tajmer2`, u red task-ova.\n- `then` stavi `promise1` u red microtask-ova.\n- Ispiše se `kraj`. Ovaj trenutak je na dijagramu. Skripta je gotova i stack je prazan.\n- Sada na red dolaze microtask-ovi: izvrši se `promise1`.\n\n**Krug 2. Task je** `tajmer1`\n\n- Ispiše se `tajmer 1`, a `then` stavi `promise2` u red microtask-ova.\n- `tajmer1` je gotov. `tajmer2` čeka duže, ali je task. Pre njega se prazni red microtask-ova, pa se izvrši `promise2`.\n\n**Krug 3. Task je** `tajmer2`\n\n- Ispiše se `tajmer 2`. Oba reda su prazna i petlja čeka.\n\nU tabeli su redovi posle svakog izvršavanja."
+            },
+            {
+              "id": "t7k2b7",
+              "kind": "dijagram",
+              "title": "Stanje redova u svakom krugu",
+              "text": "krug  izvrši se  red microtask-ova  red task-ova      ispis\n1     skripta    promise1           tajmer1, tajmer2  početak, kraj\n1     promise1   —                  tajmer1, tajmer2  Promise 1\n2     tajmer1    promise2           tajmer2           tajmer 1\n2     promise2   —                  tajmer2           Promise 2\n3     tajmer2    —                  —                 tajmer 2"
+            },
+            {
+              "id": "t7k2b5",
+              "kind": "tekst",
+              "text": "### Razlika između task-a i microtask-a\n\nI jedno i drugo je callback koji čeka u redu. Razlika je u tome ko ga stavlja u red i kada se izvršava. Task stavlja okruženje i čeka svoj krug. Microtask stavlja Promise i izvršava se na kraju tekućeg kruga. Zato je `promise2` ispred `tajmer2`, iako je u red ušlo kasnije.\n\nAko svaki microtask doda novi, red se nikad ne isprazni. Krug se ne završava, pa se ekran zamrzne isto kao kod `while` petlje."
+            },
+            {
+              "id": "t7k2b8",
+              "kind": "highlight",
+              "role": "kljucna",
+              "text": "Jedan krug: jedan task do kraja, pa svi microtask-ovi, pa eventualno crtanje. Prvi task je cela skripta. `setTimeout(fn, 0)` znači „najranije u sledećem task-u”, ne „odmah”."
+            }
+          ],
+          "discussion": [
+            {
+              "id": "t7k2q1",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Kojim redom ovaj kod ispisuje reči?\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"Promise\"));\nconsole.log(\"kraj\");\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`početak`, `tajmer`, `Promise`, `kraj`",
+                  "ok": false,
+                  "why": "Pretpostavka je da se callback izvršava na mestu gde je napisan. Callback se samo registruje; sinhroni kod ide do kraja."
+                },
+                {
+                  "key": "B",
+                  "text": "`početak`, `kraj`, `Promise`, `tajmer`",
+                  "ok": true,
+                  "why": "Sinhrono, pa microtask, pa task."
+                },
+                {
+                  "key": "C",
+                  "text": "`početak`, `kraj`, `tajmer`, `Promise`",
+                  "ok": false,
+                  "why": "Tajmer je registrovan ranije, ali je task. Red microtask-ova se prazni pre sledećeg task-a."
+                },
+                {
+                  "key": "D",
+                  "text": "`početak`, `Promise`, `tajmer`, `kraj`",
+                  "ok": false,
+                  "why": "Nijedan callback ne prekida sinhroni kod."
+                }
+              ],
+              "analysis": "Odgovor: B.\n\n`početak` i `kraj` su sinhroni. Reakcija na Promise ide u red microtask-ova, a callback tajmera u red task-ova. Kad se stack isprazni, prvo se prazne microtask-ovi, pa tek onda dolazi jedan task."
+            },
+            {
+              "id": "t7k2q2",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Ovaj kod ispisuje `početak`, `kraj`, `Promise`, `tajmer`:\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"Promise\"));\nconsole.log(\"kraj\");\n```\n\nTajmer je registrovan **pre** Promise reakcije i ima kašnjenje 0 ms. Zašto se ipak `Promise` ispiše pre `tajmer`?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Zato što Promise reakcija ide u red microtask-ova, a on se prazni pre nego što event loop uzme sledeći task, bez obzira na to šta je ranije registrovano.",
+                  "ok": true,
+                  "why": "Redovi se ne porede po vremenu registracije. Microtask red ima prednost."
+                },
+                {
+                  "key": "B",
+                  "text": "Zato što `setTimeout` sa 0 ms zapravo čeka najmanje 4 ms.",
+                  "ok": false,
+                  "why": "Donja granica od 4 ms važi samo za duboko ugnežđene tajmere. I bez nje bi tajmer bio task iza microtask-a."
+                },
+                {
+                  "key": "C",
+                  "text": "Zato što se kraći callback izvrši brže.",
+                  "ok": false,
+                  "why": "Sadržaj callback-a ne utiče na raspored."
+                }
+              ],
+              "analysis": "Odgovor: A.\n\nKo očekuje `tajmer` pre `Promise`, čita redosled registracije kao redosled izvršavanja. Raspored određuju redovi."
+            },
+            {
+              "id": "t7k2q3",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Ovaj kod registruje tri callback-a:\n\n```javascript\nfunction logger(poruka) {\n  console.log(poruka);\n}\n\nfunction main() {\n  logger(\"a\");                          // call stack: main → logger → console.log\n\n  dugme.addEventListener(\"click\", function onClick() {\n    logger(\"klik\");                     // task: kad korisnik klikne\n  });\n  setTimeout(function onTimeout() {\n    logger(\"tajmer\");                   // task: kad istekne 0 ms\n  }, 0);\n  fetch(\"/api/soba\").then(function onDone() {\n    logger(\"odgovor\");                  // microtask: kad se Promise razreši\n  });\n\n  logger(\"b\");\n}\n\nmain();\n```\n\nKoji od njih ide u red microtask-ova?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`onClick`, jer klik mora da se obradi što pre.",
+                  "ok": false,
+                  "why": "Klik dolazi spolja, od korisnika. To je task."
+                },
+                {
+                  "key": "B",
+                  "text": "`onDone`, jer je reakcija `then` na Promise koji vraća `fetch`.",
+                  "ok": true,
+                  "why": "Reakcije na Promise su microtask-ovi."
+                },
+                {
+                  "key": "C",
+                  "text": "`onTimeout`, jer ima kašnjenje 0 ms.",
+                  "ok": false,
+                  "why": "Tajmer je task i sa kašnjenjem 0 ms."
+                },
+                {
+                  "key": "D",
+                  "text": "Sva tri, jer su sva tri callback-ovi.",
+                  "ok": false,
+                  "why": "Callback može biti task ili microtask. Odlučuje izvor: okruženje ili Promise."
+                }
+              ],
+              "analysis": "Odgovor: B.\n\n`onTimeout` i `onClick` stavlja okruženje u red task-ova kad tajmer istekne ili korisnik klikne. `onDone` je reakcija na Promise, pa kad se Promise razreši, ide u red microtask-ova."
+            },
+            {
+              "id": "t7k2q4",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Sinhroni kod je završen. U redu microtask-ova su dve `then` reakcije, a u redu task-ova jedan istekao `setTimeout` i jedan klik. Šta event loop izvršava sledeće?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`setTimeout`, jer je prvi ušao u neki red.",
+                  "ok": false,
+                  "why": "Redovi se ne porede po vremenu ulaska. Microtask red ima prednost."
+                },
+                {
+                  "key": "B",
+                  "text": "Obe `then` reakcije, jednu za drugom. Tek posle toga jedan task.",
+                  "ok": true,
+                  "why": "Red microtask-ova se prazni ceo pre sledećeg task-a."
+                },
+                {
+                  "key": "C",
+                  "text": "Prvu `then` reakciju, pa `setTimeout`, pa drugu `then` reakciju.",
+                  "ok": false,
+                  "why": "Pretpostavka je da se redovi smenjuju po jedan. Microtask red se prazni do kraja."
+                },
+                {
+                  "key": "D",
+                  "text": "Klik, jer korisnički događaji imaju prednost.",
+                  "ok": false,
+                  "why": "Klik je task kao i tajmer."
+                }
+              ],
+              "analysis": "Odgovor: B.\n\nU jednom krugu: ceo sinhroni kod, pa svi microtask-ovi, pa jedan task."
+            }
+          ],
+          "prompts": [
+            {
+              "prompt": "Kojim redom ovaj kod ispisuje reči?\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"Promise\"));\nconsole.log(\"kraj\");\n```",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`početak`, `tajmer`, `Promise`, `kraj`",
+                  "ok": false,
+                  "why": "Pretpostavka je da se callback izvršava na mestu gde je napisan. Callback se samo registruje; sinhroni kod ide do kraja."
+                },
+                {
+                  "key": "B",
+                  "text": "`početak`, `kraj`, `Promise`, `tajmer`",
+                  "ok": true,
+                  "why": "Sinhrono, pa microtask, pa task."
+                },
+                {
+                  "key": "C",
+                  "text": "`početak`, `kraj`, `tajmer`, `Promise`",
+                  "ok": false,
+                  "why": "Tajmer je registrovan ranije, ali je task. Red microtask-ova se prazni pre sledećeg task-a."
+                },
+                {
+                  "key": "D",
+                  "text": "`početak`, `Promise`, `tajmer`, `kraj`",
+                  "ok": false,
+                  "why": "Nijedan callback ne prekida sinhroni kod."
+                }
+              ],
+              "promptAnalysis": "Odgovor: B.\n\n`početak` i `kraj` su sinhroni. Reakcija na Promise ide u red microtask-ova, a callback tajmera u red task-ova. Kad se stack isprazni, prvo se prazne microtask-ovi, pa tek onda dolazi jedan task."
+            },
+            {
+              "prompt": "Ovaj kod ispisuje `početak`, `kraj`, `Promise`, `tajmer`:\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"Promise\"));\nconsole.log(\"kraj\");\n```\n\nTajmer je registrovan **pre** Promise reakcije i ima kašnjenje 0 ms. Zašto se ipak `Promise` ispiše pre `tajmer`?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Zato što Promise reakcija ide u red microtask-ova, a on se prazni pre nego što event loop uzme sledeći task, bez obzira na to šta je ranije registrovano.",
+                  "ok": true,
+                  "why": "Redovi se ne porede po vremenu registracije. Microtask red ima prednost."
+                },
+                {
+                  "key": "B",
+                  "text": "Zato što `setTimeout` sa 0 ms zapravo čeka najmanje 4 ms.",
+                  "ok": false,
+                  "why": "Donja granica od 4 ms važi samo za duboko ugnežđene tajmere. I bez nje bi tajmer bio task iza microtask-a."
+                },
+                {
+                  "key": "C",
+                  "text": "Zato što se kraći callback izvrši brže.",
+                  "ok": false,
+                  "why": "Sadržaj callback-a ne utiče na raspored."
+                }
+              ],
+              "promptAnalysis": "Odgovor: A.\n\nKo očekuje `tajmer` pre `Promise`, čita redosled registracije kao redosled izvršavanja. Raspored određuju redovi."
+            },
+            {
+              "prompt": "Ovaj kod registruje tri callback-a:\n\n```javascript\nfunction logger(poruka) {\n  console.log(poruka);\n}\n\nfunction main() {\n  logger(\"a\");                          // call stack: main → logger → console.log\n\n  dugme.addEventListener(\"click\", function onClick() {\n    logger(\"klik\");                     // task: kad korisnik klikne\n  });\n  setTimeout(function onTimeout() {\n    logger(\"tajmer\");                   // task: kad istekne 0 ms\n  }, 0);\n  fetch(\"/api/soba\").then(function onDone() {\n    logger(\"odgovor\");                  // microtask: kad se Promise razreši\n  });\n\n  logger(\"b\");\n}\n\nmain();\n```\n\nKoji od njih ide u red microtask-ova?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`onClick`, jer klik mora da se obradi što pre.",
+                  "ok": false,
+                  "why": "Klik dolazi spolja, od korisnika. To je task."
+                },
+                {
+                  "key": "B",
+                  "text": "`onDone`, jer je reakcija `then` na Promise koji vraća `fetch`.",
+                  "ok": true,
+                  "why": "Reakcije na Promise su microtask-ovi."
+                },
+                {
+                  "key": "C",
+                  "text": "`onTimeout`, jer ima kašnjenje 0 ms.",
+                  "ok": false,
+                  "why": "Tajmer je task i sa kašnjenjem 0 ms."
+                },
+                {
+                  "key": "D",
+                  "text": "Sva tri, jer su sva tri callback-ovi.",
+                  "ok": false,
+                  "why": "Callback može biti task ili microtask. Odlučuje izvor: okruženje ili Promise."
+                }
+              ],
+              "promptAnalysis": "Odgovor: B.\n\n`onTimeout` i `onClick` stavlja okruženje u red task-ova kad tajmer istekne ili korisnik klikne. `onDone` je reakcija na Promise, pa kad se Promise razreši, ide u red microtask-ova."
+            },
+            {
+              "prompt": "Sinhroni kod je završen. U redu microtask-ova su dve `then` reakcije, a u redu task-ova jedan istekao `setTimeout` i jedan klik. Šta event loop izvršava sledeće?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`setTimeout`, jer je prvi ušao u neki red.",
+                  "ok": false,
+                  "why": "Redovi se ne porede po vremenu ulaska. Microtask red ima prednost."
+                },
+                {
+                  "key": "B",
+                  "text": "Obe `then` reakcije, jednu za drugom. Tek posle toga jedan task.",
+                  "ok": true,
+                  "why": "Red microtask-ova se prazni ceo pre sledećeg task-a."
+                },
+                {
+                  "key": "C",
+                  "text": "Prvu `then` reakciju, pa `setTimeout`, pa drugu `then` reakciju.",
+                  "ok": false,
+                  "why": "Pretpostavka je da se redovi smenjuju po jedan. Microtask red se prazni do kraja."
+                },
+                {
+                  "key": "D",
+                  "text": "Klik, jer korisnički događaji imaju prednost.",
+                  "ok": false,
+                  "why": "Klik je task kao i tajmer."
+                }
+              ],
+              "promptAnalysis": "Odgovor: B.\n\nU jednom krugu: ceo sinhroni kod, pa svi microtask-ovi, pa jedan task."
+            }
+          ],
+          "prompt": "Kojim redom ovaj kod ispisuje reči?\n\n```javascript\nconsole.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"Promise\"));\nconsole.log(\"kraj\");\n```",
+          "options": [
+            {
+              "key": "A",
+              "text": "`početak`, `tajmer`, `Promise`, `kraj`",
+              "ok": false,
+              "why": "Pretpostavka je da se callback izvršava na mestu gde je napisan. Callback se samo registruje; sinhroni kod ide do kraja."
+            },
+            {
+              "key": "B",
+              "text": "`početak`, `kraj`, `Promise`, `tajmer`",
+              "ok": true,
+              "why": "Sinhrono, pa microtask, pa task."
+            },
+            {
+              "key": "C",
+              "text": "`početak`, `kraj`, `tajmer`, `Promise`",
+              "ok": false,
+              "why": "Tajmer je registrovan ranije, ali je task. Red microtask-ova se prazni pre sledećeg task-a."
+            },
+            {
+              "key": "D",
+              "text": "`početak`, `Promise`, `tajmer`, `kraj`",
+              "ok": false,
+              "why": "Nijedan callback ne prekida sinhroni kod."
+            }
+          ],
+          "promptAnalysis": "Odgovor: B.\n\n`početak` i `kraj` su sinhroni. Reakcija na Promise ide u red microtask-ova, a callback tajmera u red task-ova. Kad se stack isprazni, prvo se prazne microtask-ovi, pa tek onda dolazi jedan task.",
+          "standaloneExample": {
+            "language": "javascript",
+            "isolated": true,
+            "text": "console.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"Promise\"));\nconsole.log(\"kraj\");"
           }
         },
         {
@@ -11599,7 +11782,7 @@
         {
           "title": "Tri ishoda zahteva i tri stanja displeja",
           "level": "Primena",
-          "minutes": 9,
+          "minutes": 7,
           "exampleKind": "aplikacija",
           "text": "### Tri ishoda\n\nSvaki `fetch` iz Kontrolne sobe završi na jedan od tri načina. Ekran ih može prikazati isto, ali uzrok i popravka nisu isti.\n\n| Ishod | Primer u sobi | `fetch` Promise | `response.ok` | Network panel |\n|---|---|---|---|---|\n| Odgovor, uspeh | Soba pročitana | fulfilled | `true` (200–299) | 200 |\n| Odgovor, neuspeh | Ventilator nije priključen | fulfilled | `false` | 500 |\n| Nema odgovora | Node proces ugašen, nema mreže | rejected, `TypeError` | nema | bez statusa |\n\n`fetch` odbija Promise samo kad HTTP razmena nije završena. Status 500 jeste završena razmena: server je odgovorio i rekao da posao nije uspeo. Da li je 500 greška, odlučuje naš kod sa `if (!response.ok)`, ne `fetch`.\n\n### Zahtev koji ne završava\n\nPostoji i četvrti slučaj: server primi vezu, ali ne odgovori, jer se handler zaglavio ili čeka bazu. `fetch` nema podrazumevani rok, pa displej ostaje na `----` dok browser ne odustane, a to mogu biti minuti. Klijent zato postavlja svoj rok sa `AbortSignal.timeout(3000)`. Posle 3 s Promise se odbija sa `TimeoutError`.\n\n### Tri stanja displeja\n\nEkran mora da razlikuje tri stanja: **čeka** (`----`), **podatak** (cifre) i **greška** (`Err`). Ako se tokom čekanja ostave stare cifre, korisnik misli da gleda sveže merenje. Ako se posle greške ostave stare cifre, ekran tvrdi da je čitanje uspelo. Posle uspeha cifre ostaju do sledećeg čitanja, ali podatak stari čim stigne. To je problem teme o svežini.\n\nKod sobe prekidača razdvaja čitanje od prikaza: `procitajSobu` vraća tekst za displej, a `procitaj` postavlja `----` pre zahteva.",
           "keyIdea": "Odgovor 2xx, odgovor koji nije ok i izostanak odgovora su tri različita ishoda. `fetch` odbija Promise samo u trećem. Displej razlikuje čeka, podatak i grešku.",
@@ -12245,33 +12428,33 @@
           "editorExample": true,
           "title": "Event loop: microtask pre tajmera",
           "introduction": "Najpre predvidi rezultat bez pokretanja. Objasni jednu pretpostavku na kojoj tvoj odgovor počiva. Zatim pokreni primer ili ga proveri u odgovarajućem okruženju, pa uporedi sa objašnjenjem.",
-          "code": "console.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));\nconsole.log(\"kraj\");",
+          "code": "console.log(\"početak\");\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"Promise\"));\nconsole.log(\"kraj\");",
           "question": "Kojim redom ovaj kod ispisuje reči?",
           "options": [
             {
               "key": "A",
-              "text": "`početak` `tajmer` `obećanje` `kraj`",
+              "text": "`početak` `tajmer` `Promise` `kraj`",
               "ok": false,
               "why": "Callback se ne izvršava na mestu gde je napisan; sinhroni kod ide do kraja."
             },
             {
               "key": "B",
-              "text": "`početak` `kraj` `tajmer` `obećanje`",
+              "text": "`početak` `kraj` `tajmer` `Promise`",
               "ok": false,
               "why": "Tajmer je task. Red microtask-ova se prazni pre sledećeg task-a."
             },
             {
               "key": "C",
-              "text": "`početak` `kraj` `obećanje` `tajmer`",
+              "text": "`početak` `kraj` `Promise` `tajmer`",
               "ok": true,
               "why": "Sinhrono, pa microtask, pa task."
             }
           ],
-          "correctAnswer": "`početak` `kraj` `obećanje` `tajmer`",
-          "explanation": "Sinhroni kod ispiše `početak` i `kraj` i registruje tajmer i Promise reakciju. Kad se stack isprazni, event loop isprazni red microtask-ova i ispiše `obećanje`, a tek zatim uzme task tajmera i ispiše `tajmer`. Kašnjenje 0 ms ne znači „odmah”.",
+          "correctAnswer": "`početak` `kraj` `Promise` `tajmer`",
+          "explanation": "Sinhroni kod ispiše `početak` i `kraj` i registruje tajmer i Promise reakciju. Kad se stack isprazni, event loop isprazni red microtask-ova i ispiše `Promise`, a tek zatim uzme task tajmera i ispiše `tajmer`. Kašnjenje 0 ms ne znači „odmah”.",
           "changeAndVerify": "Promeni jedan uslov iz primera, napiši novo očekivanje i tek onda ponovi proveru. Kod sa browserom koristi DOM okruženje, a HTTP/SQL scenarije pokreći samo u odgovarajućem simuliranom servisu.",
           "applicationRelation": "Promise i await upravljaju asinhronim nastavcima; event loop obrađuje task i microtask redove. HTTP odgovor sa greškom nije isto što i mrežni neuspeh.",
-          "expectedResult": "`početak` `kraj` `obećanje` `tajmer`"
+          "expectedResult": "`početak` `kraj` `Promise` `tajmer`"
         },
         {
           "id": "06-e02",
@@ -12536,8 +12719,8 @@
           "editorExample": true,
           "title": "LLM je pogrešio redosled",
           "introduction": "Predvidi odgovor ili pronađi grešku pre izvršavanja. Zapiši pretpostavku, pa proveri tek nakon izbora; rad je nezavisan od fajlova Kontrolne sobe.",
-          "code": "// LLM: \"tajmer uvek prethodi Promise reakciji, jer je ranije napisan\"\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"obećanje\"));",
-          "question": "LLM tvrdi da ovaj kod ispisuje `tajmer` pa `obećanje`. Kako proveriti tvrdnju?",
+          "code": "// LLM: \"tajmer uvek prethodi Promise reakciji, jer je ranije napisan\"\nsetTimeout(() => console.log(\"tajmer\"), 0);\nPromise.resolve().then(() => console.log(\"Promise\"));",
+          "question": "LLM tvrdi da ovaj kod ispisuje `tajmer` pa `Promise`. Kako proveriti tvrdnju?",
           "options": [
             {
               "key": "A",
@@ -12547,7 +12730,7 @@
             },
             {
               "key": "B",
-              "text": "Pokrenuti kod i objasniti red microtask-ova: `obećanje` pa `tajmer`.",
+              "text": "Pokrenuti kod i objasniti red microtask-ova: `Promise` pa `tajmer`.",
               "ok": true,
               "why": "Izvršavanje pokazuje stvarni redosled, a model redova ga objašnjava."
             },
@@ -12558,11 +12741,11 @@
               "why": "Raspored određuju redovi, ne redosled pisanja."
             }
           ],
-          "correctAnswer": "Pokrenuti kod i objasniti red microtask-ova: `obećanje` pa `tajmer`.",
+          "correctAnswer": "Pokrenuti kod i objasniti red microtask-ova: `Promise` pa `tajmer`.",
           "explanation": "Registracija timer-a ne izvršava njegov callback. Promise reakcija se izvršava u microtask checkpoint-u pre narednog timer taska, pa se tipično dobija P pa T. Tehnološku tvrdnju modela proverava konkretan mali eksperiment.",
           "changeAndVerify": "Promeni jedan ulaz ili pravilo, predvidi novi rezultat i pokreni u naznačenom okruženju. Kod primera sa kvarom prvo pokušaj samostalnu popravku.",
           "applicationRelation": "Prenesi isti mehanizam na Kontrolnu sobu: šta bi se promenilo u prikazu, HTTP zahtevu, serverskom stanju ili bazi?",
-          "expectedResult": "Pokrenuti kod i objasniti red microtask-ova: `obećanje` pa `tajmer`.",
+          "expectedResult": "Pokrenuti kod i objasniti red microtask-ova: `Promise` pa `tajmer`.",
           "fixSuggestion": "Ispravljeno objašnjenje: Promise reakcija ide pre narednog timer taska; očekivani izlaz P, T.",
           "deferredAnswerText": "da",
           "applicationImpactText": "nema",
