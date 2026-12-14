@@ -37,7 +37,8 @@ function htmlPaths(text) {
 }
 
 function cssPaths(text) {
-  return text.replace(/url\(\s*(['"]?)(\/[^)'"\s]*)\1\s*\)/g, (_, quote, value) => `url(${quote}${prefixUrl(value)}${quote})`);
+  // A quoted address may contain parentheses, as in "digital-7%20(mono).ttf".
+  return text.replace(/url\(\s*(?:(['"])(\/[^'"\n]*)\1|(\/[^)'"\s]*))\s*\)/g, (_, quote = "", quoted, bare) => `url(${quote}${prefixUrl(quoted ?? bare)}${quote})`);
 }
 
 function javascriptPaths(text, filename) {
