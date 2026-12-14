@@ -41,7 +41,7 @@ Trajna adresa sa Node API-jem: **Render** (besplatan *Web Service*, `plan: free`
 1. Uloguj se na [Render](https://dashboard.render.com/).
 2. **New → Blueprint** → poveži repozitorijum `ivanpetkovic/web_programiranje`.
 3. Render pročita `render.yaml` i napravi servis `web-programiranje`.
-4. Javna adresa biće oblika `https://web-programiranje.onrender.com` (ili slično, zavisi od imena u dashboard-u).
+4. Javna adresa ovog repozitorijuma je **https://web-programiranje-agyv.onrender.com**. Render dodaje sufiks kad je ime servisa zauzeto, pa novi servis dobija drugu adresu; tačna stoji u dashboard-u.
 
 Ne postavljaj `DATABASE_URL` — aplikacija radi bez baze (in-memory stanje).
 
