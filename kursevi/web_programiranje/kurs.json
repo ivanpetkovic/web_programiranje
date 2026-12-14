@@ -10638,24 +10638,13 @@
           "level": "Osnovno",
           "minutes": 5,
           "exampleKind": "eksperiment",
-          "text": "### Gde callback čeka\n\nU prethodnom koraku tajmer može da istekne dok je nit zauzeta. Njegov callback tada ne može da se izvrši, a ne sme ni da se izgubi. Zato čeka u redu.\n\n**Red** (queue) je lista callback-ova koji čekaju da budu pozvani. Novi staje na kraj, a poziva se onaj sa početka, kao u redu pred šalterom.\n\nDijagram prikazuje ceo put jednog callback-a. Imena u njemu su iz koda ispod.\n\n### Od čega se sastoji\n\n- **Call stack.** Funkcije koje se izvršavaju upravo sada.\n- **Okruženje** (Web API u browseru). Meri vreme, prati klikove i čeka mrežu, van JavaScript niti. Kad se nešto desi, stavlja callback u red.\n- **Red callback-ova.** Funkcije čiji je trenutak došao, ali još nisu pozvane.\n- **Event loop.** Petlja koja stalno ponavlja isto: kad je stack prazan, uzmi sledeći callback iz reda i pozovi ga.\n\n### Šta se dešava\n\n1. Skripta ispiše `početak`. Oba `setTimeout` poziva predaju callback okruženju i odmah se vrate.\n2. Vreme je 0 ms, pa okruženje stavi u red `tajmer1`, a zatim `tajmer2`. Oba čekaju, jer skripta još traje.\n3. Skripta ispiše `kraj` i završi. Ovo je trenutak sa dijagrama, neposredno pre nego što se stack isprazni.\n4. Event loop uzme `tajmer1` i pozove ga. Kad on završi, uzme `tajmer2`.\n\nIspis je `početak`, `kraj`, `tajmer 1`, `tajmer 2`. Ova slika je uprošćena. Detaljnija dolazi posle Promise-a i `async/await`.",
+          "text": "### Gde callback čeka\n\nU prethodnom koraku tajmer može da istekne dok je nit zauzeta. Njegov callback tada ne može da se izvrši, a ne sme ni da se izgubi. Zato čeka u redu.\n\n**Red** (queue) je lista callback-ova koji čekaju da budu pozvani. Novi staje na kraj, a poziva se onaj sa početka, kao u redu pred šalterom.\n\nKod ispod zakazuje dva tajmera. Dijagram posle njega prikazuje ceo put jednog callback-a, sa imenima iz tog koda.\n\n### Od čega se sastoji\n\n- **Call stack.** Funkcije koje se izvršavaju upravo sada.\n- **Okruženje** (Web API u browseru). Meri vreme, prati klikove i čeka mrežu, van JavaScript niti. Kad se nešto desi, stavlja callback u red.\n- **Red callback-ova.** Funkcije čiji je trenutak došao, ali još nisu pozvane.\n- **Event loop.** Petlja koja stalno ponavlja isto: kad je stack prazan, uzmi sledeći callback iz reda i pozovi ga.\n\n### Šta se dešava\n\n1. Skripta, na dijagramu `main()`, ispiše `početak`. Oba `setTimeout` poziva predaju callback okruženju i odmah se vrate.\n2. Vreme je 0 ms, pa okruženje stavi u red `tajmer1`, a zatim `tajmer2`. Oba čekaju, jer skripta još traje.\n3. Skripta ispiše `kraj` i završi. Ovo je trenutak sa dijagrama, neposredno pre nego što se stack isprazni.\n4. Event loop uzme `tajmer1` i pozove ga. Kad on završi, uzme `tajmer2`.\n\nIspis je `početak`, `kraj`, `tajmer 1`, `tajmer 2`. Ova slika je uprošćena. Detaljnija dolazi posle Promise-a i `async/await`.",
           "keyIdea": "Callback čeka u redu. Event loop ga poziva tek kad je stack prazan. `setTimeout(fn, 0)` zato ne znači „odmah”, nego „čim kod koji se izvršava završi”.",
           "blocks": [
             {
               "id": "t7k9b1",
               "kind": "tekst",
-              "text": "### Gde callback čeka\n\nU prethodnom koraku tajmer može da istekne dok je nit zauzeta. Njegov callback tada ne može da se izvrši, a ne sme ni da se izgubi. Zato čeka u redu.\n\n**Red** (queue) je lista callback-ova koji čekaju da budu pozvani. Novi staje na kraj, a poziva se onaj sa početka, kao u redu pred šalterom.\n\nDijagram prikazuje ceo put jednog callback-a. Imena u njemu su iz koda ispod."
-            },
-            {
-              "id": "t7k9b2",
-              "kind": "mermaid",
-              "title": "Četiri dela event loop-a",
-              "text": "block-beta\n  columns 3\n  block:CS:1\n    columns 1\n    cst[\"Call stack\"]\n    c2[\"console.log(#quot;kraj#quot;)\"]\n    c1[\"skripta\"]\n  end\n  space\n  block:API:1\n    columns 1\n    wt[\"Okruženje (Web API)\"]\n    w1[\"tajmeri, klikovi, mreža\"]\n  end\n  space:3\n  EL((\"Event loop\"))\n  space\n  block:Q:1\n    columns 1\n    qt[\"Red callback-ova\"]\n    q1[\"tajmer1\"]\n    q2[\"tajmer2\"]\n  end\n  CS -- \"1. predaj callback\" --> API\n  API -- \"2. desilo se\" --> Q\n  Q -- \"3. sledeći callback\" --> EL\n  EL -- \"4. kad je stack prazan\" --> CS\n  style cst fill:none,stroke:none,font-weight:bold\n  style wt fill:none,stroke:none,font-weight:bold\n  style qt fill:none,stroke:none,font-weight:bold"
-            },
-            {
-              "id": "t7k9b3",
-              "kind": "tekst",
-              "text": "### Od čega se sastoji\n\n- **Call stack.** Funkcije koje se izvršavaju upravo sada.\n- **Okruženje** (Web API u browseru). Meri vreme, prati klikove i čeka mrežu, van JavaScript niti. Kad se nešto desi, stavlja callback u red.\n- **Red callback-ova.** Funkcije čiji je trenutak došao, ali još nisu pozvane.\n- **Event loop.** Petlja koja stalno ponavlja isto: kad je stack prazan, uzmi sledeći callback iz reda i pozovi ga."
+              "text": "### Gde callback čeka\n\nU prethodnom koraku tajmer može da istekne dok je nit zauzeta. Njegov callback tada ne može da se izvrši, a ne sme ni da se izgubi. Zato čeka u redu.\n\n**Red** (queue) je lista callback-ova koji čekaju da budu pozvani. Novi staje na kraj, a poziva se onaj sa početka, kao u redu pred šalterom.\n\nKod ispod zakazuje dva tajmera. Dijagram posle njega prikazuje ceo put jednog callback-a, sa imenima iz tog koda."
             },
             {
               "id": "t7k9b4",
@@ -10665,9 +10654,20 @@
               "text": "console.log(\"početak\");\n\nsetTimeout(function tajmer1() {\n  console.log(\"tajmer 1\");\n}, 0);\n\nsetTimeout(function tajmer2() {\n  console.log(\"tajmer 2\");\n}, 0);\n\nconsole.log(\"kraj\");"
             },
             {
+              "id": "t7k9b2",
+              "kind": "mermaid",
+              "title": "Četiri dela event loop-a",
+              "text": "block-beta\n  columns 3\n  block:CS:1\n    columns 1\n    cst[\"Call stack\"]\n    c2[\"console.log(#quot;kraj#quot;)\"]\n    c1[\"main()\"]\n  end\n  space\n  block:API:1\n    columns 1\n    wt[\"Okruženje (Web API)\"]\n    w1[\"tajmeri, klikovi, mreža\"]\n  end\n  space:3\n  EL((\"Event loop\"))\n  space\n  block:Q:1\n    columns 1\n    qt[\"Red callback-ova\"]\n    q1[\"tajmer1\"]\n    q2[\"tajmer2\"]\n  end\n  CS -- \"1. predaj callback\" --> API\n  API -- \"2. desilo se\" --> Q\n  Q -- \"3. sledeći callback\" --> EL\n  EL -- \"4. kad je stack prazan\" --> CS\n  style cst fill:none,stroke:none,font-weight:bold\n  style wt fill:none,stroke:none,font-weight:bold\n  style qt fill:none,stroke:none,font-weight:bold"
+            },
+            {
+              "id": "t7k9b3",
+              "kind": "tekst",
+              "text": "### Od čega se sastoji\n\n- **Call stack.** Funkcije koje se izvršavaju upravo sada.\n- **Okruženje** (Web API u browseru). Meri vreme, prati klikove i čeka mrežu, van JavaScript niti. Kad se nešto desi, stavlja callback u red.\n- **Red callback-ova.** Funkcije čiji je trenutak došao, ali još nisu pozvane.\n- **Event loop.** Petlja koja stalno ponavlja isto: kad je stack prazan, uzmi sledeći callback iz reda i pozovi ga."
+            },
+            {
               "id": "t7k9b5",
               "kind": "tekst",
-              "text": "### Šta se dešava\n\n1. Skripta ispiše `početak`. Oba `setTimeout` poziva predaju callback okruženju i odmah se vrate.\n2. Vreme je 0 ms, pa okruženje stavi u red `tajmer1`, a zatim `tajmer2`. Oba čekaju, jer skripta još traje.\n3. Skripta ispiše `kraj` i završi. Ovo je trenutak sa dijagrama, neposredno pre nego što se stack isprazni.\n4. Event loop uzme `tajmer1` i pozove ga. Kad on završi, uzme `tajmer2`.\n\nIspis je `početak`, `kraj`, `tajmer 1`, `tajmer 2`. Ova slika je uprošćena. Detaljnija dolazi posle Promise-a i `async/await`."
+              "text": "### Šta se dešava\n\n1. Skripta, na dijagramu `main()`, ispiše `početak`. Oba `setTimeout` poziva predaju callback okruženju i odmah se vrate.\n2. Vreme je 0 ms, pa okruženje stavi u red `tajmer1`, a zatim `tajmer2`. Oba čekaju, jer skripta još traje.\n3. Skripta ispiše `kraj` i završi. Ovo je trenutak sa dijagrama, neposredno pre nego što se stack isprazni.\n4. Event loop uzme `tajmer1` i pozove ga. Kad on završi, uzme `tajmer2`.\n\nIspis je `početak`, `kraj`, `tajmer 1`, `tajmer 2`. Ova slika je uprošćena. Detaljnija dolazi posle Promise-a i `async/await`."
             },
             {
               "id": "t7k9b6",
@@ -10837,17 +10837,17 @@
               "text": "### Ishod koji još nije poznat\n\nCallback-ovi se teško slažu: svaka operacija prima svoj callback za uspeh i svoj za grešku, a niz operacija postane piramida. Promise je objekat koji predstavlja ishod koji još nije poznat. Ima tačno tri stanja:\n\n- **pending**: ishod još nije poznat;\n- **fulfilled**: operacija je uspela i ima vrednost;\n- **rejected**: operacija nije uspela i ima razlog, obično `Error`.\n\nPromise se razreši **jednom**. Iz pending prelazi u fulfilled ili rejected i tu ostaje. `then(fn)` registruje reakciju na uspeh, a `catch(fn)` reakciju na neuspeh. Reakcija čeka da se stack isprazni, čak i ako je Promise već razrešen."
             },
             {
-              "id": "t7k3b2",
-              "kind": "mermaid",
-              "title": "Stanja Promise-a",
-              "text": "stateDiagram-v2\n  [*] --> pending: new Promise / fetch(...)\n  pending --> fulfilled: resolve(vrednost)\n  pending --> rejected: reject(greška) ili throw\n  fulfilled --> [*]: then(fn) dobija vrednost\n  rejected --> [*]: catch(fn) dobija grešku"
-            },
-            {
               "id": "t7k3b3",
               "kind": "kod",
               "title": "Promise koji se ispuni posle jedne sekunde",
               "language": "javascript",
               "text": "const p = new Promise((resolve) => setTimeout(() => resolve(24), 1000));\nconsole.log(p);            // Promise { <pending> }\np.then((t) => console.log(\"temperatura\", t));"
+            },
+            {
+              "id": "t7k3b2",
+              "kind": "mermaid",
+              "title": "Stanja Promise-a",
+              "text": "stateDiagram-v2\n  [*] --> pending: new Promise / fetch(...)\n  pending --> fulfilled: resolve(vrednost)\n  pending --> rejected: reject(greška) ili throw\n  fulfilled --> [*]: then(fn) dobija vrednost\n  rejected --> [*]: catch(fn) dobija grešku"
             },
             {
               "id": "t7k3b4",
@@ -11029,17 +11029,17 @@
               "text": "Pravila zapisa:\n\n- `await` sme da stoji samo u `async` funkciji (i na najvišem nivou ES modula).\n- `async` funkcija **uvek** vraća Promise. `return 24` daje Promise ispunjen sa 24, a `throw` daje odbijen Promise.\n- `await p` daje vrednost ispunjenog Promise-a ili baca razlog odbijenog, pa ga hvata običan `try/catch`.\n\n### Nastavak funkcije\n\n`await p` radi tri stvari: ako `p` nije spreman, **suspenduje ostatak te funkcije**, vraća kontrolu pozivaocu, a kad se `p` razreši, zakazuje nastavak funkcije. Nastavak se izvršava kad je stack prazan. `await` ne blokira nit. Pauzira samo jednu funkciju, pa stranica za to vreme prima klikove."
             },
             {
-              "id": "t7k4b4",
-              "kind": "mermaid",
-              "title": "Šta await radi sa pozivaocem",
-              "text": "sequenceDiagram\n  participant Poz as Pozivalac\n  participant F as async f()\n  participant EL as Event loop\n  Poz->>F: f()\n  F->>F: console.log(1)\n  F-->>Poz: await: suspenduj, vrati Promise\n  Poz->>Poz: console.log(3)\n  Note over Poz: stack prazan\n  EL->>F: nastavak posle await\n  F->>F: console.log(2)"
-            },
-            {
               "id": "t7k4b5",
               "kind": "kod",
               "title": "Ispis 1, 3, 2",
               "language": "javascript",
               "text": "async function f() {\n  console.log(1);\n  await Promise.resolve();\n  console.log(2);\n}\nf();\nconsole.log(3);"
+            },
+            {
+              "id": "t7k4b4",
+              "kind": "mermaid",
+              "title": "Šta await radi sa pozivaocem",
+              "text": "sequenceDiagram\n  participant Poz as Pozivalac\n  participant F as async f()\n  participant EL as Event loop\n  Poz->>F: f()\n  F->>F: console.log(1)\n  F-->>Poz: await: suspenduj, vrati Promise\n  Poz->>Poz: console.log(3)\n  Note over Poz: stack prazan\n  EL->>F: nastavak posle await\n  F->>F: console.log(2)"
             },
             {
               "id": "t7k4b6",
@@ -11301,7 +11301,7 @@
           "level": "Primena",
           "minutes": 8,
           "exampleKind": "pitalica-kod",
-          "text": "### Jedan red nije dovoljan\n\nOsnovna slika sa početka teme ima jedan red. Sada su poznati Promise i `await`, pa slika može da bude preciznija. Callback-ovi čekaju u **dva** reda:\n\n- **Red task-ova.** Callback-ovi koje stavlja okruženje: tajmer je istekao, korisnik je kliknuo. Jedan takav callback je **task**. I prvo izvršavanje cele skripte je task.\n- **Red microtask-ova.** Callback-ovi koje stavlja Promise: funkcija iz `then` ili `catch` i nastavak funkcije posle `await`. Jedan takav callback je **microtask**.\n\nRedovi nemaju isti prioritet. Event loop stalno ponavlja isti krug:\n\n1. Uzmi **jedan** task i izvrši ga do kraja.\n2. Izvrši **sve** microtask-ove, i one koji se usput dodaju, dok se taj red ne isprazni.\n3. Browser po potrebi iscrta stranicu.\n4. Nazad na 1. Ako task-ova nema, čekaj.\n\n### Primer\n\n`Promise.resolve()` je već razrešen Promise, pa `then` svoj callback odmah stavlja u red microtask-ova.\n\n### Šta se dešava, krug po krug\n\n**Krug 1. Task je cela skripta.**\n\n- Ispiše se `početak`.\n- Oba `setTimeout` poziva predaju funkciju okruženju i odmah se vrate. Vreme je 0 ms, pa okruženje stavi `tajmer1`, zatim `tajmer2`, u red task-ova.\n- `then` stavi `promise1` u red microtask-ova.\n- Ispiše se `kraj`. Ovaj trenutak je na dijagramu. Skripta je gotova i stack je prazan.\n- Sada na red dolaze microtask-ovi: izvrši se `promise1`.\n\n**Krug 2. Task je** `tajmer1`\n\n- Ispiše se `tajmer 1`, a `then` stavi `promise2` u red microtask-ova.\n- `tajmer1` je gotov. `tajmer2` čeka duže, ali je task. Pre njega se prazni red microtask-ova, pa se izvrši `promise2`.\n\n**Krug 3. Task je** `tajmer2`\n\n- Ispiše se `tajmer 2`. Oba reda su prazna i petlja čeka.\n\nU tabeli su redovi posle svakog izvršavanja.\n\n### Razlika između task-a i microtask-a\n\nI jedno i drugo je callback koji čeka u redu. Razlika je u tome ko ga stavlja u red i kada se izvršava. Task stavlja okruženje i čeka svoj krug. Microtask stavlja Promise i izvršava se na kraju tekućeg kruga. Zato je `promise2` ispred `tajmer2`, iako je u red ušlo kasnije.\n\nAko svaki microtask doda novi, red se nikad ne isprazni. Krug se ne završava, pa se ekran zamrzne isto kao kod `while` petlje.",
+          "text": "### Jedan red nije dovoljan\n\nOsnovna slika sa početka teme ima jedan red. Sada su poznati Promise i `await`, pa slika može da bude preciznija. Callback-ovi čekaju u **dva** reda:\n\n- **Red task-ova.** Callback-ovi koje stavlja okruženje: tajmer je istekao, korisnik je kliknuo. Jedan takav callback je **task**. I prvo izvršavanje cele skripte je task.\n- **Red microtask-ova.** Callback-ovi koje stavlja Promise: funkcija iz `then` ili `catch` i nastavak funkcije posle `await`. Jedan takav callback je **microtask**.\n\nRedovi nemaju isti prioritet. Event loop stalno ponavlja isti krug:\n\n1. Uzmi **jedan** task i izvrši ga do kraja.\n2. Izvrši **sve** microtask-ove, i one koji se usput dodaju, dok se taj red ne isprazni.\n3. Browser po potrebi iscrta stranicu.\n4. Nazad na 1. Ako task-ova nema, čekaj.\n\n### Primer\n\n`Promise.resolve()` je već razrešen Promise, pa `then` svoj callback odmah stavlja u red microtask-ova.\n\n### Šta se dešava, krug po krug\n\n**Krug 1. Task je cela skripta, na dijagramu `main()`.**\n\n- Ispiše se `početak`.\n- Oba `setTimeout` poziva predaju funkciju okruženju i odmah se vrate. Vreme je 0 ms, pa okruženje stavi `tajmer1`, zatim `tajmer2`, u red task-ova.\n- `then` stavi `promise1` u red microtask-ova.\n- Ispiše se `kraj`. Ovaj trenutak je na dijagramu. Skripta je gotova i stack je prazan.\n- Sada na red dolaze microtask-ovi: izvrši se `promise1`.\n\n**Krug 2. Task je** `tajmer1`\n\n- Ispiše se `tajmer 1`, a `then` stavi `promise2` u red microtask-ova.\n- `tajmer1` je gotov. `tajmer2` čeka duže, ali je task. Pre njega se prazni red microtask-ova, pa se izvrši `promise2`.\n\n**Krug 3. Task je** `tajmer2`\n\n- Ispiše se `tajmer 2`. Oba reda su prazna i petlja čeka.\n\nU tabeli su redovi posle svakog izvršavanja.\n\n### Razlika između task-a i microtask-a\n\nI jedno i drugo je callback koji čeka u redu. Razlika je u tome ko ga stavlja u red i kada se izvršava. Task stavlja okruženje i čeka svoj krug. Microtask stavlja Promise i izvršava se na kraju tekućeg kruga. Zato je `promise2` ispred `tajmer2`, iako je u red ušlo kasnije.\n\nAko svaki microtask doda novi, red se nikad ne isprazni. Krug se ne završava, pa se ekran zamrzne isto kao kod `while` petlje.",
           "keyIdea": "Jedan krug: jedan task do kraja, pa svi microtask-ovi, pa eventualno crtanje. Prvi task je cela skripta. `setTimeout(fn, 0)` znači „najranije u sledećem task-u”, ne „odmah”.",
           "blocks": [
             {
@@ -11320,18 +11320,18 @@
               "id": "t7k2b3",
               "kind": "mermaid",
               "title": "Trenutak kad se izvršava poslednja linija",
-              "text": "block-beta\n  columns 3\n  block:CS:1\n    columns 1\n    cst[\"Call stack\"]\n    c2[\"console.log(#quot;kraj#quot;)\"]\n    c1[\"skripta\"]\n  end\n  space\n  block:API:1\n    columns 1\n    wt[\"Okruženje (Web API)\"]\n    w1[\"setTimeout\"]\n  end\n  space\n  EL((\"Event loop\"))\n  space\n  block:MQ:1\n    columns 1\n    mt[\"Red microtask-ova\"]\n    m1[\"promise1\"]\n  end\n  space\n  block:TQ:1\n    columns 1\n    qt[\"Red task-ova\"]\n    q1[\"tajmer1\"]\n    q2[\"tajmer2\"]\n  end\n  CS -- \"setTimeout\" --> API\n  CS -- \"then\" --> MQ\n  API -- \"vreme isteklo\" --> TQ\n  MQ -- \"prvo svi\" --> EL\n  TQ -- \"zatim jedan\" --> EL\n  EL -- \"kad je stack prazan\" --> CS\n  style cst fill:none,stroke:none,font-weight:bold\n  style wt fill:none,stroke:none,font-weight:bold\n  style qt fill:none,stroke:none,font-weight:bold\n  style mt fill:none,stroke:none,font-weight:bold\n  style m1 fill:#fde2c8,stroke:#d08a3c,color:#1c1a16"
+              "text": "block-beta\n  columns 3\n  block:CS:1\n    columns 1\n    cst[\"Call stack\"]\n    c2[\"console.log(#quot;kraj#quot;)\"]\n    c1[\"main()\"]\n  end\n  space\n  block:API:1\n    columns 1\n    wt[\"Okruženje (Web API)\"]\n    w1[\"setTimeout\"]\n  end\n  space\n  EL((\"Event loop\"))\n  space\n  block:MQ:1\n    columns 1\n    mt[\"Red microtask-ova\"]\n    m1[\"promise1\"]\n  end\n  space\n  block:TQ:1\n    columns 1\n    qt[\"Red task-ova\"]\n    q1[\"tajmer1\"]\n    q2[\"tajmer2\"]\n  end\n  CS -- \"setTimeout\" --> API\n  CS -- \"then\" --> MQ\n  API -- \"vreme isteklo\" --> TQ\n  MQ -- \"prvo svi\" --> EL\n  TQ -- \"zatim jedan\" --> EL\n  EL -- \"kad je stack prazan\" --> CS\n  style cst fill:none,stroke:none,font-weight:bold\n  style wt fill:none,stroke:none,font-weight:bold\n  style qt fill:none,stroke:none,font-weight:bold\n  style mt fill:none,stroke:none,font-weight:bold\n  style m1 fill:#fde2c8,stroke:#d08a3c,color:#1c1a16"
             },
             {
               "id": "t7k2b4",
               "kind": "tekst",
-              "text": "### Šta se dešava, krug po krug\n\n**Krug 1. Task je cela skripta.**\n\n- Ispiše se `početak`.\n- Oba `setTimeout` poziva predaju funkciju okruženju i odmah se vrate. Vreme je 0 ms, pa okruženje stavi `tajmer1`, zatim `tajmer2`, u red task-ova.\n- `then` stavi `promise1` u red microtask-ova.\n- Ispiše se `kraj`. Ovaj trenutak je na dijagramu. Skripta je gotova i stack je prazan.\n- Sada na red dolaze microtask-ovi: izvrši se `promise1`.\n\n**Krug 2. Task je** `tajmer1`\n\n- Ispiše se `tajmer 1`, a `then` stavi `promise2` u red microtask-ova.\n- `tajmer1` je gotov. `tajmer2` čeka duže, ali je task. Pre njega se prazni red microtask-ova, pa se izvrši `promise2`.\n\n**Krug 3. Task je** `tajmer2`\n\n- Ispiše se `tajmer 2`. Oba reda su prazna i petlja čeka.\n\nU tabeli su redovi posle svakog izvršavanja."
+              "text": "### Šta se dešava, krug po krug\n\n**Krug 1. Task je cela skripta, na dijagramu `main()`.**\n\n- Ispiše se `početak`.\n- Oba `setTimeout` poziva predaju funkciju okruženju i odmah se vrate. Vreme je 0 ms, pa okruženje stavi `tajmer1`, zatim `tajmer2`, u red task-ova.\n- `then` stavi `promise1` u red microtask-ova.\n- Ispiše se `kraj`. Ovaj trenutak je na dijagramu. Skripta je gotova i stack je prazan.\n- Sada na red dolaze microtask-ovi: izvrši se `promise1`.\n\n**Krug 2. Task je** `tajmer1`\n\n- Ispiše se `tajmer 1`, a `then` stavi `promise2` u red microtask-ova.\n- `tajmer1` je gotov. `tajmer2` čeka duže, ali je task. Pre njega se prazni red microtask-ova, pa se izvrši `promise2`.\n\n**Krug 3. Task je** `tajmer2`\n\n- Ispiše se `tajmer 2`. Oba reda su prazna i petlja čeka.\n\nU tabeli su redovi posle svakog izvršavanja."
             },
             {
               "id": "t7k2b7",
               "kind": "dijagram",
               "title": "Stanje redova u svakom krugu",
-              "text": "krug  izvrši se  red microtask-ova  red task-ova      ispis\n1     skripta    promise1           tajmer1, tajmer2  početak, kraj\n1     promise1   —                  tajmer1, tajmer2  Promise 1\n2     tajmer1    promise2           tajmer2           tajmer 1\n2     promise2   —                  tajmer2           Promise 2\n3     tajmer2    —                  —                 tajmer 2"
+              "text": "krug  izvrši se  red microtask-ova  red task-ova      ispis\n1     main()     promise1           tajmer1, tajmer2  početak, kraj\n1     promise1   —                  tajmer1, tajmer2  Promise 1\n2     tajmer1    promise2           tajmer2           tajmer 1\n2     promise2   —                  tajmer2           Promise 2\n3     tajmer2    —                  —                 tajmer 2"
             },
             {
               "id": "t7k2b5",
