@@ -203,7 +203,7 @@
   {
     "path": [
       "topics",
-      7,
+      8,
       "steps",
       7,
       "snippet"
@@ -215,7 +215,7 @@
   {
     "path": [
       "topics",
-      7,
+      8,
       "steps",
       7,
       "fragment"
@@ -227,7 +227,7 @@
   {
     "path": [
       "topics",
-      7,
+      8,
       "steps",
       7,
       "original"
@@ -239,7 +239,7 @@
   {
     "path": [
       "topics",
-      7,
+      8,
       "steps",
       12,
       "snippet"
@@ -251,7 +251,7 @@
   {
     "path": [
       "topics",
-      7,
+      8,
       "steps",
       12,
       "fragment"
@@ -263,7 +263,7 @@
   {
     "path": [
       "topics",
-      7,
+      8,
       "steps",
       12,
       "original"
@@ -275,7 +275,7 @@
   {
     "path": [
       "topics",
-      8,
+      9,
       "steps",
       7,
       "original"
@@ -287,7 +287,7 @@
   {
     "path": [
       "topics",
-      8,
+      9,
       "steps",
       11,
       "original"
@@ -299,7 +299,7 @@
   {
     "path": [
       "topics",
-      8,
+      9,
       "steps",
       12,
       "snippet"
@@ -311,7 +311,7 @@
   {
     "path": [
       "topics",
-      8,
+      9,
       "steps",
       12,
       "fragment"
@@ -323,7 +323,7 @@
   {
     "path": [
       "topics",
-      8,
+      9,
       "extraExamples",
       2,
       "code"
@@ -335,7 +335,7 @@
   {
     "path": [
       "topics",
-      8,
+      9,
       "extraExamples",
       7,
       "code"
@@ -347,7 +347,7 @@
   {
     "path": [
       "topics",
-      9,
+      10,
       "steps",
       0,
       "snippet"
@@ -359,7 +359,7 @@
   {
     "path": [
       "topics",
-      9,
+      10,
       "steps",
       0,
       "fragment"
@@ -371,7 +371,7 @@
   {
     "path": [
       "topics",
-      9,
+      10,
       "steps",
       0,
       "original"
@@ -383,7 +383,7 @@
   {
     "path": [
       "topics",
-      9,
+      10,
       "steps",
       4,
       "standaloneExample",
@@ -396,7 +396,7 @@
   {
     "path": [
       "topics",
-      9,
+      10,
       "steps",
       4,
       "diagram",
@@ -409,7 +409,7 @@
   {
     "path": [
       "topics",
-      9,
+      10,
       "steps",
       7,
       "original"
@@ -421,7 +421,7 @@
   {
     "path": [
       "topics",
-      9,
+      10,
       "steps",
       8,
       "snippet"
@@ -433,7 +433,7 @@
   {
     "path": [
       "topics",
-      9,
+      10,
       "steps",
       8,
       "fragment"
@@ -445,7 +445,7 @@
   {
     "path": [
       "topics",
-      9,
+      10,
       "steps",
       8,
       "original"
@@ -457,7 +457,7 @@
   {
     "path": [
       "topics",
-      9,
+      10,
       "steps",
       10,
       "snippet"
@@ -469,7 +469,7 @@
   {
     "path": [
       "topics",
-      9,
+      10,
       "steps",
       10,
       "fragment"
@@ -481,7 +481,7 @@
   {
     "path": [
       "topics",
-      9,
+      10,
       "steps",
       10,
       "original"
@@ -493,7 +493,7 @@
   {
     "path": [
       "topics",
-      9,
+      10,
       "steps",
       11,
       "snippet"
@@ -505,7 +505,7 @@
   {
     "path": [
       "topics",
-      9,
+      10,
       "steps",
       11,
       "fragment"
@@ -517,7 +517,7 @@
   {
     "path": [
       "topics",
-      9,
+      10,
       "steps",
       12,
       "snippet"
@@ -529,7 +529,7 @@
   {
     "path": [
       "topics",
-      9,
+      10,
       "steps",
       12,
       "fragment"
@@ -541,7 +541,7 @@
   {
     "path": [
       "topics",
-      9,
+      10,
       "steps",
       13,
       "snippet"
@@ -553,7 +553,7 @@
   {
     "path": [
       "topics",
-      9,
+      10,
       "steps",
       13,
       "fragment"
@@ -565,61 +565,13 @@
   {
     "path": [
       "topics",
-      9,
+      10,
       "steps",
       13,
       "original"
     ],
     "source": "// dva resursa, dva roka",
     "translation": "// two resources, two lifetimes",
-    "reason": "Instructional comment-only sketch; there is no executable source in this string."
-  },
-  {
-    "path": [
-      "topics",
-      10,
-      "lessonTerms",
-      1,
-      "code"
-    ],
-    "source": "nema cookie → 401\nposmatrac → 403\noperater → 200",
-    "translation": "no cookie → 401\nobserver → 403\noperator → 200",
-    "reason": "Non-executable text diagram; only human labels change, while technical tokens and values stay the same."
-  },
-  {
-    "path": [
-      "topics",
-      10,
-      "steps",
-      5,
-      "snippet"
-    ],
-    "source": "nema cookie",
-    "translation": "no cookie",
-    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
-  },
-  {
-    "path": [
-      "topics",
-      10,
-      "steps",
-      5,
-      "fragment"
-    ],
-    "source": "nema cookie",
-    "translation": "no cookie",
-    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
-  },
-  {
-    "path": [
-      "topics",
-      10,
-      "steps",
-      11,
-      "original"
-    ],
-    "source": "// CORS nije uloga",
-    "translation": "// CORS is not a role",
     "reason": "Instructional comment-only sketch; there is no executable source in this string."
   },
   {

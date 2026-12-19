@@ -50,7 +50,7 @@ test("levi panel drži svoj skrol dok se otvara tema 10", { timeout: 30000 }, as
       throw new Error(`nav nije stigao: ${JSON.stringify(poslednje)}`);
     }
 
-    await sačekaj((s) => s.sadrzaj > 0);
+    await sačekaj((s) => s.sadrzaj > 0 && s.odmak !== null);
     await strana.vrednost(`[...document.querySelectorAll("#nav .tema-red")].find((b) => b.textContent.startsWith("Tema 10 ")).click()`);
     const pre = await strana.vrednost(`(() => {
       const nav = document.querySelector("#nav");

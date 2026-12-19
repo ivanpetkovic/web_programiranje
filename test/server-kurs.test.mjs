@@ -52,7 +52,7 @@ test("kurs se završava snimcima iz predavanja, ne pripremljenim modulima", () =
   assert.match(kraj["server/server.js"], /nema drugog glasanja/);
   assert.match(kraj["server/soba.js"], /type Soba = \{ temperatura: number; ukljucen: boolean \}/);
   assert.match(kraj["server/ventilator.js"], /teloJeRezim\(telo\)/);
-  assert.match(kraj["server/sesija.js"], /401 → 403 → 400 → 500 → 200/);
+  assert.equal(kraj["server/sesija.js"], undefined);
 });
 
 test("čas 6 uvodi server redom od okruženja do provere API-ja", () => {

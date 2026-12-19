@@ -59,10 +59,10 @@ test("adapter čita dokument i ne drži naslove", () => {
     ["/icons/tema-05.png", "DOM, događaji i prikaz stanja"],
     ["/icons/tema-06.png", "Node.js, HTTP server i Web API"],
     ["/icons/tema-07.png", "Asinhronost: event loop, async/await i neuspeh"],
+    ["/icons/tema-11.svg", "Bezbednost: sesije, CORS i CSRF"],
     ["/icons/tema-08.png", "API komande, validacija i idempotentnost"],
     ["/icons/tema-09.png", "PostgreSQL, transakcije i Docker"],
     ["/icons/tema-10.png", "Svežina podataka, periodično čitanje i push"],
-    ["/icons/tema-11.svg", "Bezbednost, sesije i prava pristupa"],
     ["/icons/tema-12.svg", "Ceo sistem, dijagnostika i LLM"],
   ];
   dokument.teme.forEach((tema, i) => {
