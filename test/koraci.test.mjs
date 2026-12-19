@@ -208,10 +208,10 @@ test("dvanaest časova ima naslov i 7 do 22 koraka", () => {
     "DOM, događaji i prikaz stanja",
     "Node.js, HTTP server i Web API",
     "Asinhronost: event loop, async/await i neuspeh",
+    "Bezbednost: sesije, CORS i CSRF",
     "API komande, validacija i idempotentnost",
     "PostgreSQL, transakcije i Docker",
     "Svežina podataka, periodično čitanje i push",
-    "Bezbednost, sesije i prava pristupa",
     "Ceo sistem, dijagnostika i LLM",
   ];
   lectures.forEach((cas, i) => {
@@ -503,10 +503,10 @@ test("rezerve 1–9 imaju pitanje, čas 10 nema glasanje", () => {
     /Funkcija čeka klik/,
     /404/,
     /Drugi klik/,
+    /CORS greške/,
     /HTTP 400/,
     /Browser ih ne dobija/,
     /[Cc]ache ikonice/,
-    /server ćuti/,
   ];
   const istorija = lectures[0];
   const tekstIstorije = [istorija.rezerva.problem, ...istorija.rezerva.options.map((opcija) => opcija.text)].join("\n");

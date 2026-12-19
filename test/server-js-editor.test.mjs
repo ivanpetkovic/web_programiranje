@@ -144,7 +144,6 @@ test("kraj kursa otvara svaki serverski js od početka do kraja", () => {
     "soba.js": [/type Soba = \{ temperatura: number; ukljucen: boolean \}/],
     "ventilator.js": [/return \{ status: 500 \}/, /teloJeRezim\(telo\)/],
     "baza.js": [/INSERT INTO istorija/, /nije stiglo/],
-    "sesija.js": [/KLJUC_POSMATRACA/, /401 → 403 → 400 → 500 → 200/],
   };
   for (const [ime, trag] of Object.entries(tragovi)) {
     const ocekivano = stablo[`server/${ime}`];
@@ -235,18 +234,18 @@ test("editor na strani prikazuje ceo serverski js", { timeout: 90000 }, async (t
 
   const poslednji = lectures[lectures.length - 1].steps.length;
   const kraj = stabloDo(koraci, koraci.length - 1).verzije;
-  for (const ime of ["server.js", "soba.js", "ventilator.js", "baza.js", "sesija.js"]) {
+  for (const ime of ["server.js", "soba.js", "baza.js", "ventilator.js"]) {
     const ekran = await otvoriFajl(lectures.length, poslednji, `server/${ime}`);
     isti(ekran.tekst, kraj[`server/${ime}`], `strana ${ime}`);
   }
 
   await strana.vrednost(`document.querySelector("#lekcija").click()`);
   const lekcija = await sačekaj(
-    (s) => s.putanja === "server/sesija.js" && s.tekst.includes("KLJUC_POSMATRACA") && s.tekst.includes("401 → 403 → 400 → 500 → 200"),
+    (s) => s.putanja === "server/ventilator.js" && s.tekst.includes("teloJeRezim(telo)") && s.tekst.includes("return { status: 500 }"),
   );
-  const sesija = kraj["server/sesija.js"];
-  assert.ok(lekcija.tekst.length >= bezKraja(sesija).length);
-  for (const linija of bezKraja(sesija).split("\n")) {
+  const ventilatorKraj = kraj["server/ventilator.js"];
+  assert.ok(lekcija.tekst.length >= bezKraja(ventilatorKraj).length);
+  for (const linija of bezKraja(ventilatorKraj).split("\n")) {
     if (linija) assert.ok(lekcija.tekst.includes(linija), linija);
   }
   assert.equal(lekcija.uredljiv, "false");

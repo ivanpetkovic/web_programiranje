@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="sr">
+<head>
+  <meta charset="utf-8">
+  <title>Kontrolna soba</title>
+</head>
+<body>
+  <h1>Kontrolna soba</h1>
+
+  <form id="prijava">
+    <input name="korisnik" placeholder="korisnik">
+    <input name="lozinka" type="password" placeholder="lozinka">
+    <button>Prijavi se</button>
+  </form>
+  <p id="ko">Niste prijavljeni.</p>
+
+  <p>Ventilator: <strong id="ventilator">?</strong></p>
+  <div id="komande" hidden>
+    <button id="ukljuci">Uključi</button>
+    <button id="iskljuci">Isključi</button>
+  </div>
+
+  <p id="poruka"></p>
+
+  <script src="/app.js"></script>
+</body>
+</html>

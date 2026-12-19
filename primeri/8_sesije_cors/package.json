@@ -1,0 +1,15 @@
+{
+  "name": "kontrolna-soba-sesija",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "server": "node server.js",
+    "stranice": "node staticki.js",
+    "napad": "node napad/server.js",
+    "express": "node express/server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0"
+  }
+}

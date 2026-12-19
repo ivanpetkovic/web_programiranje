@@ -9999,1131 +9999,936 @@
     ]
   },
   {
-    "id": "novo-11-0-1",
-    "tema": 11,
+    "id": "novo-8-0-1",
+    "tema": 8,
     "korak": 0,
     "vrsta": "izbor",
     "izvor": "novo",
     "zamka": false,
-    "tekst": "PUT `/api/ventilator` arrives with cookie `sesija=kljuc-posmatraca` and body `{ \"ukljucen\": true, \"uloga\": \"operater\" }`. How does the box determine the role?",
+    "tekst": "What does the example server do when the login `{ \"korisnik\": \"ana\", \"lozinka\": \"ana123\" }` succeeds?",
     "kod": "",
     "jezik": "",
     "dijagram": "",
-    "analiza": "The client writes the body. The box trusts only a key it knows and the map associating that key with a role, so this command receives 403.",
+    "analiza": "The session key is an opaque token: random and meaningless to the client. Only the server knows its meaning (who it is and which role).",
     "opcije": [
       {
         "key": "A",
-        "text": "From the `uloga` field in the body, because it was sent with the command itself.",
+        "text": "Returns `200` with the role name in the body, which the client then sends with every command.",
         "ok": false,
         "why": ""
       },
       {
         "key": "B",
-        "text": "From the cookie key and its own map; the body's `uloga` field decides nothing.",
+        "text": "Makes a random key, stores it in `SESIJE` with Ana's role, and sends it in `Set-Cookie`.",
         "ok": true,
         "why": ""
       },
       {
         "key": "C",
-        "text": "From which button was visible on the panel when the request was sent.",
+        "text": "Puts the password in the cookie so the browser can send it again.",
         "ok": false,
         "why": ""
       },
       {
         "key": "D",
-        "text": "From the greater of the two offered permissions, so the operator is not rejected.",
+        "text": "Remembers nothing; every command must send the name and password again.",
         "ok": false,
         "why": ""
       }
     ]
   },
   {
-    "id": "novo-11-0-2",
-    "tema": 11,
+    "id": "novo-8-0-2",
+    "tema": 8,
     "korak": 0,
     "vrsta": "izbor",
     "izvor": "novo",
     "zamka": false,
-    "tekst": "Why are the hardcoded `kljuc-posmatraca` and `kljuc-operatera` keys acceptable only for demonstration?",
+    "tekst": "What exactly does the `HttpOnly` attribute mean in `Set-Cookie: sesija=…; HttpOnly; Path=/; SameSite=Lax`?",
     "kod": "",
     "jezik": "",
     "dijagram": "",
-    "analiza": "A session token is only as strong as its resistance to guessing. Prepared keys make the flow visible; they do not provide protection.",
+    "analiza": "`HttpOnly` hides the value from scripts, so an injected script cannot steal the key. A `fetch` from the same JS still carries the cookie.",
     "opcije": [
       {
         "key": "A",
-        "text": "Because the browser cannot save a cookie whose value contains a hyphen.",
+        "text": "The cookie is sent only over HTTP, not over HTTPS.",
         "ok": false,
         "why": ""
       },
       {
         "key": "B",
-        "text": "Because HttpOnly works only with numeric keys.",
+        "text": "The cookie is not sent with requests started from JavaScript.",
         "ok": false,
         "why": ""
       },
       {
         "key": "C",
-        "text": "Because everyone who sees the code knows the key; a real system creates a session as a random token and stores it on the server.",
+        "text": "Page JavaScript cannot read the cookie through `document.cookie`, but the browser still sends it.",
         "ok": true,
         "why": ""
       },
       {
         "key": "D",
-        "text": "Because the server would need to send the role name in the cookie instead of a key.",
+        "text": "The cookie is valid only while the page is open.",
         "ok": false,
         "why": ""
       }
     ]
   },
   {
-    "id": "novo-11-1-3",
-    "tema": 11,
+    "id": "novo-8-0-3",
+    "tema": 8,
+    "korak": 0,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": false,
+    "tekst": "Why is a cookie with a random key safer than a `\"uloga\": \"operater\"` field in the request body, even though the user can change the cookie too?",
+    "kod": "",
+    "jezik": "",
+    "dijagram": "",
+    "analiza": "A body field is a claim anyone can write. The key means something only to the server, and a random 32-hex-character key cannot be guessed.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "Because the browser does not allow changing cookies.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "Because the cookie is encrypted and the body is not.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "Because the cookie is sent before the body.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "D",
+        "text": "Because the cookie claims nothing: to get someone else's rights the user must guess someone else's random key.",
+        "ok": true,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-8-1-4",
+    "tema": 8,
     "korak": 1,
     "vrsta": "izbor",
     "izvor": "novo",
     "zamka": false,
-    "tekst": "After selecting operator, the page runs `console.log(document.cookie)`. The box set `Set-Cookie: sesija=kljuc-operatera; HttpOnly; Path=/; SameSite=Lax`. What appears in the console?",
+    "tekst": "The command `PUT /api/ventilator` arrives without a `Cookie` header. Which response does the example server return?",
     "kod": "",
     "jezik": "",
     "dijagram": "",
-    "analiza": "HttpOnly prohibits JavaScript reading, not sending. The panel therefore cannot learn the role from the cookie, while the box still receives it with every request.",
+    "analiza": "Without a cookie `sesijaIzZahteva` returns `undefined`. Authentication fails, so the answer is 401.",
     "opcije": [
       {
         "key": "A",
-        "text": "`sesija` is not visible; HttpOnly hides it from JavaScript, while the browser still sends it with requests to the box.",
+        "text": "`401`: the server does not know who is sending.",
         "ok": true,
         "why": ""
       },
       {
         "key": "B",
-        "text": "`sesija=kljuc-operatera`, because the page has the same origin.",
+        "text": "`403`: an unknown user has no rights.",
         "ok": false,
         "why": ""
       },
       {
         "key": "C",
-        "text": "The word `operater`, because the browser translates the key into a role.",
+        "text": "`400`: the request is incomplete.",
         "ok": false,
         "why": ""
       },
       {
         "key": "D",
-        "text": "An error, because a page with an HttpOnly cookie may not call `console.log`.",
+        "text": "`200`: reading and commands are public.",
         "ok": false,
         "why": ""
       }
     ]
   },
   {
-    "id": "novo-11-1-4",
-    "tema": 11,
+    "id": "novo-8-1-5",
+    "tema": 8,
     "korak": 1,
     "vrsta": "izbor",
     "izvor": "novo",
     "zamka": false,
-    "tekst": "Which claim about HttpOnly is correct?",
+    "tekst": "What is the difference between authentication and authorization in the example?",
     "kod": "",
     "jezik": "",
     "dijagram": "",
-    "analiza": "HttpOnly covers one direction: reading from JavaScript. Automatic sending and cross-site requests are different problems.",
+    "analiza": "The first gives 401 when the identity is unknown, the second 403 when it is known but without the right. Both are on the server.",
     "opcije": [
       {
         "key": "A",
-        "text": "It prevents every XSS attack on the page.",
+        "text": "Authentication checks the body, authorization checks the cookie.",
         "ok": false,
         "why": ""
       },
       {
         "key": "B",
-        "text": "It encrypts the cookie value, so the server must decrypt it.",
-        "ok": false,
+        "text": "Authentication establishes who is sending (the session), authorization whether that role may perform the operation.",
+        "ok": true,
         "why": ""
       },
       {
         "key": "C",
-        "text": "It prevents another site sending the cookie with its request.",
+        "text": "They are two names for the same check.",
         "ok": false,
         "why": ""
       },
       {
         "key": "D",
-        "text": "It prevents a script reading the cookie value, but does not prevent the browser sending the cookie with a request.",
-        "ok": true,
+        "text": "Authentication is in the browser, authorization on the server.",
+        "ok": false,
         "why": ""
       }
     ]
   },
   {
-    "id": "novo-11-2-5",
-    "tema": 11,
+    "id": "novo-8-1-6",
+    "tema": 8,
+    "korak": 1,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": false,
+    "tekst": "The observer's buttons are hidden (`komande.hidden = true`). What stops him from switching the fan on?",
+    "kod": "",
+    "jezik": "",
+    "dijagram": "",
+    "analiza": "He can send the same request from the console or a terminal. Only the server check stops it.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "The hidden button: without it he cannot send a request.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "`HttpOnly`, because he cannot read his cookie.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "The role check on the server, which returns `403` for an observer.",
+        "ok": true,
+        "why": ""
+      },
+      {
+        "key": "D",
+        "text": "CORS, because the console is not a page.",
+        "ok": false,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-8-2-7",
+    "tema": 8,
     "korak": 2,
     "vrsta": "izbor",
     "izvor": "novo",
     "zamka": false,
-    "tekst": "The box keeps this map:\n\n```js\nconst ULOGA_PO_KLJUCU = new Map([\n  [\"kljuc-posmatraca\", \"posmatrac\"],\n  [\"kljuc-operatera\", \"operater\"],\n]);\n```\n\nA command arrives with cookie `sesija=kljuc-izmisljen`. What does `ULOGA_PO_KLJUCU.get(kljuc)` return, and how does the box respond?",
+    "tekst": "A request has no cookie and the body `{ \"ukljucen\": \"da\" }`. Which status does the example server return?",
     "kod": "",
     "jezik": "",
     "dijagram": "",
-    "analiza": "An unknown key is not a role. `get` returns `undefined`, and `odbijenaKomanda` returns 401 for a key absent from the map, just as without a cookie.",
+    "analiza": "The first check is the session. The body is not read until it is known who is sending and whether they may.",
     "opcije": [
       {
         "key": "A",
-        "text": "`\"posmatrac\"`, so the box returns 403.",
+        "text": "`400`",
         "ok": false,
         "why": ""
       },
       {
         "key": "B",
-        "text": "`undefined`, so the box treats it as a request without a session and returns 401.",
-        "ok": true,
+        "text": "`403`",
+        "ok": false,
         "why": ""
       },
       {
         "key": "C",
-        "text": "It throws an exception, so the box returns 500.",
+        "text": "`415`",
         "ok": false,
         "why": ""
       },
       {
         "key": "D",
-        "text": "`\"operater\"`, because that is the last entry in the map.",
-        "ok": false,
+        "text": "`401`",
+        "ok": true,
         "why": ""
       }
     ]
   },
   {
-    "id": "novo-11-2-6",
-    "tema": 11,
+    "id": "novo-8-2-8",
+    "tema": 8,
     "korak": 2,
     "vrsta": "izbor",
     "izvor": "novo",
     "zamka": false,
-    "tekst": "Someone proposes having the panel send `{ \"uloga\": \"operater\" }` with a command, removing the box's need for a map. What is the problem?",
+    "tekst": "Ana (operator) sends `{ \"ukljucen\": \"da\" }` with `Content-Type: application/json`. What does she get?",
     "kod": "",
     "jezik": "",
     "dijagram": "",
-    "analiza": "The trust boundary is the box. Everything arriving from the client, including a field claiming a role, can be written by hand.",
+    "analiza": "The session and role pass, so the server checks the body. `typeof \"da\"` is not `boolean`.",
     "opcije": [
       {
         "key": "A",
-        "text": "The body would be too large for a PUT request.",
-        "ok": false,
+        "text": "`400`: `\"da\"` is text, not `true` or `false`.",
+        "ok": true,
         "why": ""
       },
       {
         "key": "B",
-        "text": "JSON cannot carry a string field value.",
+        "text": "`200`: `\"da\"` means on.",
         "ok": false,
         "why": ""
       },
       {
         "key": "C",
-        "text": "The map is slower than reading JSON, so the proposal is actually good.",
+        "text": "`403`: an operator may not send text.",
         "ok": false,
         "why": ""
       },
       {
         "key": "D",
-        "text": "The client writes the body, so everyone could make themselves an operator; the server must derive the role.",
-        "ok": true,
+        "text": "`401`: an invalid body cancels the session.",
+        "ok": false,
         "why": ""
       }
     ]
   },
   {
-    "id": "novo-11-3-7",
-    "tema": 11,
+    "id": "novo-8-2-9",
+    "tema": 8,
+    "korak": 2,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": false,
+    "tekst": "Why does the server check the role before it reads the body?",
+    "kod": "",
+    "jezik": "",
+    "dijagram": "",
+    "analiza": "The check order is an API decision. First \"who are you\", then \"may you\", then \"is the request valid\".",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "Because the body cannot be read twice.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "So someone without the right learns nothing about the body the server expects.",
+        "ok": true,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "Because HTTP requires that order.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "D",
+        "text": "Because reading the body is slower than checking the role.",
+        "ok": false,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-8-3-10",
+    "tema": 8,
     "korak": 3,
     "vrsta": "izbor",
     "izvor": "novo",
     "zamka": false,
-    "tekst": "`GET /api/soba` arrives without a cookie, and the fan is connected. What does the box return under the room contract?",
+    "tekst": "Which pair of addresses has the **same** origin?",
     "kod": "",
     "jezik": "",
     "dijagram": "",
-    "analiza": "The course contract deliberately permits reading without a session. A command requires a session; a read does not.",
+    "analiza": "An origin is scheme + host + port. The path and parameters are not part of it.",
     "opcije": [
       {
         "key": "A",
-        "text": "401, because every request to the box requires a session.",
+        "text": "`http://localhost:5500` and `http://localhost:3000`",
         "ok": false,
         "why": ""
       },
       {
         "key": "B",
-        "text": "200 with temperature and mode, because room reading is public.",
-        "ok": true,
-        "why": ""
-      },
-      {
-        "key": "C",
-        "text": "403, because the request lacks the operator role.",
+        "text": "`http://localhost:3000` and `http://127.0.0.1:3000`",
         "ok": false,
         "why": ""
       },
       {
+        "key": "C",
+        "text": "`https://domenA.rs/a` and `https://domenA.rs/b?x=1`",
+        "ok": true,
+        "why": ""
+      },
+      {
         "key": "D",
-        "text": "400, because GET without a cookie has no body.",
+        "text": "`https://domenA.rs` and `https://api.domenA.rs`",
         "ok": false,
         "why": ""
       }
     ]
   },
   {
-    "id": "novo-11-3-8",
-    "tema": 11,
+    "id": "novo-8-3-11",
+    "tema": 8,
     "korak": 3,
     "vrsta": "izbor",
     "izvor": "novo",
     "zamka": false,
-    "tekst": "Why is public room reading not a general rule for every system?",
+    "tekst": "A page on `localhost:5500` calls `fetch('http://localhost:3000/api/soba')` and gets `TypeError: Failed to fetch` with a CORS error. What is true?",
     "kod": "",
     "jezik": "",
     "dijagram": "",
-    "analiza": "What is public depends on the data. A safe method means GET does not change state, not that the data is public.",
+    "analiza": "The same-origin policy blocks reading the response, not sending a simple request. The server log shows the GET.",
     "opcije": [
       {
         "key": "A",
-        "text": "Because HTTP prohibits cookies with GET requests.",
-        "ok": false,
+        "text": "The server received the GET and answered, but the browser did not give the response to JS.",
+        "ok": true,
         "why": ""
       },
       {
         "key": "B",
-        "text": "Because GET must never require a session.",
+        "text": "The network failed before the request arrived.",
         "ok": false,
         "why": ""
       },
       {
         "key": "C",
-        "text": "Because public reading is a contract decision; a private device would require a session for reading too.",
-        "ok": true,
+        "text": "The server rejected the request because it does not accept another port.",
+        "ok": false,
         "why": ""
       },
       {
         "key": "D",
-        "text": "Because reading always changes state and must be protected like a command.",
+        "text": "The browser held the request and did not send it.",
         "ok": false,
         "why": ""
       }
     ]
   },
   {
-    "id": "novo-11-4-9",
-    "tema": 11,
+    "id": "novo-8-3-12",
+    "tema": 8,
+    "korak": 3,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": false,
+    "tekst": "A page on `localhost:5500` sends a `PUT` with a JSON body to `localhost:3000`, and the server has no `OPTIONS` route. What shows up in the server log?",
+    "kod": "",
+    "jezik": "",
+    "dijagram": "",
+    "analiza": "The browser first sends the preflight. Without approval it does not send the real PUT.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "`PUT /api/ventilator`",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "`OPTIONS /api/ventilator`, then `PUT /api/ventilator`",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "Nothing",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "D",
+        "text": "Only `OPTIONS /api/ventilator`",
+        "ok": true,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-8-4-13",
+    "tema": 8,
     "korak": 4,
     "vrsta": "izbor",
     "izvor": "novo",
     "zamka": false,
-    "tekst": "The observer has no “Turn on” button. From the same page's console, they send `fetch('/api/ventilator', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: '{\"ukljucen\":true}' })`. What should happen?",
+    "tekst": "Who decides that a page on `localhost:5500` may read the responses of the API on `localhost:3000`?",
     "kod": "",
     "jezik": "",
     "dijagram": "",
-    "analiza": "A same-origin request carries the observer's cookie. The hidden button does not change what was sent; the box's role check makes the decision.",
+    "analiza": "The server decides, the browser enforces. A page cannot grant itself access.",
     "opcije": [
       {
         "key": "A",
-        "text": "The browser rejects the request because the button is hidden.",
-        "ok": false,
+        "text": "The server on `localhost:3000`, with its list of allowed origins and the `Access-Control-Allow-Origin` header.",
+        "ok": true,
         "why": ""
       },
       {
         "key": "B",
-        "text": "The box returns 401 because a console request carries no cookie.",
+        "text": "The page, with a header in its `fetch` call.",
         "ok": false,
         "why": ""
       },
       {
         "key": "C",
-        "text": "The box returns 403 and the mode stays unchanged, because an observer lacks command permission.",
-        "ok": true,
+        "text": "The browser, based on how often the page sends requests.",
+        "ok": false,
         "why": ""
       },
       {
         "key": "D",
-        "text": "The box returns 200 because the request comes from the same page as the panel.",
+        "text": "The user, by logging in.",
         "ok": false,
         "why": ""
       }
     ]
   },
   {
-    "id": "novo-11-4-10",
-    "tema": 11,
+    "id": "novo-8-4-14",
+    "tema": 8,
     "korak": 4,
     "vrsta": "izbor",
     "izvor": "novo",
     "zamka": false,
-    "tekst": "How can we verify actual access control rather than merely a hidden button?",
+    "tekst": "Why does the `cors` function also send `Vary: Origin`?",
     "kod": "",
     "jezik": "",
     "dijagram": "",
-    "analiza": "Presentation is checked on screen; permission is checked on a request. A security test sends a request the screen would not send.",
+    "analiza": "The response depends on the `Origin` header. `Vary` tells caches to take it into account.",
     "opcije": [
       {
         "key": "A",
-        "text": "Send the same PUT outside the screen with the observer key and expect 403.",
-        "ok": true,
-        "why": ""
-      },
-      {
-        "key": "B",
-        "text": "Check in developer tools that the button has `hidden`.",
+        "text": "So the browser knows which origin sent the request.",
         "ok": false,
         "why": ""
       },
       {
+        "key": "B",
+        "text": "So a cache does not hand a response approved for one origin to a page from another origin.",
+        "ok": true,
+        "why": ""
+      },
+      {
         "key": "C",
-        "text": "Check that the cookie is set with HttpOnly.",
+        "text": "So no preflight is needed.",
         "ok": false,
         "why": ""
       },
       {
         "key": "D",
-        "text": "Refresh the page and check that the button does not appear.",
+        "text": "So the cookie is sent with the request.",
         "ok": false,
         "why": ""
       }
     ]
   },
   {
-    "id": "novo-11-5-11",
-    "tema": 11,
+    "id": "novo-8-4-15",
+    "tema": 8,
+    "korak": 4,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": false,
+    "tekst": "Which request to another origin goes **without** a preflight?",
+    "kod": "",
+    "jezik": "",
+    "dijagram": "",
+    "analiza": "GET and POST with plain form data are simple requests. PUT, DELETE, and a JSON body require a preflight.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "`PUT` with `Content-Type: application/json`",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "`DELETE` without a body",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "`GET` without special headers",
+        "ok": true,
+        "why": ""
+      },
+      {
+        "key": "D",
+        "text": "`POST` with `Content-Type: application/json`",
+        "ok": false,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-8-5-16",
+    "tema": 8,
     "korak": 5,
     "vrsta": "izbor",
     "izvor": "novo",
     "zamka": false,
-    "tekst": "A command arrives without a `sesija` cookie, with valid body `{ \"ukljucen\": true }`, and the cable is plugged into the box. Which status does the box return?",
+    "tekst": "What must hold for a `fetch` from `localhost:5500` to send the session cookie to `localhost:3000` and get the response?",
     "kod": "",
     "jezik": "",
     "dijagram": "",
-    "analiza": "The first check is the session. A valid body does not help a request whose sender is unknown to the box.",
+    "analiza": "Both sides have to agree. `*` does not work with cookies.",
     "opcije": [
       {
         "key": "A",
-        "text": "200, because the body and device are fine.",
+        "text": "It is enough for the server to send `Access-Control-Allow-Origin: *`.",
         "ok": false,
         "why": ""
       },
       {
         "key": "B",
-        "text": "403, because the request lacks the operator role.",
+        "text": "`credentials: 'include'` in `fetch` is enough.",
         "ok": false,
         "why": ""
       },
       {
         "key": "C",
-        "text": "400, because a request without a cookie is invalid.",
+        "text": "The cookie must be without `HttpOnly`.",
         "ok": false,
         "why": ""
       },
       {
         "key": "D",
-        "text": "401, because no session was presented.",
+        "text": "`credentials: 'include'` in `fetch`, and from the server the exact origin with `Access-Control-Allow-Credentials: true`.",
         "ok": true,
         "why": ""
       }
     ]
   },
   {
-    "id": "novo-11-5-12",
-    "tema": 11,
+    "id": "novo-8-5-17",
+    "tema": 8,
     "korak": 5,
     "vrsta": "izbor",
     "izvor": "novo",
     "zamka": false,
-    "tekst": "What does 401 tell the box's client?",
+    "tekst": "Which pair is the **same site** but a different origin?",
     "kod": "",
     "jezik": "",
     "dijagram": "",
-    "analiza": "401 answers “who are you.” The question “what may you do” comes afterward, with 403.",
+    "analiza": "A site is the scheme and the registered domain; the port does not count. `localhost` on two ports is the same site.",
     "opcije": [
       {
         "key": "A",
-        "text": "The box accepts none of the presented keys; a valid session is required.",
+        "text": "`http://localhost:5500` and `http://localhost:3000`",
         "ok": true,
         "why": ""
       },
       {
         "key": "B",
-        "text": "The key is known, but its role lacks command permission.",
+        "text": "`https://domenA.rs` and `https://domenB.rs`",
         "ok": false,
         "why": ""
       },
       {
         "key": "C",
-        "text": "The command body violates the contract.",
+        "text": "`http://127.0.0.1:5500` and `http://localhost:3000`",
         "ok": false,
         "why": ""
       },
       {
         "key": "D",
-        "text": "The fan is not connected.",
+        "text": "`http://localhost:3000` and `http://localhost:3000`",
         "ok": false,
         "why": ""
       }
     ]
   },
   {
-    "id": "novo-11-6-13",
-    "tema": 11,
+    "id": "novo-8-5-18",
+    "tema": 8,
+    "korak": 5,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": false,
+    "tekst": "The page is on `https://domenA.rs`, the API on `https://domenB.rs`. Which session cookie is needed for the browser to even try sending it with `fetch`?",
+    "kod": "",
+    "jezik": "",
+    "dijagram": "",
+    "analiza": "Another site needs `SameSite=None`, which must come with `Secure`. Even that is not reliable, because of third-party cookie blocking.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "`SameSite=Lax`",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "`SameSite=None; Secure`",
+        "ok": true,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "`SameSite=Strict`",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "D",
+        "text": "A cookie without `Path`",
+        "ok": false,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-8-6-19",
+    "tema": 8,
     "korak": 6,
     "vrsta": "izbor",
     "izvor": "novo",
     "zamka": false,
-    "tekst": "An observer sends valid command `{ \"ukljucen\": true }`. What does the box return, and what happens to the mode?",
+    "tekst": "Why does CORS not protect against a CSRF attack with a form from another site?",
     "kod": "",
     "jezik": "",
     "dijagram": "",
-    "analiza": "A rejected command must not affect state. The role check precedes even reading the body.",
+    "analiza": "A form is a simple request without a preflight. It reaches the server, and the attacker does not need the response.",
     "opcije": [
       {
         "key": "A",
-        "text": "403, but the mode changes anyway because the body is valid.",
+        "text": "Because CORS works only for GET.",
         "ok": false,
         "why": ""
       },
       {
         "key": "B",
-        "text": "401, because an observer has no session.",
+        "text": "Because the form uses another port.",
         "ok": false,
         "why": ""
       },
       {
         "key": "C",
-        "text": "403, and the mode stays unchanged.",
+        "text": "Because CORS blocks reading the response, and the attack only needs the request to arrive.",
         "ok": true,
         "why": ""
       },
       {
         "key": "D",
-        "text": "200, because a cookie exists.",
+        "text": "Because the form turns CORS off in the browser.",
         "ok": false,
         "why": ""
       }
     ]
   },
   {
-    "id": "novo-11-6-14",
-    "tema": 11,
+    "id": "novo-8-6-20",
+    "tema": 8,
     "korak": 6,
     "vrsta": "izbor",
     "izvor": "novo",
     "zamka": false,
-    "tekst": "What distinction between 401 and 403 applies in the box?",
+    "tekst": "Which measure does **not** stop a CSRF attack with a form on `POST /api/ventilator`?",
     "kod": "",
     "jezik": "",
     "dijagram": "",
-    "analiza": "The two statuses separate identity from permission. They tell the client whether to log in or seek another role.",
+    "analiza": "`HttpOnly` stops reading the cookie from JS. CSRF does not read the cookie; the browser sends it by itself.",
     "opcije": [
       {
         "key": "A",
-        "text": "401 is for GET, and 403 is for PUT.",
+        "text": "`SameSite=Lax` on the session cookie",
         "ok": false,
         "why": ""
       },
       {
         "key": "B",
-        "text": "403 means the route does not exist, and 401 means it does.",
-        "ok": false,
+        "text": "`HttpOnly` on the session cookie",
+        "ok": true,
         "why": ""
       },
       {
         "key": "C",
-        "text": "There is no difference; both say the request was rejected.",
+        "text": "Checking the `Origin` header on the server",
         "ok": false,
         "why": ""
       },
       {
         "key": "D",
-        "text": "401: no accepted key; 403: the key is known, but its role lacks command permission.",
-        "ok": true,
+        "text": "The command only as a `PUT` with `application/json`",
+        "ok": false,
         "why": ""
       }
     ]
   },
   {
-    "id": "novo-11-7-15",
-    "tema": 11,
+    "id": "novo-8-6-21",
+    "tema": 8,
+    "korak": 6,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": false,
+    "tekst": "What does the final example server return when a command request has `Origin: http://127.0.0.1:5501`?",
+    "kod": "",
+    "jezik": "",
+    "dijagram": "",
+    "analiza": "The origin check is the first one in the `ventilator` function. A foreign origin gets 403 before the other checks.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "`403`: a command from a disallowed page.",
+        "ok": true,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "`401`: no session.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "`415`: the body is not JSON.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "D",
+        "text": "`200`: the origin does not affect the command.",
+        "ok": false,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-8-7-22",
+    "tema": 8,
     "korak": 7,
     "vrsta": "izbor",
     "izvor": "novo",
     "zamka": false,
-    "tekst": "An observer sends body `{ \"ukljucen\": \"da\" }`. Which status is returned?",
+    "tekst": "What must an Express middleware do so the request reaches the next function on the route?",
     "kod": "",
     "jezik": "",
     "dijagram": "",
-    "analiza": "The body is checked only after the role passes. An observer learns nothing about body rules for a command they may not send anyway.",
+    "analiza": "A middleware either sends a response or calls `next()`. Express ignores the return value.",
     "opcije": [
       {
         "key": "A",
-        "text": "400, because `\"da\"` is not boolean.",
+        "text": "Return `true`.",
         "ok": false,
         "why": ""
       },
       {
         "key": "B",
-        "text": "403, because the role is checked before the body.",
-        "ok": true,
-        "why": ""
-      },
-      {
-        "key": "C",
-        "text": "500, because the box cannot interpret `\"da\"`.",
+        "text": "Call `res.end()`.",
         "ok": false,
         "why": ""
       },
       {
+        "key": "C",
+        "text": "Call `next()`.",
+        "ok": true,
+        "why": ""
+      },
+      {
         "key": "D",
-        "text": "200, because `\"da\"` is truthy.",
+        "text": "Nothing; Express moves to the next one by itself.",
         "ok": false,
         "why": ""
       }
     ]
   },
   {
-    "id": "novo-11-7-16",
-    "tema": 11,
+    "id": "novo-8-7-23",
+    "tema": 8,
     "korak": 7,
     "vrsta": "izbor",
     "izvor": "novo",
     "zamka": false,
-    "tekst": "An operator sends body `{ \"ukljucen\": \"da\" }`. Which status is returned?",
+    "tekst": "In the first Express version `app.use(express.json())` sat globally, at the top. What did a request without a cookie and with invalid JSON get?",
     "kod": "",
     "jezik": "",
     "dijagram": "",
-    "analiza": "The role permits the command but does not fix the body. `teloJeRezim` requires exactly one boolean field, `ukljucen`.",
+    "analiza": "Global middleware runs before everything on the route. The fix is `express.json()` in the chain, after the rights check, plus an error middleware.",
     "opcije": [
       {
         "key": "A",
-        "text": "400, because the body is not a boolean mode.",
+        "text": "`400` as HTML with a stack trace, because the body was read before the session check.",
         "ok": true,
         "why": ""
       },
       {
         "key": "B",
-        "text": "403, because the body is invalid.",
+        "text": "`401`, because Express always checks the session first.",
         "ok": false,
         "why": ""
       },
       {
         "key": "C",
-        "text": "200, because it is an operator, so the body is not checked.",
+        "text": "`415`, because the JSON is not valid.",
         "ok": false,
         "why": ""
       },
       {
         "key": "D",
-        "text": "401, because an invalid body cancels the session.",
+        "text": "`200`, because the body was ignored.",
         "ok": false,
         "why": ""
       }
     ]
   },
   {
-    "id": "novo-11-8-17",
-    "tema": 11,
-    "korak": 8,
+    "id": "novo-8-7-24",
+    "tema": 8,
+    "korak": 7,
     "vrsta": "izbor",
     "izvor": "novo",
     "zamka": false,
-    "tekst": "An operator sends `{ \"ukljucen\": true }`, and the fan is not connected. Which status is returned?",
+    "tekst": "What does the `cors` package in the Express version do instead of our hand-written function?",
     "kod": "",
     "jezik": "",
     "dijagram": "",
-    "analiza": "The device check follows role and body. Each layer answers for its own concern: the operator is allowed, the body is valid, and the device is absent.",
+    "analiza": "`cors({ origin, methods, credentials })` produces the same headers as `cors` and `preflight` from steps 5 and 6. It does not replace the rights check either.",
     "opcije": [
       {
         "key": "A",
-        "text": "403, because the box distrusts the operator while the cable is unplugged.",
+        "text": "Checks the user's role.",
         "ok": false,
         "why": ""
       },
       {
         "key": "B",
-        "text": "400, because the body requests an impossible state.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "C",
-        "text": "500, because command permission does not prove the device is connected.",
-        "ok": true,
-        "why": ""
-      },
-      {
-        "key": "D",
-        "text": "200, because the role and body are valid.",
-        "ok": false,
-        "why": ""
-      }
-    ]
-  },
-  {
-    "id": "novo-11-8-18",
-    "tema": 11,
-    "korak": 8,
-    "vrsta": "izbor",
-    "izvor": "novo",
-    "zamka": false,
-    "tekst": "`ventilator.js` contains:\n\n```js\nif (telo.ukljucen && !kontekst.state.prikljucen) {\n  return { status: 500, body: { greska: \"ventilator nije prikljucen\" } };\n}\n```\n\nAn operator sends `{ \"ukljucen\": false }` while the cable is unplugged. What is returned?",
-    "kod": "",
-    "jezik": "",
-    "dijagram": "",
-    "analiza": "The condition has two parts. The first is `telo.ukljucen`, so a turn-off request passes and the mode is written as off.",
-    "opcije": [
-      {
-        "key": "A",
-        "text": "500, because the cable is unplugged.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "B",
-        "text": "400, because `false` is not an allowed mode.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "C",
-        "text": "403, because an operator may not turn off an unplugged device.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "D",
-        "text": "200, because the condition concerns turning on, while turning off does not depend on the cable.",
-        "ok": true,
-        "why": ""
-      }
-    ]
-  },
-  {
-    "id": "novo-11-9-19",
-    "tema": 11,
-    "korak": 9,
-    "vrsta": "izbor",
-    "izvor": "novo",
-    "zamka": false,
-    "tekst": "The cookie is set with `HttpOnly; SameSite=Lax`. A page on another site tries to send PUT to the box. Which attribute determines whether the cookie accompanies that request?",
-    "kod": "",
-    "jezik": "",
-    "dijagram": "",
-    "analiza": "HttpOnly protects against reading, while CSRF concerns sending. SameSite, CSRF tokens, and origin checks address that second question.",
-    "opcije": [
-      {
-        "key": "A",
-        "text": "SameSite, because it affects whether the browser attaches the cookie to a cross-site request.",
-        "ok": true,
-        "why": ""
-      },
-      {
-        "key": "B",
-        "text": "HttpOnly, because it hides the cookie from the other page's JavaScript.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "C",
-        "text": "Path=/, because it applies to all box paths.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "D",
-        "text": "None; the box's CORS decides that.",
-        "ok": false,
-        "why": ""
-      }
-    ]
-  },
-  {
-    "id": "novo-11-9-20",
-    "tema": 11,
-    "korak": 9,
-    "vrsta": "izbor",
-    "izvor": "novo",
-    "zamka": false,
-    "tekst": "Which claim about cookie attributes is correct?",
-    "kod": "",
-    "jezik": "",
-    "dijagram": "",
-    "analiza": "Each attribute covers one direction: reading, transport, cross-site sending. The box still checks command permission.",
-    "opcije": [
-      {
-        "key": "A",
-        "text": "HttpOnly alone solves CSRF.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "B",
-        "text": "Secure ties cookie sending to HTTPS; it says nothing about the user's role.",
+        "text": "Sends the same CORS headers and answers `OPTIONS` itself.",
         "ok": true,
         "why": ""
       },
       {
         "key": "C",
-        "text": "SameSite hides the cookie value from JavaScript.",
+        "text": "Encrypts the session cookie.",
         "ok": false,
         "why": ""
       },
       {
         "key": "D",
-        "text": "CORS checks whether the user is an operator.",
-        "ok": false,
-        "why": ""
-      }
-    ]
-  },
-  {
-    "id": "novo-11-10-21",
-    "tema": 11,
-    "korak": 10,
-    "vrsta": "izbor",
-    "izvor": "novo",
-    "zamka": false,
-    "tekst": "An operator sends `{ \"ukljucen\": true }`, with the cable plugged into the box. What response arrives?",
-    "kod": "",
-    "jezik": "",
-    "dijagram": "",
-    "analiza": "The command response contains only the mode. Temperature comes from reading the room, not commanding it.",
-    "opcije": [
-      {
-        "key": "A",
-        "text": "200 with temperature and mode.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "B",
-        "text": "204 without a body.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "C",
-        "text": "201, because a new state was created.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "D",
-        "text": "200 with body `{ \"ukljucen\": true }`.",
-        "ok": true,
-        "why": ""
-      }
-    ]
-  },
-  {
-    "id": "novo-11-10-22",
-    "tema": 11,
-    "korak": 10,
-    "vrsta": "izbor",
-    "izvor": "novo",
-    "zamka": false,
-    "tekst": "The box returned 200 for the command. What does that confirm?",
-    "kod": "",
-    "jezik": "",
-    "dijagram": "",
-    "analiza": "The status describes what the server did. A device without feedback cannot confirm the command was physically executed.",
-    "opcije": [
-      {
-        "key": "A",
-        "text": "That the fan physically rotated.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "B",
-        "text": "That the box accepted the command and wrote the mode in its model; physical execution would require separate confirmation.",
-        "ok": true,
-        "why": ""
-      },
-      {
-        "key": "C",
-        "text": "That room temperature fell.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "D",
-        "text": "That the observer gained command permission.",
-        "ok": false,
-        "why": ""
-      }
-    ]
-  },
-  {
-    "id": "novo-11-11-23",
-    "tema": 11,
-    "korak": 11,
-    "vrsta": "izbor",
-    "izvor": "novo",
-    "zamka": false,
-    "tekst": "A script from another origin sends GET `/api/soba`, but the browser will not let it read the response. What does that prove?",
-    "kod": "",
-    "jezik": "",
-    "dijagram": "",
-    "analiza": "CORS is a browser rule about who reads a response. It says nothing about what the server did or who the user is.",
-    "opcije": [
-      {
-        "key": "A",
-        "text": "That the box did not receive the request.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "B",
-        "text": "That the user is not an operator.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "C",
-        "text": "That the box responded with 401.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "D",
-        "text": "Only that the browser withheld the body from that script; the box may have responded, and curl could read the same body.",
-        "ok": true,
-        "why": ""
-      }
-    ]
-  },
-  {
-    "id": "novo-11-11-24",
-    "tema": 11,
-    "korak": 11,
-    "vrsta": "izbor",
-    "izvor": "novo",
-    "zamka": false,
-    "tekst": "Why can CORS not replace 401 and 403 checks?",
-    "kod": "",
-    "jezik": "",
-    "dijagram": "",
-    "analiza": "Protection enforced by the client depends on that client. The box must say no regardless of who sent the request.",
-    "opcije": [
-      {
-        "key": "A",
-        "text": "The browser enforces CORS, while curl or a script outside the browser does not honor it; the server must check permission.",
-        "ok": true,
-        "why": ""
-      },
-      {
-        "key": "B",
-        "text": "Because CORS works only for GET requests.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "C",
-        "text": "Because CORS applies only when the cookie is HttpOnly.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "D",
-        "text": "It can; just prohibit every origin except the server's own.",
-        "ok": false,
-        "why": ""
-      }
-    ]
-  },
-  {
-    "id": "novo-11-12-25",
-    "tema": 11,
-    "korak": 12,
-    "vrsta": "izbor",
-    "izvor": "novo",
-    "zamka": false,
-    "tekst": "A request has no cookie, body `{ \"ukljucen\": \"da\" }`, and an unplugged cable. Which status does the box return?",
-    "kod": "",
-    "jezik": "",
-    "dijagram": "",
-    "analiza": "When a request has several errors, check order chooses the status: 401 → 403 → 400 → 500 → 200.",
-    "opcije": [
-      {
-        "key": "A",
-        "text": "400, because the body is invalid.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "B",
-        "text": "401, because the session is checked first.",
-        "ok": true,
-        "why": ""
-      },
-      {
-        "key": "C",
-        "text": "500, because the cable is unplugged.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "D",
-        "text": "403, because the request has no role.",
-        "ok": false,
-        "why": ""
-      }
-    ]
-  },
-  {
-    "id": "novo-11-12-26",
-    "tema": 11,
-    "korak": 12,
-    "vrsta": "izbor",
-    "izvor": "novo",
-    "zamka": false,
-    "tekst": "An observer sends `{ \"ukljucen\": \"da\" }` while the cable is unplugged. Which status does the box return?",
-    "kod": "",
-    "jezik": "",
-    "dijagram": "",
-    "analiza": "The key is known, so 401 is ruled out. The role lacks command permission, so body and cable checks are never reached.",
-    "opcije": [
-      {
-        "key": "A",
-        "text": "403, because after the key is accepted, the role stops processing before the body and cable.",
-        "ok": true,
-        "why": ""
-      },
-      {
-        "key": "B",
-        "text": "400, because the body is invalid.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "C",
-        "text": "500, because the cable is unplugged.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "D",
-        "text": "401, because an observer has no session.",
-        "ok": false,
-        "why": ""
-      }
-    ]
-  },
-  {
-    "id": "novo-11-13-27",
-    "tema": 11,
-    "korak": 13,
-    "vrsta": "izbor",
-    "izvor": "novo",
-    "zamka": false,
-    "tekst": "Someone changed the route order:\n\n```js\napp.put('/api/ventilator',\n  express.json(),\n  proveriTelo,\n  imaSesiju,\n  jeOperater,\n  komanda,\n);\n```\n\nA request without a cookie and with body `{ \"ukljucen\": \"da\" }` reaches the route. Which status is returned?",
-    "kod": "",
-    "jezik": "",
-    "dijagram": "",
-    "analiza": "List order is check order. Reordering changes the diagnosis: a client without a session now learns the body rules.",
-    "opcije": [
-      {
-        "key": "A",
-        "text": "401, because Express always checks the session first.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "B",
-        "text": "403, because the request has no role.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "C",
-        "text": "400, because `proveriTelo` responds before `imaSesiju` gets its turn.",
-        "ok": true,
-        "why": ""
-      },
-      {
-        "key": "D",
-        "text": "500, because the middleware order is wrong.",
-        "ok": false,
-        "why": ""
-      }
-    ]
-  },
-  {
-    "id": "novo-11-13-28",
-    "tema": 11,
-    "korak": 13,
-    "vrsta": "izbor",
-    "izvor": "novo",
-    "zamka": false,
-    "tekst": "The middleware looks like this:\n\n```js\nfunction jeOperater(req, res, next) {\n  if (req.uloga !== 'operater') {\n    return res.status(403).json({ greska: 'posmatrac' });\n  }\n}\n```\n\nAn operator sends a valid command. What happens?",
-    "kod": "",
-    "jezik": "",
-    "dijagram": "",
-    "analiza": "Every link has two exits: respond or pass onward. When it does neither, the client waits.",
-    "opcije": [
-      {
-        "key": "A",
-        "text": "The box returns 200 because the role is operator.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "B",
-        "text": "The box returns 403 because the function has no other branch.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "C",
-        "text": "Express calls `komanda` automatically because the function finished.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "D",
-        "text": "The request receives no response, because the function neither responds nor calls `next()`.",
-        "ok": true,
-        "why": ""
-      }
-    ]
-  },
-  {
-    "id": "novo-11-13-29",
-    "tema": 11,
-    "korak": 13,
-    "vrsta": "izbor",
-    "izvor": "novo",
-    "zamka": false,
-    "tekst": "What changes when command checks are expressed as Express middleware?",
-    "kod": "",
-    "jezik": "",
-    "dijagram": "",
-    "analiza": "The framework changes where validation is called, not what the API promises. The contract and permissions remain on the box.",
-    "opcije": [
-      {
-        "key": "A",
-        "text": "The statuses, because each middleware introduces its own.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "B",
-        "text": "The expression of the checks; statuses, response bodies, and `teloJeRezim` stay the same.",
-        "ok": true,
-        "why": ""
-      },
-      {
-        "key": "C",
-        "text": "`teloJeRezim` must be rewritten for Express.",
-        "ok": false,
-        "why": ""
-      },
-      {
-        "key": "D",
-        "text": "CORS takes over role checking.",
+        "text": "Blocks requests from `curl`.",
         "ok": false,
         "why": ""
       }

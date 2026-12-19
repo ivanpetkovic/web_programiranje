@@ -1,0 +1,148 @@
+import { izbor } from "../kviz-oblik.js";
+
+export const pitanja = [
+  izbor(8, 0, 1, "Šta server iz primera radi kad prijava `{ \"korisnik\": \"ana\", \"lozinka\": \"ana123\" }` uspe?", [
+    ["A", "Vrati `200` i u telu ime uloge, koje klijent posle šalje uz svaku komandu.", false],
+    ["B", "Napravi nasumičan ključ, upiše ga u `SESIJE` uz Aninu ulogu i pošalje ga u `Set-Cookie`.", true],
+    ["C", "Upiše lozinku u cookie, da browser može ponovo da je pošalje.", false],
+    ["D", "Ništa ne pamti; svaka komanda mora ponovo da pošalje ime i lozinku.", false],
+  ], "Ključ sesije je opaque token: nasumičan, bez značenja za klijenta. Značenje (ko je i koju ulogu ima) zna samo server."),
+  izbor(8, 0, 2, "Šta tačno znači atribut `HttpOnly` u `Set-Cookie: sesija=…; HttpOnly; Path=/; SameSite=Lax`?", [
+    ["A", "Cookie se šalje samo preko HTTP-a, a ne preko HTTPS-a.", false],
+    ["B", "Cookie se ne šalje uz zahteve pokrenute iz JavaScripta.", false],
+    ["C", "JavaScript stranice ne može da pročita cookie kroz `document.cookie`, a browser ga i dalje šalje.", true],
+    ["D", "Cookie važi samo dok je stranica otvorena.", false],
+  ], "`HttpOnly` krije vrednost od skripta, pa ubačen skript ne može da ukrade ključ. `fetch` iz istog JS-a i dalje nosi cookie."),
+  izbor(8, 0, 3, "Zašto je cookie sa nasumičnim ključem bezbedniji od polja `\"uloga\": \"operater\"` u telu zahteva, iako korisnik može da izmeni i cookie?", [
+    ["A", "Zato što browser ne dozvoljava izmenu cookie-ja.", false],
+    ["B", "Zato što je cookie šifrovan, a telo nije.", false],
+    ["C", "Zato što se cookie šalje pre tela.", false],
+    ["D", "Zato što cookie ništa ne tvrdi: da bi dobio tuđa prava, korisnik mora da pogodi tuđ nasumičan ključ.", true],
+  ], "Polje u telu je tvrdnja koju svako može da napiše. Ključ ima smisla samo serveru, a nasumičan ključ od 32 heksadecimalna znaka ne može da se pogodi."),
+  izbor(8, 1, 4, "Komanda `PUT /api/ventilator` stiže bez zaglavlja `Cookie`. Koji odgovor vraća server iz primera?", [
+    ["A", "`401`: server ne zna ko šalje.", true],
+    ["B", "`403`: nepoznat korisnik nema prava.", false],
+    ["C", "`400`: zahtev nije potpun.", false],
+    ["D", "`200`: čitanje i komanda su javni.", false],
+  ], "Bez cookie-ja `sesijaIzZahteva` vraća `undefined`. Autentifikacija ne prolazi, pa je odgovor 401."),
+  izbor(8, 1, 5, "Šta je razlika između autentifikacije i autorizacije u primeru?", [
+    ["A", "Autentifikacija proverava telo, a autorizacija cookie.", false],
+    ["B", "Autentifikacija utvrđuje ko šalje (sesija), a autorizacija da li ta uloga sme operaciju.", true],
+    ["C", "To su dva imena za istu proveru.", false],
+    ["D", "Autentifikacija je u browseru, a autorizacija na serveru.", false],
+  ], "Prva daje 401 kad identitet nije poznat, druga 403 kad je poznat, ali bez prava. Obe su na serveru."),
+  izbor(8, 1, 6, "Posmatraču su dugmad sakrivena (`komande.hidden = true`). Šta sprečava da on uključi ventilator?", [
+    ["A", "Sakriveno dugme: bez njega ne može da pošalje zahtev.", false],
+    ["B", "`HttpOnly`, jer ne može da pročita svoj cookie.", false],
+    ["C", "Provera uloge na serveru, koja za posmatrača vraća `403`.", true],
+    ["D", "CORS, jer konzola nije stranica.", false],
+  ], "Isti zahtev može da pošalje iz konzole ili iz terminala. Zaustavlja ga samo provera na serveru."),
+  izbor(8, 2, 7, "Zahtev nema cookie i ima telo `{ \"ukljucen\": \"da\" }`. Koji status vraća server iz primera?", [
+    ["A", "`400`", false],
+    ["B", "`403`", false],
+    ["C", "`415`", false],
+    ["D", "`401`", true],
+  ], "Prva provera je sesija. Telo se ne čita dok se ne zna ko šalje i sme li."),
+  izbor(8, 2, 8, "Ana (operater) pošalje `{ \"ukljucen\": \"da\" }` sa `Content-Type: application/json`. Šta dobija?", [
+    ["A", "`400`: `\"da\"` je tekst, a ne `true` ili `false`.", true],
+    ["B", "`200`: `\"da\"` znači uključeno.", false],
+    ["C", "`403`: operater ne sme da šalje tekst.", false],
+    ["D", "`401`: neispravno telo poništava sesiju.", false],
+  ], "Sesija i uloga prolaze, pa server proverava telo. `typeof \"da\"` nije `boolean`."),
+  izbor(8, 2, 9, "Zašto server proverava ulogu pre nego što pročita telo?", [
+    ["A", "Zato što se telo ne može pročitati dva puta.", false],
+    ["B", "Da neko ko nema pravo ne sazna ništa o tome kakvo telo server očekuje.", true],
+    ["C", "Zato što HTTP zahteva taj redosled.", false],
+    ["D", "Zato što je čitanje tela sporije od provere uloge.", false],
+  ], "Redosled provera je odluka API-ja. Prvo „ko si”, pa „smeš li”, pa „da li je zahtev ispravan”."),
+  izbor(8, 3, 10, "Koji par adresa ima **isti** origin?", [
+    ["A", "`http://localhost:5500` i `http://localhost:3000`", false],
+    ["B", "`http://localhost:3000` i `http://127.0.0.1:3000`", false],
+    ["C", "`https://domenA.rs/a` i `https://domenA.rs/b?x=1`", true],
+    ["D", "`https://domenA.rs` i `https://api.domenA.rs`", false],
+  ], "Origin je šema + host + port. Putanja i parametri ne ulaze u njega."),
+  izbor(8, 3, 11, "Stranica sa `localhost:5500` pozove `fetch('http://localhost:3000/api/soba')` i dobije `TypeError: Failed to fetch` uz CORS grešku. Šta je istina?", [
+    ["A", "Server je primio GET i odgovorio, ali browser odgovor nije dao JS-u.", true],
+    ["B", "Mreža je pukla pre nego što je zahtev stigao.", false],
+    ["C", "Server je odbio zahtev jer ne prima drugi port.", false],
+    ["D", "Browser je zahtev zadržao i nije ga poslao.", false],
+  ], "Same-origin policy blokira čitanje odgovora, ne slanje jednostavnog zahteva. Log servera pokazuje GET."),
+  izbor(8, 3, 12, "Stranica sa `localhost:5500` pošalje `PUT` sa JSON telom na `localhost:3000`, a server nema rutu za `OPTIONS`. Šta se vidi u logu servera?", [
+    ["A", "`PUT /api/ventilator`", false],
+    ["B", "`OPTIONS /api/ventilator`, pa `PUT /api/ventilator`", false],
+    ["C", "Ništa", false],
+    ["D", "Samo `OPTIONS /api/ventilator`", true],
+  ], "Browser najpre šalje preflight. Bez odobrenja pravi PUT ne šalje."),
+  izbor(8, 4, 13, "Ko odlučuje da stranica sa `localhost:5500` sme da čita odgovore API-ja na `localhost:3000`?", [
+    ["A", "Server na `localhost:3000`, svojim spiskom dozvoljenih origin-a i zaglavljem `Access-Control-Allow-Origin`.", true],
+    ["B", "Stranica, zaglavljem u svom `fetch` pozivu.", false],
+    ["C", "Browser, po tome koliko često stranica šalje zahteve.", false],
+    ["D", "Korisnik, prijavom.", false],
+  ], "Server odlučuje, browser sprovodi. Stranica ne može sama sebi da dozvoli pristup."),
+  izbor(8, 4, 14, "Zašto funkcija `cors` šalje i `Vary: Origin`?", [
+    ["A", "Da browser zna koji origin je poslao zahtev.", false],
+    ["B", "Da cache ne preda odgovor odobren za jedan origin stranici sa drugog origin-a.", true],
+    ["C", "Da preflight ne bude potreban.", false],
+    ["D", "Da se cookie šalje uz zahtev.", false],
+  ], "Odgovor zavisi od zaglavlja `Origin`. `Vary` kaže cache-evima da ga uzmu u obzir."),
+  izbor(8, 4, 15, "Koji zahtev ka drugom origin-u ide **bez** preflight-a?", [
+    ["A", "`PUT` sa `Content-Type: application/json`", false],
+    ["B", "`DELETE` bez tela", false],
+    ["C", "`GET` bez posebnih zaglavlja", true],
+    ["D", "`POST` sa `Content-Type: application/json`", false],
+  ], "GET i POST sa podacima obične forme su jednostavni zahtevi. PUT, DELETE i JSON telo traže preflight."),
+  izbor(8, 5, 16, "Šta mora da važi da bi `fetch` sa `localhost:5500` poslao cookie sesije na `localhost:3000` i dobio odgovor?", [
+    ["A", "Dovoljno je da server šalje `Access-Control-Allow-Origin: *`.", false],
+    ["B", "Dovoljno je `credentials: 'include'` u `fetch`.", false],
+    ["C", "Cookie mora da bude bez `HttpOnly`.", false],
+    ["D", "`credentials: 'include'` u `fetch`, i od servera tačan origin uz `Access-Control-Allow-Credentials: true`.", true],
+  ], "Pristanak daju obe strane. `*` ne radi uz cookie-je."),
+  izbor(8, 5, 17, "Koji par je **isti site**, a različit origin?", [
+    ["A", "`http://localhost:5500` i `http://localhost:3000`", true],
+    ["B", "`https://domenA.rs` i `https://domenB.rs`", false],
+    ["C", "`http://127.0.0.1:5500` i `http://localhost:3000`", false],
+    ["D", "`http://localhost:3000` i `http://localhost:3000`", false],
+  ], "Site je šema i registrovani domen; port se ne računa. `localhost` sa dva porta je isti site."),
+  izbor(8, 5, 18, "Stranica je na `https://domenA.rs`, API na `https://domenB.rs`. Kakav cookie sesije je potreban da browser uopšte pokuša da ga pošalje uz `fetch`?", [
+    ["A", "`SameSite=Lax`", false],
+    ["B", "`SameSite=None; Secure`", true],
+    ["C", "`SameSite=Strict`", false],
+    ["D", "Cookie bez `Path`", false],
+  ], "Drugi site traži `SameSite=None`, a ono mora uz `Secure`. Ni to nije pouzdano zbog blokiranja cookie-ja trećih strana."),
+  izbor(8, 6, 19, "Zašto CORS ne štiti od CSRF napada formom sa drugog sajta?", [
+    ["A", "Zato što CORS radi samo za GET.", false],
+    ["B", "Zato što forma koristi drugi port.", false],
+    ["C", "Zato što CORS blokira čitanje odgovora, a napadu je dovoljno da zahtev stigne.", true],
+    ["D", "Zato što forma isključuje CORS u browseru.", false],
+  ], "Forma je jednostavan zahtev bez preflight-a. Stiže do servera, a odgovor napadaču ne treba."),
+  izbor(8, 6, 20, "Koja mera **ne** zaustavlja CSRF napad formom na `POST /api/ventilator`?", [
+    ["A", "`SameSite=Lax` na cookie-ju sesije", false],
+    ["B", "`HttpOnly` na cookie-ju sesije", true],
+    ["C", "Provera zaglavlja `Origin` na serveru", false],
+    ["D", "Komanda samo kao `PUT` sa `application/json`", false],
+  ], "`HttpOnly` sprečava čitanje cookie-ja iz JS-a. CSRF cookie ne čita; browser ga šalje sam."),
+  izbor(8, 6, 21, "Šta vraća konačni server iz primera kad zahtev za komandu ima `Origin: http://127.0.0.1:5501`?", [
+    ["A", "`403`: komanda sa nedozvoljene stranice.", true],
+    ["B", "`401`: nema sesije.", false],
+    ["C", "`415`: telo nije JSON.", false],
+    ["D", "`200`: origin ne utiče na komandu.", false],
+  ], "Provera porekla je prva u funkciji `ventilator`. Tuđ origin dobija 403 pre ostalih provera."),
+  izbor(8, 7, 22, "Šta Express middleware mora da uradi da bi zahtev stigao do sledeće funkcije na ruti?", [
+    ["A", "Da vrati `true`.", false],
+    ["B", "Da pozove `res.end()`.", false],
+    ["C", "Da pozove `next()`.", true],
+    ["D", "Ništa; Express sam prelazi na sledeću.", false],
+  ], "Middleware ili pošalje odgovor, ili pozove `next()`. Povratnu vrednost Express ne gleda."),
+  izbor(8, 7, 23, "U prvoj Express verziji `app.use(express.json())` je stajao globalno, na vrhu. Šta je dobio zahtev bez cookie-ja sa neispravnim JSON-om?", [
+    ["A", "`400` kao HTML sa stack trace-om, jer se telo čitalo pre provere sesije.", true],
+    ["B", "`401`, jer Express uvek prvo proverava sesiju.", false],
+    ["C", "`415`, jer JSON nije ispravan.", false],
+    ["D", "`200`, jer je telo ignorisano.", false],
+  ], "Globalni middleware ide pre svih na ruti. Rešenje je `express.json()` u lancu, posle provere prava, i middleware za greške."),
+  izbor(8, 7, 24, "Šta paket `cors` u Express verziji radi umesto naše ručne funkcije?", [
+    ["A", "Proverava ulogu korisnika.", false],
+    ["B", "Šalje ista CORS zaglavlja i sam odgovara na `OPTIONS`.", true],
+    ["C", "Šifruje cookie sesije.", false],
+    ["D", "Blokira zahteve iz `curl`-a.", false],
+  ], "`cors({ origin, methods, credentials })` pravi ista zaglavlja kao `cors` i `preflight` iz koraka 5 i 6. Ni on ne zamenjuje proveru prava."),
+];
