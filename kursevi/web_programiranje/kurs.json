@@ -479,26 +479,18 @@
         },
         {
           "title": "HTTP: Od pouzdanog prenosa do Weba",
+          "minutes": 5,
           "text": "### Ako TCP pouzdano prenosi podatke, zašto nam je potreban još jedan protokol?\n\nZamislimo da klijent šalje serveru podatke i da TCP obezbedi njihov ispravan prenos. Server je primio sve bajtove, ali kako zna da li klijent želi da pročita temperaturu, promeni stanje ventilatora ili zatraži HTML dokument? Da li TCP može da odgovori na to pitanje?\n\nNe može. TCP prenosi bajtove, ali ne određuje njihovo značenje. Klijent i server zato moraju da se dogovore o formatu poruka i pravilima njihove razmene. Za Web tu ulogu ima HTTP (Hypertext Transfer Protocol).\n",
           "keyIdea": "HTTP definiše strukturu zahteva i odgovora, uključujući metode, zaglavlja i statusne kodove.",
-          "prompt": "",
+          "prompt": "Ako TCP pouzdano prenosi podatke, zašto nam je potreban još jedan protokol?",
           "prompts": [
             {
-              "prompt": "",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "",
-                  "ok": false,
-                  "why": ""
-                },
-                {
-                  "key": "B",
-                  "text": "",
-                  "ok": true,
-                  "why": ""
-                }
-              ]
+              "prompt": "Ako TCP pouzdano prenosi podatke, zašto nam je potreban još jedan protokol?",
+              "answer": "Zato što TCP prenosi bajtove, ali ne određuje njihovo značenje. Server je primio sve bajtove, ali i dalje ne zna da li klijent želi da pročita temperaturu, promeni stanje ventilatora ili zatraži HTML dokument. Klijent i server zato moraju da se dogovore o formatu poruka i pravilima njihove razmene. Za Web tu ulogu ima HTTP. HTTP definiše strukturu zahteva i odgovora, uključujući metode, zaglavlja i statusne kodove."
+            },
+            {
+              "prompt": "Da li je HTTP dovoljan da bismo imali Web?",
+              "answer": "Ne. Web se zasniva na nekoliko ideja koje zajedno omogućavaju pristup povezanim resursima. URL identifikuje resurs i daje informacije potrebne za pristup. HTTP definiše razmenu zahteva i odgovora. Reprezentacija kaže kako je sadržaj predstavljen: odgovor može sadržati HTML, sliku, JSON ili druge podatke. Kada browser zatraži HTML dokument, HTTP omogućava njegovo preuzimanje, a browser zatim obrađuje HTML da bi prikazao stranicu."
             }
           ],
           "blocks": [
@@ -546,42 +538,6 @@
               "text": "Browser ── HTTP zahtev ──▶ server\nBrowser ◀─ HTTP odgovor ─── server",
               "title": "Dijagram"
             }
-          ],
-          "discussion": [
-            {
-              "id": "svveg2ptu",
-              "kind": "pitanje",
-              "text": "",
-              "form": "izbor",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "",
-                  "ok": false,
-                  "why": ""
-                },
-                {
-                  "key": "B",
-                  "text": "",
-                  "ok": true,
-                  "why": ""
-                }
-              ]
-            }
-          ],
-          "options": [
-            {
-              "key": "A",
-              "text": "",
-              "ok": false,
-              "why": ""
-            },
-            {
-              "key": "B",
-              "text": "",
-              "ok": true,
-              "why": ""
-            }
           ]
         },
         {
@@ -590,7 +546,7 @@
           "minutes": 5,
           "exampleKind": "eksperiment",
           "text": "Knjigu obično čitamo redom, od jedne stranice ka sledećoj. Ali šta ako želimo da pratimo ideje i njihove međusobne veze, umesto unapred određenog redosleda stranica?\n\nVanevar Buš (Vannevar Bush) još 1945. godine opisuje **Memex**, zamišljeni uređaj koji omogućava povezivanje i pronalaženje informacija putem asocijacija. Ted Nelson 1965. uvodi pojam **hipertekst**, označavajući tekst čiji su delovi međusobno povezani i koji se može istraživati nelinearno.\n\n**Hipertekst** omogućava čitaocu da sam bira put kroz informacije. Umesto da prati strogo određen redosled, može da prelazi između povezanih dokumenata i tema.\n\n\nBerners-Lee u CERN-u, marta 1989, predlaže povezane dokumente. Osnovni mehanizam je **hiperlink (veza)**, element na koji korisnik može da klikne kako bi otvorio drugi dokument ili određeni deo istog dokumenta. Tako nastaje **World Wide Web**, mreža međusobno povezanih dokumenata u kojoj korisnik sam odlučuje kojim putem će istraživati informacije.\n\nWeb je jedna usluga na Internetu, ne sam Internet. CERN-ov problem bio je povezivanje informacija između heterogenih računara i timova. Web je rešio pristup međusobno povezanim dokumentima preko postojećeg Interneta, umesto da izmišlja novu mrežnu infrastrukturu.\n\nNa Webu se to ostvaruje kombinacijom dve tehnologije:\n\n- **URL** određuje adresu resursa na koji veza upućuje.\n- **HTML** pomoću elementa `<a>` definiše vezu i omogućava korisniku da je prati.\n\n",
-          "keyIdea": "",
+          "keyIdea": "Hiperlink vodi iz jednog dokumenta u drugi prema značenju. URL identifikuje odredište, a HTML označava da se na njega može preći.",
           "figure": {
             "kind": "put",
             "nodes": [
@@ -9980,7 +9936,7 @@
           "snippetTitle": "Provera celog API-ja",
           "snippetLanguage": "javascript",
           "snippet": "",
-          "fragment": "",
+          "fragment": "// Provera celog API-ja\n// Kontrolna soba: uređaji u memoriji nestaju restartom; to je razlog za bazu, ne kvar rutera.\n\nconst provere = [\n  'GET /uredjaji vraća kolekciju',\n  'POST /uredjaji sa ispravnim JSON-om vraća 201',\n  'GET /uredjaji/:id vraća kreirani uređaj',\n  'PUT /uredjaji/:id zamenjuje podatke',\n  'DELETE /uredjaji/:id vraća 204',\n  'nepostojeći ID vraća 404, neispravan ulaz 400',\n  'ponovljeni GET ne menja listu',\n];\nconsole.log(provere.length);\n",
           "original": "// Provera celog API-ja\n// Kontrolna soba: uređaji u memoriji nestaju restartom; to je razlog za bazu, ne kvar rutera.\n\nconst provere = [\n  'GET /uredjaji vraća kolekciju',\n  'POST /uredjaji sa ispravnim JSON-om vraća 201',\n  'GET /uredjaji/:id vraća kreirani uređaj',\n  'PUT /uredjaji/:id zamenjuje podatke',\n  'DELETE /uredjaji/:id vraća 204',\n  'nepostojeći ID vraća 404, neispravan ulaz 400',\n  'ponovljeni GET ne menja listu',\n];\nconsole.log(provere.length);\n",
           "originalLanguage": "javascript"
         }

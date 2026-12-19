@@ -479,26 +479,18 @@
         },
         {
           "title": "HTTP: from reliable transmission to the Web",
+          "minutes": 5,
           "text": "### If TCP transmits data reliably, why do we need another protocol?\n\nImagine a client sending data to a server, with TCP ensuring correct transmission. The server has received every byte, but how does it know whether the client wants to read the temperature, change the fan's state, or request an HTML document? Can TCP answer that question?\n\nIt cannot. TCP carries bytes but does not determine their meaning. Client and server must therefore agree on a message format and rules for exchanging messages. On the Web, HTTP (Hypertext Transfer Protocol) fulfills that role.\n",
           "keyIdea": "HTTP defines the structure of requests and responses, including methods, headers, and status codes.",
-          "prompt": "",
+          "prompt": "If TCP transfers data reliably, why do we need another protocol?",
           "prompts": [
             {
-              "prompt": "",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "",
-                  "ok": false,
-                  "why": ""
-                },
-                {
-                  "key": "B",
-                  "text": "",
-                  "ok": true,
-                  "why": ""
-                }
-              ]
+              "prompt": "If TCP transfers data reliably, why do we need another protocol?",
+              "answer": "Because TCP transfers bytes but does not define what they mean. The server has received all the bytes, but it still does not know whether the client wants to read the temperature, change the fan state or request an HTML document. The client and the server therefore have to agree on the message format and the rules of the exchange. On the Web, HTTP plays that role. HTTP defines the structure of requests and responses, including methods, headers and status codes."
+            },
+            {
+              "prompt": "Is HTTP enough to have the Web?",
+              "answer": "No. The Web rests on several ideas that together give access to linked resources. A URL identifies a resource and gives the information needed to reach it. HTTP defines the exchange of requests and responses. A representation says how the content is expressed: a response can carry HTML, an image, JSON or other data. When the browser requests an HTML document, HTTP lets it download the document, and the browser then processes the HTML to display the page."
             }
           ],
           "blocks": [
@@ -546,42 +538,6 @@
               "text": "Browser ── HTTP request ──▶ server\nBrowser ◀─ HTTP response ─── server",
               "title": "Diagram"
             }
-          ],
-          "discussion": [
-            {
-              "id": "svveg2ptu",
-              "kind": "pitanje",
-              "text": "",
-              "form": "izbor",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "",
-                  "ok": false,
-                  "why": ""
-                },
-                {
-                  "key": "B",
-                  "text": "",
-                  "ok": true,
-                  "why": ""
-                }
-              ]
-            }
-          ],
-          "options": [
-            {
-              "key": "A",
-              "text": "",
-              "ok": false,
-              "why": ""
-            },
-            {
-              "key": "B",
-              "text": "",
-              "ok": true,
-              "why": ""
-            }
           ]
         },
         {
@@ -590,7 +546,7 @@
           "minutes": 5,
           "exampleKind": "eksperiment",
           "text": "We usually read a book in order, from one page to the next. But what if we want to follow ideas and their relationships instead of a predetermined page order?\n\nAs early as 1945, Vannevar Bush described **Memex**, an imagined device for linking and retrieving information through associations. In 1965, Ted Nelson introduced the term **hypertext**, meaning text whose parts are interconnected and can be explored nonlinearly.\n\n**Hypertext** lets readers choose their own path through information. Instead of following a strictly defined sequence, they can move between related documents and topics.\n\n\nIn March 1989, Berners-Lee at CERN proposed linked documents. The basic mechanism is a **hyperlink (link)**, an element a user can click to open another document or a particular part of the same document. This leads to the **World Wide Web**, a network of interconnected documents in which users decide their own path through information.\n\nThe Web is one service on the Internet, not the Internet itself. CERN's problem was linking information across heterogeneous computers and teams. The Web solved access to linked documents over the existing Internet instead of inventing new network infrastructure.\n\nOn the Web, this is achieved through a combination of two technologies:\n\n- A **URL** specifies the address of the resource a link points to.\n- **HTML** uses the `<a>` element to define a link and let the user follow it.\n\n",
-          "keyIdea": "",
+          "keyIdea": "A hyperlink leads from one document to another according to meaning. A URL identifies the destination, and HTML marks that it can be followed.",
           "figure": {
             "kind": "put",
             "nodes": [
@@ -9980,7 +9936,7 @@
           "snippetTitle": "Checking the complete API",
           "snippetLanguage": "javascript",
           "snippet": "",
-          "fragment": "",
+          "fragment": "// Provera celog API-ja\n// Kontrolna soba: uređaji u memoriji nestaju restartom; to je razlog za bazu, ne kvar rutera.\n\nconst provere = [\n  'GET /uredjaji vraća kolekciju',\n  'POST /uredjaji sa ispravnim JSON-om vraća 201',\n  'GET /uredjaji/:id vraća kreirani uređaj',\n  'PUT /uredjaji/:id zamenjuje podatke',\n  'DELETE /uredjaji/:id vraća 204',\n  'nepostojeći ID vraća 404, neispravan ulaz 400',\n  'ponovljeni GET ne menja listu',\n];\nconsole.log(provere.length);\n",
           "original": "// Provera celog API-ja\n// Kontrolna soba: uređaji u memoriji nestaju restartom; to je razlog za bazu, ne kvar rutera.\n\nconst provere = [\n  'GET /uredjaji vraća kolekciju',\n  'POST /uredjaji sa ispravnim JSON-om vraća 201',\n  'GET /uredjaji/:id vraća kreirani uređaj',\n  'PUT /uredjaji/:id zamenjuje podatke',\n  'DELETE /uredjaji/:id vraća 204',\n  'nepostojeći ID vraća 404, neispravan ulaz 400',\n  'ponovljeni GET ne menja listu',\n];\nconsole.log(provere.length);\n",
           "originalLanguage": "javascript"
         }
