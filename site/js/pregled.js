@@ -1,5 +1,6 @@
 import { t } from "./i18n.js";
 import { tekstPrikaza } from "./radna.js";
+import { proveriJs } from "./provera-izvora.js";
 
 export const PORUKA = t("Delić nije primenjen.");
 
@@ -294,6 +295,19 @@ const MODULI_PO_ZAHTEVU = new Set(["soba.js", "ventilator.js", "sesija.js"]);
 export function modulPoZahtevu(putanja) {
   const ime = String(putanja ?? "").split("/").filter(Boolean).pop();
   return MODULI_PO_ZAHTEVU.has(ime);
+}
+
+// Server odbija modul koji ne prolazi proveru (400). Isečak iz koraka zato ne šaljemo;
+// greška ostaje u editoru kao da ju je vratio server.
+export function podeliZaUpis(tela) {
+  const saljem = {};
+  const odbijeno = {};
+  for (const [putanja, izvor] of Object.entries(tela || {})) {
+    const greska = putanja.endsWith(".js") ? proveriJs(String(izvor ?? "")) : "";
+    if (greska) odbijeno[putanja] = greska;
+    else saljem[putanja] = izvor;
+  }
+  return { saljem, odbijeno };
 }
 
 export function tekstoviServera(verzije, radne, verzija) {

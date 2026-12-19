@@ -444,3 +444,14 @@ test("neuspeo upis ostaje u mapi za ovu stranicu", () => {
   assert.equal(upis.mapa["client/css/soba.css"], "staro");
   assert.match(main, /Pregledač nije sačuvao radnu verziju/);
 });
+
+test("isečak koji server ne bi primio ne šalje se na upis", async () => {
+  const { podeliZaUpis } = await import("../site/js/pregled.js");
+  const { saljem, odbijeno } = podeliZaUpis({
+    "server/ventilator.js": "// isečak iz koraka\nif (!prikljucen) return { status: 500 };",
+    "server/soba.js": fs.readFileSync(new URL("../server/soba.js", import.meta.url), "utf8"),
+  });
+  assert.deepEqual(Object.keys(saljem), ["server/soba.js"]);
+  assert.ok(odbijeno["server/ventilator.js"]);
+  assert.match(main, /podeliZaUpis\(tela\)/);
+});
