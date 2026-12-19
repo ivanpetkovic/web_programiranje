@@ -91,7 +91,11 @@ test("zaglavlje, spisak i kartica nose ikonice", () => {
   assert.equal(main.includes("naslov-kursa-tekst"), false);
   assert.match(main, /dokument\.oznaka/);
   assert.match(main, /dokument\.grb/);
-  assert.match(main, /temaZavrsena\(item\) \? "check-circle" : "circle"/);
+  const krug = main.slice(main.indexOf("function statusKrug"), main.indexOf("function napredakTeme"));
+  assert.match(krug, /if \(gotova\) \{[\s\S]*?tema-status-gotova[\s\S]*?ikonica\("check"\)/);
+  assert.match(krug, /else if \(tekuca\) status\.classList\.add\("tema-status-tekuca"\)/);
+  assert.match(main, /statusKrug\(zavrsena, aktivna && !zavrsena\)/);
+  assert.match(css, /\.tema-status-gotova\s*\{[^}]*background:/);
   assert.match(main, /otvoren \? "chevron-up" : "chevron-down"/);
   assert.equal(main.includes('kvaka.textContent'), false);
   assert.equal(main.includes("●"), false);
@@ -114,7 +118,7 @@ test("tabovi, traka i isečak zadržavaju natpise", () => {
   assert.equal(main.includes('natpisKopiranja("Kopiraj")'), false);
   assert.equal(main.includes("putanja-koraka"), false);
   assert.equal(main.includes("function nacrtajFajl"), false);
-  assert.match(main, /blokoviKoraka\(sirovi \|\| korak/);
+  assert.match(main, /const izvorKoraka = sirovi \|\| korak;\s*const lista = blokoviKoraka\(izvorKoraka,/);
   assert.match(main, /ikonica\("file-text"\)/);
   assert.match(main, /ikonica\("chevron-left"\)/);
   assert.match(main, /ikonica\("chevron-right"\)/);
@@ -154,7 +158,7 @@ test("pitanje, stablo, olovka i panel", () => {
   assert.match(css, /\.pitanje-red\.otkriva/);
   assert.match(css, /\.pitanje-okidac/);
   assert.equal(main.includes("Obrazloženje je otvoreno"), false);
-  assert.match(main, /const mozeOtvoriti = izbor \? true : Boolean\(odgovor\)/);
+  assert.match(main, /const mozeOtvoriti = izbor \? true : Boolean\(odgovor \|\| blok\.analiza\)/);
   assert.match(main, /if \(otkriveno && opt\.ok\) return ikonica\("check-circle"\)/);
   assert.match(main, /if \(!otkriveno && opt\.key === izabran\) return ikonica\("circle-dot"\)/);
   assert.match(main, /return ikonica\("circle"\)/);

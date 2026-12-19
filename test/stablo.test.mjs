@@ -99,12 +99,16 @@ test("kraj teme DOM-a drži lekcije i ne otvara server", () => {
 test("server stablo kreće od prvog serverskog koraka", () => {
   assert.equal(fajloviStrane(stabloDo(koraci, indeks("Semantika")), "server").length, 0);
   const prvi = koraci.findIndex((korak) => korak.putanja && korak.putanja.startsWith("server/") && ulaziUFajl(korak.delic));
+  // Tema 6 radi HTTP server u fajlovima lekcija, pa je prvi serverski fajl kursa ventilator.js iz teme 7.
+  assert.equal(koraci[prvi].naslov, "Event loop na serveru");
   const stablo = stabloDo(koraci, prvi);
-  assert.deepEqual(fajloviStrane(stablo, "server"), ["server.js"]);
+  assert.deepEqual(fajloviStrane(stablo, "server"), ["ventilator.js"]);
+  assert.equal(stablo.verzije["server/server.js"], undefined);
   const kraj = stabloDo(koraci, koraci.length - 1);
   assert.ok(fajloviStrane(kraj, "server").includes("soba.js"));
-  assert.notEqual(stablo.verzije["server/server.js"], kraj.verzije["server/server.js"]);
-  assert.ok(kraj.verzije["server/server.js"].length > stablo.verzije["server/server.js"].length);
+  assert.ok(fajloviStrane(kraj, "server").includes("server.js"));
+  assert.notEqual(stablo.verzije["server/ventilator.js"], kraj.verzije["server/ventilator.js"]);
+  assert.ok(kraj.verzije["server/ventilator.js"].length > stablo.verzije["server/ventilator.js"].length);
 });
 
 test("razlika ide na prethodnu verziju fajla, ne na kraj kursa", () => {

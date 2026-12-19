@@ -259,4 +259,111 @@ export const pitanja = [
     ["A", "addEventListener posle zamene čvorova prestaje da postoji u jeziku.", false],
     ["B", "Listener je bio na starom čvoru. Novi čvor ga nema.", true],
   ], "Delegiranje na stabilnom pretku preživljava zamenu dece.", z),
+
+  // Dopuna do najmanje deset pitanja po koraku.
+  izbor(5, 0, 5, "Šta je document.documentElement?", [
+    ["A", "Isti objekat kao document.", false],
+    ["B", "Element html.", true],
+    ["C", "Prvi element u body.", false],
+  ], "document je čvor koji drži celo stablo i nije element. documentElement je element html."),
+  izbor(5, 0, 6, "Modulska skripta stoji u head, a app.js odmah traži #naslov. Šta dobija?", [
+    ["A", "null, jer se izvršava čim parser stigne do nje.", false],
+    ["B", "Element, jer je modulska skripta odložena do kraja parsiranja.", true],
+    ["C", "Grešku, jer modul ne vidi document.", false],
+  ], "Modulske skripte su podrazumevano odložene. Obična skripta bez defer izvršava se odmah.", { kod: "<head>\n  <script type=\"module\" src=\"app.js\"></script>\n</head>\n<body>\n  <h1 id=\"naslov\">Vesti</h1>\n</body>", jezik: "html" }),
+  izbor(5, 1, 5, "Na stranici je pet elemenata .zadatak. Šta vraća document.querySelector(\".zadatak\")?", [
+    ["A", "Prvi pronađeni.", true],
+    ["B", "NodeList sa svih pet.", false],
+    ["C", "Poslednji.", false],
+  ], "querySelector vraća prvi element koji odgovara selektoru, a querySelectorAll vraća sve."),
+  izbor(5, 1, 6, "Gde traži kartica.querySelector(\"button\")?", [
+    ["A", "U celom dokumentu, kartica je samo početna tačka.", false],
+    ["B", "Samo među direktnom decom kartice.", false],
+    ["C", "Među svim potomcima kartice.", true],
+  ], "Pretraga sa roditelja ograničena je na njegovo podstablo, ne samo na decu."),
+  izbor(5, 1, 7, "Konzola javlja Cannot read properties of null (reading 'textContent'). Šta prvo proveriti?", [
+    ["A", "Da li browser podržava textContent.", false],
+    ["B", "Da li je element pronađen: selektor i trenutak pretrage.", true],
+    ["C", "Da li je tekst predugačak.", false],
+  ], "null znači da pretraga nije našla element. textContent nije problem."),
+  izbor(5, 2, 5, "Šta je p.textContent za ovaj paragraf?", [
+    ["A", "\"Zdravo \"", false],
+    ["B", "\"Zdravo svete\"", true],
+    ["C", "\"Zdravo <strong>svete</strong>\"", false],
+  ], "textContent spaja tekst svih potomaka, bez oznaka.", { kod: "<p>Zdravo <strong>svete</strong></p>", jezik: "html" }),
+  izbor(5, 2, 6, "U HTML-u je checkbox sa atributom checked. Korisnik ga isključi. Šta vraćaju input.checked i input.getAttribute(\"checked\")?", [
+    ["A", "false i \"\".", true],
+    ["B", "false i null.", false],
+    ["C", "true i \"\".", false],
+  ], "Svojstvo prati trenutno stanje. Atribut ostaje onakav kakav je napisan u HTML-u.", { ...z, kod: "<input type=\"checkbox\" checked>", jezik: "html" }),
+  izbor(5, 2, 7, "Kartica treba da prikaže ikonu i ime koje je upisao korisnik. Šta je bezbedno?", [
+    ["A", "Sastaviti HTML string sa imenom i dodeliti ga innerHTML.", false],
+    ["B", "innerHTML, ako je ime kratko.", false],
+    ["C", "Napraviti elemente DOM metodama, a ime upisati kroz textContent.", true],
+  ], "Korisnički unos u innerHTML tumači se kao HTML i otvara put za XSS."),
+  izbor(5, 3, 5, "Šta radi el.classList.toggle(\"isteklo\", rokIstekao) kada je rokIstekao false?", [
+    ["A", "Uklanja klasu, a ako je nema, ne dodaje je.", true],
+    ["B", "Obrne stanje klase.", false],
+    ["C", "Baci grešku, jer drugi argument mora biti string.", false],
+  ], "Sa drugim argumentom toggle postavlja klasu prema uslovu, a ne obrće je.", z),
+  izbor(5, 3, 6, "Program treba da zna da li je element u stanju alarma. Kako to da proveri?", [
+    ["A", "getComputedStyle(el).color === \"red\"", false],
+    ["B", "el.classList.contains(\"alarm\")", true],
+    ["C", "el.style.color === \"red\"", false],
+  ], "Logika čita stanje, a ne izgled. Boja je posao CSS-a i može da se promeni."),
+  izbor(5, 3, 7, "Ukupna cena se računa čitanjem data-cena sa svakog li. Šta je problem?", [
+    ["A", "data-* ne sme da sadrži brojeve.", false],
+    ["B", "Ništa, dataset je brži od niza.", false],
+    ["C", "DOM je postao izvor istine. Stanje treba da bude u modelu.", true],
+  ], "data-* povezuje element sa podatkom, ali nije zamena za stanje aplikacije."),
+  izbor(5, 4, 4, "Posle stavka.remove(), šta je sa objektom u promenljivoj stavka?", [
+    ["A", "Nije u dokumentu, ali postoji i može ponovo da se doda.", true],
+    ["B", "Uništen je i promenljiva je null.", false],
+    ["C", "Ostaje vidljiv do osvežavanja.", false],
+  ], "remove odvaja čvor od stabla, ali ne briše objekat."),
+  izbor(5, 4, 5, "Šta lista.replaceChildren(...novi) radi sa starom decom?", [
+    ["A", "Novi čvorovi dolaze posle starih.", false],
+    ["B", "Stara deca su uklonjena i zamenjena novim čvorovima.", true],
+    ["C", "Stara deca ostaju, samo sakrivena.", false],
+  ], "replaceChildren menja svu decu kontejnera. Zato može da izgubi fokus i druge detalje starih čvorova."),
+  izbor(5, 4, 6, "Sto stavki je skupljeno u DocumentFragment, pa je pozvano lista.append(fragment). Šta ostaje u fragmentu?", [
+    ["A", "Kopije svih stavki.", false],
+    ["B", "Fragment postaje element na stranici.", false],
+    ["C", "Ništa, čvorovi su prebačeni u listu.", true],
+  ], "Fragment je samo kontejner: jednim ubacivanjem predaje svoju decu dokumentu.", z),
+  izbor(5, 4, 7, "Ista stavka treba da bude i u listi Danas i u listi Arhiva. Kako?", [
+    ["A", "Napraviti dva elementa: dva createElement ili cloneNode.", true],
+    ["B", "Dvaput pozvati append sa istim elementom.", false],
+    ["C", "Jednom append, a jednom appendChild.", false],
+  ], "Dodavanje postojećeg elementa premešta ga, ne kopira."),
+  izbor(5, 6, 5, "Korisnik kuca u tekstualno polje, pa ga napusti. Kada se javljaju input i change?", [
+    ["A", "Oba pri svakom znaku.", false],
+    ["B", "input pri svakoj izmeni, change kad se izmena potvrdi.", true],
+    ["C", "change pri svakom znaku, input pri slanju.", false],
+  ], "input prati menjanje vrednosti. change se javlja kad kontrola potvrdi promenu, kod tekstualnog polja pri napuštanju."),
+  izbor(5, 6, 6, "Kako pročitati da li je checkbox obavestenja uključen?", [
+    ["A", "polje.value", false],
+    ["B", "polje.checked", true],
+    ["C", "polje.textContent", false],
+  ], "value je \"on\" bez obzira na to da li je polje štiklirano.", { ...z, kod: "<input type=\"checkbox\" name=\"obavestenja\">", jezik: "html" }),
+  izbor(5, 9, 5, "Kojim redom aplikacija treba da krene?", [
+    ["A", "Prikaži podrazumevano, pa pročitaj sačuvano i zameni.", false],
+    ["B", "Pročitaj → proveri → napravi model → prikaži.", true],
+    ["C", "Napravi model → prikaži → pročitaj.", false],
+  ], "Ako se prvo prikaže podrazumevano stanje, interfejs posle nepotrebno skoči."),
+  izbor(5, 9, 6, "Kada localStorage.setItem može da baci izuzetak?", [
+    ["A", "Nikad, upis uvek uspe.", false],
+    ["B", "Samo kad je vrednost broj.", false],
+    ["C", "Kad je skladište puno ili ga browser pravila ne dozvoljavaju.", true],
+  ], "Robustan kod obrađuje i upis, ne samo JSON.parse."),
+  izbor(5, 10, 5, "Kako povezati natpis Temperatura sa poljem za unos?", [
+    ["A", "label for=\"temp\" i id=\"temp\" na polju.", true],
+    ["B", "Tekst u placeholder.", false],
+    ["C", "Paragraf iznad polja.", false],
+  ], "Povezan label čita čitač ekrana, a klik na njega fokusira polje."),
+  izbor(5, 10, 6, "Šta radi aria-live=\"polite\" na elementu poruke?", [
+    ["A", "Pomeri fokus na poruku.", false],
+    ["B", "Najavi promenu teksta bez pomeranja fokusa.", true],
+    ["C", "Omogući da se do poruke dođe tasterom Tab.", false],
+  ], "aria-live najavljuje važne promene poruke. Fokus ostaje gde je bio."),
 ];

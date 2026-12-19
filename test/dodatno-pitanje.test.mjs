@@ -60,7 +60,10 @@ test("dodatno pitanje je obično pitanje sa sakrivenim odgovorom", { timeout: 30
     writeFileSync(`${snimci}/${ime}.png`, Buffer.from(slika.data, "base64"));
   }
 
-  await sačekaj((s) => s.tab === "tab-diskusija", "diskusija");
+  // Prvi renderLecture() ide pre nego što se učita sprite ikonica (ikonica() tada vraća null);
+  // tek posle Promise.all u main.js strana se ponovo iscrta sa ikonama. Klik pre tog trenutka
+  // daje međustanje bez znakova pitanja, pa čekamo da glavni znak bude tu.
+  await sačekaj((s) => s.tab === "tab-diskusija" && s.znakGlavnog === "#question", "diskusija sa ikonama");
   let pre = await citaj();
   assert.equal(pre.imaPitanje, false);
   assert.equal(pre.odgovor, false);

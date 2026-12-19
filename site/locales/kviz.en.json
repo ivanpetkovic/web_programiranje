@@ -8751,6 +8751,699 @@
     ]
   },
   {
+    "id": "novo-5-0-5",
+    "tema": 5,
+    "korak": 0,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": false,
+    "tekst": "What is document.documentElement?",
+    "kod": "",
+    "jezik": "",
+    "dijagram": "",
+    "analiza": "document is the node that holds the whole tree and is not an element. documentElement is the html element.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "The same object as document.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "The html element.",
+        "ok": true,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "The first element in body.",
+        "ok": false,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-5-0-6",
+    "tema": 5,
+    "korak": 0,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": false,
+    "tekst": "A module script sits in head, and app.js immediately looks up #naslov. What does it get?",
+    "kod": "<head>\n  <script type=\"module\" src=\"app.js\"></script>\n</head>\n<body>\n  <h1 id=\"naslov\">Vesti</h1>\n</body>",
+    "jezik": "html",
+    "dijagram": "",
+    "analiza": "Module scripts are deferred by default. A classic script without defer runs immediately.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "null, because it runs as soon as the parser reaches it.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "The element, because a module script is deferred until parsing ends.",
+        "ok": true,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "An error, because a module cannot see document.",
+        "ok": false,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-5-1-5",
+    "tema": 5,
+    "korak": 1,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": false,
+    "tekst": "The page has five .zadatak elements. What does document.querySelector(\".zadatak\") return?",
+    "kod": "",
+    "jezik": "",
+    "dijagram": "",
+    "analiza": "querySelector returns the first element that matches the selector; querySelectorAll returns all of them.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "The first one found.",
+        "ok": true,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "A NodeList with all five.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "The last one.",
+        "ok": false,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-5-1-6",
+    "tema": 5,
+    "korak": 1,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": false,
+    "tekst": "Where does kartica.querySelector(\"button\") search?",
+    "kod": "",
+    "jezik": "",
+    "dijagram": "",
+    "analiza": "A search started from a parent is limited to its subtree, not just its children.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "In the whole document; the card is only the starting point.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "Only among the card's direct children.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "Among all of the card's descendants.",
+        "ok": true,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-5-1-7",
+    "tema": 5,
+    "korak": 1,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": false,
+    "tekst": "The console reports Cannot read properties of null (reading 'textContent'). What do you check first?",
+    "kod": "",
+    "jezik": "",
+    "dijagram": "",
+    "analiza": "null means the search did not find the element. textContent is not the problem.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "Whether the browser supports textContent.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "Whether the element was found: the selector and when the search ran.",
+        "ok": true,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "Whether the text is too long.",
+        "ok": false,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-5-2-5",
+    "tema": 5,
+    "korak": 2,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": false,
+    "tekst": "What is p.textContent for this paragraph?",
+    "kod": "<p>Zdravo <strong>svete</strong></p>",
+    "jezik": "html",
+    "dijagram": "",
+    "analiza": "textContent joins the text of all descendants, without tags.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "\"Zdravo \"",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "\"Zdravo svete\"",
+        "ok": true,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "\"Zdravo <strong>svete</strong>\"",
+        "ok": false,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-5-2-6",
+    "tema": 5,
+    "korak": 2,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": true,
+    "tekst": "The HTML has a checkbox with the checked attribute. The user unchecks it. What do input.checked and input.getAttribute(\"checked\") return?",
+    "kod": "<input type=\"checkbox\" checked>",
+    "jezik": "html",
+    "dijagram": "",
+    "analiza": "The property follows the current state. The attribute stays as it was written in the HTML.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "false and \"\".",
+        "ok": true,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "false and null.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "true and \"\".",
+        "ok": false,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-5-2-7",
+    "tema": 5,
+    "korak": 2,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": false,
+    "tekst": "A card should show an icon and a name the user typed. What is safe?",
+    "kod": "",
+    "jezik": "",
+    "dijagram": "",
+    "analiza": "User input in innerHTML is interpreted as HTML and opens the way to XSS.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "Build an HTML string with the name and assign it to innerHTML.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "innerHTML, if the name is short.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "Create the elements with DOM methods and set the name through textContent.",
+        "ok": true,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-5-3-5",
+    "tema": 5,
+    "korak": 3,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": true,
+    "tekst": "What does el.classList.toggle(\"isteklo\", rokIstekao) do when rokIstekao is false?",
+    "kod": "",
+    "jezik": "",
+    "dijagram": "",
+    "analiza": "With a second argument, toggle sets the class according to the condition instead of flipping it.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "Removes the class, and if it is absent, does not add it.",
+        "ok": true,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "Flips the class.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "Throws an error, because the second argument must be a string.",
+        "ok": false,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-5-3-6",
+    "tema": 5,
+    "korak": 3,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": false,
+    "tekst": "The program needs to know whether an element is in the alarm state. How should it check?",
+    "kod": "",
+    "jezik": "",
+    "dijagram": "",
+    "analiza": "Logic reads the state, not the appearance. Color is CSS's job and can change.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "getComputedStyle(el).color === \"red\"",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "el.classList.contains(\"alarm\")",
+        "ok": true,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "el.style.color === \"red\"",
+        "ok": false,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-5-3-7",
+    "tema": 5,
+    "korak": 3,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": false,
+    "tekst": "The total price is computed by reading data-cena from every li. What is the problem?",
+    "kod": "",
+    "jezik": "",
+    "dijagram": "",
+    "analiza": "data-* links an element to a piece of data, but it is not a replacement for application state.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "data-* must not contain numbers.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "Nothing, dataset is faster than an array.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "The DOM has become the source of truth. The state belongs in the model.",
+        "ok": true,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-5-4-4",
+    "tema": 5,
+    "korak": 4,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": false,
+    "tekst": "After stavka.remove(), what happens to the object in the variable stavka?",
+    "kod": "",
+    "jezik": "",
+    "dijagram": "",
+    "analiza": "remove detaches the node from the tree but does not delete the object.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "It is not in the document, but it still exists and can be added again.",
+        "ok": true,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "It is destroyed and the variable is null.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "It stays visible until the page is reloaded.",
+        "ok": false,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-5-4-5",
+    "tema": 5,
+    "korak": 4,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": false,
+    "tekst": "What does lista.replaceChildren(...novi) do with the old children?",
+    "kod": "",
+    "jezik": "",
+    "dijagram": "",
+    "analiza": "replaceChildren replaces all of the container's children. That is why it can lose focus and other details of the old nodes.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "The new nodes come after the old ones.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "The old children are removed and replaced with the new nodes.",
+        "ok": true,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "The old children stay, just hidden.",
+        "ok": false,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-5-4-6",
+    "tema": 5,
+    "korak": 4,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": true,
+    "tekst": "A hundred items were collected in a DocumentFragment, then lista.append(fragment) was called. What is left in the fragment?",
+    "kod": "",
+    "jezik": "",
+    "dijagram": "",
+    "analiza": "A fragment is only a container: one insertion hands its children over to the document.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "Copies of all the items.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "The fragment becomes an element on the page.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "Nothing; the nodes were moved into the list.",
+        "ok": true,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-5-4-7",
+    "tema": 5,
+    "korak": 4,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": false,
+    "tekst": "The same item should appear in both the Today list and the Archive list. How?",
+    "kod": "",
+    "jezik": "",
+    "dijagram": "",
+    "analiza": "Adding an existing element moves it; it does not copy it.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "Create two elements: two createElement calls or cloneNode.",
+        "ok": true,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "Call append twice with the same element.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "Use append once and appendChild once.",
+        "ok": false,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-5-6-5",
+    "tema": 5,
+    "korak": 6,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": false,
+    "tekst": "The user types into a text field, then leaves it. When do input and change fire?",
+    "kod": "",
+    "jezik": "",
+    "dijagram": "",
+    "analiza": "input follows every change of the value. change fires when the control commits the change; for a text field, when it is left.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "Both on every character.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "input on every edit, change when the edit is committed.",
+        "ok": true,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "change on every character, input on submit.",
+        "ok": false,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-5-6-6",
+    "tema": 5,
+    "korak": 6,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": true,
+    "tekst": "How do you read whether the obavestenja checkbox is checked?",
+    "kod": "<input type=\"checkbox\" name=\"obavestenja\">",
+    "jezik": "html",
+    "dijagram": "",
+    "analiza": "value is \"on\" whether or not the box is checked.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "polje.value",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "polje.checked",
+        "ok": true,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "polje.textContent",
+        "ok": false,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-5-9-5",
+    "tema": 5,
+    "korak": 9,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": false,
+    "tekst": "In what order should the application start?",
+    "kod": "",
+    "jezik": "",
+    "dijagram": "",
+    "analiza": "If the default state is shown first, the interface jumps needlessly afterwards.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "Show the defaults, then read the saved state and replace them.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "Read → validate → build the model → render.",
+        "ok": true,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "Build the model → render → read.",
+        "ok": false,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-5-9-6",
+    "tema": 5,
+    "korak": 9,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": false,
+    "tekst": "When can localStorage.setItem throw an exception?",
+    "kod": "",
+    "jezik": "",
+    "dijagram": "",
+    "analiza": "Robust code handles the write too, not only JSON.parse.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "Never; writing always succeeds.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "Only when the value is a number.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "When the storage is full or browser rules forbid it.",
+        "ok": true,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-5-10-5",
+    "tema": 5,
+    "korak": 10,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": false,
+    "tekst": "How do you connect the label Temperatura to the input field?",
+    "kod": "",
+    "jezik": "",
+    "dijagram": "",
+    "analiza": "A connected label is read by screen readers, and clicking it focuses the field.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "label for=\"temp\" and id=\"temp\" on the field.",
+        "ok": true,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "Text in placeholder.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "A paragraph above the field.",
+        "ok": false,
+        "why": ""
+      }
+    ]
+  },
+  {
+    "id": "novo-5-10-6",
+    "tema": 5,
+    "korak": 10,
+    "vrsta": "izbor",
+    "izvor": "novo",
+    "zamka": false,
+    "tekst": "What does aria-live=\"polite\" do on a message element?",
+    "kod": "",
+    "jezik": "",
+    "dijagram": "",
+    "analiza": "aria-live announces important message changes. Focus stays where it was.",
+    "opcije": [
+      {
+        "key": "A",
+        "text": "Moves focus to the message.",
+        "ok": false,
+        "why": ""
+      },
+      {
+        "key": "B",
+        "text": "Announces the text change without moving focus.",
+        "ok": true,
+        "why": ""
+      },
+      {
+        "key": "C",
+        "text": "Lets the user reach the message with the Tab key.",
+        "ok": false,
+        "why": ""
+      }
+    ]
+  },
+  {
     "id": "novo-6-0-1",
     "tema": 6,
     "korak": 0,

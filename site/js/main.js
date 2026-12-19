@@ -43,7 +43,7 @@ import {
 import { pomeriTemu, ucitajKurs } from "./model.js";
 import { lekcijePojma, pojmoviIzTeksta, poljaPojma, predlozi } from "./recnik.js";
 import { deloviReda } from "./proza.js";
-import { PORUKA, modulPoZahtevu, porukaKonzole, sklopiDokument, trajanjeLopatica, ubaciMostKonzole } from "./pregled.js";
+import { PORUKA, modulPoZahtevu, podeliZaUpis, porukaKonzole, sklopiDokument, trajanjeLopatica, ubaciMostKonzole } from "./pregled.js";
 import { procitajRadne, serverTabVidljiv, tekstPrikaza, upisiRadnu } from "./radna.js";
 import { adresaPregleda, izborFajla, popunaKoraka, prikaziIzlaz, rasporedBiraca } from "./birac.js";
 import { dopunaMesta, procitajMesto, sastaviMesto } from "./adresa.js";
@@ -3668,7 +3668,14 @@ function sklopiIframe(klijent) {
 async function upisiServere(tela) {
   if (samoCitanje) return;
   const token = ++upisRedni;
-  for (const [putanja, izvor] of Object.entries(tela)) {
+  const { saljem, odbijeno } = podeliZaUpis(tela);
+  const otvoren = `${sesija.strana}/${sesija.otvoreno[sesija.strana]}`;
+  if (odbijeno[otvoren]) {
+    await Promise.resolve();
+    if (token !== upisRedni) return;
+    editorErr.textContent = prevediGresku(odbijeno[otvoren]);
+  }
+  for (const [putanja, izvor] of Object.entries(saljem)) {
     let odgovor;
     try {
       odgovor = await fetch("/api/fajl", {
@@ -3680,7 +3687,7 @@ async function upisiServere(tela) {
       return;
     }
     if (token !== upisRedni) return;
-    if (!odgovor.ok && `${sesija.strana}/${sesija.otvoreno[sesija.strana]}` === putanja) {
+    if (!odgovor.ok && otvoren === putanja) {
       const telo = await odgovor.json().catch(() => ({}));
       editorErr.textContent = prevediGresku(telo.greska || PORUKA);
     }

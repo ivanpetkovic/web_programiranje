@@ -134,12 +134,16 @@ test("verzija koraka pobeđuje poslednji fajl sa diska", () => {
     verzija: "radna",
   });
   assert.equal(prazna.tekst, cssDisk);
-  assert.equal(main.replaceAll("rezim-uredjivanja", "").includes("rezim"), false);
+  // rezim.js je režim sajta (javni, samo čitanje), ne režim editora; editor i dalje nema svoj režim.
+  assert.match(main, /import \{ bezServera, samoCitanje \} from "\.\/rezim\.js";/);
+  assert.equal(main.replaceAll("rezim-uredjivanja", "").replace('from "./rezim.js"', "").includes("rezim"), false);
   assert.match(fs.readFileSync(new URL("../site/js/verzija.js", import.meta.url), "utf8"), /stabloDo\(/);
   assert.equal(main.includes("/api/stablo"), false);
   assert.equal(main.includes("polazniTekst"), false);
   assert.match(main, /editor-pun/);
-  assert.match(css, /body\.editor-pun \.okvir\s*\{[^}]*grid-template-columns:\s*17rem minmax\(0,\s*1fr\)/);
+  // Levi panel ostaje kolona fiksne širine i u punom editoru; širina je zajednička promenljiva --nav-sirina.
+  assert.match(css, /--nav-sirina:\s*[\d.]+rem;/);
+  assert.match(css, /body\.editor-pun \.okvir\s*\{[^}]*grid-template-columns:\s*var\(--nav-sirina\) minmax\(0,\s*1fr\)/);
   assert.equal(html.includes('id="kartica"'), false);
   assert.equal(/body\.editor-pun #nav/.test(css), false);
 });
@@ -443,4 +447,15 @@ test("neuspeo upis ostaje u mapi za ovu stranicu", () => {
   assert.equal(upis.mapa["client/index.html"], "novo");
   assert.equal(upis.mapa["client/css/soba.css"], "staro");
   assert.match(main, /Pregledač nije sačuvao radnu verziju/);
+});
+
+test("isečak koji server ne bi primio ne šalje se na upis", async () => {
+  const { podeliZaUpis } = await import("../site/js/pregled.js");
+  const { saljem, odbijeno } = podeliZaUpis({
+    "server/ventilator.js": "// isečak iz koraka\nif (!prikljucen) return { status: 500 };",
+    "server/soba.js": fs.readFileSync(new URL("../server/soba.js", import.meta.url), "utf8"),
+  });
+  assert.deepEqual(Object.keys(saljem), ["server/soba.js"]);
+  assert.ok(odbijeno["server/ventilator.js"]);
+  assert.match(main, /podeliZaUpis\(tela\)/);
 });

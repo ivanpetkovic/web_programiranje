@@ -1,23 +1,24 @@
 import assert from "node:assert/strict";
-import { copyFileSync, unlinkSync } from "node:fs";
+import { copyFileSync, mkdtempSync } from "node:fs";
+import os from "node:os";
 import test from "node:test";
 import { cekajHttp, koren, otvoriStranu, pauza, pokreni, slobodanPort, ugasi } from "./chrome.mjs";
 import path from "node:path";
 
-const kurs = path.join(koren, "kursevi/web_programiranje/kurs.json");
 const marker = "PITANJE-POSLE-RELOADA-2743";
 
 test("izmena pitanja ostaje posle reload-a kad kvačica kaže sačuvano", { timeout: 40000 }, async (t) => {
-  copyFileSync(kurs, `${kurs}.bak-2743`);
+  // Radi na kopiji: pravi kurs.json čitaju drugi testovi u istom pokretanju.
+  const dir = mkdtempSync(path.join(os.tmpdir(), "kurs-edit-"));
+  const kurs = path.join(dir, "kurs.json");
+  copyFileSync(path.join(koren, "kursevi/web_programiranje/kurs.json"), kurs);
   const portSajta = await slobodanPort();
   const portChrome = await slobodanPort();
-  const server = pokreni(process.execPath, ["server/server.js"], { PORT: String(portSajta) });
+  const server = pokreni(process.execPath, ["server/server.js"], { PORT: String(portSajta), KURS_DATOTEKA: kurs });
   let strana;
   t.after(() => {
     strana?.zatvori();
     ugasi(server);
-    copyFileSync(`${kurs}.bak-2743`, kurs);
-    unlinkSync(`${kurs}.bak-2743`);
   });
   await cekajHttp(`http://127.0.0.1:${portSajta}/`);
   strana = await otvoriStranu(portChrome);

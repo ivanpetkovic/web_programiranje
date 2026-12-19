@@ -4,13 +4,13 @@ import path from "node:path";
 import test from "node:test";
 import { cekajHttp, otvoriStranu, pauza, pokreni, slobodanPort, snimci, ugasi } from "./chrome.mjs";
 
-const main = fs.readFileSync(new URL("../site/js/main.js", import.meta.url), "utf8");
-const css = fs.readFileSync(new URL("../site/css/site.css", import.meta.url), "utf8");
+const main = fs.readFileSync(new URL("../site/js/main.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const css = fs.readFileSync(new URL("../site/css/site.css", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 
 test("strelice stoje na dnu gradiva i diskusije, sa labelama", () => {
   assert.match(main, /function nacrtajSkokKoraka\(item, i\)/);
-  assert.match(main, /const natpis = nazad \? "Prethodni" : "Sledeći"/);
-  assert.match(main, /aria-label", "Susedni koraci"/);
+  assert.match(main, /const natpis = nazad \? t\("Prethodni"\) : t\("Sledeći"\)/);
+  assert.match(main, /aria-label", t\("Susedni koraci"\)/);
   assert.match(main, /const skok = nacrtajSkokKoraka\(item, i\);\n  if \(skok\) casEl\.append\(skok\)/);
   assert.match(main, /const skok = nacrtajSkokKoraka\(item, i\);\n  if \(skok\) omot\.append\(skok\)/);
   assert.match(css, /\.skok-koraka-dugme:disabled\s*\{\s*opacity:\s*0\.4/);

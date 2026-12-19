@@ -60,16 +60,16 @@ test("hover na krug pokazuje naziv koraka i ne menja otvoreni korak", { timeout:
   await mis(8, 8);
   const mirno = await procitaj();
   assert.equal(mirno.otvoren, null);
-  assert.equal(mirno.naslovi.length, 18);
-  assert.equal(mirno.korak, "Korak 1 od 18");
+  assert.equal(mirno.naslovi.length, 12);
+  assert.equal(mirno.korak, "Korak 1 od 12");
   assert.equal(mirno.naslovi[0], "Šta je DOM i zašto postoji?");
-  assert.equal(mirno.naslovi[17], "Dijagnostika: kada stanje i ekran nisu usklađeni");
+  assert.equal(mirno.naslovi[11], "Dijagnostika");
 
-  for (const indeks of [0, 10, 17]) {
+  for (const indeks of [0, 6, 11]) {
     const pre = await procitaj();
     await mis(pre.centri[indeks].x, pre.centri[indeks].y);
     const posle = await procitaj();
-    assert.equal(posle.korak, "Korak 1 od 18", `hover ${indeks} ne sme da otvori korak`);
+    assert.equal(posle.korak, "Korak 1 od 12", `hover ${indeks} ne sme da otvori korak`);
     assert.ok(posle.otvoren, `nema natpisa na krugu ${indeks}`);
     assert.equal(posle.otvoren.tekst, pre.naslovi[indeks]);
     assert.equal(posle.otvoren.opacity, "1");
@@ -77,14 +77,14 @@ test("hover na krug pokazuje naziv koraka i ne menja otvoreni korak", { timeout:
     assert.ok(posle.otvoren.left >= 7, `levo ${posle.otvoren.left}`);
     assert.ok(posle.otvoren.right <= posle.sirina - 7, `desno ${posle.otvoren.right}`);
     assert.ok(posle.otvoren.bottom <= pre.centri[indeks].top + 1, "natpis stoji iznad kruga");
-    if (indeks === 10) await snimi("krug-naziv-sredina.png");
-    if (indeks === 17) await snimi("krug-naziv-poslednji.png");
+    if (indeks === 6) await snimi("krug-naziv-sredina.png");
+    if (indeks === 11) await snimi("krug-naziv-poslednji.png");
   }
 
   await mis(8, 400);
   const sklonjen = await procitaj();
   assert.equal(sklonjen.otvoren, null);
-  assert.equal(sklonjen.korak, "Korak 1 od 18");
+  assert.equal(sklonjen.korak, "Korak 1 od 12");
 
   const preKlika = await procitaj();
   const cilj = preKlika.centri[5];
@@ -93,6 +93,6 @@ test("hover na krug pokazuje naziv koraka i ne menja otvoreni korak", { timeout:
   await strana.posalji("Input.dispatchMouseEvent", { type: "mouseReleased", x: cilj.x, y: cilj.y, button: "left", clickCount: 1 });
   await pauza(200);
   const otvoren = await procitaj();
-  assert.equal(otvoren.korak, "Korak 6 od 18");
-  assert.equal(otvoren.naslovi[5], "Od korisničke akcije do funkcije");
+  assert.equal(otvoren.korak, "Korak 6 od 12");
+  assert.equal(otvoren.naslovi[5], "Događaji: registracija, propagacija i delegiranje");
 });

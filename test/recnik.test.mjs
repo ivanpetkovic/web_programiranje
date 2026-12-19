@@ -130,6 +130,10 @@ test("termini gradiva izbegavaju kalk i javljaju se u kursu", () => {
     assert.equal(lekcijePojma(dokument, ime).prvi.korak >= 0, true, ime);
   }
   assert.equal(lekcijePojma(dokument, "Žica").teme.length, 0);
+  const samoUOdgovoru = {
+    teme: [{ steps: [{ tekst: "", kljucnaIdeja: "", pitalice: [{ pitalica: "?", odgovor: "To je veza između krajnjih uređaja." }] }] }],
+  };
+  assert.deepEqual(lekcijePojma(samoUOdgovoru, "veza između krajnjih uređaja").prvi, { tema: 1, korak: 0 });
 });
 
 test("opseg važenja i opseg izvršavanja nose engleske nazive", () => {

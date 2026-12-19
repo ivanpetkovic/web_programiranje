@@ -86,7 +86,8 @@ test("tema 5 formular drži preventDefault u fajlu lekcije, ne u tekstu stranice
       deviceScaleFactor: 1,
       mobile: false,
     });
-    await strana.idi(`http://127.0.0.1:${portSajta}/#tema/5/k/9/deo/editor`);
+    // Od #185 tema 5 ima 12 koraka; formular je sedmi korak.
+    await strana.idi(`http://127.0.0.1:${portSajta}/#tema/5/k/7/deo/editor`);
     const { sačekaj, snimi } = await saAlatom(strana);
     await sačekaj((s) => s.spreman);
     await strana.vrednost(klikNaFajl("lekcije/24-formular.js"));
@@ -156,7 +157,20 @@ test("meni primera drži teme lekcija i Tipove, bez starih primera", { timeout: 
     });
     await strana.idi(`http://127.0.0.1:${portSajta}/?skica=1#cas-2`);
     const { sačekaj, snimi } = await saAlatom(strana);
+    // lectures.js ima top-level await, pa main.js završava (vezuje klikove, prvi renderLecture
+    // prepisuje #cas-2 u /tema/2/...) tek posle load događaja na kom idi() staje. Klik pre toga
+    // se gubi, pa čekamo prepisanu adresu i zatim da Editor tab zaista bude izabran.
+    async function dok(izraz, opis) {
+      const kraj = Date.now() + 8000;
+      while (Date.now() < kraj) {
+        if (await strana.vrednost(izraz)) return;
+        await pauza(40);
+      }
+      assert.fail(`${opis}: ${await strana.vrednost(`location.pathname`)}`);
+    }
+    await dok(`location.pathname.startsWith("/tema/2/")`, "aplikacija nije prepisala adresu");
     await strana.vrednost(`document.querySelector("#tab-editor").click()`);
+    await dok(`document.querySelector("#tab-editor").getAttribute("aria-selected") === "true"`, "Editor tab nije otvoren");
 
     async function primer(naslov) {
       await strana.vrednost(`document.querySelector("#primer").click()`);
@@ -245,8 +259,14 @@ test("tema 6 drži HTTP server u editoru i ne upisuje server.js", { timeout: 400
     });
     await strana.idi(`http://127.0.0.1:${portSajta}/#cas-6`);
     const { sačekaj, snimi } = await saAlatom(strana);
-    await strana.vrednost(`(() => {
-      const dugme = [...document.querySelectorAll("#nav .korak-red")].find((b) => b.textContent === "3 Od programa do HTTP servera");
+    // Kurs se učitava top-level await-om, pa levi meni stiže tek posle load događaja.
+    await strana.vrednost(`(async () => {
+      const kraj = Date.now() + 5000;
+      let dugme;
+      while (!dugme && Date.now() < kraj) {
+        dugme = [...document.querySelectorAll("#nav .korak-red")].find((b) => b.textContent === "3 Od programa do HTTP servera");
+        if (!dugme) await new Promise((r) => setTimeout(r, 40));
+      }
       if (!dugme) throw new Error("nema koraka HTTP servera");
       dugme.click();
     })()`);
@@ -305,8 +325,14 @@ test("izabrana kartica Klijent ili Server ostaje dok se menjaju koraci", { timeo
     return strana.vrednost(`document.querySelector("#strane [aria-selected='true']")?.id || ""`);
   }
   async function korak(natpis) {
-    await strana.vrednost(`(() => {
-      const dugme = [...document.querySelectorAll("#nav .korak-red")].find((b) => b.textContent === ${JSON.stringify(natpis)});
+    // Kurs se učitava top-level await-om, pa levi meni stiže tek posle load događaja.
+    await strana.vrednost(`(async () => {
+      const kraj = Date.now() + 5000;
+      let dugme;
+      while (!dugme && Date.now() < kraj) {
+        dugme = [...document.querySelectorAll("#nav .korak-red")].find((b) => b.textContent === ${JSON.stringify(natpis)});
+        if (!dugme) await new Promise((r) => setTimeout(r, 40));
+      }
       if (!dugme) throw new Error("nema koraka " + ${JSON.stringify(natpis)});
       dugme.click();
     })()`);

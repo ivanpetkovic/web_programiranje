@@ -227,11 +227,17 @@ test("konzola ispod pregleda hvata ispis i greške", { timeout: 45000 }, async (
 
   const mapa = JSON.stringify({ "client/index.html": STRANICA, "client/js/korak.js": KORAK });
   await strana.vrednost(`localStorage.setItem("radnaVerzija", ${JSON.stringify(mapa)})`);
-  await strana.idi(`http://127.0.0.1:${portSajta}/?konzola=1#cas-4`);
+  // Tema 2 gradi stranicu sobe u client/index.html; od teme 3 koraci drže fajlove lekcija.
+  await strana.idi(`http://127.0.0.1:${portSajta}/?konzola=1#cas-2`);
   await strana.vrednost(`document.querySelector("#tab-editor").click()`);
-  await strana.vrednost(`(() => {
-    const dugme = [...document.querySelectorAll("#birac-meni button")].find((b) => b.textContent.endsWith(" Stanje"));
-    if (!dugme) throw new Error("nema koraka");
+  await strana.vrednost(`(async () => {
+    const kraj = Date.now() + 5000;
+    let dugme;
+    while (!dugme && Date.now() < kraj) {
+      dugme = [...document.querySelectorAll("#birac-meni button")].find((b) => b.textContent.endsWith(" Semantika"));
+      if (!dugme) await new Promise((r) => setTimeout(r, 40));
+    }
+    if (!dugme) throw new Error("nema koraka Semantika");
     dugme.click();
   })()`);
 

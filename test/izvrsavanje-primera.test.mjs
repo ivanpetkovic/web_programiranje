@@ -7,6 +7,7 @@ import path from "node:path";
 import test from "node:test";
 import { createRequire } from "node:module";
 import { izEngleskog } from "../site/js/kljucevi-kursa.js";
+import { proveriSemu } from "../site/js/sema.js";
 
 const require = createRequire(import.meta.url);
 const tsc = path.join(path.dirname(require.resolve("typescript/package.json")), "bin", "tsc");
@@ -690,6 +691,24 @@ console.log("poslednje", shown.at(-1).t);
   await kompilacija("11-e02", primer("11-e02").kod, "string");
   await kompilacija("11-r02", primer("11-r02").kod, "string");
 
+  {
+    // Konceptualni primer na JSON-u: šemu i telo proverava validator koji sajt koristi za kurs.
+    const id = "07-e05";
+    const p = primer(id);
+    const deo = (oznaka) => JSON.parse(p.kod.split("\n").find((red) => red.startsWith(oznaka)).slice(oznaka.length));
+    const sema = deo("Šema:");
+    const telo = deo("Telo:");
+    const sa = proveriSemu(sema, telo);
+    const bez = proveriSemu(sema, { ukljucen: telo.ukljucen });
+    const tacan = (p.opcije || []).filter((o) => o.ok);
+    evidentiraj(
+      id,
+      p.okruzenje === "konceptualni-zapis" && !sa.ok && sa.greske.some((g) => g.includes("temperatura")) && bez.ok &&
+        tacan.length === 1 && tacan[0].text === p.tacanOdgovor && p.ocekivaniRezultat === p.tacanOdgovor && /^Ne\b/.test(p.tacanOdgovor),
+      `${sa.greske.join("; ")} / ${p.tacanOdgovor}`,
+    );
+  }
+
   const konceptualni = sviPrimeri().filter((p) => p.jezik === "text").map((p) => p.id);
   for (const id of konceptualni) {
     const p = primer(id);
@@ -721,17 +740,28 @@ console.log("poslednje", shown.at(-1).t);
   }
   evidentiraj("sintaksa-js", sintakse.length === 0, sintakse.join("; ") || "svi JS isečci prolaze node --check");
 
-  const primitiv = stdout(await runNode(korak("Primitivna vrednost i referenca").samostalniPrimer.tekst));
-  evidentiraj("sam-primitiv", primitiv === "24 25", primitiv);
-  const proto = stdout(await runNode(korak("Prototipski lanac").samostalniPrimer.tekst));
-  evidentiraj("sam-proto", proto === "off", proto);
-  const metod = logsOf(await runNode(korak("Metode, this i klase").samostalniPrimer.tekst));
-  evidentiraj("sam-this", metod.logs.join(" ") === "3" && metod.throw === "TypeError", JSON.stringify(metod));
+  // Teme 3 i 4 su od #119 lekcije u fajlovima; tvrdnje proveravamo na kod blokovima njihovih koraka.
+  function blok(naslovKoraka, naslovBloka) {
+    const nadjen = (korak(naslovKoraka).blokovi || []).find((b) => b.vrsta === "kod" && b.naslov === naslovBloka);
+    assert.ok(nadjen, `${naslovKoraka}: ${naslovBloka}`);
+    return nadjen.tekst;
+  }
+  const objekti = "Objekti, svojstva, reference i mutacija";
+  const kopija = stdout(await runNode(blok(objekti, "Kopija primitivne vrednosti")));
+  const referenca = stdout(await runNode(blok(objekti, "Deljena referenca")));
+  evidentiraj("sam-primitiv", kopija === "10 20" && referenca === "Marko", `${kopija} / ${referenca}`);
+  const prototipi = "Prototipi, prototipski lanac i klase";
+  const lanac = stdout(await runNode(`${blok(prototipi, "Object.create")}\nconsole.log(Object.hasOwn(korisnik, "ime"), Object.hasOwn(korisnik, "pozdrav"));`));
+  const klase = stdout(await runNode(`${blok(prototipi, "class")}\n${blok(prototipi, "extends")}`));
+  evidentiraj("sam-proto", lanac === "Zdravo, Ana true false" && klase === "Zdravo, Ana Zdravo, Ana", `${lanac} / ${klase}`);
+  const metodi = "Metode objekata i this";
+  const metod = logsOf(await runNode(`${blok(metodi, "Metoda bez primaoca")}\n${blok(metodi, "call")}\n${blok(metodi, "bind")}\nfunkcija();`));
+  evidentiraj("sam-this", metod.logs.join(" ") === "Sara Ana" && metod.throw === "TypeError", JSON.stringify(metod));
   const petlja = stdout(await runNode(korak("Event loop: task i microtask").samostalniPrimer.tekst));
   evidentiraj("sam-loop", petlja === "početak kraj Promise tajmer", petlja);
   const cekanje = stdout(await runNode(korak("async/await").samostalniPrimer.tekst));
   evidentiraj("sam-async", cekanje === "1 3 2", cekanje);
-  const propagacija = korak("Propagacija događaja: capture, target i bubbling");
+  const propagacija = korak("Događaji: registracija, propagacija i delegiranje");
   const mehurKod = propagacija.blokovi.find((blok) => blok.vrsta === "kod" && blok.tekst.includes('console.log("dugme")')).tekst;
   const mehur = JSON.parse(await chrome.html(page({
     html: '<div id="kartica"><button id="detalji" type="button">Detalji</button></div>',
