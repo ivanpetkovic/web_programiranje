@@ -71,7 +71,7 @@ function tekstKoraka(korak) {
   const pitalice = nizPitalica(korak)
     .map((p) => {
       const opcije = (p.opcije || []).map((opcija) => `${opcija.text || ""} ${opcija.why || ""}`).join("\n");
-      return [p.pitalica, opcije].filter(Boolean).join("\n");
+      return [p.pitalica, p.odgovor, opcije].filter(Boolean).join("\n");
     })
     .join("\n");
   return [korak.tekst, korak.kljucnaIdeja, pitalice, korak.isecak, korak.delic, tekstSekcija(korak)].filter(Boolean).join("\n");

@@ -51,7 +51,7 @@ test("ugovor čitanja, tela, fonta, stabla, istorije i uloge", async (t) => {
     env: {
       ...process.env,
       PORT: String(PORT),
-      DATABASE_URL: "postgres://kutija:kutija@127.0.0.1:5432/kontrolna",
+      DATABASE_URL: process.env.DATABASE_URL || "postgres://kutija:kutija@127.0.0.1:5432/kontrolna",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -179,9 +179,14 @@ test("ugovor čitanja, tela, fonta, stabla, istorije i uloge", async (t) => {
     assert.equal(upisFonta.status, 400);
     assert.equal(fs.statSync(fontNaDisku).size, velicinaFonta);
 
-    await zahtev("POST", "/api/baza", JSON.stringify({ ukljucen: true }), {
+    const ukljucenaBaza = await zahtev("POST", "/api/baza", JSON.stringify({ ukljucen: true }), {
       "content-type": "application/json",
     });
+    assert.equal(
+      JSON.parse(ukljucenaBaza.body).dostupna,
+      true,
+      "Ugovor istorije traži pravi Postgres (docker compose up db ili DATABASE_URL). " + dnevnik
+    );
     const preIstorije = JSON.parse((await zahtev("GET", "/api/soba")).body);
     const duzina = preIstorije.istorija.length;
     const upis = await zahtev("PUT", "/api/ventilator", JSON.stringify({ ukljucen: false }), {

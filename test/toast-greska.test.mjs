@@ -129,7 +129,7 @@ test("toast greške stoji dole desno, krije detalje i nestaje na klik ili posle 
     })()`);
   }
   assert.ok(toast, "toast nije prikazan");
-  assert.match(toast.tekst, /^Tema 4, korak 1, pitanje 9\.2: „izbor” nije dozvoljena vrednost za oblik\./);
+  assert.match(toast.tekst, /^Tema 4, korak 1, pitanje \(1\/2\): „izbor” nije dozvoljena vrednost za oblik\./);
   assert.equal(toast.tekst.includes("gradivo"), false);
   assert.equal(toast.tekst.includes("JavaScript"), false);
   assert.equal(toast.tekst.includes("dokument nije kurs"), false);

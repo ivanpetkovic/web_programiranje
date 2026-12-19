@@ -319,9 +319,10 @@ test("red koraka koristi ćilibar, a beleške ostaju prigušene", () => {
 test("uvod puni širinu bez kartice napretka", () => {
   assert.equal(html.includes('id="kartica"'), false);
   assert.equal(main.includes("#kartica-natpis"), false);
-  assert.match(css, /\.okvir\s*\{[^}]*grid-template-columns:\s*17rem minmax\(0,\s*1fr\);/);
+  assert.match(css, /--nav-sirina:\s*\d+(\.\d+)?rem;/);
+  assert.match(css, /(^|\n)\.okvir\s*\{[^}]*grid-template-columns:\s*var\(--nav-sirina\) minmax\(0,\s*1fr\);/);
   assert.match(css, /body\.nav-skriven \.okvir\s*\{[^}]*grid-template-columns:\s*auto minmax\(0,\s*1fr\)/);
-  assert.match(css, /body\.uvod-otvoren \.okvir\s*\{[^}]*grid-template-columns:\s*17rem minmax\(0,\s*1fr\)/);
+  assert.match(css, /body\.uvod-otvoren \.okvir\s*\{[^}]*grid-template-columns:\s*var\(--nav-sirina\) minmax\(0,\s*1fr\)/);
   assert.match(css, /body\.uvod-otvoren\.nav-skriven \.okvir\s*\{[^}]*grid-template-columns:\s*auto minmax\(0,\s*1fr\)/);
   const uvod = blok(css, "\\.uvod\\s*\\{");
   assert.equal(uvod.includes("max-width"), false);

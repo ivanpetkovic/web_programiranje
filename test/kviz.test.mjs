@@ -185,7 +185,8 @@ test("kviz pokriva prvih šest tema i svaki korak prvih pet ima bar deset pitanj
     assert.equal(zaKorak.filter((pitanje) => pitanje.izvor === "postojece").length, 3, korak.naslov);
   });
   const dom = sve.filter((pitanje) => pitanje.tema === 5);
-  assert.ok(dom.length >= 18 * 10);
+  const lekcijaDom = lectures.find((stavka) => stavka.n === 5);
+  assert.ok(dom.length >= lekcijaDom.steps.length * 10, `DOM ${dom.length} za ${lekcijaDom.steps.length} koraka`);
   for (const pitanje of dom) {
     if (pitanje.vrsta === "izbor") {
       assert.equal(pitanje.opcije.filter((opcija) => opcija.ok).length, 1, pitanje.id);

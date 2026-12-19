@@ -100,55 +100,50 @@ test("Kako podaci stižu razdvaja adresu, redosled i gubitak", () => {
   assert.equal(korak.tekst.includes("Metode, statusi i zaglavlja"), false);
   assert.match(korak.tekst, /Internet Protocol/);
   assert.match(korak.kljucnaIdeja, /HTTP kaže šta zahtev i odgovor znače/);
-  assert.equal(korak.pitalice.length, 4);
+  assert.match(korak.tekst, /1000–1999/);
+  assert.match(korak.tekst, /duplikate/);
+  assert.equal(korak.pitalice.length, 5);
   assert.equal(korak.pitalica, korak.pitalice[0].pitalica);
   assert.deepEqual(
     korak.pitalice.map((p) => p.pitalica),
     [
-      "Kako mreža zna gde treba da pošalje paket?",
-      "Kako sastaviti podatke ako paketi stignu različitim redosledom?",
-      "Šta ako neki deo podataka uopšte ne stigne?",
-      "Šta su IP i TCP rešili, a šta ostaje?",
+      "Šta nam još nedostaje da bismo otvorili web stranicu?",
+      "Šta je IP u nazivu TCP/IP?",
+      "Ako IP može da izgubi paket, kako ipak dobijamo potpun dokument?",
+      "Ako TCP pouzdano prenosi podatke, zašto nam je potreban HTTP?",
+      "Šta onda čini web?",
     ],
   );
-  assert.match(korak.pitalice[0].odgovor, /Internet Protocol/);
-  assert.match(korak.pitalice[0].odgovor, /ne garantuje da će paket zaista stići/);
-  assert.match(korak.pitalice[1].odgovor, /1000–1999/);
-  assert.match(korak.pitalice[1].odgovor, /niz zasebnih poruka/);
-  assert.match(korak.pitalice[2].odgovor, /potvrde prijema/);
+  assert.match(korak.pitalice[0].odgovor, /IP obezbeđuje adresiranje/);
+  assert.match(korak.pitalice[0].odgovor, /HTTP definiše značenje zahteva i odgovora/);
+  assert.match(korak.pitalice[1].odgovor, /Internet Protocol/);
+  assert.match(korak.pitalice[1].odgovor, /tabele rutiranja/);
+  assert.match(korak.pitalice[1].odgovor, /IP ne garantuje da će paket stići/);
+  assert.match(korak.pitalice[2].odgovor, /redne brojeve, potvrde prijema i ponovno slanje/);
   assert.match(korak.pitalice[2].odgovor, /duplikate/);
   assert.match(korak.pitalice[2].odgovor, /veza između krajnjih uređaja/);
-  assert.match(korak.tekst, /veza između krajnjih uređaja/);
-  assert.match(korak.pitalice[3].odgovor, /kako server zna šta oni znače/);
-  assert.match(korak.pitalice[3].odgovor, /HTTP definiše šta zahtev i odgovor znače/);
+  assert.match(korak.pitalice[2].odgovor, /Nije rezervisan komunikacioni put/);
+  assert.match(korak.pitalice[3].odgovor, /Pouzdan prenos ne objašnjava značenje podataka/);
+  assert.match(korak.pitalice[3].odgovor, /definiše šta zahtev i odgovor znače/);
+  assert.match(korak.pitalice[4].odgovor, /URL/);
   assert.equal(korak.pitalice.every((p) => !p.opcije && p.odgovor), true);
   assert.equal("opcije" in korak, false);
 });
 
-test("Paket ili rezervisana veza gleda kasni deo, ne ponavlja slojeve", () => {
-  const korak = dokument.teme[0].steps[3];
-  assert.equal(korak.naslov, "Paket ili rezervisana veza");
-  assert.match(korak.prica, /P2 kasni/);
-  assert.match(korak.prica, /P3 može da stigne pre njega/);
-  assert.match(korak.tekst, /Fragment nije segment/);
-  assert.match(korak.tekst, /nije rezervisan kanal/);
-  assert.match(korak.pitalice[2].odgovor, /ne mora da vrati celu poruku/);
-  assert.equal(korak.tekst.includes("Šta je tačno ako P3 stigne pre P2?"), false);
-  assert.match(korak.kljucnaIdeja, /nisu isto sečenje/);
-  assert.match(korak.samostalniPrimer.tekst, /P3 može stići pre njega/);
-  assert.deepEqual(
-    korak.pitalice.map((p) => p.pitalica),
-    [
-      "Šta je tačno ako P3 stigne pre P2?",
-      "Zašto TCP uopšte čeka P2 ako je P3 već stigao?",
-      "Da li je sečenje IP datagrama isto što i sečenje TCP toka?",
-    ],
-  );
-  assert.match(korak.pitalice[0].odgovor, /ne mora da vidi P3 pre P2/);
-  assert.match(korak.pitalice[1].odgovor, /rupu u bajtovima/);
-  assert.match(korak.pitalice[2].odgovor, /Fragment nije segment/);
-  assert.equal(korak.pitalice.every((p) => !p.opcije && p.odgovor), true);
-  assert.equal("opcije" in korak, false);
+test("korak posle dolaska podataka gleda kasni deo, ne ponavlja slojeve", () => {
+  const koraci = dokument.teme[0].steps;
+  assert.equal(koraci.some((korak) => korak.naslov === "Paket ili rezervisana veza"), false);
+  const pre = koraci[2];
+  const korak = koraci[3];
+  assert.equal(korak.naslov, "TCP i UDP");
+  assert.match(pre.pitalice[2].odgovor, /kad jedan deo zakasni, sledi/);
+  assert.match(korak.prica, /zakasni/);
+  assert.match(korak.tekst, /zakasnelim podacima/);
+  assert.match(korak.tekst, /dok se praznina ne popuni/);
+  for (const sloj of ["tabele rutiranja", "Internet Protocol", "odredišnu IP adresu", "TCP numeriše bajtove"]) {
+    assert.equal(korak.tekst.includes(sloj), false, sloj);
+  }
+  assert.match(korak.kljucnaIdeja, /TCP čuva svaki bajt dokumenta/);
 });
 
 test("HTTP korak drži dve pitalice na Diskusiji", () => {
@@ -185,15 +180,14 @@ test("TCP i UDP poredi zakasneli kadar sa bajtom dokumenta", () => {
     [
       "Šta radimo sa zakasnelim kadrom?",
       "Zašto kadar sme da se odbaci, a bajt dokumenta ne?",
-      "Ako se izgubi deo podataka tokom video-poziva, da li ga uvek treba ponovo poslati?",
-      "Ako HTTP/3 koristi UDP, da li to znači da web stranica može da stigne nepotpuna?",
     ],
   );
   assert.match(korak.pitalice[0].odgovor, /Kadar sme da se odbaci/);
+  assert.match(korak.pitalice[0].odgovor, /sam UDP i dalje nema tu pouzdanost/);
   assert.match(korak.pitalice[1].odgovor, /više nije ovaj trenutak/);
-  assert.match(korak.pitalice[2].odgovor, /Odluku donosi aplikacija, a ne UDP/);
-  assert.match(korak.pitalice[3].odgovor, /QUIC preko UDP-a/);
-  assert.match(korak.pitalice[3].odgovor, /Sam UDP tu pouzdanost nema/);
+  assert.match(korak.tekst, /Aplikacija sama odlučuje kako će postupiti sa izgubljenim ili zakasnelim podacima/);
+  assert.match(korak.tekst, /HTTP\/3 koristi QUIC preko UDP-a/);
+  assert.match(korak.tekst, /QUIC sam obezbeđuje pouzdan i uređen prenos/);
   assert.equal(korak.pitalice.every((p) => !p.opcije && p.odgovor), true);
   assert.equal("opcije" in korak, false);
 });
@@ -324,28 +318,22 @@ test("tema DOM prati revidovano gradivo od stabla do dijagnostike", () => {
     "Čitanje i menjanje sadržaja",
     "CSS klase i vizuelna stanja",
     "Kreiranje, premeštanje i uklanjanje elemenata",
-    "Od korisničke akcije do funkcije",
-    "Propagacija događaja: capture, target i bubbling",
-    "Delegiranje događaja",
+    "Događaji: registracija, propagacija i delegiranje",
     "Formulari, unos i podrazumevane radnje",
-    "Zašto DOM nije stanje aplikacije?",
-    "Prikaz kao funkcija stanja",
-    "Jednosmeran tok podataka",
-    "Prikaz kolekcija iz stanja",
-    "Više prikaza jednog stanja i izvedene vrednosti",
+    "Stanje, render i jednosmeran tok",
+    "Prikaz kolekcija i izvedenih vrednosti",
     "Čuvanje i obnavljanje stanja",
     "Semantika, pristupačnost i tastatura",
-    "Efikasno ažuriranje DOM-a",
-    "Dijagnostika: kada stanje i ekran nisu usklađeni",
+    "Dijagnostika",
   ]);
   tema.steps.forEach((korak) => {
     const pitanja = korak.diskusija.filter((blok) => blok.vrsta === "pitanje");
-    assert.ok(pitanja.length >= 7, korak.naslov);
+    assert.ok(pitanja.length >= 3 && pitanja.length <= 7, `${korak.naslov}: ${pitanja.length}`);
     assert.equal(pitanja.some((blok) => Object.hasOwn(blok, "minuta")), false, korak.naslov);
     assert.equal(korak.pitalice.length, pitanja.length);
     pitanja.forEach((blok, i) => {
       assert.equal(blok.oblik, "tekst", blok.id);
-      assert.match(blok.tekst, new RegExp(`^${tema.steps.indexOf(korak) + 1}\\.${i + 1}\\.`));
+      assert.equal(/^\d+(?:\.\d+)+\./.test(blok.tekst), false, blok.id);
       assert.ok(blok.odgovor.trim(), blok.id);
       assert.equal(korak.pitalice[i].odgovor, blok.odgovor);
     });
@@ -358,10 +346,10 @@ test("tema DOM prati revidovano gradivo od stabla do dijagnostike", () => {
   });
   assert.match(tema.steps[0].tekst, /Document Object Model/);
   assert.match(tema.steps[2].kljucnaIdeja, /textContent/);
-  assert.match(tema.steps[8].delic, /preventDefault/);
-  assert.match(tema.steps[10].kljucnaIdeja, /render/);
-  assert.match(tema.steps[17].tekst, /structuredClone/);
-  assert.match(tema.steps[17].diskusija.map((blok) => blok.odgovor).join("\n"), /state\.senzori/);
+  assert.match(tema.steps[6].delic, /preventDefault/);
+  assert.match(tema.steps[7].kljucnaIdeja, /render/);
+  assert.match(tema.steps[11].tekst, /structuredClone/);
+  assert.match(tema.steps[11].diskusija.map((blok) => blok.odgovor).join("\n"), /state\.senzori/);
 });
 
 test("čas istorije nema Node, čas stranice ima client/index.html", () => {
@@ -431,29 +419,34 @@ test("preduslov časa 1 je priča pre stranice, a časa 2 je ishod istorije", ()
 
 test("tema istorije drži korake bez fajla", () => {
   const redosled = [
-    "Počeci", "Paket", "Kako podaci stižu do odredišta?", "Paket ili rezervisana veza", "TCP i UDP", "Hipertekst", "Predlog",
-    "HTTP kao dogovor", "HTML", "Rat browsera", "Od URL-a do prikaza", "Ajax", "Dokument",
+    "Počeci", "Paket", "Kako podaci stižu do odredišta?", "TCP i UDP",
+    "HTTP: Od pouzdanog prenosa do Weba", "Hipertekst: od stranice do stranice, putem linkova", "Od URL-a do prikaza",
   ];
-  const sirovi = dokument.teme[0].steps;
+  const tema = dokument.teme[0];
+  const sirovi = tema.steps;
   assert.deepEqual(sirovi.map((korak) => korak.naslov), redosled);
-  assert.equal(sirovi.reduce((zbir, korak) => zbir + korak.minuta, 0), 60);
+  for (const korak of sirovi) assert.ok(Number(korak.minuta) > 0, `${korak.naslov}: ${korak.minuta}`);
+  assert.ok(sirovi.reduce((zbir, korak) => zbir + korak.minuta, 0) <= tema.predavanjeMinuta);
   const tacan = (naslov) => sirovi.find((korak) => korak.naslov === naslov).opcije.find((opcija) => opcija.ok).text;
   assert.equal(sirovi.find((korak) => korak.naslov === "Počeci").pitalice.every((p) => !p.opcije), true);
   assert.match(
     sirovi.find((korak) => korak.naslov === "TCP i UDP").pitalice[0].odgovor,
     /Kadar sme da se odbaci/,
   );
-  assert.match(tacan("Ajax"), /Dokument ostaje/);
+  assert.match(tacan("Hipertekst: od stranice do stranice, putem linkova"), /Veza je adresa drugog teksta/);
+  assert.match(tacan("Od URL-a do prikaza"), /ime domena razreši u adresu/);
   for (const korak of sirovi) {
     assert.equal("putanja" in korak, false);
     assert.equal("isecak" in korak, false);
     assert.equal("delic" in korak, false);
   }
-  assert.equal(sirovi.filter((korak) => korak.figura).map((korak) => korak.naslov).join(","), "TCP i UDP,Hipertekst,Dokument");
-  assert.equal(sirovi.find((korak) => korak.naslov === "Dokument").figura.pokret, "redom");
+  assert.equal(
+    sirovi.filter((korak) => korak.figura).map((korak) => korak.naslov).join(","),
+    "TCP i UDP,Hipertekst: od stranice do stranice, putem linkova",
+  );
   assert.deepEqual(
-    sirovi.find((korak) => korak.naslov === "Dokument").figura.oznake.map((oznaka) => oznaka.godina),
-    ["1969", "1989", "1995", "2005", "2008", "sledeća"],
+    sirovi.find((korak) => korak.naslov.startsWith("Hipertekst")).figura.cvorovi.map((cvor) => cvor.natpis),
+    ["Tekst", "Veza", "Drugi tekst"],
   );
 });
 
@@ -568,11 +561,11 @@ test("svaki korak nosi pitalice redom, prva ostaje postojeća", () => {
         continue;
       }
       assert.ok(Array.isArray(korak.pitalice) && korak.pitalice.length >= 2, korak.naslov);
-      assert.equal(korak.pitalice[0].pitalica, korak.pitalica);
+      if ("pitalica" in korak) assert.equal(korak.pitalice[0].pitalica, korak.pitalica);
       assert.equal(korak.pitalice[0].analizaPitalice || "", korak.analizaPitalice || "");
       const mapiran = mapirajKorak(korak);
       assert.equal(mapiran.pitalice.length, korak.pitalice.length);
-      assert.equal(mapiran.pitalica, korak.pitalica);
+      assert.equal(mapiran.pitalica, korak.pitalice[0].pitalica);
       const saOdgovorom = (korak.opcije || []).some((o) => o.ok);
       if (saOdgovorom) {
         assert.equal(mapiran.opcije.find((o) => o.ok).text, korak.opcije.find((o) => o.ok).text);

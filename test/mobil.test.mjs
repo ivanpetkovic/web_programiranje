@@ -114,7 +114,19 @@ test("mobil: meni tema sa naslovima, koraci, swipe", { timeout: 60000 }, async (
   strana = await otvoriStranu(portChrome);
   await strana.posalji("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await strana.idi(`http://127.0.0.1:${portSajta}/#cas-2`);
-  await pauza(400);
+  // lectures.js ima top-level await, pa main.js (prvi renderLecture, vezivanje klikova) radi tek
+  // posle load događaja na kom idi() staje. Umesto fiksne pauze čekamo da se stanje zaista pojavi.
+  async function dok(izraz, opis) {
+    const kraj = Date.now() + 8000;
+    let poslednje;
+    while (Date.now() < kraj) {
+      poslednje = await strana.vrednost(izraz);
+      if (poslednje) return poslednje;
+      await pauza(40);
+    }
+    assert.fail(`${opis}: ${JSON.stringify(poslednje)}`);
+  }
+  await dok(`location.pathname.startsWith("/tema/2/") && document.querySelector("#mobil-ned-broj")?.textContent === "2." && /^\\d+ \\/ \\d+$/.test(document.querySelector("#mobil-kor-glava")?.textContent || "")`, "mobilna traka teme");
   const pocetno = await strana.vrednost(`(${raspored.toString()})()`);
   assert.equal(pocetno.tabRoditelj, "cas-glava");
   assert.equal(pocetno.tabPosleNavReda, true);
@@ -130,7 +142,7 @@ test("mobil: meni tema sa naslovima, koraci, swipe", { timeout: 60000 }, async (
   writeFileSync(path.join(snimci, "mobil-izbor-traka.png"), Buffer.from(traka.data, "base64"));
 
   await strana.vrednost(`document.querySelector("#mobil-ned-pad").click()`);
-  await pauza(120);
+  await dok(`document.body.classList.contains("mobil-ned-sheet-otvoren") && document.querySelectorAll("#mobil-ned-lista .mobil-izbor-naslov").length >= 5`, "meni tema");
   const meni = await strana.vrednost(`(() => {
     const otvoren = document.body.classList.contains("mobil-ned-sheet-otvoren");
     const naslovi = [...document.querySelectorAll("#mobil-ned-lista .mobil-izbor-naslov")].map((el) => el.textContent.trim()).filter(Boolean);
@@ -147,7 +159,7 @@ test("mobil: meni tema sa naslovima, koraci, swipe", { timeout: 60000 }, async (
   writeFileSync(path.join(snimci, "mobil-tema-meni.png"), Buffer.from(meniSlika.data, "base64"));
 
   await strana.vrednost(`document.querySelector("#mobil-kor-napred").click()`);
-  await pauza(100);
+  await dok(`/^2 \\/ /.test(document.querySelector("#mobil-kor-glava").textContent)`, "korak napred");
   assert.match(await strana.vrednost(`document.querySelector("#mobil-kor-glava").textContent`), /2 \/ /);
 
   await strana.vrednost(`document.querySelector("#mobil-ft-pretraga").click()`);
@@ -160,11 +172,11 @@ test("mobil: meni tema sa naslovima, koraci, swipe", { timeout: 60000 }, async (
     el.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [dodir(280, 120)], changedTouches: [dodir(280, 120)] }));
     el.dispatchEvent(new TouchEvent("touchend", { bubbles: true, touches: [], changedTouches: [dodir(80, 120)] }));
   })()`);
-  await pauza(180);
+  await dok(`location.pathname !== ${JSON.stringify(pre)}`, "swipe nije promenio adresu");
   assert.notEqual(await strana.vrednost(`location.pathname`), pre);
 
   await strana.vrednost(`document.querySelector("#mobil-ft-podesavanja").click()`);
-  await pauza(80);
+  await dok(`document.body.classList.contains("mobil-profil-otvoren")`, "podešavanja");
   assert.ok(await strana.vrednost(`document.body.classList.contains("mobil-profil-otvoren")`));
   const sheet = await strana.vrednost(`(() => {
     const mesto = document.querySelector("#mobil-opcije-mesto");
@@ -180,7 +192,7 @@ test("mobil: meni tema sa naslovima, koraci, swipe", { timeout: 60000 }, async (
   assert.equal(sheet.plocice, 4);
   assert.equal(sheet.sirina, sheet.sirinaSheeta);
   await strana.vrednost(`document.querySelector('#mobil-opcije-mesto [data-skala="1.125"]').click()`);
-  await pauza(60);
+  await dok(`document.querySelector('#mobil-opcije-mesto [data-skala="1.125"]').getAttribute("aria-pressed") === "true"`, "font 1.125");
   const krupnije = await strana.vrednost(`({
     font: parseFloat(getComputedStyle(document.documentElement).fontSize),
     pritisnuto: document.querySelector('#mobil-opcije-mesto [data-skala="1.125"]').getAttribute("aria-pressed"),

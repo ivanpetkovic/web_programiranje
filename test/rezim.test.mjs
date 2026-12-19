@@ -2,17 +2,17 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 
-const html = fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
-const main = fs.readFileSync(new URL("../site/js/main.js", import.meta.url), "utf8");
-const css = fs.readFileSync(new URL("../site/css/site.css", import.meta.url), "utf8");
-const opcije = fs.readFileSync(new URL("../site/js/opcije.js", import.meta.url), "utf8");
+const html = fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const main = fs.readFileSync(new URL("../site/js/main.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const css = fs.readFileSync(new URL("../site/css/site.css", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const opcije = fs.readFileSync(new URL("../site/js/opcije.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 
 test("predavanja i samostalni rad", () => {
-  assert.match(opcije, /\["predavanja", "Predavanja", "monitor"\]/);
-  assert.match(opcije, /\["samostalni", "Samostalni rad", "book-open-text"\]/);
-  assert.match(opcije, /\["0\.875", "A−", "Sitniji tekst"\]/);
-  assert.match(opcije, /\["1", "A", "Normalan tekst"\]/);
-  assert.match(opcije, /\["1\.125", "A\+", "Krupniji tekst"\]/);
+  assert.match(opcije, /\["predavanja", t\("Predavanja"\), "monitor"\]/);
+  assert.match(opcije, /\["samostalni", t\("Samostalni rad"\), "book-open-text"\]/);
+  assert.match(opcije, /\["0\.875", "A−", t\("Sitniji tekst"\)\]/);
+  assert.match(opcije, /\["1", "A", t\("Normalan tekst"\)\]/);
+  assert.match(opcije, /\["1\.125", "A\+", t\("Krupniji tekst"\)\]/);
   assert.equal(html.includes('id="mod-kontrole"'), false);
   assert.equal(html.includes('id="mod-mesto"'), false);
   assert.equal(html.includes('id="font-kontrole"'), false);
