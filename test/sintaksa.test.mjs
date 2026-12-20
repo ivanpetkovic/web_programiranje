@@ -26,3 +26,10 @@ test("bash komande terminala dobijaju tokene", () => {
   assert.match(html, /hljs-comment/);
   assert.match(html, /hljs-string/);
 });
+
+test("curl, npm i node su obojeni kao komande", () => {
+  for (const komanda of ["curl -i localhost:3000", "npm install express", "npx serve", "node server.js"]) {
+    const ime = komanda.split(" ")[0];
+    assert.match(obojenHtml("bash", komanda), new RegExp(`<span class="hljs-built_in">${ime}</span>`));
+  }
+});

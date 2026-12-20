@@ -5379,7 +5379,12 @@ core_default.registerLanguage("css", css);
 core_default.registerLanguage("json", json);
 core_default.registerLanguage("typescript", typescript);
 core_default.registerLanguage("sql", sql);
-core_default.registerLanguage("bash", bash);
+function bashKursa(hljs) {
+  const jezik = bash(hljs);
+  jezik.keywords.built_in = [...jezik.keywords.built_in, "curl", "npm", "npx", "node", "git"];
+  return jezik;
+}
+core_default.registerLanguage("bash", bashKursa);
 function obojenHtml(jezik, tekst) {
   const ime = String(jezik ?? "").trim().toLowerCase();
   if (!ime || ime === "text" || ime === "plaintext" || ime === "txt" || !core_default.getLanguage(ime)) return "";
