@@ -122,8 +122,8 @@
       4,
       "text"
     ],
-    "source": "# u drugom terminalu, dok server radi:\ncurl -i http://localhost:3000/uredjaji\ncurl -i http://localhost:3000/uredjaji/1\ncurl -i http://localhost:3000/uredjaji/2",
-    "translation": "# in another terminal, while the server is running:\ncurl -i http://localhost:3000/uredjaji\ncurl -i http://localhost:3000/uredjaji/1\ncurl -i http://localhost:3000/uredjaji/2",
+    "source": "# u drugom terminalu, dok server radi:\ncurl -i http://localhost:3000/uredjaji\n\ncurl -i http://localhost:3000/uredjaji/1\n\ncurl -i http://localhost:3000/uredjaji/2",
+    "translation": "# in another terminal, while the server is running:\ncurl -i http://localhost:3000/uredjaji\n\ncurl -i http://localhost:3000/uredjaji/1\n\ncurl -i http://localhost:3000/uredjaji/2",
     "reason": "Only shell-comment instructions change; shell commands, arguments, payloads, and paths remain byte-identical."
   },
   {
@@ -136,8 +136,8 @@
       22,
       "text"
     ],
-    "source": "# u drugom terminalu, dok server radi:\n# ispravan uređaj: 201 i JSON novog uređaja\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Senzor\",\"aktivan\":true}'\n# ispravan JSON, ali nedozvoljeni podaci: 400\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"\",\"aktivan\":\"da\"}'\n# neispravan JSON: 400\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":'",
-    "translation": "# in another terminal, while the server is running:\n# valid device: 201 and JSON for the new device\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Senzor\",\"aktivan\":true}'\n# valid JSON but invalid data: 400\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"\",\"aktivan\":\"da\"}'\n# invalid JSON: 400\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":'",
+    "source": "# u drugom terminalu, dok server radi:\n# ispravan uređaj: 201 i JSON novog uređaja\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Senzor\",\"aktivan\":true}'\n\n# ispravan JSON, ali nedozvoljeni podaci: 400\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"\",\"aktivan\":\"da\"}'\n\n# neispravan JSON: 400\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":'",
+    "translation": "# in another terminal, while the server is running:\n# valid device: 201 and JSON for the new device\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Senzor\",\"aktivan\":true}'\n\n# valid JSON but invalid data: 400\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"\",\"aktivan\":\"da\"}'\n\n# invalid JSON: 400\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":'",
     "reason": "Only shell-comment instructions change; shell commands, arguments, payloads, and paths remain byte-identical."
   },
   {
