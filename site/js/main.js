@@ -1254,6 +1254,14 @@ function podeliPitanje(tekst) {
   return { naslov: izvor.slice(0, prelom).trim(), telo: izvor.slice(prelom + 2).trim() };
 }
 
+function znakCelije(celija) {
+  if (celija.length !== 1 || celija[0].jako || celija[0].kod) return "";
+  const tekst = celija[0].tekst.trim();
+  if (tekst === "✅") return "da";
+  if (tekst === "❌") return "ne";
+  return "";
+}
+
 function cvoroviPasusa(tekst) {
   const izvor = tekst || "";
   const blokovi = blokoviProze(izvor);
@@ -1300,7 +1308,18 @@ function cvoroviPasusa(tekst) {
         const tr = document.createElement("tr");
         for (const celija of red) {
           const td = document.createElement("td");
-          td.append(cvorDelova(celija));
+          const znak = znakCelije(celija);
+          if (znak) {
+            td.className = "proza-tabela-znak";
+            const ikonica = document.createElement("span");
+            ikonica.className = `znak-tabele znak-${znak}`;
+            ikonica.setAttribute("role", "img");
+            ikonica.setAttribute("aria-label", znak === "da" ? t("da") : t("ne"));
+            ikonica.textContent = znak === "da" ? "✓" : "✕";
+            td.append(ikonica);
+          } else {
+            td.append(cvorDelova(celija));
+          }
           tr.append(td);
         }
         telo.append(tr);

@@ -1711,7 +1711,7 @@
                 },
                 {
                   "key": "A",
-                  "text": "Da nijedan drugi poreklo ili !important ne može da promeni boju.",
+                  "text": "Da nijedno drugo poreklo ili !important ne može da promeni boju.",
                   "why": "Specifičnost je jedan faktor. Važnost i poreklo mogu da preteknu ID.",
                   "ok": true
                 }
@@ -2355,24 +2355,24 @@
             {
               "key": "A",
               "text": "Zelene, browser ignoriše obe deklaracije.",
-              "why": "Ova pretpostavka ne važi: Zelene, browser ignoriše obe deklaracije. Dva pravila ciljaju isti element i isto svojstvo. Kada su origin, importance i drugi koraci kaskade isti, ID selektor je specifičniji od class selektora.",
+              "why": "Ova pretpostavka ne važi: Zelene, browser ignoriše obe deklaracije. Dva pravila ciljaju isti element i isto svojstvo. Kada su poreklo, importance i drugi koraci kaskade isti, ID selektor je specifičniji od class selektora.",
               "ok": false
             },
             {
               "key": "B",
               "text": "Crvene, zato što ID selektor ima veću specifičnost.",
-              "why": "Dva pravila ciljaju isti element i isto svojstvo. Kada su origin, importance i drugi koraci kaskade isti, ID selektor je specifičniji od class selektora.",
+              "why": "Dva pravila ciljaju isti element i isto svojstvo. Kada su poreklo, importance i drugi koraci kaskade isti, ID selektor je specifičniji od class selektora.",
               "ok": true
             },
             {
               "key": "C",
               "text": "Plave, jer se .digit pojavljuje prvi.",
-              "why": "Ova pretpostavka ne važi: Plave, jer se .digit pojavljuje prvi. Dva pravila ciljaju isti element i isto svojstvo. Kada su origin, importance i drugi koraci kaskade isti, ID selektor je specifičniji od class selektora.",
+              "why": "Ova pretpostavka ne važi: Plave, jer se .digit pojavljuje prvi. Dva pravila ciljaju isti element i isto svojstvo. Kada su poreklo, importance i drugi koraci kaskade isti, ID selektor je specifičniji od class selektora.",
               "ok": false
             }
           ],
           "correctAnswer": "Crvene, zato što ID selektor ima veću specifičnost.",
-          "explanation": "Dva pravila ciljaju isti element i isto svojstvo. Kada su origin, importance i drugi koraci kaskade isti, ID selektor je specifičniji od class selektora. Redosled u fajlu presuđuje tek kad su raniji kriterijumi izjednačeni. Ne rešavaj sukob selektora dodavanjem !important nasumično; prvo proveri kaskadu u dev alatima.",
+          "explanation": "Dva pravila ciljaju isti element i isto svojstvo. Kada su poreklo, importance i drugi koraci kaskade isti, ID selektor je specifičniji od class selektora. Redosled u fajlu presuđuje tek kad su raniji kriterijumi izjednačeni. Ne rešavaj sukob selektora dodavanjem !important nasumično; prvo proveri kaskadu u dev alatima.",
           "changeAndVerify": "Promeni jedan uslov iz primera, napiši novo očekivanje i tek onda ponovi proveru. Kod sa browserom koristi DOM okruženje, a HTTP/SQL scenarije pokreći samo u odgovarajućem simuliranom servisu.",
           "applicationRelation": "HTML opisuje značenje sadržaja, CSS njegov raspored i izgled, a DOM je model dokumenta u browseru. Prikaz nije istovetan merenju.",
           "expectedResult": "Crvene, zato što ID selektor ima veću specifičnost."
@@ -12795,7 +12795,7 @@
         {
           "key": "A",
           "text": "Zahtev je stigao i server je odgovorio; browser je odgovor sakrio od JS-a.",
-          "why": "Same-origin policy blokira čitanje, ne slanje.",
+          "why": "Pravilo istog porekla blokira čitanje, ne slanje.",
           "ok": true
         },
         {
@@ -12828,7 +12828,7 @@
           }
         ]
       },
-      "exit": "Ko odlučuje koji origin sme da čita odgovor, a ko to sprovodi?",
+      "exit": "Ko odlučuje koje poreklo sme da čita odgovor, a ko to sprovodi?",
       "lessonTerms": [
         {
           "id": "sesija",
@@ -12848,9 +12848,9 @@
         },
         {
           "id": "origin",
-          "name": "Origin i site",
+          "name": "Poreklo i site",
           "hint": "šema + host + port; site bez porta",
-          "body": "Origin je šema, host i port; CORS gleda origin. Site je šema i registrovani domen; `SameSite` gleda site.",
+          "body": "Poreklo je šema, host i port; CORS gleda poreklo. Site je šema i registrovani domen; `SameSite` gleda site.",
           "code": "http://localhost:5500 → http://localhost:3000\ndrugi origin, isti site",
           "codeLanguage": "text"
         },
@@ -12858,7 +12858,7 @@
           "id": "cors",
           "name": "CORS",
           "hint": "server odlučuje, browser sprovodi",
-          "body": "Server zaglavljem `Access-Control-Allow-Origin` kaže koji origin sme da čita odgovor. CORS ne utvrđuje ko je korisnik i ne zaustavlja slanje.",
+          "body": "Server zaglavljem `Access-Control-Allow-Origin` kaže koje poreklo sme da čita odgovor. CORS ne utvrđuje ko je korisnik i ne zaustavlja slanje.",
           "code": "res.setHeader('Access-Control-Allow-Origin', origin);\nres.setHeader('Access-Control-Allow-Credentials', 'true');",
           "codeLanguage": "javascript"
         },
@@ -12988,7 +12988,7 @@
             {
               "id": "t11k1b18",
               "kind": "tekst",
-              "text": "- `preventDefault()` sprečava da forma sama ponovo učita stranicu; zahtev šaljemo preko `fetch`.\n- `new FormData(forma)` sa `Object.fromEntries` pretvara polja forme u `{ korisnik: 'ana', lozinka: 'ana123' }`.\n- Naš kod **nigde ne dira cookie**. Browser ga je zapamtio iz `Set-Cookie` i sam ga dodaje uz `fetch('/api/ja')`. `fetch` ka istom origin-u podrazumevano šalje cookie-je.\n- `komande.hidden = uloga !== 'operater'`: posmatrač ne vidi dugmad. To je samo prikaz, a ne zaštita, što pokazuje korak 2."
+              "text": "- `preventDefault()` sprečava da forma sama ponovo učita stranicu; zahtev šaljemo preko `fetch`.\n- `new FormData(forma)` sa `Object.fromEntries` pretvara polja forme u `{ korisnik: 'ana', lozinka: 'ana123' }`.\n- Naš kod **nigde ne dira cookie**. Browser ga je zapamtio iz `Set-Cookie` i sam ga dodaje uz `fetch('/api/ja')`. `fetch` ka istom poreklu podrazumevano šalje cookie-je.\n- `komande.hidden = uloga !== 'operater'`: posmatrač ne vidi dugmad. To je samo prikaz, a ne zaštita, što pokazuje korak 2."
             },
             {
               "id": "t11k1b19",
@@ -13609,17 +13609,17 @@
           "promptAnalysis": "Odgovor: C. Redosled je sesija, uloga, telo. Druga provera već odbija zahtev."
         },
         {
-          "title": "Origin i same-origin policy",
+          "title": "Poreklo i pravilo istog porekla",
           "level": "Osnovno",
           "minutes": 8,
           "exampleKind": "eksperiment",
-          "text": "### Šta je origin\n\n**Origin = šema + host + port.** Dva URL-a imaju isti origin samo ako se poklapaju u sva tri dela.\n\n| Stranica | Zahtev ka | Isti origin? |\n|---|---|---|\n| `http://localhost:3000` | `http://localhost:3000/api/soba` | da |\n| `http://localhost:5500` | `http://localhost:3000` | ne: drugi port |\n| `http://localhost:3000` | `http://127.0.0.1:3000` | ne: drugi host (isti računar, drugo ime) |\n| `http://domenA.rs` | `https://domenA.rs` | ne: druga šema |\n| `https://domenA.rs` | `https://api.domenA.rs` | ne: drugi host |\n| `https://domenA.rs` | `https://domenB.rs` | ne: drugi host |\n\n**Same-origin policy** je pravilo browsera: JavaScript stranice sme da **čita** odgovore samo sa svog origin-a. Do sada je jedan server slao i stranicu i API, pa je sve bio isti origin.\n\n### Stranica i API na dva porta\n\nČesto stranicu šalje jedan server, a API je na drugom. U razvoju je to npr. Live Server iz VS Code-a na portu 5500. U primeru stranice šalje mali server `staticki.js`:",
-          "keyIdea": "Origin je šema + host + port. Browser blokira čitanje odgovora sa drugog origin-a, ne slanje: GET stiže do servera, a JS ne dobija odgovor.",
+          "text": "### Šta je poreklo\n\n**Poreklo (origin) = šema + host + port.** Dva URL-a imaju isto poreklo samo ako se poklapaju u sva tri dela.\n\n| Stranica | Zahtev ka | Isto poreklo | Razlog |\n|---|---|---|---|\n| `http://localhost:3000` | `http://localhost:3000/api/soba` | ✅ | sva tri dela su ista |\n| `http://localhost:5500` | `http://localhost:3000` | ❌ | drugi port |\n| `http://localhost:3000` | `http://127.0.0.1:3000` | ❌ | drugi host (isti računar, drugo ime) |\n| `http://domenA.rs` | `https://domenA.rs` | ❌ | druga šema |\n| `https://domenA.rs` | `https://api.domenA.rs` | ❌ | drugi host |\n| `https://domenA.rs` | `https://domenB.rs` | ❌ | drugi host |\n\n**Pravilo istog porekla** (same-origin policy) je pravilo browsera: JavaScript stranice sme da **čita** odgovore samo sa svog porekla. Do sada je jedan server slao i stranicu i API, pa je sve bilo isto poreklo.\n\n### Stranica i API na dva porta\n\nČesto stranicu šalje jedan server, a API je na drugom. U razvoju je to npr. Live Server iz VS Code-a na portu 5500. U primeru stranice šalje mali server `staticki.js`:",
+          "keyIdea": "Poreklo je šema + host + port. Browser blokira čitanje odgovora sa drugog porekla, ne slanje: GET stiže do servera, a JS ne dobija odgovor.",
           "blocks": [
             {
               "id": "t11k4b1",
               "kind": "tekst",
-              "text": "### Šta je origin\n\n**Origin = šema + host + port.** Dva URL-a imaju isti origin samo ako se poklapaju u sva tri dela.\n\n| Stranica | Zahtev ka | Isti origin? |\n|---|---|---|\n| `http://localhost:3000` | `http://localhost:3000/api/soba` | da |\n| `http://localhost:5500` | `http://localhost:3000` | ne: drugi port |\n| `http://localhost:3000` | `http://127.0.0.1:3000` | ne: drugi host (isti računar, drugo ime) |\n| `http://domenA.rs` | `https://domenA.rs` | ne: druga šema |\n| `https://domenA.rs` | `https://api.domenA.rs` | ne: drugi host |\n| `https://domenA.rs` | `https://domenB.rs` | ne: drugi host |\n\n**Same-origin policy** je pravilo browsera: JavaScript stranice sme da **čita** odgovore samo sa svog origin-a. Do sada je jedan server slao i stranicu i API, pa je sve bio isti origin.\n\n### Stranica i API na dva porta\n\nČesto stranicu šalje jedan server, a API je na drugom. U razvoju je to npr. Live Server iz VS Code-a na portu 5500. U primeru stranice šalje mali server `staticki.js`:"
+              "text": "### Šta je poreklo\n\n**Poreklo (origin) = šema + host + port.** Dva URL-a imaju isto poreklo samo ako se poklapaju u sva tri dela.\n\n| Stranica | Zahtev ka | Isto poreklo | Razlog |\n|---|---|---|---|\n| `http://localhost:3000` | `http://localhost:3000/api/soba` | ✅ | sva tri dela su ista |\n| `http://localhost:5500` | `http://localhost:3000` | ❌ | drugi port |\n| `http://localhost:3000` | `http://127.0.0.1:3000` | ❌ | drugi host (isti računar, drugo ime) |\n| `http://domenA.rs` | `https://domenA.rs` | ❌ | druga šema |\n| `https://domenA.rs` | `https://api.domenA.rs` | ❌ | drugi host |\n| `https://domenA.rs` | `https://domenB.rs` | ❌ | drugi host |\n\n**Pravilo istog porekla** (same-origin policy) je pravilo browsera: JavaScript stranice sme da **čita** odgovore samo sa svog porekla. Do sada je jedan server slao i stranicu i API, pa je sve bilo isto poreklo.\n\n### Stranica i API na dva porta\n\nČesto stranicu šalje jedan server, a API je na drugom. U razvoju je to npr. Live Server iz VS Code-a na portu 5500. U primeru stranice šalje mali server `staticki.js`:"
             },
             {
               "id": "t11k4b2",
@@ -13705,7 +13705,7 @@
               "id": "t11k4b15",
               "kind": "highlight",
               "role": "kljucna",
-              "text": "Origin je šema + host + port. Browser blokira čitanje odgovora sa drugog origin-a, ne slanje: GET stiže do servera, a JS ne dobija odgovor."
+              "text": "Poreklo je šema + host + port. Browser blokira čitanje odgovora sa drugog porekla, ne slanje: GET stiže do servera, a JS ne dobija odgovor."
             }
           ],
           "discussion": [
@@ -13713,28 +13713,28 @@
               "id": "t11k4q1",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "Stranica je otvorena na `http://localhost:3000`. Koji zahtev ide ka **istom** origin-u?",
+              "text": "Stranica je otvorena na `http://localhost:3000`. Koji zahtev ide ka **istom** poreklu?",
               "options": [
                 {
                   "key": "A",
                   "text": "`http://127.0.0.1:3000/api/soba`",
                   "ok": false,
-                  "why": "Isti računar, ali drugi host u URL-u. Origin poredi tekst šeme, hosta i porta."
+                  "why": "Isti računar, ali drugi host u URL-u. Poreklo se poredi po tekstu šeme, hosta i porta."
                 },
                 {
                   "key": "B",
                   "text": "`http://localhost:3000/api/soba?x=1`",
                   "ok": true,
-                  "why": "Šema, host i port su isti. Putanja i parametri ne ulaze u origin."
+                  "why": "Šema, host i port su isti. Putanja i parametri ne ulaze u poreklo."
                 },
                 {
                   "key": "C",
                   "text": "`https://localhost:3000/api/soba`",
                   "ok": false,
-                  "why": "`https` nije `http`. Druga šema je drugi origin."
+                  "why": "`https` nije `http`. Druga šema je drugo poreklo."
                 }
               ],
-              "analysis": "Odgovor: B. Origin čine samo šema, host i port. Putanja, upit i fragment ga ne menjaju."
+              "analysis": "Odgovor: B. Poreklo čine samo šema, host i port. Putanja, upit i fragment ga ne menjaju."
             },
             {
               "id": "t11k4q2",
@@ -13746,7 +13746,7 @@
                   "key": "A",
                   "text": "`GET /api/soba`: zahtev je stigao i server je odgovorio, ali browser je odgovor sakrio od JS-a.",
                   "ok": true,
-                  "why": "Same-origin policy blokira čitanje, ne slanje. GET bez preflight-a odlazi odmah."
+                  "why": "Pravilo istog porekla blokira čitanje, ne slanje. GET bez preflight-a odlazi odmah."
                 },
                 {
                   "key": "B",
@@ -13758,7 +13758,7 @@
                   "key": "C",
                   "text": "Grešku na serveru, jer je server odbio drugi port.",
                   "ok": false,
-                  "why": "Server iz primera ne gleda origin za GET i vraća 200. Blokira browser."
+                  "why": "Server iz primera ne gleda poreklo za GET i vraća 200. Blokira browser."
                 }
               ],
               "analysis": "Odgovor: A. CORS greška u konzoli ne znači da server nije primio zahtev. Odgovor je stigao do browsera, ali ga browser ne daje skriptu."
@@ -13779,7 +13779,7 @@
                   "key": "B",
                   "text": "Browser je prvo pitao server preflight-om; odobrenja nije bilo, pa PUT nije poslat.",
                   "ok": true,
-                  "why": "PUT sa JSON-om ka drugom origin-u traži preflight. Bez odobrenja browser odustaje."
+                  "why": "PUT sa JSON-om ka drugom poreklu traži preflight. Bez odobrenja browser odustaje."
                 },
                 {
                   "key": "C",
@@ -13793,28 +13793,28 @@
           ],
           "prompts": [
             {
-              "prompt": "Stranica je otvorena na `http://localhost:3000`. Koji zahtev ide ka **istom** origin-u?",
+              "prompt": "Stranica je otvorena na `http://localhost:3000`. Koji zahtev ide ka **istom** poreklu?",
               "options": [
                 {
                   "key": "A",
                   "text": "`http://127.0.0.1:3000/api/soba`",
                   "ok": false,
-                  "why": "Isti računar, ali drugi host u URL-u. Origin poredi tekst šeme, hosta i porta."
+                  "why": "Isti računar, ali drugi host u URL-u. Poreklo se poredi po tekstu šeme, hosta i porta."
                 },
                 {
                   "key": "B",
                   "text": "`http://localhost:3000/api/soba?x=1`",
                   "ok": true,
-                  "why": "Šema, host i port su isti. Putanja i parametri ne ulaze u origin."
+                  "why": "Šema, host i port su isti. Putanja i parametri ne ulaze u poreklo."
                 },
                 {
                   "key": "C",
                   "text": "`https://localhost:3000/api/soba`",
                   "ok": false,
-                  "why": "`https` nije `http`. Druga šema je drugi origin."
+                  "why": "`https` nije `http`. Druga šema je drugo poreklo."
                 }
               ],
-              "promptAnalysis": "Odgovor: B. Origin čine samo šema, host i port. Putanja, upit i fragment ga ne menjaju."
+              "promptAnalysis": "Odgovor: B. Poreklo čine samo šema, host i port. Putanja, upit i fragment ga ne menjaju."
             },
             {
               "prompt": "Stranica na `http://localhost:5500` izvrši `await fetch('http://localhost:3000/api/soba')`, a u konzoli piše:\n\n```text\nAccess to fetch at 'http://localhost:3000/api/soba' from origin 'http://localhost:5500'\nhas been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present\n```\n\nŠta pokazuje terminal servera na portu 3000?",
@@ -13823,7 +13823,7 @@
                   "key": "A",
                   "text": "`GET /api/soba`: zahtev je stigao i server je odgovorio, ali browser je odgovor sakrio od JS-a.",
                   "ok": true,
-                  "why": "Same-origin policy blokira čitanje, ne slanje. GET bez preflight-a odlazi odmah."
+                  "why": "Pravilo istog porekla blokira čitanje, ne slanje. GET bez preflight-a odlazi odmah."
                 },
                 {
                   "key": "B",
@@ -13835,7 +13835,7 @@
                   "key": "C",
                   "text": "Grešku na serveru, jer je server odbio drugi port.",
                   "ok": false,
-                  "why": "Server iz primera ne gleda origin za GET i vraća 200. Blokira browser."
+                  "why": "Server iz primera ne gleda poreklo za GET i vraća 200. Blokira browser."
                 }
               ],
               "promptAnalysis": "Odgovor: A. CORS greška u konzoli ne znači da server nije primio zahtev. Odgovor je stigao do browsera, ali ga browser ne daje skriptu."
@@ -13853,7 +13853,7 @@
                   "key": "B",
                   "text": "Browser je prvo pitao server preflight-om; odobrenja nije bilo, pa PUT nije poslat.",
                   "ok": true,
-                  "why": "PUT sa JSON-om ka drugom origin-u traži preflight. Bez odobrenja browser odustaje."
+                  "why": "PUT sa JSON-om ka drugom poreklu traži preflight. Bez odobrenja browser odustaje."
                 },
                 {
                   "key": "C",
@@ -13865,41 +13865,41 @@
               "promptAnalysis": "Odgovor: B. Za zahteve koji nisu „jednostavni” browser najpre šalje `OPTIONS`. Pravi zahtev ide tek ako server odgovori odobrenjem."
             }
           ],
-          "prompt": "Stranica je otvorena na `http://localhost:3000`. Koji zahtev ide ka **istom** origin-u?",
+          "prompt": "Stranica je otvorena na `http://localhost:3000`. Koji zahtev ide ka **istom** poreklu?",
           "options": [
             {
               "key": "A",
               "text": "`http://127.0.0.1:3000/api/soba`",
               "ok": false,
-              "why": "Isti računar, ali drugi host u URL-u. Origin poredi tekst šeme, hosta i porta."
+              "why": "Isti računar, ali drugi host u URL-u. Poreklo se poredi po tekstu šeme, hosta i porta."
             },
             {
               "key": "B",
               "text": "`http://localhost:3000/api/soba?x=1`",
               "ok": true,
-              "why": "Šema, host i port su isti. Putanja i parametri ne ulaze u origin."
+              "why": "Šema, host i port su isti. Putanja i parametri ne ulaze u poreklo."
             },
             {
               "key": "C",
               "text": "`https://localhost:3000/api/soba`",
               "ok": false,
-              "why": "`https` nije `http`. Druga šema je drugi origin."
+              "why": "`https` nije `http`. Druga šema je drugo poreklo."
             }
           ],
-          "promptAnalysis": "Odgovor: B. Origin čine samo šema, host i port. Putanja, upit i fragment ga ne menjaju."
+          "promptAnalysis": "Odgovor: B. Poreklo čine samo šema, host i port. Putanja, upit i fragment ga ne menjaju."
         },
         {
           "title": "CORS: server odlučuje ko sme da čita",
           "level": "Primena",
           "minutes": 10,
           "exampleKind": "aplikacija",
-          "text": "### Ko šta radi\n\n**CORS** (Cross-Origin Resource Sharing) je dogovor kroz HTTP zaglavlja: server kaže browseru koji drugi origin-i smeju da čitaju njegove odgovore.\n\n| Ko | Šta radi |\n|---|---|\n| **Server** (`localhost:3000`) | **odlučuje**: u svom kodu drži spisak dozvoljenih origin-a i odgovara zaglavljima |\n| **Browser** | **sprovodi**: uz zahtev upisuje `Origin`, čita zaglavlja odgovora i JS-u daje odgovor ili grešku |\n| **JS stranice** (`localhost:5500`) | pozove `fetch` i dobije rezultat ili `Failed to fetch` |\n\nStranica ne može sama sebi da dozvoli pristup. Spisak je u kodu servera koji se poziva.",
-          "keyIdea": "Spisak dozvoljenih origin-a je na serveru, a browser ga sprovodi. CORS kontroliše ko sme da čita odgovor u browseru; ne proverava ko je korisnik i ne zaustavlja `curl`.",
+          "text": "### Ko šta radi\n\n**CORS** (Cross-Origin Resource Sharing) je dogovor kroz HTTP zaglavlja: server kaže browseru koja druga porekla smeju da čitaju njegove odgovore.\n\n| Ko | Šta radi |\n|---|---|\n| **Server** (`localhost:3000`) | **odlučuje**: u svom kodu drži spisak dozvoljenih porekala i odgovara zaglavljima |\n| **Browser** | **sprovodi**: uz zahtev upisuje `Origin`, čita zaglavlja odgovora i JS-u daje odgovor ili grešku |\n| **JS stranice** (`localhost:5500`) | pozove `fetch` i dobije rezultat ili `Failed to fetch` |\n\nStranica ne može sama sebi da dozvoli pristup. Spisak je u kodu servera koji se poziva.",
+          "keyIdea": "Spisak dozvoljenih porekala je na serveru, a browser ga sprovodi. CORS kontroliše ko sme da čita odgovor u browseru; ne proverava ko je korisnik i ne zaustavlja `curl`.",
           "blocks": [
             {
               "id": "t11k5b1",
               "kind": "tekst",
-              "text": "### Ko šta radi\n\n**CORS** (Cross-Origin Resource Sharing) je dogovor kroz HTTP zaglavlja: server kaže browseru koji drugi origin-i smeju da čitaju njegove odgovore.\n\n| Ko | Šta radi |\n|---|---|\n| **Server** (`localhost:3000`) | **odlučuje**: u svom kodu drži spisak dozvoljenih origin-a i odgovara zaglavljima |\n| **Browser** | **sprovodi**: uz zahtev upisuje `Origin`, čita zaglavlja odgovora i JS-u daje odgovor ili grešku |\n| **JS stranice** (`localhost:5500`) | pozove `fetch` i dobije rezultat ili `Failed to fetch` |\n\nStranica ne može sama sebi da dozvoli pristup. Spisak je u kodu servera koji se poziva."
+              "text": "### Ko šta radi\n\n**CORS** (Cross-Origin Resource Sharing) je dogovor kroz HTTP zaglavlja: server kaže browseru koja druga porekla smeju da čitaju njegove odgovore.\n\n| Ko | Šta radi |\n|---|---|\n| **Server** (`localhost:3000`) | **odlučuje**: u svom kodu drži spisak dozvoljenih porekala i odgovara zaglavljima |\n| **Browser** | **sprovodi**: uz zahtev upisuje `Origin`, čita zaglavlja odgovora i JS-u daje odgovor ili grešku |\n| **JS stranice** (`localhost:5500`) | pozove `fetch` i dobije rezultat ili `Failed to fetch` |\n\nStranica ne može sama sebi da dozvoli pristup. Spisak je u kodu servera koji se poziva."
             },
             {
               "id": "t11k5b2",
@@ -13911,7 +13911,7 @@
             {
               "id": "t11k5b3",
               "kind": "tekst",
-              "text": "- `DOZVOLJENI` je spisak origin-a čije stranice smeju da čitaju odgovore. Za `domenA.rs` koji poziva API na `domenB.rs`, server na `domenB.rs` ovde upiše `'https://domenA.rs'`.\n- `req.headers.origin` je zaglavlje `Origin`. Upisuje ga browser, a JavaScript stranice ne može da ga promeni.\n- Ako origin nije na spisku, `cors` ne dodaje ništa i browser blokira, kao u koraku 4.\n- `Access-Control-Allow-Origin: http://localhost:5500` znači „ovaj origin sme da pročita ovaj odgovor”.\n- `Vary: Origin` kaže cache-evima (proxy, CDN) da odgovor zavisi od `Origin`. Bez toga bi cache mogao odgovor odobren za jedan origin da preda drugom.\n- `preflight` odgovara na `OPTIONS` statusom **204** bez tela i navodi koje metode i zaglavlja server prihvata.\n\nU serveru se `cors` poziva za **svaki** zahtev, pre ruta, jer i pravi odgovor (ne samo preflight) mora da nosi `Access-Control-Allow-Origin`. `setHeader` pamti zaglavlje, a kasniji `writeHead` u `posaljiJson` ga šalje zajedno sa svojima."
+              "text": "- `DOZVOLJENI` je spisak porekala čije stranice smeju da čitaju odgovore. Za `domenA.rs` koji poziva API na `domenB.rs`, server na `domenB.rs` ovde upiše `'https://domenA.rs'`.\n- `req.headers.origin` je zaglavlje `Origin`. Upisuje ga browser, a JavaScript stranice ne može da ga promeni.\n- Ako poreklo nije na spisku, `cors` ne dodaje ništa i browser blokira, kao u koraku 4.\n- `Access-Control-Allow-Origin: http://localhost:5500` znači „ovo poreklo sme da pročita ovaj odgovor”.\n- `Vary: Origin` kaže cache-evima (proxy, CDN) da odgovor zavisi od `Origin`. Bez toga bi cache mogao odgovor odobren za jedno poreklo da preda drugom.\n- `preflight` odgovara na `OPTIONS` statusom **204** bez tela i navodi koje metode i zaglavlja server prihvata.\n\nU serveru se `cors` poziva za **svaki** zahtev, pre ruta, jer i pravi odgovor (ne samo preflight) mora da nosi `Access-Control-Allow-Origin`. `setHeader` pamti zaglavlje, a kasniji `writeHead` u `posaljiJson` ga šalje zajedno sa svojima."
             },
             {
               "id": "t11k5b4",
@@ -13947,12 +13947,12 @@
             {
               "id": "t11k5b9",
               "kind": "tekst",
-              "text": "- `204 No Content`: odgovor bez tela; odgovor na pitanje je u zaglavljima.\n- `Access-Control-Allow-Origin`: origin je na spisku.\n- `Access-Control-Allow-Methods` i `Access-Control-Allow-Headers`: traženi PUT i Content-Type su dozvoljeni.\n\nBrowser poredi traženo sa dozvoljenim. Ako se poklapa, šalje pravi PUT; ako ne, PUT ne šalje i JS dobija `Failed to fetch`. Origin koji nije na spisku ne dobija `Access-Control-Allow-Origin`:"
+              "text": "- `204 No Content`: odgovor bez tela; odgovor na pitanje je u zaglavljima.\n- `Access-Control-Allow-Origin`: poreklo je na spisku.\n- `Access-Control-Allow-Methods` i `Access-Control-Allow-Headers`: traženi PUT i Content-Type su dozvoljeni.\n\nBrowser poredi traženo sa dozvoljenim. Ako se poklapa, šalje pravi PUT; ako ne, PUT ne šalje i JS dobija `Failed to fetch`. Poreklo koje nije na spisku ne dobija `Access-Control-Allow-Origin`:"
             },
             {
               "id": "t11k5b10",
               "kind": "kod",
-              "title": "Terminal: preflight sa tuđeg origin-a",
+              "title": "Terminal: preflight sa tuđeg porekla",
               "language": "text",
               "text": "curl -i -X OPTIONS localhost:3000/api/ventilator \\\n  -H \"Origin: http://zli.rs\" -H \"Access-Control-Request-Method: PUT\"\n# HTTP/1.1 204 No Content\n# Access-Control-Allow-Methods: GET, POST, PUT\n# Access-Control-Allow-Headers: Content-Type\n# (nema Access-Control-Allow-Origin)"
             },
@@ -13971,7 +13971,7 @@
             {
               "id": "t11k5b13",
               "kind": "tekst",
-              "text": "Prijava je vratila 204, ali browser **nije sačuvao cookie**. Podrazumevano `fetch` ka drugom origin-u ne šalje cookie-je i ne prihvata `Set-Cookie`. To rešava korak 6.\n\n**CORS nije zaštita servera.** `curl` ne šalje preflight i ne gleda `Access-Control-Allow-Origin`:"
+              "text": "Prijava je vratila 204, ali browser **nije sačuvao cookie**. Podrazumevano `fetch` ka drugom poreklu ne šalje cookie-je i ne prihvata `Set-Cookie`. To rešava korak 6.\n\n**CORS nije zaštita servera.** `curl` ne šalje preflight i ne gleda `Access-Control-Allow-Origin`:"
             },
             {
               "id": "t11k5b14",
@@ -13989,7 +13989,7 @@
               "id": "t11k5b16",
               "kind": "highlight",
               "role": "kljucna",
-              "text": "Spisak dozvoljenih origin-a je na serveru, a browser ga sprovodi. CORS kontroliše ko sme da čita odgovor u browseru; ne proverava ko je korisnik i ne zaustavlja `curl`."
+              "text": "Spisak dozvoljenih porekala je na serveru, a browser ga sprovodi. CORS kontroliše ko sme da čita odgovor u browseru; ne proverava ko je korisnik i ne zaustavlja `curl`."
             }
           ],
           "discussion": [
@@ -14030,13 +14030,13 @@
                   "key": "A",
                   "text": "Ne šalje PUT, jer ga nema u `Access-Control-Allow-Methods`; JS dobija `Failed to fetch`.",
                   "ok": true,
-                  "why": "Origin je dozvoljen, ali metoda nije. Preflight ne prolazi."
+                  "why": "Poreklo je dozvoljeno, ali metoda nije. Preflight ne prolazi."
                 },
                 {
                   "key": "B",
-                  "text": "Šalje PUT, jer je origin dozvoljen.",
+                  "text": "Šalje PUT, jer je poreklo dozvoljeno.",
                   "ok": false,
-                  "why": "Browser proverava i metodu i zaglavlja, ne samo origin."
+                  "why": "Browser proverava i metodu i zaglavlja, ne samo poreklo."
                 },
                 {
                   "key": "C",
@@ -14045,7 +14045,7 @@
                   "why": "Browser ne menja metodu zahteva. Ili šalje traženi PUT, ili ništa."
                 }
               ],
-              "analysis": "Odgovor: A. Preflight prolazi samo ako su dozvoljeni i origin, i metoda, i zaglavlja."
+              "analysis": "Odgovor: A. Preflight prolazi samo ako su dozvoljeni i poreklo, i metoda, i zaglavlja."
             },
             {
               "id": "t11k5q3",
@@ -14055,7 +14055,7 @@
               "options": [
                 {
                   "key": "A",
-                  "text": "CORS ga zaustavlja jer `curl` nema origin sa spiska.",
+                  "text": "CORS ga zaustavlja jer `curl` nema poreklo sa spiska.",
                   "ok": false,
                   "why": "`curl` ne poštuje CORS; to pravilo sprovodi samo browser."
                 },
@@ -14107,13 +14107,13 @@
                   "key": "A",
                   "text": "Ne šalje PUT, jer ga nema u `Access-Control-Allow-Methods`; JS dobija `Failed to fetch`.",
                   "ok": true,
-                  "why": "Origin je dozvoljen, ali metoda nije. Preflight ne prolazi."
+                  "why": "Poreklo je dozvoljeno, ali metoda nije. Preflight ne prolazi."
                 },
                 {
                   "key": "B",
-                  "text": "Šalje PUT, jer je origin dozvoljen.",
+                  "text": "Šalje PUT, jer je poreklo dozvoljeno.",
                   "ok": false,
-                  "why": "Browser proverava i metodu i zaglavlja, ne samo origin."
+                  "why": "Browser proverava i metodu i zaglavlja, ne samo poreklo."
                 },
                 {
                   "key": "C",
@@ -14122,14 +14122,14 @@
                   "why": "Browser ne menja metodu zahteva. Ili šalje traženi PUT, ili ništa."
                 }
               ],
-              "promptAnalysis": "Odgovor: A. Preflight prolazi samo ako su dozvoljeni i origin, i metoda, i zaglavlja."
+              "promptAnalysis": "Odgovor: A. Preflight prolazi samo ako su dozvoljeni i poreklo, i metoda, i zaglavlja."
             },
             {
               "prompt": "Server šalje `Access-Control-Allow-Origin` samo za `http://localhost:5500`. Neko iz terminala pošalje `curl -X PUT localhost:3000/api/ventilator -H \"Content-Type: application/json\" -d '{\"ukljucen\":true}'` bez cookie-ja. Šta se desi?",
               "options": [
                 {
                   "key": "A",
-                  "text": "CORS ga zaustavlja jer `curl` nema origin sa spiska.",
+                  "text": "CORS ga zaustavlja jer `curl` nema poreklo sa spiska.",
                   "ok": false,
                   "why": "`curl` ne poštuje CORS; to pravilo sprovodi samo browser."
                 },
@@ -14173,17 +14173,17 @@
           "promptAnalysis": "Odgovor: C. CORS dozvolu daje server u svom odgovoru. Stranica i browser tu ništa ne biraju."
         },
         {
-          "title": "CORS sa cookie-jem: origin i site",
+          "title": "CORS sa cookie-jem: poreklo i site",
           "level": "Primena",
           "minutes": 8,
           "exampleKind": "aplikacija",
-          "text": "### Obe strane moraju da pristanu\n\nStranica na `localhost:5500` čita stanje, ali prijava ne radi: cookie se ne čuva i ne šalje. Da bi `fetch` ka drugom origin-u radio sa cookie-jem, pristanak daju i klijent i server.\n\nKlijent, u svakom pozivu ka API-ju:",
-          "keyIdea": "Cookie ka drugom origin-u traži `credentials: 'include'` i `Access-Control-Allow-Credentials: true` sa tačnim origin-om. Za cookie se gleda site, ne origin: port ne menja site, a domenA → domenB traži `SameSite=None; Secure`.",
+          "text": "### Obe strane moraju da pristanu\n\nStranica na `localhost:5500` čita stanje, ali prijava ne radi: cookie se ne čuva i ne šalje. Da bi `fetch` ka drugom poreklu radio sa cookie-jem, pristanak daju i klijent i server.\n\nKlijent, u svakom pozivu ka API-ju:",
+          "keyIdea": "Cookie ka drugom poreklu traži `credentials: 'include'` i `Access-Control-Allow-Credentials: true` sa tačnim poreklom. Za cookie se gleda site, ne poreklo: port ne menja site, a domenA → domenB traži `SameSite=None; Secure`.",
           "blocks": [
             {
               "id": "t11k6b1",
               "kind": "tekst",
-              "text": "### Obe strane moraju da pristanu\n\nStranica na `localhost:5500` čita stanje, ali prijava ne radi: cookie se ne čuva i ne šalje. Da bi `fetch` ka drugom origin-u radio sa cookie-jem, pristanak daju i klijent i server.\n\nKlijent, u svakom pozivu ka API-ju:"
+              "text": "### Obe strane moraju da pristanu\n\nStranica na `localhost:5500` čita stanje, ali prijava ne radi: cookie se ne čuva i ne šalje. Da bi `fetch` ka drugom poreklu radio sa cookie-jem, pristanak daju i klijent i server.\n\nKlijent, u svakom pozivu ka API-ju:"
             },
             {
               "id": "t11k6b2",
@@ -14195,7 +14195,7 @@
             {
               "id": "t11k6b3",
               "kind": "tekst",
-              "text": "`credentials: 'include'` znači: „šalji cookie-je i uz zahtev ka drugom origin-u, i sačuvaj `Set-Cookie` iz odgovora”.\n\nServer, jedna linija više u funkciji `cors`:"
+              "text": "`credentials: 'include'` znači: „šalji cookie-je i uz zahtev ka drugom poreklu, i sačuvaj `Set-Cookie` iz odgovora”.\n\nServer, jedna linija više u funkciji `cors`:"
             },
             {
               "id": "t11k6b4",
@@ -14207,7 +14207,7 @@
             {
               "id": "t11k6b5",
               "kind": "tekst",
-              "text": "- `Access-Control-Allow-Credentials: true`: „ovom origin-u dozvoljavam zahteve sa cookie-jima”.\n- Uz `credentials`, `Access-Control-Allow-Origin` **mora** biti tačan origin. Sa `*` browser odbija, jer bi „svako sme da čita, i to sa korisnikovom sesijom” bilo opasno.\n\nSada na `localhost:5500` prijava kao Ana radi: piše `Prijavljeni ste kao ana (operater).`, dugmad su vidljiva, a dugme `Uključi` menja stanje.\n\n### Origin nije isto što i site\n\nZa slanje cookie-ja browser ne gleda origin nego **site**: šemu i registrovani domen (`domenA.rs`). **Port se ne računa**, a ni poddomen.\n\n| Stranica → API | Isti origin? | Isti site? |\n|---|---|---|\n| `localhost:5500` → `localhost:3000` | ne | da |\n| `app.domenA.rs` → `api.domenA.rs` | ne | da |\n| `domenA.rs` → `domenB.rs` | ne | ne |\n| `127.0.0.1:5500` → `localhost:3000` | ne | ne |\n\n- `SameSite=Lax` cookie ide uz `fetch` samo unutar **istog site-a**. Zato je `localhost:5500` → `localhost:3000` radilo bez izmene cookie-ja.\n- Za **drugi site** (domenA → domenB) cookie mora da bude `SameSite=None; Secure`. `Secure` znači samo preko HTTPS-a; izuzetak je `localhost`.\n\nLokalno to možemo da probamo stranicom na `127.0.0.1:5500` koja zove `localhost:3000`, jer to su dva različita site-a (origin `http://127.0.0.1:5500` dodamo u `DOZVOLJENI`):"
+              "text": "- `Access-Control-Allow-Credentials: true`: „ovom poreklu dozvoljavam zahteve sa cookie-jima”.\n- Uz `credentials`, `Access-Control-Allow-Origin` **mora** biti tačno poreklo. Sa `*` browser odbija, jer bi „svako sme da čita, i to sa korisnikovom sesijom” bilo opasno.\n\nSada na `localhost:5500` prijava kao Ana radi: piše `Prijavljeni ste kao ana (operater).`, dugmad su vidljiva, a dugme `Uključi` menja stanje.\n\n### Poreklo nije isto što i site\n\nZa slanje cookie-ja browser ne gleda poreklo nego **site**: šemu i registrovani domen (`domenA.rs`). **Port se ne računa**, a ni poddomen.\n\n| Stranica → API | Isto poreklo? | Isti site? |\n|---|---|---|\n| `localhost:5500` → `localhost:3000` | ne | da |\n| `app.domenA.rs` → `api.domenA.rs` | ne | da |\n| `domenA.rs` → `domenB.rs` | ne | ne |\n| `127.0.0.1:5500` → `localhost:3000` | ne | ne |\n\n- `SameSite=Lax` cookie ide uz `fetch` samo unutar **istog site-a**. Zato je `localhost:5500` → `localhost:3000` radilo bez izmene cookie-ja.\n- Za **drugi site** (domenA → domenB) cookie mora da bude `SameSite=None; Secure`. `Secure` znači samo preko HTTPS-a; izuzetak je `localhost`.\n\nLokalno to možemo da probamo stranicom na `127.0.0.1:5500` koja zove `localhost:3000`, jer to su dva različita site-a (poreklo `http://127.0.0.1:5500` dodamo u `DOZVOLJENI`):"
             },
             {
               "id": "t11k6b6",
@@ -14219,13 +14219,13 @@
             {
               "id": "t11k6b7",
               "kind": "tekst",
-              "text": "I sa `SameSite=None` mnogi browseri (Safari podrazumevano, Chrome u privatnom režimu) blokiraju cookie-je **trećih strana**, pa prijava sa drugog site-a ne radi pouzdano. Zato se u praksi bira jedno od tri:\n1. **Isti origin:** jedan server šalje stranicu i API, kao u koracima 1–3. CORS tada ne postoji.\n2. **Isti site:** `app.domenA.rs` i `api.domenA.rs`, CORS iz koraka 5 i 6, i cookie `SameSite=Lax`.\n3. **Proxy u razvoju:** dev server na 5500 prosleđuje `/api` na 3000, pa browser vidi jedan origin.\n\nU primeru ostaje `SameSite=Lax`, a u `DOZVOLJENI` samo `http://localhost:5500`."
+              "text": "I sa `SameSite=None` mnogi browseri (Safari podrazumevano, Chrome u privatnom režimu) blokiraju cookie-je **trećih strana**, pa prijava sa drugog site-a ne radi pouzdano. Zato se u praksi bira jedno od tri:\n1. **Isto poreklo:** jedan server šalje stranicu i API, kao u koracima 1–3. CORS tada ne postoji.\n2. **Isti site:** `app.domenA.rs` i `api.domenA.rs`, CORS iz koraka 5 i 6, i cookie `SameSite=Lax`.\n3. **Proxy u razvoju:** dev server na 5500 prosleđuje `/api` na 3000, pa browser vidi jedno poreklo.\n\nU primeru ostaje `SameSite=Lax`, a u `DOZVOLJENI` samo `http://localhost:5500`."
             },
             {
               "id": "t11k6b8",
               "kind": "highlight",
               "role": "kljucna",
-              "text": "Cookie ka drugom origin-u traži `credentials: 'include'` i `Access-Control-Allow-Credentials: true` sa tačnim origin-om. Za cookie se gleda site, ne origin: port ne menja site, a domenA → domenB traži `SameSite=None; Secure`."
+              "text": "Cookie ka drugom poreklu traži `credentials: 'include'` i `Access-Control-Allow-Credentials: true` sa tačnim poreklom. Za cookie se gleda site, ne poreklo: port ne menja site, a domenA → domenB traži `SameSite=None; Secure`."
             }
           ],
           "discussion": [
@@ -14237,13 +14237,13 @@
               "options": [
                 {
                   "key": "A",
-                  "text": "Daje odgovor JS-u, jer `*` dozvoljava svaki origin.",
+                  "text": "Daje odgovor JS-u, jer `*` dozvoljava svako poreklo.",
                   "ok": false,
-                  "why": "`*` važi samo za zahteve bez cookie-ja. Uz `credentials` browser traži tačan origin."
+                  "why": "`*` važi samo za zahteve bez cookie-ja. Uz `credentials` browser traži tačno poreklo."
                 },
                 {
                   "key": "B",
-                  "text": "Odbija da da odgovor JS-u: uz `credentials` origin mora biti naveden tačno.",
+                  "text": "Odbija da da odgovor JS-u: uz `credentials` poreklo mora biti navedeno tačno.",
                   "ok": true,
                   "why": "„Svako sme da čita, i to sa korisnikovom sesijom” browser ne prihvata."
                 },
@@ -14254,7 +14254,7 @@
                   "why": "Browser ne menja tiho `credentials`. Odgovor sa `*` uz `credentials` odbija."
                 }
               ],
-              "analysis": "Odgovor: B. Uz cookie-je server mora da imenuje origin, kao što radi funkcija `cors` iz primera."
+              "analysis": "Odgovor: B. Uz cookie-je server mora da imenuje poreklo, kao što radi funkcija `cors` iz primera."
             },
             {
               "id": "t11k6q2",
@@ -14264,9 +14264,9 @@
               "options": [
                 {
                   "key": "A",
-                  "text": "Ne, jer je drugi origin.",
+                  "text": "Ne, jer je drugo poreklo.",
                   "ok": false,
-                  "why": "`SameSite` gleda site, a ne origin. Port ne menja site."
+                  "why": "`SameSite` gleda site, a ne poreklo. Port ne menja site."
                 },
                 {
                   "key": "B",
@@ -14278,10 +14278,10 @@
                   "key": "C",
                   "text": "Da: isti site (`localhost`), pa `Lax` cookie ide.",
                   "ok": true,
-                  "why": "Origin je različit, ali site je isti, pa `Lax` cookie prolazi."
+                  "why": "Poreklo je različito, ali site je isti, pa `Lax` cookie prolazi."
                 }
               ],
-              "analysis": "Odgovor: C. Za CORS se gleda origin, za `SameSite` site. `localhost:5500` i `localhost:3000` su različiti origin-i, ali isti site."
+              "analysis": "Odgovor: C. Za CORS se gleda poreklo, za `SameSite` site. `localhost:5500` i `localhost:3000` su različita porekla, ali isti site."
             },
             {
               "id": "t11k6q3",
@@ -14291,7 +14291,7 @@
               "options": [
                 {
                   "key": "A",
-                  "text": "Staviti API na isti site, npr. `api.domenA.rs`, ili ga proslediti kroz isti origin.",
+                  "text": "Staviti API na isti site, npr. `api.domenA.rs`, ili ga proslediti kroz isto poreklo.",
                   "ok": true,
                   "why": "Tada cookie nije cookie treće strane, pa ga browseri ne blokiraju."
                 },
@@ -14308,7 +14308,7 @@
                   "why": "`*` ne radi uz cookie-je i ne rešava blokiranje cookie-ja trećih strana."
                 }
               ],
-              "analysis": "Odgovor: A. Cookie između dva različita site-a zavisi od pravila browsera o cookie-jima trećih strana. Isti site ili isti origin izbegava taj problem."
+              "analysis": "Odgovor: A. Cookie između dva različita site-a zavisi od pravila browsera o cookie-jima trećih strana. Isti site ili isto poreklo izbegava taj problem."
             }
           ],
           "prompts": [
@@ -14317,13 +14317,13 @@
               "options": [
                 {
                   "key": "A",
-                  "text": "Daje odgovor JS-u, jer `*` dozvoljava svaki origin.",
+                  "text": "Daje odgovor JS-u, jer `*` dozvoljava svako poreklo.",
                   "ok": false,
-                  "why": "`*` važi samo za zahteve bez cookie-ja. Uz `credentials` browser traži tačan origin."
+                  "why": "`*` važi samo za zahteve bez cookie-ja. Uz `credentials` browser traži tačno poreklo."
                 },
                 {
                   "key": "B",
-                  "text": "Odbija da da odgovor JS-u: uz `credentials` origin mora biti naveden tačno.",
+                  "text": "Odbija da da odgovor JS-u: uz `credentials` poreklo mora biti navedeno tačno.",
                   "ok": true,
                   "why": "„Svako sme da čita, i to sa korisnikovom sesijom” browser ne prihvata."
                 },
@@ -14334,16 +14334,16 @@
                   "why": "Browser ne menja tiho `credentials`. Odgovor sa `*` uz `credentials` odbija."
                 }
               ],
-              "promptAnalysis": "Odgovor: B. Uz cookie-je server mora da imenuje origin, kao što radi funkcija `cors` iz primera."
+              "promptAnalysis": "Odgovor: B. Uz cookie-je server mora da imenuje poreklo, kao što radi funkcija `cors` iz primera."
             },
             {
               "prompt": "Stranica je na `http://localhost:5500`, API na `http://localhost:3000`, a cookie sesije je `SameSite=Lax`. CORS je podešen sa `credentials`. Da li browser šalje cookie uz `fetch` ka API-ju?",
               "options": [
                 {
                   "key": "A",
-                  "text": "Ne, jer je drugi origin.",
+                  "text": "Ne, jer je drugo poreklo.",
                   "ok": false,
-                  "why": "`SameSite` gleda site, a ne origin. Port ne menja site."
+                  "why": "`SameSite` gleda site, a ne poreklo. Port ne menja site."
                 },
                 {
                   "key": "B",
@@ -14355,17 +14355,17 @@
                   "key": "C",
                   "text": "Da: isti site (`localhost`), pa `Lax` cookie ide.",
                   "ok": true,
-                  "why": "Origin je različit, ali site je isti, pa `Lax` cookie prolazi."
+                  "why": "Poreklo je različito, ali site je isti, pa `Lax` cookie prolazi."
                 }
               ],
-              "promptAnalysis": "Odgovor: C. Za CORS se gleda origin, za `SameSite` site. `localhost:5500` i `localhost:3000` su različiti origin-i, ali isti site."
+              "promptAnalysis": "Odgovor: C. Za CORS se gleda poreklo, za `SameSite` site. `localhost:5500` i `localhost:3000` su različita porekla, ali isti site."
             },
             {
               "prompt": "Stranica je na `https://domenA.rs`, API na `https://domenB.rs`, a prijava treba da radi u svim browserima. Šta je najpouzdanije rešenje?",
               "options": [
                 {
                   "key": "A",
-                  "text": "Staviti API na isti site, npr. `api.domenA.rs`, ili ga proslediti kroz isti origin.",
+                  "text": "Staviti API na isti site, npr. `api.domenA.rs`, ili ga proslediti kroz isto poreklo.",
                   "ok": true,
                   "why": "Tada cookie nije cookie treće strane, pa ga browseri ne blokiraju."
                 },
@@ -14382,20 +14382,20 @@
                   "why": "`*` ne radi uz cookie-je i ne rešava blokiranje cookie-ja trećih strana."
                 }
               ],
-              "promptAnalysis": "Odgovor: A. Cookie između dva različita site-a zavisi od pravila browsera o cookie-jima trećih strana. Isti site ili isti origin izbegava taj problem."
+              "promptAnalysis": "Odgovor: A. Cookie između dva različita site-a zavisi od pravila browsera o cookie-jima trećih strana. Isti site ili isto poreklo izbegava taj problem."
             }
           ],
           "prompt": "Server odgovara sa `Access-Control-Allow-Origin: *` i `Access-Control-Allow-Credentials: true`, a stranica šalje `fetch(url, { credentials: 'include' })`. Šta radi browser?",
           "options": [
             {
               "key": "A",
-              "text": "Daje odgovor JS-u, jer `*` dozvoljava svaki origin.",
+              "text": "Daje odgovor JS-u, jer `*` dozvoljava svako poreklo.",
               "ok": false,
-              "why": "`*` važi samo za zahteve bez cookie-ja. Uz `credentials` browser traži tačan origin."
+              "why": "`*` važi samo za zahteve bez cookie-ja. Uz `credentials` browser traži tačno poreklo."
             },
             {
               "key": "B",
-              "text": "Odbija da da odgovor JS-u: uz `credentials` origin mora biti naveden tačno.",
+              "text": "Odbija da da odgovor JS-u: uz `credentials` poreklo mora biti navedeno tačno.",
               "ok": true,
               "why": "„Svako sme da čita, i to sa korisnikovom sesijom” browser ne prihvata."
             },
@@ -14406,7 +14406,7 @@
               "why": "Browser ne menja tiho `credentials`. Odgovor sa `*` uz `credentials` odbija."
             }
           ],
-          "promptAnalysis": "Odgovor: B. Uz cookie-je server mora da imenuje origin, kao što radi funkcija `cors` iz primera."
+          "promptAnalysis": "Odgovor: B. Uz cookie-je server mora da imenuje poreklo, kao što radi funkcija `cors` iz primera."
         },
         {
           "title": "CSRF: cookie ide i kad ga ne želimo",
@@ -14443,7 +14443,7 @@
             {
               "id": "t11k7b5",
               "kind": "tekst",
-              "text": "Sa `SameSite=Lax` browser nije poslao cookie uz POST sa drugog site-a, pa je napad dobio 401. Sa `SameSite=None` cookie je otišao i **ventilator je uključen sa tuđe stranice**.\n\n`HttpOnly` ovde ne pomaže: on sprečava **čitanje** cookie-ja iz JavaScripta, a ovde ga niko ne čita. Browser ga samo šalje.\n\n### Odbrane\n\nSvaka od ovih mera zaustavlja ovaj napad, a zajedno su sigurnije:\n1. **`SameSite=Lax`**: cookie ne ide uz POST ili PUT sa drugog site-a. To je izbor iz koraka 1.\n2. **Komanda samo kao PUT sa `application/json`**: forma to ne može da pošalje, a `fetch` sa drugog site-a mora kroz preflight, koji server ne odobrava.\n3. **Provera `Origin` na serveru**: komanda sa origin-a koji nije naš ili na spisku dobija 403.\n\nServer iz primera ima i proveru porekla i proveru tipa tela:"
+              "text": "Sa `SameSite=Lax` browser nije poslao cookie uz POST sa drugog site-a, pa je napad dobio 401. Sa `SameSite=None` cookie je otišao i **ventilator je uključen sa tuđe stranice**.\n\n`HttpOnly` ovde ne pomaže: on sprečava **čitanje** cookie-ja iz JavaScripta, a ovde ga niko ne čita. Browser ga samo šalje.\n\n### Odbrane\n\nSvaka od ovih mera zaustavlja ovaj napad, a zajedno su sigurnije:\n1. **`SameSite=Lax`**: cookie ne ide uz POST ili PUT sa drugog site-a. To je izbor iz koraka 1.\n2. **Komanda samo kao PUT sa `application/json`**: forma to ne može da pošalje, a `fetch` sa drugog site-a mora kroz preflight, koji server ne odobrava.\n3. **Provera `Origin` na serveru**: komanda sa porekla koje nije naše ili na spisku dobija 403.\n\nServer iz primera ima i proveru porekla i proveru tipa tela:"
             },
             {
               "id": "t11k7b6",
@@ -14455,7 +14455,7 @@
             {
               "id": "t11k7b7",
               "kind": "tekst",
-              "text": "- `Origin` upisuje browser i stranica ne može da ga lažira. Ako je origin tuđi, odgovor je 403.\n- `origin === undefined`: zahtev nije poslao browser, npr. `curl`. To nije CSRF, jer `curl` nema Anin cookie; sesija i dalje mora da prođe.\n- **415 Unsupported Media Type**: telo nije JSON, što obuhvata svaku formu.\n\nProvereno sa privremenom POST rutom, i to sa `SameSite=None`:"
+              "text": "- `Origin` upisuje browser i stranica ne može da ga lažira. Ako je poreklo tuđe, odgovor je 403.\n- `origin === undefined`: zahtev nije poslao browser, npr. `curl`. To nije CSRF, jer `curl` nema Anin cookie; sesija i dalje mora da prođe.\n- **415 Unsupported Media Type**: telo nije JSON, što obuhvata svaku formu.\n\nProvereno sa privremenom POST rutom, i to sa `SameSite=None`:"
             },
             {
               "id": "t11k7b8",
@@ -14492,7 +14492,7 @@
                 },
                 {
                   "key": "C",
-                  "text": "CORS blokira zahtev jer je drugi origin.",
+                  "text": "CORS blokira zahtev jer je drugo poreklo.",
                   "ok": false,
                   "why": "CORS blokira čitanje odgovora, ne slanje. Forma ni ne čita odgovor."
                 }
@@ -14509,7 +14509,7 @@
                   "key": "A",
                   "text": "Zato što `fetch` ne ume da pošalje zahtev na drugi sajt.",
                   "ok": false,
-                  "why": "Ume, ali PUT sa JSON-om ka drugom origin-u čeka preflight."
+                  "why": "Ume, ali PUT sa JSON-om ka drugom poreklu čeka preflight."
                 },
                 {
                   "key": "B",
@@ -14521,7 +14521,7 @@
                   "key": "C",
                   "text": "Zato što je forma jednostavan zahtev bez preflight-a, a PUT sa JSON-om server ne bi odobrio.",
                   "ok": true,
-                  "why": "Preflight bi pitao server, a server tuđi origin ne odobrava, pa PUT ne bi ni otišao."
+                  "why": "Preflight bi pitao server, a server tuđe poreklo ne odobrava, pa PUT ne bi ni otišao."
                 }
               ],
               "analysis": "Odgovor: C. Napad bira oblik zahteva koji browser šalje bez pitanja. Zato komanda koja traži preflight sama otežava CSRF."
@@ -14572,7 +14572,7 @@
                 },
                 {
                   "key": "C",
-                  "text": "CORS blokira zahtev jer je drugi origin.",
+                  "text": "CORS blokira zahtev jer je drugo poreklo.",
                   "ok": false,
                   "why": "CORS blokira čitanje odgovora, ne slanje. Forma ni ne čita odgovor."
                 }
@@ -14586,7 +14586,7 @@
                   "key": "A",
                   "text": "Zato što `fetch` ne ume da pošalje zahtev na drugi sajt.",
                   "ok": false,
-                  "why": "Ume, ali PUT sa JSON-om ka drugom origin-u čeka preflight."
+                  "why": "Ume, ali PUT sa JSON-om ka drugom poreklu čeka preflight."
                 },
                 {
                   "key": "B",
@@ -14598,7 +14598,7 @@
                   "key": "C",
                   "text": "Zato što je forma jednostavan zahtev bez preflight-a, a PUT sa JSON-om server ne bi odobrio.",
                   "ok": true,
-                  "why": "Preflight bi pitao server, a server tuđi origin ne odobrava, pa PUT ne bi ni otišao."
+                  "why": "Preflight bi pitao server, a server tuđe poreklo ne odobrava, pa PUT ne bi ni otišao."
                 }
               ],
               "promptAnalysis": "Odgovor: C. Napad bira oblik zahteva koji browser šalje bez pitanja. Zato komanda koja traži preflight sama otežava CSRF."
@@ -14644,7 +14644,7 @@
             },
             {
               "key": "C",
-              "text": "CORS blokira zahtev jer je drugi origin.",
+              "text": "CORS blokira zahtev jer je drugo poreklo.",
               "ok": false,
               "why": "CORS blokira čitanje odgovora, ne slanje. Forma ni ne čita odgovor."
             }
@@ -14954,27 +14954,27 @@
             {
               "key": "A",
               "text": "CORS je bezbedna zamena za autorizaciju.",
-              "why": "Ova pretpostavka ne važi: CORS je bezbedna zamena za autorizaciju. CORS je mehanizam browsera koji uređuje dostupnost odgovora skriptama sa drugih origin-a; nije mehanizam autentifikacije. Alat kao curl ne sprovodi ista browser ograničenja.",
+              "why": "Ova pretpostavka ne važi: CORS je bezbedna zamena za autorizaciju. CORS je mehanizam browsera koji uređuje dostupnost odgovora skriptama sa drugih porekala; nije mehanizam autentifikacije. Alat kao curl ne sprovodi ista browser ograničenja.",
               "ok": false
             },
             {
               "key": "B",
               "text": "Server uopšte nije odgovorio.",
-              "why": "Ova pretpostavka ne važi: Server uopšte nije odgovorio. CORS je mehanizam browsera koji uređuje dostupnost odgovora skriptama sa drugih origin-a; nije mehanizam autentifikacije. Alat kao curl ne sprovodi ista browser ograničenja.",
+              "why": "Ova pretpostavka ne važi: Server uopšte nije odgovorio. CORS je mehanizam browsera koji uređuje dostupnost odgovora skriptama sa drugih porekala; nije mehanizam autentifikacije. Alat kao curl ne sprovodi ista browser ograničenja.",
               "ok": false
             },
             {
               "key": "C",
-              "text": "Browser je blokirao čitanje odgovora za dati origin; API nije nužno zaštićen.",
-              "why": "CORS je mehanizam browsera koji uređuje dostupnost odgovora skriptama sa drugih origin-a; nije mehanizam autentifikacije. Alat kao curl ne sprovodi ista browser ograničenja.",
+              "text": "Browser je blokirao čitanje odgovora za dato poreklo; API nije nužno zaštićen.",
+              "why": "CORS je mehanizam browsera koji uređuje dostupnost odgovora skriptama sa drugih porekala; nije mehanizam autentifikacije. Alat kao curl ne sprovodi ista browser ograničenja.",
               "ok": true
             }
           ],
-          "correctAnswer": "Browser je blokirao čitanje odgovora za dati origin; API nije nužno zaštićen.",
-          "explanation": "CORS je mehanizam browsera koji uređuje dostupnost odgovora skriptama sa drugih origin-a; nije mehanizam autentifikacije. Alat kao curl ne sprovodi ista browser ograničenja. Ako API vraća poverljive podatke bez provere pristupa, CORS zaglavlje neće ispraviti taj propust. Uvek razlikuj browser policy od serverske provere korisnika.",
+          "correctAnswer": "Browser je blokirao čitanje odgovora za dato poreklo; API nije nužno zaštićen.",
+          "explanation": "CORS je mehanizam browsera koji uređuje dostupnost odgovora skriptama sa drugih porekala; nije mehanizam autentifikacije. Alat kao curl ne sprovodi ista browser ograničenja. Ako API vraća poverljive podatke bez provere pristupa, CORS zaglavlje neće ispraviti taj propust. Uvek razlikuj browser policy od serverske provere korisnika.",
           "changeAndVerify": "Promeni jedan uslov iz primera, napiši novo očekivanje i tek onda ponovi proveru. Kod sa browserom koristi DOM okruženje, a HTTP/SQL scenarije pokreći samo u odgovarajućem simuliranom servisu.",
           "applicationRelation": "Browser nije granica poverenja; autentifikacija identifikuje klijenta, autorizacija proverava pravo konkretne komande.",
-          "expectedResult": "Browser je blokirao čitanje odgovora za dati origin; API nije nužno zaštićen."
+          "expectedResult": "Browser je blokirao čitanje odgovora za dato poreklo; API nije nužno zaštićen."
         },
         {
           "id": "10-e04",
@@ -24077,7 +24077,7 @@
                   "key": "C",
                   "text": "Stigne `403`, jer CORS blokira localhost.",
                   "ok": false,
-                  "why": "Pretpostavka meša CORS sa vezom. CORS je pravilo browsera za čitanje odgovora sa drugog origina; ovde do servera ne stigne ni zahtev."
+                  "why": "Pretpostavka meša CORS sa vezom. CORS je pravilo browsera za čitanje odgovora sa drugog porekla; ovde do servera ne stigne ni zahtev."
                 }
               ],
               "analysis": "Adresa na kojoj server sluša određuje ko može da ga dosegne. Ta granica se vidi već lokalno, sa jednim kontejnerom, bez celog deploya na javnu adresu."
@@ -24092,13 +24092,13 @@
                   "key": "A",
                   "text": "Zato što `localhost` i `127.0.0.1` vode na isti server, pa browser prekine vezu kao duplu.",
                   "ok": false,
-                  "why": "Pretpostavka je da browser poredi odredište. Browser poredi origin, a veza se uopšte ne prekida: zahtev ode i odgovor stigne."
+                  "why": "Pretpostavka je da browser poredi odredište. Browser poredi poreklo, a veza se uopšte ne prekida: zahtev ode i odgovor stigne."
                 },
                 {
                   "key": "B",
-                  "text": "Zato što origin čine šema, host i port, pa su `localhost` i `127.0.0.1` različiti originovi; zahtev ode, ali bez CORS zaglavlja browser ne da skripti da pročita telo.",
+                  "text": "Zato što poreklo čine šema, host i port, pa su `localhost` i `127.0.0.1` različita porekla; zahtev ode, ali bez CORS zaglavlja browser ne da skripti da pročita telo.",
                   "ok": true,
-                  "why": "Tačno. Iste mašine nisu isti origin. Jednostavan `GET` se pošalje, a blokira se tek čitanje odgovora u skripti."
+                  "why": "Tačno. Iste mašine nisu isto poreklo. Jednostavan `GET` se pošalje, a blokira se tek čitanje odgovora u skripti."
                 },
                 {
                   "key": "C",
@@ -24127,7 +24127,7 @@
             {
               "key": "C",
               "text": "Stigne `403`, jer CORS blokira localhost.",
-              "why": "Pretpostavka meša CORS sa vezom. CORS je pravilo browsera za čitanje odgovora sa drugog origina; ovde do servera ne stigne ni zahtev.",
+              "why": "Pretpostavka meša CORS sa vezom. CORS je pravilo browsera za čitanje odgovora sa drugog porekla; ovde do servera ne stigne ni zahtev.",
               "ok": false
             }
           ],
@@ -24151,7 +24151,7 @@
                 {
                   "key": "C",
                   "text": "Stigne `403`, jer CORS blokira localhost.",
-                  "why": "Pretpostavka meša CORS sa vezom. CORS je pravilo browsera za čitanje odgovora sa drugog origina; ovde do servera ne stigne ni zahtev.",
+                  "why": "Pretpostavka meša CORS sa vezom. CORS je pravilo browsera za čitanje odgovora sa drugog porekla; ovde do servera ne stigne ni zahtev.",
                   "ok": false
                 }
               ],
@@ -24163,13 +24163,13 @@
                 {
                   "key": "A",
                   "text": "Zato što `localhost` i `127.0.0.1` vode na isti server, pa browser prekine vezu kao duplu.",
-                  "why": "Pretpostavka je da browser poredi odredište. Browser poredi origin, a veza se uopšte ne prekida: zahtev ode i odgovor stigne.",
+                  "why": "Pretpostavka je da browser poredi odredište. Browser poredi poreklo, a veza se uopšte ne prekida: zahtev ode i odgovor stigne.",
                   "ok": false
                 },
                 {
                   "key": "B",
-                  "text": "Zato što origin čine šema, host i port, pa su `localhost` i `127.0.0.1` različiti originovi; zahtev ode, ali bez CORS zaglavlja browser ne da skripti da pročita telo.",
-                  "why": "Tačno. Iste mašine nisu isti origin. Jednostavan `GET` se pošalje, a blokira se tek čitanje odgovora u skripti.",
+                  "text": "Zato što poreklo čine šema, host i port, pa su `localhost` i `127.0.0.1` različita porekla; zahtev ode, ali bez CORS zaglavlja browser ne da skripti da pročita telo.",
+                  "why": "Tačno. Iste mašine nisu isto poreklo. Jednostavan `GET` se pošalje, a blokira se tek čitanje odgovora u skripti.",
                   "ok": true
                 },
                 {

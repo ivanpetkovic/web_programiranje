@@ -55,18 +55,18 @@ export const pitanja = [
     ["C", "Zato što HTTP zahteva taj redosled.", false],
     ["D", "Zato što je čitanje tela sporije od provere uloge.", false],
   ], "Redosled provera je odluka API-ja. Prvo „ko si”, pa „smeš li”, pa „da li je zahtev ispravan”."),
-  izbor(8, 3, 10, "Koji par adresa ima **isti** origin?", [
+  izbor(8, 3, 10, "Koji par adresa ima **isto** poreklo?", [
     ["A", "`http://localhost:5500` i `http://localhost:3000`", false],
     ["B", "`http://localhost:3000` i `http://127.0.0.1:3000`", false],
     ["C", "`https://domenA.rs/a` i `https://domenA.rs/b?x=1`", true],
     ["D", "`https://domenA.rs` i `https://api.domenA.rs`", false],
-  ], "Origin je šema + host + port. Putanja i parametri ne ulaze u njega."),
+  ], "Poreklo je šema + host + port. Putanja i parametri ne ulaze u njega."),
   izbor(8, 3, 11, "Stranica sa `localhost:5500` pozove `fetch('http://localhost:3000/api/soba')` i dobije `TypeError: Failed to fetch` uz CORS grešku. Šta je istina?", [
     ["A", "Server je primio GET i odgovorio, ali browser odgovor nije dao JS-u.", true],
     ["B", "Mreža je pukla pre nego što je zahtev stigao.", false],
     ["C", "Server je odbio zahtev jer ne prima drugi port.", false],
     ["D", "Browser je zahtev zadržao i nije ga poslao.", false],
-  ], "Same-origin policy blokira čitanje odgovora, ne slanje jednostavnog zahteva. Log servera pokazuje GET."),
+  ], "Pravilo istog porekla blokira čitanje odgovora, ne slanje jednostavnog zahteva. Log servera pokazuje GET."),
   izbor(8, 3, 12, "Stranica sa `localhost:5500` pošalje `PUT` sa JSON telom na `localhost:3000`, a server nema rutu za `OPTIONS`. Šta se vidi u logu servera?", [
     ["A", "`PUT /api/ventilator`", false],
     ["B", "`OPTIONS /api/ventilator`, pa `PUT /api/ventilator`", false],
@@ -74,18 +74,18 @@ export const pitanja = [
     ["D", "Samo `OPTIONS /api/ventilator`", true],
   ], "Browser najpre šalje preflight. Bez odobrenja pravi PUT ne šalje."),
   izbor(8, 4, 13, "Ko odlučuje da stranica sa `localhost:5500` sme da čita odgovore API-ja na `localhost:3000`?", [
-    ["A", "Server na `localhost:3000`, svojim spiskom dozvoljenih origin-a i zaglavljem `Access-Control-Allow-Origin`.", true],
+    ["A", "Server na `localhost:3000`, svojim spiskom dozvoljenih porekala i zaglavljem `Access-Control-Allow-Origin`.", true],
     ["B", "Stranica, zaglavljem u svom `fetch` pozivu.", false],
     ["C", "Browser, po tome koliko često stranica šalje zahteve.", false],
     ["D", "Korisnik, prijavom.", false],
   ], "Server odlučuje, browser sprovodi. Stranica ne može sama sebi da dozvoli pristup."),
   izbor(8, 4, 14, "Zašto funkcija `cors` šalje i `Vary: Origin`?", [
-    ["A", "Da browser zna koji origin je poslao zahtev.", false],
-    ["B", "Da cache ne preda odgovor odobren za jedan origin stranici sa drugog origin-a.", true],
+    ["A", "Da browser zna koje poreklo je poslalo zahtev.", false],
+    ["B", "Da cache ne preda odgovor odobren za jedno poreklo stranici sa drugog porekla.", true],
     ["C", "Da preflight ne bude potreban.", false],
     ["D", "Da se cookie šalje uz zahtev.", false],
   ], "Odgovor zavisi od zaglavlja `Origin`. `Vary` kaže cache-evima da ga uzmu u obzir."),
-  izbor(8, 4, 15, "Koji zahtev ka drugom origin-u ide **bez** preflight-a?", [
+  izbor(8, 4, 15, "Koji zahtev ka drugom poreklu ide **bez** preflight-a?", [
     ["A", "`PUT` sa `Content-Type: application/json`", false],
     ["B", "`DELETE` bez tela", false],
     ["C", "`GET` bez posebnih zaglavlja", true],
@@ -95,9 +95,9 @@ export const pitanja = [
     ["A", "Dovoljno je da server šalje `Access-Control-Allow-Origin: *`.", false],
     ["B", "Dovoljno je `credentials: 'include'` u `fetch`.", false],
     ["C", "Cookie mora da bude bez `HttpOnly`.", false],
-    ["D", "`credentials: 'include'` u `fetch`, i od servera tačan origin uz `Access-Control-Allow-Credentials: true`.", true],
+    ["D", "`credentials: 'include'` u `fetch`, i od servera tačno poreklo uz `Access-Control-Allow-Credentials: true`.", true],
   ], "Pristanak daju obe strane. `*` ne radi uz cookie-je."),
-  izbor(8, 5, 17, "Koji par je **isti site**, a različit origin?", [
+  izbor(8, 5, 17, "Koji par je **isti site**, a različito poreklo?", [
     ["A", "`http://localhost:5500` i `http://localhost:3000`", true],
     ["B", "`https://domenA.rs` i `https://domenB.rs`", false],
     ["C", "`http://127.0.0.1:5500` i `http://localhost:3000`", false],
@@ -125,8 +125,8 @@ export const pitanja = [
     ["A", "`403`: komanda sa nedozvoljene stranice.", true],
     ["B", "`401`: nema sesije.", false],
     ["C", "`415`: telo nije JSON.", false],
-    ["D", "`200`: origin ne utiče na komandu.", false],
-  ], "Provera porekla je prva u funkciji `ventilator`. Tuđ origin dobija 403 pre ostalih provera."),
+    ["D", "`200`: poreklo ne utiče na komandu.", false],
+  ], "Provera porekla je prva u funkciji `ventilator`. Tuđe poreklo dobija 403 pre ostalih provera."),
   izbor(8, 7, 22, "Šta Express middleware mora da uradi da bi zahtev stigao do sledeće funkcije na ruti?", [
     ["A", "Da vrati `true`.", false],
     ["B", "Da pozove `res.end()`.", false],

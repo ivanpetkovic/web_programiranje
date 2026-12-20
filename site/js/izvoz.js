@@ -119,6 +119,14 @@ function htmlDelova(delovi) {
   }).join("");
 }
 
+function htmlCelije(celija) {
+  const tekst = celija.length === 1 && !celija[0].jako && !celija[0].kod ? celija[0].tekst.trim() : "";
+  if (tekst !== "✅" && tekst !== "❌") return htmlDelova(celija);
+  const da = tekst === "✅";
+  const boja = da ? "#2e7d32" : "#c62828";
+  return `<span role="img" aria-label="${escapeHtml(da ? t("da") : t("ne"))}" style="display:inline-flex;align-items:center;justify-content:center;width:1.4em;height:1.4em;border-radius:0.25em;background:${boja};color:#fff;font-weight:700">${da ? "✓" : "✕"}</span>`;
+}
+
 function htmlProze(tekst) {
   return blokoviTeksta(tekst).map((blok) => {
     if (blok.vrsta === "mermaid") return `<div class="figura-mermaid">${escapeHtml(blok.izvor)}</div>`;
@@ -130,7 +138,7 @@ function htmlProze(tekst) {
       if (deo.vrsta === "lista") return `<ul>${deo.stavke.map((stavka) => `<li>${htmlDelova(stavka)}</li>`).join("")}</ul>`;
       if (deo.vrsta === "brojna") return `<ol>${deo.stavke.map((stavka) => `<li>${htmlDelova(stavka)}</li>`).join("")}</ol>`;
       if (deo.vrsta === "tabela") {
-        const red = (celije, oznaka) => `<tr>${celije.map((celija) => `<${oznaka}>${htmlDelova(celija)}</${oznaka}>`).join("")}</tr>`;
+        const red = (celije, oznaka) => `<tr>${celije.map((celija) => `<${oznaka}>${htmlCelije(celija)}</${oznaka}>`).join("")}</tr>`;
         return `<table><thead>${red(deo.zaglavlje, "th")}</thead><tbody>${deo.redovi.map((redTabele) => red(redTabele, "td")).join("")}</tbody></table>`;
       }
       return `<p>${htmlDelova(deo.delovi)}</p>`;
