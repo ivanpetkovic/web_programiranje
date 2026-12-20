@@ -13649,25 +13649,49 @@
           "level": "Osnovno",
           "minutes": 8,
           "exampleKind": "eksperiment",
-          "text": "### Šta je poreklo\n\n**Poreklo (origin) = šema + host + port.** Dva URL-a imaju isto poreklo samo ako se poklapaju u sva tri dela.\n\n| Stranica | Zahtev ka | Isto poreklo | Razlog |\n|---|---|---|---|\n| `http://localhost:3000` | `http://localhost:3000/api/soba` | ✅ | sva tri dela su ista |\n| `http://localhost:5500` | `http://localhost:3000` | ❌ | drugi port |\n| `http://localhost:3000` | `http://127.0.0.1:3000` | ❌ | drugi host (isti računar, drugo ime) |\n| `http://domenA.rs` | `https://domenA.rs` | ❌ | druga šema |\n| `https://domenA.rs` | `https://api.domenA.rs` | ❌ | drugi host |\n| `https://domenA.rs` | `https://domenB.rs` | ❌ | drugi host |\n\n**Pravilo istog porekla** (same-origin policy) je pravilo browsera: JavaScript stranice sme da **čita** odgovore samo sa svog porekla. Do sada je jedan server slao i stranicu i API, pa je sve bilo isto poreklo.\n\n### Stranica i API na dva porta\n\nČesto stranicu šalje jedan server, a API je na drugom. U razvoju je to npr. Live Server iz VS Code-a na portu 5500. U primeru stranice šalje mali server `staticki.js`:",
+          "text": "### Šta je poreklo\n\n**Poreklo (origin) = šema + host + port.** Dva URL-a imaju isto poreklo samo ako se poklapaju u sva tri dela.\n\n| Stranica | Zahtev ka | Isto poreklo | Razlog |\n|---|---|---|---|\n| `http://localhost:3000` | `http://localhost:3000/api/soba` | ✅ | sva tri dela su ista |\n| `http://localhost:5500` | `http://localhost:3000` | ❌ | drugi port |\n| `http://localhost:3000` | `http://127.0.0.1:3000` | ❌ | drugi host (isti računar, drugo ime) |\n| `http://domenA.rs` | `https://domenA.rs` | ❌ | druga šema |\n| `https://domenA.rs` | `https://api.domenA.rs` | ❌ | drugi host |\n| `https://domenA.rs` | `https://domenB.rs` | ❌ | drugi host |\n\n**Pravilo istog porekla** (same-origin policy) je pravilo browsera: JavaScript stranice sme da **čita** odgovore samo sa svog porekla. Do sada je jedan server slao i stranicu i API, pa je sve bilo isto poreklo.\n\n### Stranica i API na dva porta\n\nČesto stranicu šalje jedan server, a API je na drugom. U razvoju je to npr. Live Server iz VS Code-a na portu 5500. U primeru stranice šalje mali server `staticki.js`. Ceo je u editoru, a ovde ga čitamo deo po deo:",
           "keyIdea": "Poreklo je šema + host + port. Browser blokira čitanje odgovora sa drugog porekla, ne slanje: GET stiže do servera, a JS ne dobija odgovor.",
           "blocks": [
             {
               "id": "t11k4b1",
               "kind": "tekst",
-              "text": "### Šta je poreklo\n\n**Poreklo (origin) = šema + host + port.** Dva URL-a imaju isto poreklo samo ako se poklapaju u sva tri dela.\n\n| Stranica | Zahtev ka | Isto poreklo | Razlog |\n|---|---|---|---|\n| `http://localhost:3000` | `http://localhost:3000/api/soba` | ✅ | sva tri dela su ista |\n| `http://localhost:5500` | `http://localhost:3000` | ❌ | drugi port |\n| `http://localhost:3000` | `http://127.0.0.1:3000` | ❌ | drugi host (isti računar, drugo ime) |\n| `http://domenA.rs` | `https://domenA.rs` | ❌ | druga šema |\n| `https://domenA.rs` | `https://api.domenA.rs` | ❌ | drugi host |\n| `https://domenA.rs` | `https://domenB.rs` | ❌ | drugi host |\n\n**Pravilo istog porekla** (same-origin policy) je pravilo browsera: JavaScript stranice sme da **čita** odgovore samo sa svog porekla. Do sada je jedan server slao i stranicu i API, pa je sve bilo isto poreklo.\n\n### Stranica i API na dva porta\n\nČesto stranicu šalje jedan server, a API je na drugom. U razvoju je to npr. Live Server iz VS Code-a na portu 5500. U primeru stranice šalje mali server `staticki.js`:"
+              "text": "### Šta je poreklo\n\n**Poreklo (origin) = šema + host + port.** Dva URL-a imaju isto poreklo samo ako se poklapaju u sva tri dela.\n\n| Stranica | Zahtev ka | Isto poreklo | Razlog |\n|---|---|---|---|\n| `http://localhost:3000` | `http://localhost:3000/api/soba` | ✅ | sva tri dela su ista |\n| `http://localhost:5500` | `http://localhost:3000` | ❌ | drugi port |\n| `http://localhost:3000` | `http://127.0.0.1:3000` | ❌ | drugi host (isti računar, drugo ime) |\n| `http://domenA.rs` | `https://domenA.rs` | ❌ | druga šema |\n| `https://domenA.rs` | `https://api.domenA.rs` | ❌ | drugi host |\n| `https://domenA.rs` | `https://domenB.rs` | ❌ | drugi host |\n\n**Pravilo istog porekla** (same-origin policy) je pravilo browsera: JavaScript stranice sme da **čita** odgovore samo sa svog porekla. Do sada je jedan server slao i stranicu i API, pa je sve bilo isto poreklo.\n\n### Stranica i API na dva porta\n\nČesto stranicu šalje jedan server, a API je na drugom. U razvoju je to npr. Live Server iz VS Code-a na portu 5500. U primeru stranice šalje mali server `staticki.js`. Ceo je u editoru, a ovde ga čitamo deo po deo:"
             },
             {
               "id": "t11k4b2",
               "kind": "kod",
-              "title": "staticki.js",
+              "title": "staticki.js: port, folder i tipovi",
               "language": "javascript",
-              "text": "import http from 'node:http';\nimport fs from 'node:fs/promises';\nimport path from 'node:path';\n\nconst PORT = Number(process.env.PORT) || 5500;\nconst JAVNI = path.join(import.meta.dirname, 'javni');\nconst TIPOVI = {\n  '.html': 'text/html; charset=utf-8',\n  '.js': 'text/javascript; charset=utf-8',\n};\n\nhttp.createServer(async (req, res) => {\n  let putanja = new URL(req.url, 'http://localhost').pathname;\n  if (putanja === '/') putanja = '/index.html';\n  const ime = path.basename(putanja); // samo ime fajla: /../server.js ne izlazi iz javni/\n  try {\n    const sadrzaj = await fs.readFile(path.join(JAVNI, ime));\n    res.writeHead(200, { 'Content-Type': TIPOVI[path.extname(ime)] });\n    res.end(sadrzaj);\n  } catch {\n    res.writeHead(404);\n    res.end();\n  }\n}).listen(PORT, () => {\n  console.log(`Stranice na http://localhost:${PORT}`);\n});"
+              "text": "import http from 'node:http';\nimport fs from 'node:fs/promises';\nimport path from 'node:path';\n\nconst PORT = Number(process.env.PORT) || 5500;\nconst JAVNI = path.join(import.meta.dirname, 'javni');\nconst TIPOVI = {\n  '.html': 'text/html; charset=utf-8',\n  '.js': 'text/javascript; charset=utf-8',\n};"
+            },
+            {
+              "id": "t11k4b2a",
+              "kind": "tekst",
+              "text": "- `process.env.PORT` je promenljiva okruženja. Ako je zadamo pri pokretanju (`PORT=5501 node staticki.js`), server sluša na tom portu. Inače `|| 5500` bira 5500. `Number` pretvara tekst u broj.\n- `JAVNI` i `TIPOVI` su isti kao u `server.js` iz koraka 1: apsolutna putanja do `javni/` i `Content-Type` po nastavku fajla."
+            },
+            {
+              "id": "t11k4b2b",
+              "kind": "kod",
+              "title": "staticki.js: od adrese do imena fajla",
+              "language": "javascript",
+              "text": "http.createServer(async (req, res) => {\n  let putanja = new URL(req.url, 'http://localhost').pathname;\n  if (putanja === '/') putanja = '/index.html';\n  const ime = path.basename(putanja); // samo ime fajla: /../server.js ne izlazi iz javni/"
+            },
+            {
+              "id": "t11k4b2c",
+              "kind": "tekst",
+              "text": "- `new URL(req.url, 'http://localhost').pathname` odvaja putanju od parametara.\n- Adresa `/` znači početnu stranu, pa je zamenjujemo sa `/index.html`.\n- `path.basename` uzima samo ime fajla: od `/../server.js` ostaje `server.js`. Zato zahtev ne može da izađe iz foldera `javni/` i pročita kod servera."
+            },
+            {
+              "id": "t11k4b2d",
+              "kind": "kod",
+              "title": "staticki.js: čitanje i slanje fajla",
+              "language": "javascript",
+              "text": "  try {\n    const sadrzaj = await fs.readFile(path.join(JAVNI, ime));\n    res.writeHead(200, { 'Content-Type': TIPOVI[path.extname(ime)] });\n    res.end(sadrzaj);\n  } catch {\n    res.writeHead(404);\n    res.end();\n  }\n}).listen(PORT, () => {\n  console.log(`Stranice na http://localhost:${PORT}`);\n});"
             },
             {
               "id": "t11k4b3",
               "kind": "tekst",
-              "text": "- Šalje samo fajlove iz `javni/`. Nema API, sesiju ni cookie.\n- `path.basename` uzima samo ime fajla, pa zahtev `/../server.js` ne može da izađe iz foldera `javni/`.\n- `process.env.PORT` dozvoljava drugi port ako je 5500 zauzet.\n\nU `app.js` adresa API-ja više nije podrazumevana, nego je zapisana na vrhu:"
+              "text": "- `fs.readFile(path.join(JAVNI, ime))` čita fajl iz `javni/`, a `Content-Type` se bira po nastavku.\n- Ako fajla nema, odgovor je 404 bez tela. Ovaj server nema `posaljiJson`, jer ne šalje JSON.\n- Šalje samo fajlove iz `javni/`. Nema API, sesiju ni cookie.\n\nU `app.js` adresa API-ja više nije podrazumevana, nego je zapisana na vrhu:"
             },
             {
               "id": "t11k4b4",

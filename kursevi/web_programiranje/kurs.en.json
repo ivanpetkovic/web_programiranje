@@ -13649,25 +13649,49 @@
           "level": "Osnovno",
           "minutes": 8,
           "exampleKind": "eksperiment",
-          "text": "### What an origin is\n\n**Origin = scheme + host + port.** Two URLs have the same origin only if all three parts match.\n\n| Page | Request to | Same origin | Reason |\n|---|---|---|---|\n| `http://localhost:3000` | `http://localhost:3000/api/soba` | ✅ | all three parts match |\n| `http://localhost:5500` | `http://localhost:3000` | ❌ | different port |\n| `http://localhost:3000` | `http://127.0.0.1:3000` | ❌ | different host (same machine, different name) |\n| `http://domenA.rs` | `https://domenA.rs` | ❌ | different scheme |\n| `https://domenA.rs` | `https://api.domenA.rs` | ❌ | different host |\n| `https://domenA.rs` | `https://domenB.rs` | ❌ | different host |\n\nThe **same-origin policy** is a browser rule: page JavaScript may **read** responses only from its own origin. Until now one server sent both the page and the API, so everything was the same origin.\n\n### Page and API on two ports\n\nOften one server sends the page and the API is on another. During development that is, for example, Live Server from VS Code on port 5500. In the example the pages are sent by a small server, `staticki.js`:",
+          "text": "### What an origin is\n\n**Origin = scheme + host + port.** Two URLs have the same origin only if all three parts match.\n\n| Page | Request to | Same origin | Reason |\n|---|---|---|---|\n| `http://localhost:3000` | `http://localhost:3000/api/soba` | ✅ | all three parts match |\n| `http://localhost:5500` | `http://localhost:3000` | ❌ | different port |\n| `http://localhost:3000` | `http://127.0.0.1:3000` | ❌ | different host (same machine, different name) |\n| `http://domenA.rs` | `https://domenA.rs` | ❌ | different scheme |\n| `https://domenA.rs` | `https://api.domenA.rs` | ❌ | different host |\n| `https://domenA.rs` | `https://domenB.rs` | ❌ | different host |\n\nThe **same-origin policy** is a browser rule: page JavaScript may **read** responses only from its own origin. Until now one server sent both the page and the API, so everything was the same origin.\n\n### Page and API on two ports\n\nOften one server sends the page and the API is on another. During development that is, for example, Live Server from VS Code on port 5500. In the example the pages are sent by a small server, `staticki.js`. The whole file is in the editor; here we read it piece by piece:",
           "keyIdea": "An origin is scheme + host + port. The browser blocks reading a response from another origin, not sending: the GET reaches the server, but JS does not get the response.",
           "blocks": [
             {
               "id": "t11k4b1",
               "kind": "tekst",
-              "text": "### What an origin is\n\n**Origin = scheme + host + port.** Two URLs have the same origin only if all three parts match.\n\n| Page | Request to | Same origin | Reason |\n|---|---|---|---|\n| `http://localhost:3000` | `http://localhost:3000/api/soba` | ✅ | all three parts match |\n| `http://localhost:5500` | `http://localhost:3000` | ❌ | different port |\n| `http://localhost:3000` | `http://127.0.0.1:3000` | ❌ | different host (same machine, different name) |\n| `http://domenA.rs` | `https://domenA.rs` | ❌ | different scheme |\n| `https://domenA.rs` | `https://api.domenA.rs` | ❌ | different host |\n| `https://domenA.rs` | `https://domenB.rs` | ❌ | different host |\n\nThe **same-origin policy** is a browser rule: page JavaScript may **read** responses only from its own origin. Until now one server sent both the page and the API, so everything was the same origin.\n\n### Page and API on two ports\n\nOften one server sends the page and the API is on another. During development that is, for example, Live Server from VS Code on port 5500. In the example the pages are sent by a small server, `staticki.js`:"
+              "text": "### What an origin is\n\n**Origin = scheme + host + port.** Two URLs have the same origin only if all three parts match.\n\n| Page | Request to | Same origin | Reason |\n|---|---|---|---|\n| `http://localhost:3000` | `http://localhost:3000/api/soba` | ✅ | all three parts match |\n| `http://localhost:5500` | `http://localhost:3000` | ❌ | different port |\n| `http://localhost:3000` | `http://127.0.0.1:3000` | ❌ | different host (same machine, different name) |\n| `http://domenA.rs` | `https://domenA.rs` | ❌ | different scheme |\n| `https://domenA.rs` | `https://api.domenA.rs` | ❌ | different host |\n| `https://domenA.rs` | `https://domenB.rs` | ❌ | different host |\n\nThe **same-origin policy** is a browser rule: page JavaScript may **read** responses only from its own origin. Until now one server sent both the page and the API, so everything was the same origin.\n\n### Page and API on two ports\n\nOften one server sends the page and the API is on another. During development that is, for example, Live Server from VS Code on port 5500. In the example the pages are sent by a small server, `staticki.js`. The whole file is in the editor; here we read it piece by piece:"
             },
             {
               "id": "t11k4b2",
               "kind": "kod",
-              "title": "staticki.js",
+              "title": "staticki.js: port, folder and types",
               "language": "javascript",
-              "text": "import http from 'node:http';\nimport fs from 'node:fs/promises';\nimport path from 'node:path';\n\nconst PORT = Number(process.env.PORT) || 5500;\nconst JAVNI = path.join(import.meta.dirname, 'javni');\nconst TIPOVI = {\n  '.html': 'text/html; charset=utf-8',\n  '.js': 'text/javascript; charset=utf-8',\n};\n\nhttp.createServer(async (req, res) => {\n  let putanja = new URL(req.url, 'http://localhost').pathname;\n  if (putanja === '/') putanja = '/index.html';\n  const ime = path.basename(putanja); // samo ime fajla: /../server.js ne izlazi iz javni/\n  try {\n    const sadrzaj = await fs.readFile(path.join(JAVNI, ime));\n    res.writeHead(200, { 'Content-Type': TIPOVI[path.extname(ime)] });\n    res.end(sadrzaj);\n  } catch {\n    res.writeHead(404);\n    res.end();\n  }\n}).listen(PORT, () => {\n  console.log(`Stranice na http://localhost:${PORT}`);\n});"
+              "text": "import http from 'node:http';\nimport fs from 'node:fs/promises';\nimport path from 'node:path';\n\nconst PORT = Number(process.env.PORT) || 5500;\nconst JAVNI = path.join(import.meta.dirname, 'javni');\nconst TIPOVI = {\n  '.html': 'text/html; charset=utf-8',\n  '.js': 'text/javascript; charset=utf-8',\n};"
+            },
+            {
+              "id": "t11k4b2a",
+              "kind": "tekst",
+              "text": "- `process.env.PORT` is an environment variable. If we set it when starting (`PORT=5501 node staticki.js`), the server listens on that port. Otherwise `|| 5500` picks 5500. `Number` turns the text into a number.\n- `JAVNI` and `TIPOVI` are the same as in `server.js` from step 1: the absolute path to `javni/` and the `Content-Type` for each file extension."
+            },
+            {
+              "id": "t11k4b2b",
+              "kind": "kod",
+              "title": "staticki.js: from address to file name",
+              "language": "javascript",
+              "text": "http.createServer(async (req, res) => {\n  let putanja = new URL(req.url, 'http://localhost').pathname;\n  if (putanja === '/') putanja = '/index.html';\n  const ime = path.basename(putanja); // samo ime fajla: /../server.js ne izlazi iz javni/"
+            },
+            {
+              "id": "t11k4b2c",
+              "kind": "tekst",
+              "text": "- `new URL(req.url, 'http://localhost').pathname` separates the path from the parameters.\n- The address `/` means the home page, so we replace it with `/index.html`.\n- `path.basename` keeps only the file name: `/../server.js` becomes `server.js`. So a request cannot leave the `javni/` folder and read the server code."
+            },
+            {
+              "id": "t11k4b2d",
+              "kind": "kod",
+              "title": "staticki.js: reading and sending the file",
+              "language": "javascript",
+              "text": "  try {\n    const sadrzaj = await fs.readFile(path.join(JAVNI, ime));\n    res.writeHead(200, { 'Content-Type': TIPOVI[path.extname(ime)] });\n    res.end(sadrzaj);\n  } catch {\n    res.writeHead(404);\n    res.end();\n  }\n}).listen(PORT, () => {\n  console.log(`Stranice na http://localhost:${PORT}`);\n});"
             },
             {
               "id": "t11k4b3",
               "kind": "tekst",
-              "text": "- It sends only files from `javni/`. No API, no session, no cookie.\n- `path.basename` keeps only the file name, so the request `/../server.js` cannot leave the `javni/` folder.\n- `process.env.PORT` allows another port if 5500 is taken.\n\nIn `app.js` the API address is no longer implied; it is written at the top:"
+              "text": "- `fs.readFile(path.join(JAVNI, ime))` reads the file from `javni/`, and the `Content-Type` is picked by the extension.\n- If the file does not exist, the response is 404 with no body. This server has no `posaljiJson`, because it does not send JSON.\n- It sends only files from `javni/`. No API, no session, no cookie.\n\nIn `app.js` the API address is no longer implied; it is written at the top:"
             },
             {
               "id": "t11k4b4",
