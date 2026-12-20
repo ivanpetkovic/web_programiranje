@@ -20,3 +20,16 @@ test("oznake u kodu ostaju tekst, ne HTML", () => {
   assert.equal(html.includes("<b>"), false);
   assert.match(html, /&lt;b&gt;/);
 });
+
+test("bash komande terminala dobijaju tokene", () => {
+  const html = obojenHtml("bash", "# prijava\ncurl -s -c ana.txt -d '{\"a\":1}' localhost:3000");
+  assert.match(html, /hljs-comment/);
+  assert.match(html, /hljs-string/);
+});
+
+test("curl, npm i node su obojeni kao komande", () => {
+  for (const komanda of ["curl -i localhost:3000", "npm install express", "npx serve", "node server.js"]) {
+    const ime = komanda.split(" ")[0];
+    assert.match(obojenHtml("bash", komanda), new RegExp(`<span class="hljs-built_in">${ime}</span>`));
+  }
+});

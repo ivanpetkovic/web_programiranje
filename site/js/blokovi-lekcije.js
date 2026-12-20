@@ -11,7 +11,7 @@ export {
   VRSTE_SEKCIJE,
 } from "./blokovi/index.js";
 
-const JEZICI = new Set(["html", "css", "text", "javascript", "json", "sql", "typescript"]);
+const JEZICI = new Set(["html", "css", "text", "javascript", "json", "sql", "typescript", "bash"]);
 
 export function noviIdSekcije() {
   return `s${Math.random().toString(36).slice(2, 10)}`;
@@ -80,6 +80,7 @@ function jezikFajla(korak, tekst) {
     ts: "typescript",
     json: "json",
     sql: "sql",
+    sh: "bash",
   };
   return poEkstenziji[ekstenzija] || "text";
 }

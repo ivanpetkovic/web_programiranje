@@ -8925,7 +8925,7 @@
             {
               "id": "k601b3p",
               "kind": "kod",
-              "language": "text",
+              "language": "bash",
               "text": "node server/van-browsera.js",
               "title": "Pokretanje"
             },
@@ -9023,8 +9023,8 @@
             {
               "id": "k602b3",
               "kind": "kod",
-              "language": "text",
-              "text": "mkdir moj-api\ncd moj-api\nnpm init -y\nnpm pkg set type=module\nnpm pkg set scripts.start=\"node server.js\"\nnode --version",
+              "language": "bash",
+              "text": "mkdir moj-api\n\ncd moj-api\n\nnpm init -y\n\nnpm pkg set type=module\n\nnpm pkg set scripts.start=\"node server.js\"\n\nnode --version",
               "title": "Projekat"
             },
             {
@@ -9135,7 +9135,7 @@
             {
               "id": "k603b3p",
               "kind": "kod",
-              "language": "text",
+              "language": "bash",
               "text": "node server/http-server.js",
               "title": "Pokretanje"
             },
@@ -9143,7 +9143,7 @@
               "id": "k603b4",
               "kind": "kod",
               "title": "Proba",
-              "language": "text",
+              "language": "bash",
               "text": "# u drugom terminalu, dok server radi:\ncurl -i http://localhost:3000"
             },
             {
@@ -9247,14 +9247,14 @@
             {
               "id": "k604b3p",
               "kind": "kod",
-              "language": "text",
+              "language": "bash",
               "text": "node server/zahtev.js",
               "title": "Pokretanje"
             },
             {
               "id": "k604b3q",
               "kind": "kod",
-              "language": "text",
+              "language": "bash",
               "text": "# u drugom terminalu, dok server radi:\ncurl -i \"http://localhost:3000/uredjaji?tip=senzor\"",
               "title": "Proba"
             },
@@ -9352,15 +9352,15 @@
             {
               "id": "k605b3p",
               "kind": "kod",
-              "language": "text",
+              "language": "bash",
               "text": "node server/prva-ruta.js",
               "title": "Pokretanje"
             },
             {
               "id": "k605b3q",
               "kind": "kod",
-              "language": "text",
-              "text": "# u drugom terminalu, dok server radi:\ncurl -i http://localhost:3000/uredjaji\ncurl -i http://localhost:3000/uredjaji/1\ncurl -i http://localhost:3000/uredjaji/2",
+              "language": "bash",
+              "text": "# u drugom terminalu, dok server radi:\ncurl -i http://localhost:3000/uredjaji\n\ncurl -i http://localhost:3000/uredjaji/1\n\ncurl -i http://localhost:3000/uredjaji/2",
               "title": "Proba"
             },
             {
@@ -9587,15 +9587,15 @@
             {
               "id": "k607b4p",
               "kind": "kod",
-              "language": "text",
+              "language": "bash",
               "text": "node server/post-json.js",
               "title": "Pokretanje"
             },
             {
               "id": "k607b4q",
               "kind": "kod",
-              "language": "text",
-              "text": "# u drugom terminalu, dok server radi:\n# ispravan uređaj: 201 i JSON novog uređaja\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Senzor\",\"aktivan\":true}'\n# ispravan JSON, ali nedozvoljeni podaci: 400\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"\",\"aktivan\":\"da\"}'\n# neispravan JSON: 400\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":'",
+              "language": "bash",
+              "text": "# u drugom terminalu, dok server radi:\n# ispravan uređaj: 201 i JSON novog uređaja\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"Senzor\",\"aktivan\":true}'\n\n# ispravan JSON, ali nedozvoljeni podaci: 400\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":\"\",\"aktivan\":\"da\"}'\n\n# neispravan JSON: 400\ncurl -i -X POST http://localhost:3000/uredjaji -H \"Content-Type: application/json\" -d '{\"naziv\":'",
               "title": "Proba"
             },
             {
@@ -13241,7 +13241,7 @@
               "id": "t11k2b8",
               "kind": "kod",
               "title": "Terminal: komanda bez prijave",
-              "language": "text",
+              "language": "bash",
               "text": "curl -i -X PUT http://localhost:3000/api/ventilator \\\n  -H \"Content-Type: application/json\" -d '{\"ukljucen\":true}'\n# HTTP/1.1 401 Unauthorized\n# {\"greska\":\"niste prijavljeni\"}"
             },
             {
@@ -13453,8 +13453,8 @@
               "id": "t11k3b2",
               "kind": "kod",
               "title": "Terminal: provera svih odgovora",
-              "language": "text",
-              "text": "# prijava: čuvamo cookie u fajlu\ncurl -s -c ana.txt   -X POST localhost:3000/api/prijava -H \"Content-Type: application/json\" -d '{\"korisnik\":\"ana\",\"lozinka\":\"ana123\"}'\ncurl -s -c marko.txt -X POST localhost:3000/api/prijava -H \"Content-Type: application/json\" -d '{\"korisnik\":\"marko\",\"lozinka\":\"marko123\"}'\n\n# komande: -b šalje sačuvani cookie\ncurl -i -X PUT localhost:3000/api/ventilator -H \"Content-Type: application/json\" -d '{\"ukljucen\":true}'\ncurl -i -X PUT localhost:3000/api/ventilator -H \"Cookie: sesija=izmisljen\" -H \"Content-Type: application/json\" -d '{\"ukljucen\":true}'\ncurl -i -b marko.txt -X PUT localhost:3000/api/ventilator -H \"Content-Type: application/json\" -d '{\"ukljucen\":true}'\ncurl -i -b ana.txt   -X PUT localhost:3000/api/ventilator -H \"Content-Type: application/json\" -d '{\"ukljucen\":\"da\"}'\ncurl -i -b ana.txt   -X PUT localhost:3000/api/ventilator -H \"Content-Type: application/json\" -d '{\"ukljucen\":true}'"
+              "language": "bash",
+              "text": "# prijava: čuvamo cookie u fajlu\ncurl -s -c ana.txt   -X POST localhost:3000/api/prijava -H \"Content-Type: application/json\" -d '{\"korisnik\":\"ana\",\"lozinka\":\"ana123\"}'\n\ncurl -s -c marko.txt -X POST localhost:3000/api/prijava -H \"Content-Type: application/json\" -d '{\"korisnik\":\"marko\",\"lozinka\":\"marko123\"}'\n\n# komande: -b šalje sačuvani cookie\ncurl -i -X PUT localhost:3000/api/ventilator -H \"Content-Type: application/json\" -d '{\"ukljucen\":true}'\n\ncurl -i -X PUT localhost:3000/api/ventilator -H \"Cookie: sesija=izmisljen\" -H \"Content-Type: application/json\" -d '{\"ukljucen\":true}'\n\ncurl -i -b marko.txt -X PUT localhost:3000/api/ventilator -H \"Content-Type: application/json\" -d '{\"ukljucen\":true}'\n\ncurl -i -b ana.txt   -X PUT localhost:3000/api/ventilator -H \"Content-Type: application/json\" -d '{\"ukljucen\":\"da\"}'\n\ncurl -i -b ana.txt   -X PUT localhost:3000/api/ventilator -H \"Content-Type: application/json\" -d '{\"ukljucen\":true}'"
             },
             {
               "id": "t11k3b3",
@@ -13644,7 +13644,7 @@
               "id": "t11k4b5",
               "kind": "kod",
               "title": "Pokretanje oba servera",
-              "language": "text",
+              "language": "bash",
               "text": "# prvi terminal: API\nnode server.js\n\n# drugi terminal: stranice\nnode staticki.js"
             },
             {
@@ -13953,7 +13953,7 @@
               "id": "t11k5b10",
               "kind": "kod",
               "title": "Terminal: preflight sa tuđeg origin-a",
-              "language": "text",
+              "language": "bash",
               "text": "curl -i -X OPTIONS localhost:3000/api/ventilator \\\n  -H \"Origin: http://zli.rs\" -H \"Access-Control-Request-Method: PUT\"\n# HTTP/1.1 204 No Content\n# Access-Control-Allow-Methods: GET, POST, PUT\n# Access-Control-Allow-Headers: Content-Type\n# (nema Access-Control-Allow-Origin)"
             },
             {
@@ -13977,7 +13977,7 @@
               "id": "t11k5b14",
               "kind": "kod",
               "title": "Terminal: curl ne zna za CORS",
-              "language": "text",
+              "language": "bash",
               "text": "curl -i -X PUT localhost:3000/api/ventilator \\\n  -H \"Content-Type: application/json\" -d '{\"ukljucen\":true}'\n# HTTP/1.1 401 Unauthorized"
             },
             {
@@ -14668,8 +14668,8 @@
               "id": "t11k8b2",
               "kind": "kod",
               "title": "Terminal: instalacija i pokretanje",
-              "language": "text",
-              "text": "npm install express cors\nnode express/server.js"
+              "language": "bash",
+              "text": "npm install express cors\n\nnode express/server.js"
             },
             {
               "id": "t11k8b3",
