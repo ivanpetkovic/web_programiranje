@@ -145,7 +145,8 @@
         "javascript",
         "json",
         "sql",
-        "typescript"
+        "typescript",
+        "bash"
       ]
     },
     "opcija": {

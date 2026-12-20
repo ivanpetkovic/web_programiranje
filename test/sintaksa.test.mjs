@@ -20,3 +20,9 @@ test("oznake u kodu ostaju tekst, ne HTML", () => {
   assert.equal(html.includes("<b>"), false);
   assert.match(html, /&lt;b&gt;/);
 });
+
+test("bash komande terminala dobijaju tokene", () => {
+  const html = obojenHtml("bash", "# prijava\ncurl -s -c ana.txt -d '{\"a\":1}' localhost:3000");
+  assert.match(html, /hljs-comment/);
+  assert.match(html, /hljs-string/);
+});
