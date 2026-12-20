@@ -12877,25 +12877,61 @@
           "level": "Osnovno",
           "minutes": 10,
           "exampleKind": "aplikacija",
-          "text": "### Server mora da prepozna ko šalje zahtev\n\nHTTP ne pamti prethodne zahteve: svaki stiže kao da je prvi. Da bi server znao ko šalje komandu, potrebno mu je nešto što stiže **uz svaki zahtev**. To je cookie.\n\nPrimer gradimo od početka: server na `localhost:3000` šalje stranicu i ima API. Korisnik se prijavi imenom i lozinkom, server mu da ključ sesije u cookie-ju, a browser taj ključ vraća uz svaki sledeći zahtev. Ceo primer je u folderu `primeri/8_sesije_cors`.\n\nPrvo pomoćne funkcije koje koriste sve rute. `procitajTekst` i `posaljiJson` već znamo iz teme o Node.js serveru; `posaljiJson` sada prima i zaglavlja, a dodajemo `procitajJson` i `posaljiFajl`.",
+          "text": "### Server mora da prepozna ko šalje zahtev\n\nHTTP ne pamti prethodne zahteve: svaki stiže kao da je prvi. Da bi server znao ko šalje komandu, potrebno mu je nešto što stiže **uz svaki zahtev**. To je cookie.\n\nPrimer gradimo od početka: server na `localhost:3000` šalje stranicu i ima API. Korisnik se prijavi imenom i lozinkom, server mu da ključ sesije u cookie-ju, a browser taj ključ vraća uz svaki sledeći zahtev. Ceo primer je u folderu `primeri/8_sesije_cors`.\n\nServer gradimo deo po deo; ceo `server.js` je u editoru. Prvo vrh fajla i pomoćne funkcije koje koriste sve rute. `procitajTekst` i `posaljiJson` već znamo iz teme o Node.js serveru; `posaljiJson` sada prima i zaglavlja, a dodajemo `procitajJson` i `posaljiFajl`.",
           "keyIdea": "Cookie nosi nasumičan ključ sesije. Šta ključ znači, zna samo server: uloga je u mapi `SESIJE`, a ne u zahtevu.",
           "blocks": [
             {
               "id": "t11k1b1",
               "kind": "tekst",
-              "text": "### Server mora da prepozna ko šalje zahtev\n\nHTTP ne pamti prethodne zahteve: svaki stiže kao da je prvi. Da bi server znao ko šalje komandu, potrebno mu je nešto što stiže **uz svaki zahtev**. To je cookie.\n\nPrimer gradimo od početka: server na `localhost:3000` šalje stranicu i ima API. Korisnik se prijavi imenom i lozinkom, server mu da ključ sesije u cookie-ju, a browser taj ključ vraća uz svaki sledeći zahtev. Ceo primer je u folderu `primeri/8_sesije_cors`.\n\nPrvo pomoćne funkcije koje koriste sve rute. `procitajTekst` i `posaljiJson` već znamo iz teme o Node.js serveru; `posaljiJson` sada prima i zaglavlja, a dodajemo `procitajJson` i `posaljiFajl`."
+              "text": "### Server mora da prepozna ko šalje zahtev\n\nHTTP ne pamti prethodne zahteve: svaki stiže kao da je prvi. Da bi server znao ko šalje komandu, potrebno mu je nešto što stiže **uz svaki zahtev**. To je cookie.\n\nPrimer gradimo od početka: server na `localhost:3000` šalje stranicu i ima API. Korisnik se prijavi imenom i lozinkom, server mu da ključ sesije u cookie-ju, a browser taj ključ vraća uz svaki sledeći zahtev. Ceo primer je u folderu `primeri/8_sesije_cors`.\n\nServer gradimo deo po deo; ceo `server.js` je u editoru. Prvo vrh fajla i pomoćne funkcije koje koriste sve rute. `procitajTekst` i `posaljiJson` već znamo iz teme o Node.js serveru; `posaljiJson` sada prima i zaglavlja, a dodajemo `procitajJson` i `posaljiFajl`."
             },
             {
               "id": "t11k1b2",
               "kind": "kod",
-              "title": "server.js: početak i pomoćne funkcije",
+              "title": "server.js: uvoz i folder javni",
               "language": "javascript",
-              "text": "import http from 'node:http';\nimport fs from 'node:fs/promises';\nimport path from 'node:path';\nimport crypto from 'node:crypto';\n\nconst PORT = 3000;\nconst JAVNI = path.join(import.meta.dirname, 'javni');\n\n// ---------- pomoćne funkcije ----------\n\nasync function procitajTekst(req) {\n  req.setEncoding('utf8'); // delovi stižu kao tekst, ne kao bajtovi\n  let tekst = '';\n  for await (const deo of req) {\n    tekst += deo;\n  }\n  return tekst;\n}\n\nasync function procitajJson(req) {\n  try {\n    return JSON.parse(await procitajTekst(req));\n  } catch {\n    return null; // neispravan JSON\n  }\n}\n\nfunction posaljiJson(res, status, podaci, zaglavlja = {}) {\n  if (podaci === undefined) {\n    res.writeHead(status, zaglavlja); // npr. 204: bez tela\n    res.end();\n    return;\n  }\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...zaglavlja });\n  res.end(JSON.stringify(podaci));\n}\n\nconst TIPOVI = {\n  '.html': 'text/html; charset=utf-8',\n  '.js': 'text/javascript; charset=utf-8',\n};\n\nasync function posaljiFajl(res, ime) {\n  try {\n    const sadrzaj = await fs.readFile(path.join(JAVNI, ime));\n    res.writeHead(200, { 'Content-Type': TIPOVI[path.extname(ime)] });\n    res.end(sadrzaj);\n  } catch {\n    posaljiJson(res, 404, { greska: 'Fajl nije pronađen' });\n  }\n}"
+              "text": "import http from 'node:http';\nimport fs from 'node:fs/promises';\nimport path from 'node:path';\nimport crypto from 'node:crypto';\n\nconst PORT = 3000;\nconst JAVNI = path.join(import.meta.dirname, 'javni');"
             },
             {
               "id": "t11k1b3",
               "kind": "tekst",
-              "text": "- `procitajTekst` lepi delove tela koji stižu jedan za drugim, a `procitajJson` ih pretvara u objekat. Za neispravan JSON vraća `null`, pa ruta od toga pravi 400.\n- `posaljiJson(res, status, podaci, zaglavlja)` upisuje statusnu liniju i zaglavlja (`writeHead`) i šalje telo (`end`). Kad je `podaci` `undefined`, šalje samo status i zaglavlja: to nam treba za odgovor **204 No Content**. `...zaglavlja` dodaje zaglavlja koja traži pozivalac, npr. `Set-Cookie`.\n- `posaljiFajl` čita fajl iz foldera `javni/` i šalje ga sa odgovarajućim `Content-Type`. Isti server šalje i stranicu i API."
+              "text": "- `node:http`, `node:fs/promises`, `node:path` i `node:crypto` su moduli koji dolaze uz Node: server, čitanje fajlova, rad sa putanjama i slučajni ključevi.\n- `import.meta.dirname` je apsolutna putanja foldera u kome je ovaj fajl, npr. `/home/ana/8_sesije_cors`.\n- `path.join` spaja delove u jednu putanju i sam stavlja separator (`/`, a na Windows-u `\\`). `JAVNI` je zato `/home/ana/8_sesije_cors/javni`.\n- Zašto ne samo `'javni'`? Relativna putanja se računa od foldera iz kog je pokrenut `node`, a ne od foldera gde je `server.js`. Ako pokrenemo `node 8_sesije_cors/server.js` iz roditeljskog foldera, `'javni'` pokazuje na pogrešno mesto i svaki fajl dobija 404. Sa `import.meta.dirname` putanja je ista odakle god pokrenemo server."
+            },
+            {
+              "id": "t11k1b3a",
+              "kind": "kod",
+              "title": "server.js: čitanje tela zahteva",
+              "language": "javascript",
+              "text": "async function procitajTekst(req) {\n  req.setEncoding('utf8'); // delovi stižu kao tekst, ne kao bajtovi\n  let tekst = '';\n  for await (const deo of req) {\n    tekst += deo;\n  }\n  return tekst;\n}\n\nasync function procitajJson(req) {\n  try {\n    return JSON.parse(await procitajTekst(req));\n  } catch {\n    return null; // neispravan JSON\n  }\n}"
+            },
+            {
+              "id": "t11k1b3b",
+              "kind": "tekst",
+              "text": "- Telo zahteva ne stiže odjednom, nego u delovima. `for await` čeka deo po deo, a `procitajTekst` ih lepi u jedan tekst.\n- `procitajJson` taj tekst pretvara u objekat. Za neispravan JSON vraća `null`, pa ruta od toga pravi 400."
+            },
+            {
+              "id": "t11k1b3c",
+              "kind": "kod",
+              "title": "server.js: slanje JSON odgovora",
+              "language": "javascript",
+              "text": "function posaljiJson(res, status, podaci, zaglavlja = {}) {\n  if (podaci === undefined) {\n    res.writeHead(status, zaglavlja); // npr. 204: bez tela\n    res.end();\n    return;\n  }\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...zaglavlja });\n  res.end(JSON.stringify(podaci));\n}"
+            },
+            {
+              "id": "t11k1b3d",
+              "kind": "tekst",
+              "text": "- `posaljiJson(res, status, podaci, zaglavlja)` upisuje statusnu liniju i zaglavlja (`writeHead`) i šalje telo (`end`).\n- Kad je `podaci` `undefined`, šalje samo status i zaglavlja: to nam treba za odgovor **204 No Content**.\n- `...zaglavlja` dodaje zaglavlja koja traži pozivalac, npr. `Set-Cookie`."
+            },
+            {
+              "id": "t11k1b3e",
+              "kind": "kod",
+              "title": "server.js: slanje fajla iz javni/",
+              "language": "javascript",
+              "text": "const TIPOVI = {\n  '.html': 'text/html; charset=utf-8',\n  '.js': 'text/javascript; charset=utf-8',\n};\n\nasync function posaljiFajl(res, ime) {\n  try {\n    const sadrzaj = await fs.readFile(path.join(JAVNI, ime));\n    res.writeHead(200, { 'Content-Type': TIPOVI[path.extname(ime)] });\n    res.end(sadrzaj);\n  } catch {\n    posaljiJson(res, 404, { greska: 'Fajl nije pronađen' });\n  }\n}"
+            },
+            {
+              "id": "t11k1b3f",
+              "kind": "tekst",
+              "text": "- `posaljiFajl` čita fajl iz foldera `javni/`: `path.join(JAVNI, ime)` je puna putanja do njega.\n- `path.extname(ime)` daje nastavak (`.html`, `.js`), a `TIPOVI` po njemu bira `Content-Type`.\n- Ako fajla nema, odgovor je 404. Isti server šalje i stranicu i API."
             },
             {
               "id": "t11k1b4",
