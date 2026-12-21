@@ -10,7 +10,13 @@ const TIPOVI = {
 };
 
 http.createServer(async (req, res) => {
-  let putanja = new URL(req.url, 'http://localhost').pathname;
+  const adresa = `http://${req.headers.host}`;
+  if (!URL.canParse(req.url, adresa)) {
+    res.writeHead(400);
+    res.end();
+    return;
+  }
+  let putanja = new URL(req.url, adresa).pathname;
   if (putanja === '/') putanja = '/index.html';
   const ime = path.basename(putanja); // samo ime fajla: /../server.js ne izlazi iz client/
   try {

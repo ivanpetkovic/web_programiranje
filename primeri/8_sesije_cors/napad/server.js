@@ -2,7 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-// Zla stranica na drugom site-u: otvoriti je kao http://127.0.0.1:5501
+// Maliciozna stranica na drugom site-u: otvoriti je kao http://127.0.0.1:5501
 const PORT = 5501;
 
 http.createServer(async (req, res) => {
@@ -10,5 +10,5 @@ http.createServer(async (req, res) => {
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
   res.end(sadrzaj);
 }).listen(PORT, () => {
-  console.log(`Zla stranica na http://127.0.0.1:${PORT}`);
+  console.log(`Maliciozna stranica na http://127.0.0.1:${PORT}`);
 });

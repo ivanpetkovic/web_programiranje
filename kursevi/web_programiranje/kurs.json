@@ -9263,7 +9263,7 @@
           "level": "Osnovno",
           "minutes": 6,
           "exampleKind": "eksperiment",
-          "text": "**Problem:** Ako isti server pruža različite informacije, kako klijent kaže šta traži i kako server označava rezultat?\n\nHTTP zahtev sadrži **metodu** (`GET`, `POST`, `PUT`, `DELETE`...), **cilj zahteva** (putanju i eventualne parametre upita), **zaglavlja** i, po potrebi, **telo**. Odgovor sadrži **statusni kod**, zaglavlja i eventualno telo. Port je deo mrežnog odredišta, a ne HTTP metoda.\n\nU Node.js-u `req.method` predstavlja metodu, `req.url` sadrži cilj zahteva (obično putanju i query string), a `req.headers` zaglavlja. `req.url` ne treba poistovećivati sa punom adresom `http://...`; za izdvajanje putanje i parametara koristimo `URL`.\n\nZa zahtev `GET /uredjaji?tip=senzor` putanja je `/uredjaji`, a `tip=senzor` je parametar upita. Parametar upita nije isto što i telo zahteva.\n\n**Status 200** označava uspeh; **404** da traženi resurs nije pronađen; **500** da je server naišao na neočekivanu grešku. Ne treba vraćati 200 za svaki ishod samo zato što se program uspešno izvršio.",
+          "text": "**Problem:** Ako isti server pruža različite informacije, kako klijent kaže šta traži i kako server označava rezultat?\n\nHTTP zahtev sadrži **metodu** (`GET`, `POST`, `PUT`, `DELETE`...), **cilj zahteva** (putanju i eventualne parametre upita), **zaglavlja** i, po potrebi, **telo**. Odgovor sadrži **statusni kod**, zaglavlja i eventualno telo. Port je deo mrežnog odredišta, a ne HTTP metoda.\n\nU Node.js-u `req.method` predstavlja metodu, `req.url` sadrži cilj zahteva (obično putanju i query string), a `req.headers` zaglavlja. `req.url` ne treba poistovećivati sa punom adresom `http://...`; za izdvajanje putanje i parametara koristimo `URL`.\n\n`URL` traži celu adresu, pa početak uzimamo iz zaglavlja `Host`: `req.headers.host` je ime i port koje je klijent upisao, npr. `localhost:3000`. Tako kod radi na svakom portu i domenu. `Host` šalje klijent, pa može da bude i neispravan; tada `new URL` baca grešku. Proveru za to dodajemo u temi 8.\n\nZa zahtev `GET /uredjaji?tip=senzor` putanja je `/uredjaji`, a `tip=senzor` je parametar upita. Parametar upita nije isto što i telo zahteva.\n\n**Status 200** označava uspeh; **404** da traženi resurs nije pronađen; **500** da je server naišao na neočekivanu grešku. Ne treba vraćati 200 za svaki ishod samo zato što se program uspešno izvršio.",
           "keyIdea": "Metoda kaže nameru, putanja resurs, upit filter, status ishod. 200 nije znak da programa nema.",
           "blocks": [
             {
@@ -9274,14 +9274,14 @@
             {
               "id": "k604b2",
               "kind": "tekst",
-              "text": "HTTP zahtev sadrži **metodu** (`GET`, `POST`, `PUT`, `DELETE`...), **cilj zahteva** (putanju i eventualne parametre upita), **zaglavlja** i, po potrebi, **telo**. Odgovor sadrži **statusni kod**, zaglavlja i eventualno telo. Port je deo mrežnog odredišta, a ne HTTP metoda.\n\nU Node.js-u `req.method` predstavlja metodu, `req.url` sadrži cilj zahteva (obično putanju i query string), a `req.headers` zaglavlja. `req.url` ne treba poistovećivati sa punom adresom `http://...`; za izdvajanje putanje i parametara koristimo `URL`."
+              "text": "HTTP zahtev sadrži **metodu** (`GET`, `POST`, `PUT`, `DELETE`...), **cilj zahteva** (putanju i eventualne parametre upita), **zaglavlja** i, po potrebi, **telo**. Odgovor sadrži **statusni kod**, zaglavlja i eventualno telo. Port je deo mrežnog odredišta, a ne HTTP metoda.\n\nU Node.js-u `req.method` predstavlja metodu, `req.url` sadrži cilj zahteva (obično putanju i query string), a `req.headers` zaglavlja. `req.url` ne treba poistovećivati sa punom adresom `http://...`; za izdvajanje putanje i parametara koristimo `URL`.\n\n`URL` traži celu adresu, pa početak uzimamo iz zaglavlja `Host`: `req.headers.host` je ime i port koje je klijent upisao, npr. `localhost:3000`. Tako kod radi na svakom portu i domenu. `Host` šalje klijent, pa može da bude i neispravan; tada `new URL` baca grešku. Proveru za to dodajemo u temi 8."
             },
             {
               "id": "k604b3",
               "kind": "kod",
               "language": "javascript",
               "side": "server",
-              "text": "import http from 'node:http';\n\nhttp.createServer((req, res) => {\n  const url = new URL(req.url, 'http://localhost');\n  console.log(req.method);             // npr. 'GET'\n  console.log(url.pathname);           // '/uredjaji'\n  console.log(url.searchParams.get('tip')); // npr. 'senzor'\n  res.end('primljeno');\n}).listen(3000);",
+              "text": "import http from 'node:http';\n\nhttp.createServer((req, res) => {\n  const url = new URL(req.url, `http://${req.headers.host}`);\n  console.log(req.method);             // npr. 'GET'\n  console.log(url.pathname);           // '/uredjaji'\n  console.log(url.searchParams.get('tip')); // npr. 'senzor'\n  res.end('primljeno');\n}).listen(3000);",
               "title": "server/zahtev.js"
             },
             {
@@ -9317,7 +9317,7 @@
               "form": "tekst",
               "text": "Server iz koraka primi ovaj zahtev. Predvidite tri reda koja ispisuje:\n\n```bash\ncurl -i \"http://localhost:3000/uredjaji?tip=senzor&aktivan=da\"\n```",
               "answer": "`GET`, `/uredjaji`, `senzor`.",
-              "analysis": "- `req.method` je metoda: šta želimo.\n- `url.pathname` je putanja: nad čim.\n- `url.searchParams.get('tip')` je parametar upita: filter.\n\n`req.url` je samo `/uredjaji?tip=senzor&aktivan=da`, bez `http://localhost:3000`, pa zato pravimo `new URL(req.url, 'http://localhost')`. Parametar `aktivan` je stigao, ali ga ne čitamo. Vrednosti iz upita su uvek tekst: `'da'`, ne `true`.",
+              "analysis": "- `req.method` je metoda: šta želimo.\n- `url.pathname` je putanja: nad čim.\n- `url.searchParams.get('tip')` je parametar upita: filter.\n\n`req.url` je samo `/uredjaji?tip=senzor&aktivan=da`, bez `http://localhost:3000`, pa zato pravimo `new URL(req.url, 'http://' + req.headers.host)`. Parametar `aktivan` je stigao, ali ga ne čitamo. Vrednosti iz upita su uvek tekst: `'da'`, ne `true`.",
               "extra": "Šta vraća `url.searchParams.get('boja')` za isti zahtev?",
               "extraAnswer": "`null`, jer takav parametar nije poslat."
             },
@@ -9360,8 +9360,8 @@
           "snippetTitle": "Anatomija HTTP zahteva i odgovora",
           "snippetLanguage": "text",
           "snippet": "GET /uredjaji?tip=senzor HTTP/1.1",
-          "fragment": "// Anatomija HTTP zahteva i odgovora\n// Pokretanje: node server/zahtev.js\n// Kontrolna soba: status i telo opisuju ishod; prikaz sobe i dalje nastaje u browseru.\n\nimport http from 'node:http';\n\nhttp.createServer((req, res) => {\n  const url = new URL(req.url, 'http://localhost');\n  console.log(req.method);\n  console.log(url.pathname);\n  console.log(url.searchParams.get('tip'));\n  res.end('primljeno');\n}).listen(3000);\n",
-          "original": "// Anatomija HTTP zahteva i odgovora\n// Pokretanje: node server/zahtev.js\n// Kontrolna soba: status i telo opisuju ishod; prikaz sobe i dalje nastaje u browseru.\n\nimport http from 'node:http';\n\nhttp.createServer((req, res) => {\n  const url = new URL(req.url, 'http://localhost');\n  console.log(req.method);\n  console.log(url.pathname);\n  console.log(url.searchParams.get('tip'));\n  res.end('primljeno');\n}).listen(3000);\n",
+          "fragment": "// Anatomija HTTP zahteva i odgovora\n// Pokretanje: node server/zahtev.js\n// Kontrolna soba: status i telo opisuju ishod; prikaz sobe i dalje nastaje u browseru.\n\nimport http from 'node:http';\n\nhttp.createServer((req, res) => {\n  const url = new URL(req.url, `http://${req.headers.host}`);\n  console.log(req.method);\n  console.log(url.pathname);\n  console.log(url.searchParams.get('tip'));\n  res.end('primljeno');\n}).listen(3000);\n",
+          "original": "// Anatomija HTTP zahteva i odgovora\n// Pokretanje: node server/zahtev.js\n// Kontrolna soba: status i telo opisuju ishod; prikaz sobe i dalje nastaje u browseru.\n\nimport http from 'node:http';\n\nhttp.createServer((req, res) => {\n  const url = new URL(req.url, `http://${req.headers.host}`);\n  console.log(req.method);\n  console.log(url.pathname);\n  console.log(url.searchParams.get('tip'));\n  res.end('primljeno');\n}).listen(3000);\n",
           "originalLanguage": "javascript"
         },
         {
@@ -9387,7 +9387,7 @@
               "kind": "kod",
               "language": "javascript",
               "side": "server",
-              "text": "import http from 'node:http';\n\nconst uredjaji = [{ id: 1, naziv: 'Termometar' }];\n\nhttp.createServer((req, res) => {\n  const { pathname } = new URL(req.url, 'http://localhost');\n  res.setHeader('Content-Type', 'application/json; charset=utf-8');\n\n  if (req.method === 'GET' && pathname === '/uredjaji') {\n    res.end(JSON.stringify(uredjaji));\n    return;\n  }\n\n  const poklapanje = /^\\/uredjaji\\/(\\d+)$/.exec(pathname);\n  if (req.method === 'GET' && poklapanje) {\n    const uredjaj = uredjaji.find((u) => u.id === Number(poklapanje[1]));\n    if (!uredjaj) {\n      res.writeHead(404);\n      res.end(JSON.stringify({ greska: 'Uređaj ne postoji' }));\n      return;\n    }\n    res.end(JSON.stringify(uredjaj));\n    return;\n  }\n\n  res.writeHead(404);\n  res.end(JSON.stringify({ greska: 'Ruta nije pronađena' }));\n}).listen(3000);",
+              "text": "import http from 'node:http';\n\nconst uredjaji = [{ id: 1, naziv: 'Termometar' }];\n\nhttp.createServer((req, res) => {\n  const { pathname } = new URL(req.url, `http://${req.headers.host}`);\n  res.setHeader('Content-Type', 'application/json; charset=utf-8');\n\n  if (req.method === 'GET' && pathname === '/uredjaji') {\n    res.end(JSON.stringify(uredjaji));\n    return;\n  }\n\n  const poklapanje = /^\\/uredjaji\\/(\\d+)$/.exec(pathname);\n  if (req.method === 'GET' && poklapanje) {\n    const uredjaj = uredjaji.find((u) => u.id === Number(poklapanje[1]));\n    if (!uredjaj) {\n      res.writeHead(404);\n      res.end(JSON.stringify({ greska: 'Uređaj ne postoji' }));\n      return;\n    }\n    res.end(JSON.stringify(uredjaj));\n    return;\n  }\n\n  res.writeHead(404);\n  res.end(JSON.stringify({ greska: 'Ruta nije pronađena' }));\n}).listen(3000);",
               "title": "server/prva-ruta.js"
             },
             {
@@ -9494,9 +9494,9 @@
           "path": "client/lekcije/38-prva-ruta.js",
           "snippetTitle": "Rute i parametri putanje",
           "snippetLanguage": "javascript",
-          "snippet": "import http from 'node:http';\n\nconst uredjaji = [{ id: 1, naziv: 'Termometar' }];\n\nhttp.createServer((req, res) => {\n  const { pathname } = new URL(req.url, 'http://localhost');\n  res.setHeader('Content-Type', 'application/json; charset=utf-8');\n\n  if (req.method === 'GET' && pathname === '/uredjaji') {\n    res.end(JSON.stringify(uredjaji));\n    return;\n  }\n\n  const poklapanje = /^\\/uredjaji\\/(\\d+)$/.exec(pathname);\n  if (req.method === 'GET' && poklapanje) {\n    const uredjaj = uredjaji.find((u) => u.id === Number(poklapanje[1]));\n    if (!uredjaj) {\n      res.writeHead(404);\n      res.end(JSON.stringify({ greska: 'Uređaj ne postoji' }));\n      return;\n    }\n    res.end(JSON.stringify(uredjaj));\n    return;\n  }\n\n  res.writeHead(404);\n  res.end(JSON.stringify({ greska: 'Ruta nije pronađena' }));\n}).listen(3000);",
-          "fragment": "// Rute i parametri putanje\n// Pokretanje: node server/prva-ruta.js\n// Kontrolna soba: ruta bira odgovor, jedan obrazac putanje pokriva sve uređaje; DOM stranice se ne menja iz handlera.\n\nimport http from 'node:http';\n\nconst uredjaji = [{ id: 1, naziv: 'Termometar' }];\n\nhttp.createServer((req, res) => {\n  const { pathname } = new URL(req.url, 'http://localhost');\n  res.setHeader('Content-Type', 'application/json; charset=utf-8');\n\n  if (req.method === 'GET' && pathname === '/uredjaji') {\n    res.end(JSON.stringify(uredjaji));\n    return;\n  }\n\n  const poklapanje = /^\\/uredjaji\\/(\\d+)$/.exec(pathname);\n  if (req.method === 'GET' && poklapanje) {\n    const uredjaj = uredjaji.find((u) => u.id === Number(poklapanje[1]));\n    if (!uredjaj) {\n      res.writeHead(404);\n      res.end(JSON.stringify({ greska: 'Uređaj ne postoji' }));\n      return;\n    }\n    res.end(JSON.stringify(uredjaj));\n    return;\n  }\n\n  res.writeHead(404);\n  res.end(JSON.stringify({ greska: 'Ruta nije pronađena' }));\n}).listen(3000);\n",
-          "original": "// Rute i parametri putanje\n// Pokretanje: node server/prva-ruta.js\n// Kontrolna soba: ruta bira odgovor, jedan obrazac putanje pokriva sve uređaje; DOM stranice se ne menja iz handlera.\n\nimport http from 'node:http';\n\nconst uredjaji = [{ id: 1, naziv: 'Termometar' }];\n\nhttp.createServer((req, res) => {\n  const { pathname } = new URL(req.url, 'http://localhost');\n  res.setHeader('Content-Type', 'application/json; charset=utf-8');\n\n  if (req.method === 'GET' && pathname === '/uredjaji') {\n    res.end(JSON.stringify(uredjaji));\n    return;\n  }\n\n  const poklapanje = /^\\/uredjaji\\/(\\d+)$/.exec(pathname);\n  if (req.method === 'GET' && poklapanje) {\n    const uredjaj = uredjaji.find((u) => u.id === Number(poklapanje[1]));\n    if (!uredjaj) {\n      res.writeHead(404);\n      res.end(JSON.stringify({ greska: 'Uređaj ne postoji' }));\n      return;\n    }\n    res.end(JSON.stringify(uredjaj));\n    return;\n  }\n\n  res.writeHead(404);\n  res.end(JSON.stringify({ greska: 'Ruta nije pronađena' }));\n}).listen(3000);\n",
+          "snippet": "import http from 'node:http';\n\nconst uredjaji = [{ id: 1, naziv: 'Termometar' }];\n\nhttp.createServer((req, res) => {\n  const { pathname } = new URL(req.url, `http://${req.headers.host}`);\n  res.setHeader('Content-Type', 'application/json; charset=utf-8');\n\n  if (req.method === 'GET' && pathname === '/uredjaji') {\n    res.end(JSON.stringify(uredjaji));\n    return;\n  }\n\n  const poklapanje = /^\\/uredjaji\\/(\\d+)$/.exec(pathname);\n  if (req.method === 'GET' && poklapanje) {\n    const uredjaj = uredjaji.find((u) => u.id === Number(poklapanje[1]));\n    if (!uredjaj) {\n      res.writeHead(404);\n      res.end(JSON.stringify({ greska: 'Uređaj ne postoji' }));\n      return;\n    }\n    res.end(JSON.stringify(uredjaj));\n    return;\n  }\n\n  res.writeHead(404);\n  res.end(JSON.stringify({ greska: 'Ruta nije pronađena' }));\n}).listen(3000);",
+          "fragment": "// Rute i parametri putanje\n// Pokretanje: node server/prva-ruta.js\n// Kontrolna soba: ruta bira odgovor, jedan obrazac putanje pokriva sve uređaje; DOM stranice se ne menja iz handlera.\n\nimport http from 'node:http';\n\nconst uredjaji = [{ id: 1, naziv: 'Termometar' }];\n\nhttp.createServer((req, res) => {\n  const { pathname } = new URL(req.url, `http://${req.headers.host}`);\n  res.setHeader('Content-Type', 'application/json; charset=utf-8');\n\n  if (req.method === 'GET' && pathname === '/uredjaji') {\n    res.end(JSON.stringify(uredjaji));\n    return;\n  }\n\n  const poklapanje = /^\\/uredjaji\\/(\\d+)$/.exec(pathname);\n  if (req.method === 'GET' && poklapanje) {\n    const uredjaj = uredjaji.find((u) => u.id === Number(poklapanje[1]));\n    if (!uredjaj) {\n      res.writeHead(404);\n      res.end(JSON.stringify({ greska: 'Uređaj ne postoji' }));\n      return;\n    }\n    res.end(JSON.stringify(uredjaj));\n    return;\n  }\n\n  res.writeHead(404);\n  res.end(JSON.stringify({ greska: 'Ruta nije pronađena' }));\n}).listen(3000);\n",
+          "original": "// Rute i parametri putanje\n// Pokretanje: node server/prva-ruta.js\n// Kontrolna soba: ruta bira odgovor, jedan obrazac putanje pokriva sve uređaje; DOM stranice se ne menja iz handlera.\n\nimport http from 'node:http';\n\nconst uredjaji = [{ id: 1, naziv: 'Termometar' }];\n\nhttp.createServer((req, res) => {\n  const { pathname } = new URL(req.url, `http://${req.headers.host}`);\n  res.setHeader('Content-Type', 'application/json; charset=utf-8');\n\n  if (req.method === 'GET' && pathname === '/uredjaji') {\n    res.end(JSON.stringify(uredjaji));\n    return;\n  }\n\n  const poklapanje = /^\\/uredjaji\\/(\\d+)$/.exec(pathname);\n  if (req.method === 'GET' && poklapanje) {\n    const uredjaj = uredjaji.find((u) => u.id === Number(poklapanje[1]));\n    if (!uredjaj) {\n      res.writeHead(404);\n      res.end(JSON.stringify({ greska: 'Uređaj ne postoji' }));\n      return;\n    }\n    res.end(JSON.stringify(uredjaj));\n    return;\n  }\n\n  res.writeHead(404);\n  res.end(JSON.stringify({ greska: 'Ruta nije pronađena' }));\n}).listen(3000);\n",
           "originalLanguage": "javascript"
         },
         {
@@ -13024,12 +13024,12 @@
               "title": "server.js: rute i pokretanje",
               "language": "javascript",
               "side": "server",
-              "text": "http.createServer((req, res) => {\n  const putanja = new URL(req.url, 'http://localhost').pathname;\n  console.log(req.method, putanja);\n\n  if (req.method === 'POST' && putanja === '/api/prijava') return prijava(req, res);\n  if (req.method === 'GET' && putanja === '/api/ja') return ja(req, res);\n\n  posaljiJson(res, 404, { greska: 'Ruta nije pronađena' });\n}).listen(PORT, () => {\n  console.log(`Server radi na http://localhost:${PORT}`);\n});"
+              "text": "http.createServer((req, res) => {\n  const adresa = `http://${req.headers.host}`;\n  if (!URL.canParse(req.url, adresa)) return posaljiJson(res, 400, { greska: 'neispravna adresa' });\n  const putanja = new URL(req.url, adresa).pathname;\n  console.log(req.method, putanja);\n\n  if (req.method === 'POST' && putanja === '/api/prijava') return prijava(req, res);\n  if (req.method === 'GET' && putanja === '/api/ja') return ja(req, res);\n\n  posaljiJson(res, 404, { greska: 'Ruta nije pronađena' });\n}).listen(PORT, () => {\n  console.log(`Server radi na http://localhost:${PORT}`);\n});"
             },
             {
               "id": "t11k1b15",
               "kind": "tekst",
-              "text": "- `new URL(req.url, 'http://localhost').pathname` odvaja putanju od parametara: `/api/ja?x=1` postaje `/api/ja`.\n- `console.log` ispisuje svaki zahtev. U koraku 4 tako vidimo da je zahtev stigao i kad ga browser blokira.\n- Svaki `if` je jedna ruta: metoda i putanja određuju funkciju. Ako se ništa ne poklopi, odgovor je 404.\n\n### Provera bez browsera\n\nServer pokrenemo sa `node server.js`, a u drugom terminalu šaljemo zahteve. `curl -i` prikazuje i zaglavlja odgovora:"
+              "text": "- `req.url` je samo putanja sa parametrima, npr. `/api/ja?x=1`. Početak adrese uzimamo iz zaglavlja `Host`: `req.headers.host` je ovde `localhost:3000`.\n- `Host` upisuje klijent, pa može da bude i neispravan. `new URL` bi tada bacio grešku i ugasio server, zato pre toga `URL.canParse` proverava adresu i vraćamo 400.\n- `new URL(req.url, adresa).pathname` odvaja putanju od parametara: `/api/ja?x=1` postaje `/api/ja`.\n- `console.log` ispisuje svaki zahtev. U koraku 4 tako vidimo da je zahtev stigao i kad ga browser blokira.\n- Svaki `if` je jedna ruta: metoda i putanja određuju funkciju. Ako se ništa ne poklopi, odgovor je 404.\n\n### Provera bez browsera\n\nServer pokrenemo sa `node server.js`, a u drugom terminalu šaljemo zahteve. `curl -i` prikazuje i zaglavlja odgovora:"
             },
             {
               "id": "t11k1b15a",
@@ -14026,7 +14026,7 @@
               "title": "server.js: CORS pre ruta",
               "language": "javascript",
               "side": "server",
-              "text": "http.createServer((req, res) => {\n  const putanja = new URL(req.url, 'http://localhost').pathname;\n  console.log(req.method, putanja, req.headers.origin || '');\n\n  cors(req, res);\n  if (req.method === 'OPTIONS') return preflight(req, res);\n\n  // ... rute kao ranije\n});"
+              "text": "http.createServer((req, res) => {\n  const adresa = `http://${req.headers.host}`;\n  if (!URL.canParse(req.url, adresa)) return posaljiJson(res, 400, { greska: 'neispravna adresa' });\n  const putanja = new URL(req.url, adresa).pathname;\n  console.log(req.method, putanja, req.headers.origin || '');\n\n  cors(req, res);\n  if (req.method === 'OPTIONS') return preflight(req, res);\n\n  // ... rute kao ranije\n});"
             },
             {
               "id": "t11k5b5",
@@ -14067,7 +14067,7 @@
             {
               "id": "t11k5b11",
               "kind": "tekst",
-              "text": "### Kada ide preflight\n\n- **Bez preflight-a** (jednostavan zahtev): `GET`, i `POST` sa podacima obične HTML forme. Šalje se odmah; `Access-Control-Allow-Origin` odlučuje samo da li JS sme da pročita odgovor.\n- **Sa preflight-om**: `PUT`, `DELETE`, ili bilo koji zahtev sa `Content-Type: application/json`. Server mora prvo da odobri.\n\n### Šta se sada desi na localhost:5500\n\nVentilator pokazuje „isključen”: čitanje radi. Ali posle prijave kao Ana:"
+              "text": "### Kada ide preflight\n\nPreflight ide pre svakog zahteva ka drugom poreklu koji **nije jednostavan**. **Jednostavan zahtev** (simple request) ispunjava **sva tri** uslova:\n\n1. **Metoda** je `GET`, `HEAD` ili `POST`.\n2. **Zaglavlja** koja skript sam dodaje su samo `Accept`, `Accept-Language`, `Content-Language` ili `Content-Type`. Zaglavlja koja upisuje browser (`Origin`, `Cookie`, `Host`) se ne računaju.\n3. **Tip tela**, tj. `Content-Type` ako postoji, je jedna od tri vrednosti koje ume da pošalje i obična HTML forma: `application/x-www-form-urlencoded`, `multipart/form-data` ili `text/plain`.\n\nAko makar jedan uslov nije ispunjen, browser prvo šalje `OPTIONS`:\n\n| Zahtev | Jednostavan? | Zašto |\n|---|---|---|\n| `GET /api/soba` | da | dozvoljena metoda, bez dodatih zaglavlja |\n| `POST` obične HTML forme | da | `Content-Type` je jedan od tri |\n| `POST /api/prijava` sa `application/json` | ne | JSON nije među tri vrednosti |\n| `PUT /api/ventilator` | ne | metoda `PUT` |\n| `GET` sa zaglavljem `Authorization` | ne | zaglavlje nije na spisku |\n\n**Zašto baš ta granica?** Takve zahteve su stranice mogle da šalju drugim sajtovima i pre CORS-a: linkom, slikom ili formom. Zato ih browser šalje odmah, bez pitanja. Sve što forma ne ume server mora prvo da odobri.\n\n„Jednostavan” ne znači „bezopasan”: takav zahtev **stiže do servera i server ga obrađuje**, a `Access-Control-Allow-Origin` odlučuje samo da li JS sme da pročita odgovor. To koristi napad u koraku 7.\n\n### Šta se sada desi na localhost:5500\n\nVentilator pokazuje „isključen”: čitanje radi. Ali posle prijave kao Ana:"
             },
             {
               "id": "t11k5b12",
@@ -14285,26 +14285,51 @@
           "level": "Primena",
           "minutes": 8,
           "exampleKind": "aplikacija",
-          "text": "### Obe strane moraju da pristanu\n\nStranica na `localhost:5500` čita stanje, ali prijava ne radi: cookie se ne čuva i ne šalje. Da bi `fetch` ka drugom poreklu radio sa cookie-jem, pristanak daju i klijent i server.\n\nKlijent, u svakom pozivu ka API-ju:",
+          "text": "### Obe strane moraju da pristanu\n\nStranica na `localhost:5500` čita stanje, ali prijava ne radi: cookie se ne čuva i ne šalje. Da bi `fetch` ka drugom poreklu radio sa cookie-jem, pristanak daju i klijent i server.\n\nPratimo prijavu od početka do kraja. Korisnik u formu upiše ime i lozinku, a skript stranice ih šalje serveru:",
           "keyIdea": "Cookie ka drugom poreklu traži `credentials: 'include'` i `Access-Control-Allow-Credentials: true` sa tačnim poreklom. Za cookie se gleda site, ne poreklo: port ne menja site, a domenA → domenB traži `SameSite=None; Secure`.",
           "blocks": [
             {
               "id": "t11k6b1",
               "kind": "tekst",
-              "text": "### Obe strane moraju da pristanu\n\nStranica na `localhost:5500` čita stanje, ali prijava ne radi: cookie se ne čuva i ne šalje. Da bi `fetch` ka drugom poreklu radio sa cookie-jem, pristanak daju i klijent i server.\n\nKlijent, u svakom pozivu ka API-ju:"
+              "text": "### Obe strane moraju da pristanu\n\nStranica na `localhost:5500` čita stanje, ali prijava ne radi: cookie se ne čuva i ne šalje. Da bi `fetch` ka drugom poreklu radio sa cookie-jem, pristanak daju i klijent i server.\n\nPratimo prijavu od početka do kraja. Korisnik u formu upiše ime i lozinku, a skript stranice ih šalje serveru:"
             },
             {
               "id": "t11k6b2",
               "kind": "kod",
-              "title": "skript stranice: credentials",
+              "title": "skript stranice: prijava i ostali pozivi",
               "language": "javascript",
               "side": "browser",
-              "text": "const odgovor = await fetch(API + '/api/prijava', {\n  method: 'POST',\n  credentials: 'include',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify(podaci),\n});\n\n// isto i u ostalim pozivima:\nfetch(API + '/api/soba', { credentials: 'include' });\nfetch(API + '/api/ja', { credentials: 'include' });\nfetch(API + '/api/ventilator', { method: 'PUT', credentials: 'include', /* ... */ });"
+              "text": "const API = 'http://localhost:3000';\nconst forma = document.querySelector('#prijava'); // polja: korisnik i lozinka\nconst poruka = document.querySelector('#poruka');\n\nforma.addEventListener('submit', async (dogadjaj) => {\n  dogadjaj.preventDefault();\n  const podaci = Object.fromEntries(new FormData(forma));\n  // podaci su sada { korisnik: 'ana', lozinka: 'ana123' }\n\n  const odgovor = await fetch(API + '/api/prijava', {\n    method: 'POST',\n    credentials: 'include', // sačuvaj cookie iz odgovora\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify(podaci),\n  });\n  if (odgovor.status === 401) {\n    poruka.textContent = 'Pogrešno ime ili lozinka.';\n    return;\n  }\n  poruka.textContent = '';\n  await ucitajKoSam(); // iz koraka 1, sada sa API i credentials\n});\n\n// ostali pozivi: pošalji sačuvani cookie\nfetch(API + '/api/soba', { credentials: 'include' });\nfetch(API + '/api/ja', { credentials: 'include' });\nfetch(API + '/api/ventilator', {\n  method: 'PUT',\n  credentials: 'include',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({ ukljucen: true }),\n});"
             },
             {
               "id": "t11k6b3",
               "kind": "tekst",
-              "text": "`credentials: 'include'` znači: „šalji cookie-je i uz zahtev ka drugom poreklu, i sačuvaj `Set-Cookie` iz odgovora”.\n\nServer, jedna linija više u funkciji `cors`:"
+              "text": "Kada `fetch` zove drugo poreklo, browser podrazumevano ne šalje cookie-je i ignoriše `Set-Cookie` iz odgovora. `credentials: 'include'` uključuje oba:\n- **u prijavi:** browser sačuva cookie koji je server poslao;\n- **u ostalim pozivima:** browser pošalje taj cookie, pa server zna ko pita.\n\nZato opcija stoji u svakom pozivu. Na istom poreklu nije potrebna, jer tamo browser cookie-je koristi sam.\n\nPošto prijava šalje JSON na drugo poreklo, browser prvo pošalje preflight (korak 5). Kad ga server odobri, stiže prijava:"
+            },
+            {
+              "id": "t11k6b9",
+              "kind": "kod",
+              "title": "Zahtev: prijava sa drugog porekla",
+              "language": "text",
+              "text": "POST /api/prijava HTTP/1.1\nHost: localhost:3000\nOrigin: http://localhost:5500\nContent-Type: application/json\n\n{\"korisnik\":\"ana\",\"lozinka\":\"ana123\"}"
+            },
+            {
+              "id": "t11k6b10",
+              "kind": "tekst",
+              "text": "Telo je JSON sa imenom i lozinkom. Server ih proverava, pravi sesiju i šalje cookie, isto kao u koraku 1:"
+            },
+            {
+              "id": "t11k6b11",
+              "kind": "kod",
+              "title": "server.js: provera lozinke i Set-Cookie",
+              "language": "javascript",
+              "side": "server",
+              "text": "const KORISNICI = new Map([\n  ['ana', { lozinka: 'ana123', uloga: 'operater' }],\n  ['marko', { lozinka: 'marko123', uloga: 'posmatrac' }],\n]);\n\nconst SESIJE = new Map(); // ključ sesije → { korisnik, uloga }\n\nasync function prijava(req, res) {\n  const podaci = await procitajJson(req); // { korisnik: 'ana', lozinka: 'ana123' }\n  const nalog = podaci && KORISNICI.get(podaci.korisnik);\n  if (!nalog || nalog.lozinka !== podaci.lozinka) {\n    posaljiJson(res, 401, { greska: 'pogrešno ime ili lozinka' });\n    return;\n  }\n\n  // prijava je uspela: pravimo sesiju i cookie sa njenim ključem\n  const kljuc = crypto.randomBytes(16).toString('hex');\n  SESIJE.set(kljuc, { korisnik: podaci.korisnik, uloga: nalog.uloga });\n  posaljiJson(res, 204, undefined, {\n    'Set-Cookie': `sesija=${kljuc}; HttpOnly; Path=/; SameSite=Lax`,\n  });\n}"
+            },
+            {
+              "id": "t11k6b12",
+              "kind": "tekst",
+              "text": "Cookie se pravi u poslednja tri koraka funkcije:\n1. `crypto.randomBytes(16).toString('hex')` pravi nasumičan ključ.\n2. `SESIJE.set(kljuc, ...)` pamti na serveru kome ključ pripada.\n3. Zaglavlje `Set-Cookie` šalje ključ browseru, pod imenom `sesija`.\n\nDa bi browser taj cookie prihvatio sa drugog porekla, server mora da pristane. To je jedna linija više u funkciji `cors`:"
             },
             {
               "id": "t11k6b4",
@@ -14315,9 +14340,33 @@
               "text": "function cors(req, res) {\n  const origin = req.headers.origin;\n  if (!DOZVOLJENI.has(origin)) return;\n  res.setHeader('Access-Control-Allow-Origin', origin);\n  res.setHeader('Access-Control-Allow-Credentials', 'true');\n  res.setHeader('Vary', 'Origin');\n}"
             },
             {
+              "id": "t11k6b13",
+              "kind": "tekst",
+              "text": "Ceo odgovor na uspešnu prijavu:"
+            },
+            {
+              "id": "t11k6b14",
+              "kind": "kod",
+              "title": "Odgovor: cookie za drugo poreklo",
+              "language": "text",
+              "text": "HTTP/1.1 204 No Content\nAccess-Control-Allow-Origin: http://localhost:5500\nAccess-Control-Allow-Credentials: true\nVary: Origin\nSet-Cookie: sesija=0cc33f15598b6bda7a0fd26e8c69c2a3; HttpOnly; Path=/; SameSite=Lax"
+            },
+            {
+              "id": "t11k6b15",
+              "kind": "tekst",
+              "text": "- `Set-Cookie`: browser čuva `sesija=0cc3…`, jer je u `fetch`-u stajalo `credentials: 'include'`.\n- `Access-Control-Allow-Credentials: true`: „ovom poreklu dozvoljavam zahteve sa cookie-jima”.\n- Uz `credentials`, `Access-Control-Allow-Origin` **mora** biti tačno poreklo. Sa `*` browser odbija, jer bi „svako sme da čita, i to sa korisnikovom sesijom” bilo opasno.\n\nSledeći zahtev nosi sačuvani cookie, a browser ga dodaje sam:"
+            },
+            {
+              "id": "t11k6b16",
+              "kind": "kod",
+              "title": "Zahtev: ko sam ja",
+              "language": "text",
+              "text": "GET /api/ja HTTP/1.1\nHost: localhost:3000\nOrigin: http://localhost:5500\nCookie: sesija=0cc33f15598b6bda7a0fd26e8c69c2a3"
+            },
+            {
               "id": "t11k6b5",
               "kind": "tekst",
-              "text": "- `Access-Control-Allow-Credentials: true`: „ovom poreklu dozvoljavam zahteve sa cookie-jima”.\n- Uz `credentials`, `Access-Control-Allow-Origin` **mora** biti tačno poreklo. Sa `*` browser odbija, jer bi „svako sme da čita, i to sa korisnikovom sesijom” bilo opasno.\n\nSada na `localhost:5500` prijava kao Ana radi: piše `Prijavljeni ste kao ana (operater).`, dugmad su vidljiva, a dugme `Uključi` menja stanje.\n\n### Poreklo nije isto što i site\n\nZa slanje cookie-ja browser ne gleda poreklo nego **site**: šemu i registrovani domen (`domenA.rs`). **Port se ne računa**, a ni poddomen.\n\n| Stranica → API | Isto poreklo? | Isti site? |\n|---|---|---|\n| `localhost:5500` → `localhost:3000` | ne | da |\n| `app.domenA.rs` → `api.domenA.rs` | ne | da |\n| `domenA.rs` → `domenB.rs` | ne | ne |\n| `127.0.0.1:5500` → `localhost:3000` | ne | ne |\n\n- `SameSite=Lax` cookie ide uz `fetch` samo unutar **istog site-a**. Zato je `localhost:5500` → `localhost:3000` radilo bez izmene cookie-ja.\n- Za **drugi site** (domenA → domenB) cookie mora da bude `SameSite=None; Secure`. `Secure` znači samo preko HTTPS-a; izuzetak je `localhost`.\n\nLokalno to možemo da probamo stranicom na `127.0.0.1:5500` koja zove `localhost:3000`, jer to su dva različita site-a (poreklo `http://127.0.0.1:5500` dodamo u `DOZVOLJENI`):"
+              "text": "Server po ključu nađe sesiju u `SESIJE` i odgovori sa `200 {\"korisnik\":\"ana\",\"uloga\":\"operater\"}`.\n\nSada na `localhost:5500` prijava kao Ana radi: piše `Prijavljeni ste kao ana (operater).`, dugmad su vidljiva, a dugme `Uključi` menja stanje.\n\n### Poreklo nije isto što i site\n\nZa slanje cookie-ja browser ne gleda poreklo nego **site**: šemu i registrovani domen (`domenA.rs`). **Port se ne računa**, a ni poddomen.\n\n| Stranica → API | Isto poreklo? | Isti site? |\n|---|---|---|\n| `localhost:5500` → `localhost:3000` | ne | da |\n| `app.domenA.rs` → `api.domenA.rs` | ne | da |\n| `domenA.rs` → `domenB.rs` | ne | ne |\n| `127.0.0.1:5500` → `localhost:3000` | ne | ne |\n\n- `SameSite=Lax` cookie ide uz `fetch` samo unutar **istog site-a**. Zato je `localhost:5500` → `localhost:3000` radilo bez izmene cookie-ja.\n- Za **drugi site** (domenA → domenB) cookie mora da bude `SameSite=None; Secure`. `Secure` znači samo preko HTTPS-a; izuzetak je `localhost`.\n\nLokalno to možemo da probamo stranicom na `127.0.0.1:5500` koja zove `localhost:3000`, jer to su dva različita site-a (poreklo `http://127.0.0.1:5500` dodamo u `DOZVOLJENI`):"
             },
             {
               "id": "t11k6b6",
@@ -14523,13 +14572,13 @@
           "level": "Primena",
           "minutes": 7,
           "exampleKind": "eksperiment",
-          "text": "### Napad koji ne mora ništa da čita\n\n**CSRF** (Cross-Site Request Forgery, lažni zahtev sa drugog sajta): Ana je prijavljena u kontrolnu sobu. U drugom tabu otvori stranicu sa drugog sajta, a ta stranica pošalje komandu našem serveru. Ako browser uz taj zahtev doda Anin cookie, server misli da komandu šalje Ana.\n\nNapad ne mora ništa da **čita**. Dovoljno je da zahtev **stigne**, a CORS (koraci 4 i 5) blokira samo čitanje.\n\nZla stranica u primeru je `napad/zli.html`, a šalje je `napad/server.js` na `http://127.0.0.1:5501`, što je drugi site:",
+          "text": "### Napad koji ne mora ništa da čita\n\n**CSRF** (Cross-Site Request Forgery, lažni zahtev sa drugog sajta): Ana je prijavljena u kontrolnu sobu. U drugom tabu otvori stranicu sa drugog sajta, a ta stranica pošalje komandu našem serveru. Ako browser uz taj zahtev doda Anin cookie, server misli da komandu šalje Ana.\n\nNapad ne mora ništa da **čita**. Dovoljno je da zahtev **stigne**, a CORS (koraci 4 i 5) blokira samo čitanje.\n\nMaliciozna stranica u primeru je `napad/zli.html`, a šalje je `napad/server.js` na `http://127.0.0.1:5501`, što je drugi site:",
           "keyIdea": "CORS ne zaustavlja slanje, samo čitanje. CSRF zaustavljaju `SameSite`, komanda koja traži preflight i provera `Origin` na serveru; `HttpOnly` tu ne pomaže.",
           "blocks": [
             {
               "id": "t11k7b1",
               "kind": "tekst",
-              "text": "### Napad koji ne mora ništa da čita\n\n**CSRF** (Cross-Site Request Forgery, lažni zahtev sa drugog sajta): Ana je prijavljena u kontrolnu sobu. U drugom tabu otvori stranicu sa drugog sajta, a ta stranica pošalje komandu našem serveru. Ako browser uz taj zahtev doda Anin cookie, server misli da komandu šalje Ana.\n\nNapad ne mora ništa da **čita**. Dovoljno je da zahtev **stigne**, a CORS (koraci 4 i 5) blokira samo čitanje.\n\nZla stranica u primeru je `napad/zli.html`, a šalje je `napad/server.js` na `http://127.0.0.1:5501`, što je drugi site:"
+              "text": "### Napad koji ne mora ništa da čita\n\n**CSRF** (Cross-Site Request Forgery, lažni zahtev sa drugog sajta): Ana je prijavljena u kontrolnu sobu. U drugom tabu otvori stranicu sa drugog sajta, a ta stranica pošalje komandu našem serveru. Ako browser uz taj zahtev doda Anin cookie, server misli da komandu šalje Ana.\n\nNapad ne mora ništa da **čita**. Dovoljno je da zahtev **stigne**, a CORS (koraci 4 i 5) blokira samo čitanje.\n\nMaliciozna stranica u primeru je `napad/zli.html`, a šalje je `napad/server.js` na `http://127.0.0.1:5501`, što je drugi site:"
             },
             {
               "id": "t11k7b2",
@@ -14542,7 +14591,7 @@
             {
               "id": "t11k7b3",
               "kind": "tekst",
-              "text": "- `action` šalje formu na **naš** server.\n- HTML forma ne može da pošalje PUT ni `application/json`, ali može POST sa `enctype=\"text/plain\"`. To je **jednostavan zahtev**, pa ide **bez preflight-a**.\n- Telo forme je `ime=vrednost`. Trik sa imenom i vrednošću sastavlja `{\"ukljucen\": true, \"x\": \"=\"}`, a to je ispravan JSON.\n- `submit()` šalje formu čim se stranica otvori, bez ikakvog klika.\n\nNaš server komandu prima samo kao PUT, pa ovaj napad dobija 404. Ali mnogi API-ji komande primaju kao POST. Da vidimo šta bi se desilo, server je u probi privremeno prihvatao i `POST /api/ventilator`, sa proverama iz koraka 2. Ana je bila prijavljena na `localhost:3000`, pa je otvorila zlu stranicu:"
+              "text": "- `action` šalje formu na **naš** server.\n- HTML forma ne može da pošalje PUT ni `application/json`, ali može POST sa `enctype=\"text/plain\"`. To je **jednostavan zahtev** (korak 5): metoda je `POST`, nema dodatih zaglavlja, a `text/plain` je jedna od tri dozvoljene vrednosti za `Content-Type`. Zato ide **bez preflight-a**, pa browser ne pita server za dozvolu pre slanja.\n- Telo forme je `ime=vrednost`. Trik sa imenom i vrednošću sastavlja `{\"ukljucen\": true, \"x\": \"=\"}`, a to je ispravan JSON.\n- `submit()` šalje formu čim se stranica otvori, bez ikakvog klika.\n\nNaš server komandu prima samo kao PUT, pa ovaj napad dobija 404. Ali mnogi API-ji komande primaju kao POST. Da vidimo šta bi se desilo, server je u probi privremeno prihvatao i `POST /api/ventilator`, sa proverama iz koraka 2. Ana je bila prijavljena na `localhost:3000`, pa je otvorila malicioznu stranicu:"
             },
             {
               "id": "t11k7b4",
@@ -14592,7 +14641,7 @@
               "options": [
                 {
                   "key": "A",
-                  "text": "Ništa: `HttpOnly` sprečava da zla stranica koristi cookie.",
+                  "text": "Ništa: `HttpOnly` sprečava da maliciozna stranica koristi cookie.",
                   "ok": false,
                   "why": "`HttpOnly` sprečava čitanje iz JS-a. Napad cookie ne čita; browser ga sam šalje."
                 },
@@ -14615,7 +14664,7 @@
               "id": "t11k7q2",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "Zašto zla stranica šalje komandu preko HTML forme sa `enctype=\"text/plain\"`, a ne preko `fetch` sa `method: 'PUT'` i `Content-Type: application/json`?",
+              "text": "Zašto maliciozna stranica šalje komandu preko HTML forme sa `enctype=\"text/plain\"`, a ne preko `fetch` sa `method: 'PUT'` i `Content-Type: application/json`?",
               "options": [
                 {
                   "key": "A",
@@ -14672,7 +14721,7 @@
               "options": [
                 {
                   "key": "A",
-                  "text": "Ništa: `HttpOnly` sprečava da zla stranica koristi cookie.",
+                  "text": "Ništa: `HttpOnly` sprečava da maliciozna stranica koristi cookie.",
                   "ok": false,
                   "why": "`HttpOnly` sprečava čitanje iz JS-a. Napad cookie ne čita; browser ga sam šalje."
                 },
@@ -14692,7 +14741,7 @@
               "promptAnalysis": "Odgovor: B. Ništa od navedenog ne zaustavlja slanje sa drugog sajta. Pomogli bi `SameSite=Lax`, komanda kao PUT sa JSON-om ili provera `Origin`."
             },
             {
-              "prompt": "Zašto zla stranica šalje komandu preko HTML forme sa `enctype=\"text/plain\"`, a ne preko `fetch` sa `method: 'PUT'` i `Content-Type: application/json`?",
+              "prompt": "Zašto maliciozna stranica šalje komandu preko HTML forme sa `enctype=\"text/plain\"`, a ne preko `fetch` sa `method: 'PUT'` i `Content-Type: application/json`?",
               "options": [
                 {
                   "key": "A",
@@ -14744,7 +14793,7 @@
           "options": [
             {
               "key": "A",
-              "text": "Ništa: `HttpOnly` sprečava da zla stranica koristi cookie.",
+              "text": "Ništa: `HttpOnly` sprečava da maliciozna stranica koristi cookie.",
               "ok": false,
               "why": "`HttpOnly` sprečava čitanje iz JS-a. Napad cookie ne čita; browser ga sam šalje."
             },
