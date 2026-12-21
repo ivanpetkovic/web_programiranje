@@ -170,7 +170,9 @@ async function ventilator(req, res) {
 // ---------- server ----------
 
 http.createServer((req, res) => {
-  const putanja = new URL(req.url, 'http://localhost').pathname;
+  const adresa = `http://${req.headers.host}`;
+  if (!URL.canParse(req.url, adresa)) return posaljiJson(res, 400, { greska: 'neispravna adresa' });
+  const putanja = new URL(req.url, adresa).pathname;
   console.log(req.method, putanja, req.headers.origin || '');
 
   cors(req, res);

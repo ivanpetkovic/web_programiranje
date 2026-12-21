@@ -104,7 +104,7 @@ export const pitanja = [
   `),
     "Zahtev za `/uredjaji?aktivan=true` ne ulazi u ovu granu. Šta je najprimerenija ispravka?",
   ].join("\n\n"), [
-    ["A", "Izdvojiti putanju pomoću `new URL(req.url, 'http://localhost').pathname` i uporediti nju.", true],
+    ["A", "Izdvojiti putanju pomoću `new URL(req.url, 'http://' + req.headers.host).pathname` i uporediti nju.", true],
     ["B", "Koristiti `req.method` umesto `req.url`, jer metoda sadrži putanju.", false],
     ["C", "Ukloniti `?` i sve iza njega iz HTTP protokola, jer upiti nisu deo URL-a.", false],
     ["D", "Koristiti `req.path` umesto `req.url`, jer ga osnovni Node HTTP modul već automatski izdvaja.", false],

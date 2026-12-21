@@ -9848,7 +9848,7 @@
     "opcije": [
       {
         "key": "A",
-        "text": "Extract and compare `new URL(req.url, 'http://localhost').pathname`.",
+        "text": "Extract and compare `new URL(req.url, 'http://' + req.headers.host).pathname`.",
         "ok": true,
         "why": ""
       },
