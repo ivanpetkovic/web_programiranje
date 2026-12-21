@@ -333,3 +333,17 @@ test("kartica sa delićem fajla boji se po ekstenziji, ne po jeziku komande", ()
   assert.equal(blokFajla(beleska).tekst, "displej ostaje 24");
   assert.equal(blokFajla(beleska).jezik, "text");
 });
+
+test("kartica fajla dobija stranu po putanji, osim kad putanja to ne govori", () => {
+  const strana = (putanja, isecakJezik = "javascript") =>
+    blokFajla({ putanja, isecak: "x", delic: "x", isecakJezik }).strana;
+  assert.equal(strana("server/soba.js"), "server");
+  assert.equal(strana("client/js/displej.js"), "browser");
+  assert.equal(strana("client/index.html", "html"), "browser");
+  assert.equal(strana("client/lekcije/36-http-server.js"), undefined);
+  assert.equal(strana("server/baza.js", "text"), undefined);
+  assert.equal(strana("server/baza.js", "sql"), undefined);
+  const poziv = blokFajla({ putanja: "server/ventilator.js", isecak: 'fetch("/api/ventilator")', isecakJezik: "javascript" });
+  assert.equal(poziv.strana, "browser");
+  assert.equal(poziv.naslov, undefined);
+});

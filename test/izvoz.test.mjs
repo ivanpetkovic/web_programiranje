@@ -168,7 +168,7 @@ test("fajl koraka izlazi kao obična ograda, bez posebnog delića", () => {
   const korak = kurs.teme[1].steps[0];
   const md = markdownKoraka(korak);
   assert.equal(markdownJeIspravan(md), true);
-  assert.match(md, /\*\*index\.html\*\*\n\n```html\n<!DOCTYPE html>/);
+  assert.match(md, /\*\*Browser: index\.html\*\*\n\n```html\n<!DOCTYPE html>/);
   assert.equal(md.includes("Kopiraj"), false);
   assert.equal(md.toLowerCase().includes("delic"), false);
 });
