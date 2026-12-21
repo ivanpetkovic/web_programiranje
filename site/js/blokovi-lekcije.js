@@ -7,6 +7,8 @@ export {
   ikonaSekcije,
   naslovKoda,
   natpisSekcije,
+  STRANE_KODA,
+  stranaKoda,
   VRSTE_DISKUSIJE,
   VRSTE_SEKCIJE,
 } from "./blokovi/index.js";

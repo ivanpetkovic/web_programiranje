@@ -10,7 +10,7 @@ app.use(cors({
   methods: ['GET', 'POST', 'PUT'],
   credentials: true,
 }));
-app.use(express.static(path.join(import.meta.dirname, '..', 'javni')));
+app.use(express.static(path.join(import.meta.dirname, '..', 'client')));
 
 const KORISNICI = new Map([
   ['ana', { lozinka: 'ana123', uloga: 'operater' }],

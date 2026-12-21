@@ -68,7 +68,7 @@ test("switching locale preserves the location, progress, notes and editor copies
 });
 
 const sketchTranslations = new Map(read("./fixtures/localization-sketches.json").map(patch => ["$." + patch.path.join("."), patch]));
-const structural = new Set("id key kind form role background link image emblem path icon language snippetLanguage originalLanguage codeLanguage format exampleKind execution environment promptCheck applicationImpact applicationImpactText independentTasks fixCheck deferredAnswerText version revision level".split(" "));
+const structural = new Set("id key kind side form role background link image emblem path icon language snippetLanguage originalLanguage codeLanguage format exampleKind execution environment promptCheck applicationImpact applicationImpactText independentTasks fixCheck deferredAnswerText version revision level".split(" "));
 const code = new Set(["code", "snippet", "fragment", "original", "expectedException"]);
 function parity(sr, en, path = "$", parent = null, key = "") {
   assert.equal(typeof en, typeof sr, path);

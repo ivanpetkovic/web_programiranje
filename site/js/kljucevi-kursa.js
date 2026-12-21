@@ -34,6 +34,7 @@ const NA_ENGLESKI = {
   "natpis": "label",
   "godina": "year",
   "vrsta": "kind",
+  "strana": "side",
   "pokret": "motion",
   "cvorovi": "nodes",
   "oznake": "labels",
@@ -562,7 +563,8 @@ const STABLO = {
                       "analysis": "analiza",
                       "extra": "dodatno",
                       "extraAnswer": "dodatniOdgovor",
-                      "options": "opcije"
+                      "options": "opcije",
+                      "side": "strana"
                     },
                     "children": {
                       "language": {
@@ -606,7 +608,8 @@ const STABLO = {
                       "analysis": "analiza",
                       "extra": "dodatno",
                       "extraAnswer": "dodatniOdgovor",
-                      "options": "opcije"
+                      "options": "opcije",
+                      "side": "strana"
                     },
                     "children": {
                       "language": {

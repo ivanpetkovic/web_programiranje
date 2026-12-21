@@ -34,6 +34,8 @@ import {
   naslovKoda,
   natpisSekcije,
   obrisiSekciju,
+  STRANE_KODA,
+  stranaKoda,
   promeniVrstuSekcije,
   spustiSekciju,
   ubaciSekciju,
@@ -1513,6 +1515,17 @@ function prikazMermaida(blok, dijagrami, crtez) {
   return kartica;
 }
 
+function oznaciStranuKoda(kartica, strana) {
+  if (!strana) return;
+  kartica.classList.add(`isecak-${strana}`);
+  const znak = document.createElement("span");
+  znak.className = "oznaka-strane";
+  znak.textContent = t(STRANE_KODA[strana].natpis);
+  const naslov = kartica.querySelector("header span");
+  naslov?.querySelector(".ikona")?.after(znak);
+  if (naslov && !naslov.querySelector(".ikona")) naslov.prepend(znak);
+}
+
 function nacrtajTekstBloka(tekst, naslovTekst, ikona = "file-text", jezik = "") {
   const blok = document.createElement("section");
   blok.className = ikona === "book-open" ? "isecak isecak-knjiga" : "isecak";
@@ -1686,25 +1699,44 @@ function uredjivacKoda(blok, vezi) {
   const kodPolje = poljeTeksta(tekst, { redovi: 6, kod: true, placeholder: placeholderSekcije(blok) }, (vrednost) => {
     tekst = vrednost;
   });
+  const pocetnaStrana = stranaKoda(blok);
+  let strana = pocetnaStrana;
+  const stranaPolje = document.createElement("select");
+  for (const [vrednost, natpis] of [["", t("Bez oznake")], ...Object.entries(STRANE_KODA).map(([k, v]) => [k, t(v.natpis)])]) {
+    const opcija = document.createElement("option");
+    opcija.value = vrednost;
+    opcija.textContent = natpis;
+    stranaPolje.append(opcija);
+  }
+  stranaPolje.value = strana;
+  stranaPolje.addEventListener("change", () => {
+    strana = stranaPolje.value;
+  });
   const omot = document.createElement("div");
   omot.className = "sekcija-polja";
-  omot.append(natpisPolja(t("Naslov"), naslovPolje), kodPolje);
+  omot.append(natpisPolja(t("Naslov"), naslovPolje), natpisPolja(t("Gde se izvršava"), stranaPolje), kodPolje);
   return {
     telo: omot,
     opis: t("Kod"),
-    promenjeno: () => naslov !== pocetniNaslov || tekst !== pocetniTekst,
+    promenjeno: () => naslov !== pocetniNaslov || tekst !== pocetniTekst || strana !== pocetnaStrana,
     primeni() {
       const cist = naslov.trim();
       if (cist && cist !== "Mali eksperiment") blok.naslov = cist;
       else delete blok.naslov;
+      if (strana) blok.strana = strana;
+      else delete blok.strana;
       blok.tekst = tekst;
       vezi();
     },
     ponisti() {
       naslov = pocetniNaslov;
       tekst = pocetniTekst;
+      strana = pocetnaStrana;
       naslovPolje.value = pocetniNaslov;
       kodPolje.value = pocetniTekst;
+      stranaPolje.value = pocetnaStrana;
+      if (pocetnaStrana) blok.strana = pocetnaStrana;
+      else delete blok.strana;
       if (sacuvan.trim()) blok.naslov = sacuvan;
       else delete blok.naslov;
       blok.tekst = pocetniTekst;
@@ -2086,6 +2118,7 @@ function teloSekcije(sirovi, blok, dijagrami, prviTekst, vezi, prefiks, crtez, o
     znak?.setAttribute("role", "img");
     znak?.setAttribute("aria-label", t("Kod"));
   }
+  if (blok.vrsta === "kod") oznaciStranuKoda(kartica, stranaKoda(blok));
   if (blok.vrsta === "kod") {
     const boja = document.createElement("div");
     boja.className = "isecak-akcije";
