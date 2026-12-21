@@ -46,6 +46,7 @@ export function sastaviBlokove(korak, { id = null, prazne = true, figura = false
       jezik: primer.jezik || "text",
       veza: "samostalniPrimer",
       tekst: primer.tekst || "",
+      ...(["html", "css"].includes(primer.jezik) ? { strana: "browser" } : {}),
     });
   }
   const dijagram = korak?.dijagram;
@@ -87,6 +88,18 @@ function jezikFajla(korak, tekst) {
   return poEkstenziji[ekstenzija] || "text";
 }
 
+// client/ izvršava browser, server/ izvršava Node. Fajlovi u client/lekcije/ su
+// i čist JavaScript i Node primeri, pa im putanja ne govori gde se izvršavaju.
+// Relativna adresa u fetch-u radi samo na stranici, i kad korak prati server.
+function stranaFajla(putanja, jezik, tekst) {
+  if (!["html", "css", "javascript", "typescript"].includes(jezik)) return "";
+  if (/\bfetch\(\s*["'`]\//.test(tekst)) return "browser";
+  const put = String(putanja || "");
+  if (put.startsWith("server/")) return "server";
+  if (put.startsWith("client/") && !put.startsWith("client/lekcije/")) return "browser";
+  return "";
+}
+
 export function blokFajla(korak) {
   if (!korak?.putanja) return null;
   const tekst = String(dodatakPrikaza(korak) ?? "");
@@ -99,7 +112,11 @@ export function blokFajla(korak) {
     tekst,
   };
   const naslov = imeFajla(korak.putanja);
-  if (naslov) blok.naslov = naslov;
+  const strana = stranaFajla(korak.putanja, blok.jezik, tekst);
+  // Poziv iz browsera nije deo serverskog fajla koji korak prati.
+  const izDrugogFajla = strana === "browser" && korak.putanja.startsWith("server/");
+  if (naslov && !izDrugogFajla) blok.naslov = naslov;
+  if (strana) blok.strana = strana;
   return blok;
 }
 

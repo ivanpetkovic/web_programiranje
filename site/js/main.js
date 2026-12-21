@@ -2113,7 +2113,7 @@ function teloSekcije(sirovi, blok, dijagrami, prviTekst, vezi, prefiks, crtez, o
   }
   const natpis = blok.vrsta === "kod" ? naslovKoda(blok) : natpisSekcije(blok);
   const kartica = nacrtajTekstBloka(blok.tekst || "", natpis, ikonaSekcije(blok), blok.vrsta === "kod" ? blok.jezik : "");
-  if (blok.vrsta === "kod" && !natpis) {
+  if (blok.vrsta === "kod" && !natpis && !stranaKoda(blok)) {
     const znak = kartica.querySelector("header span");
     znak?.setAttribute("role", "img");
     znak?.setAttribute("aria-label", t("Kod"));

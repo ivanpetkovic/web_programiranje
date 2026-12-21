@@ -7137,6 +7137,7 @@
               "kind": "kod",
               "title": "HTML",
               "language": "html",
+              "side": "browser",
               "text": "<main>\n  <h1 id=\"naslov\">Vesti</h1>\n  <p>Najnovije objave</p>\n</main>"
             },
             {
@@ -7155,6 +7156,7 @@
               "kind": "kod",
               "title": "Skripta",
               "language": "html",
+              "side": "browser",
               "text": "<script type=\"module\" src=\"app.js\"></script>"
             },
             {
@@ -7241,6 +7243,7 @@
               "kind": "kod",
               "title": "HTML",
               "language": "html",
+              "side": "browser",
               "text": "<ul>\n  <li class=\"zadatak\">Napisati plan</li>\n  <li class=\"zadatak aktivan\">Proveriti kod</li>\n  <li class=\"zadatak\">Poslati izveštaj</li>\n</ul>"
             },
             {
@@ -7248,6 +7251,7 @@
               "kind": "kod",
               "title": "prvi",
               "language": "javascript",
+              "side": "browser",
               "text": "const prvi = document.querySelector(\".zadatak\");\nconst svi = document.querySelectorAll(\".zadatak\");\nconst aktivan = document.querySelector(\".zadatak.aktivan\");\n\nconsole.log(prvi.textContent);   // \"Napisati plan\"\nconsole.log(svi.length);         // 3\nconsole.log(aktivan.textContent);// \"Proveriti kod\""
             },
             {
@@ -7260,6 +7264,7 @@
               "kind": "kod",
               "title": "kartica",
               "language": "javascript",
+              "side": "browser",
               "text": "const kartica = document.querySelector(\".kartica\");\nif (kartica) {\n  const dugme = kartica.querySelector(\"button\");\n}"
             },
             {
@@ -7343,6 +7348,7 @@
               "kind": "kod",
               "title": "HTML",
               "language": "html",
+              "side": "browser",
               "text": "<input id=\"ime\" value=\"Ana\">\n<p id=\"pozdrav\"></p>"
             },
             {
@@ -7350,6 +7356,7 @@
               "kind": "kod",
               "title": "ime",
               "language": "javascript",
+              "side": "browser",
               "text": "const ime = document.querySelector(\"#ime\");\nconst pozdrav = document.querySelector(\"#pozdrav\");\n\npozdrav.textContent = `Zdravo, ${ime.value}!`;"
             },
             {
@@ -7428,6 +7435,7 @@
               "kind": "kod",
               "title": "HTML",
               "language": "html",
+              "side": "browser",
               "text": "<p id=\"poruka\" class=\"obavestenje\">Rok za prijavu</p>"
             },
             {
@@ -7435,6 +7443,7 @@
               "kind": "kod",
               "title": "CSS",
               "language": "css",
+              "side": "browser",
               "text": ".obavestenje { color: #444; }\n.obavestenje.isteklo { color: #b00020; font-weight: bold; }"
             },
             {
@@ -7442,6 +7451,7 @@
               "kind": "kod",
               "title": "poruka",
               "language": "javascript",
+              "side": "browser",
               "text": "const poruka = document.querySelector(\"#poruka\");\nconst rokIstekao = true;\nporuka.classList.toggle(\"isteklo\", rokIstekao);"
             },
             {
@@ -7449,6 +7459,7 @@
               "kind": "kod",
               "title": "detalji",
               "language": "javascript",
+              "side": "browser",
               "text": "const detalji = document.querySelector(\"#detalji\");\ndetalji.hidden = true;"
             },
             {
@@ -7524,6 +7535,7 @@
               "kind": "kod",
               "title": "HTML",
               "language": "html",
+              "side": "browser",
               "text": "<ul id=\"kupovina\"></ul>"
             },
             {
@@ -7531,6 +7543,7 @@
               "kind": "kod",
               "title": "lista",
               "language": "javascript",
+              "side": "browser",
               "text": "const lista = document.querySelector(\"#kupovina\");\nconst stavka = document.createElement(\"li\");\nstavka.textContent = \"Hleb\";\nlista.append(stavka);\n\n// Kasnije:\nstavka.remove();"
             },
             {
@@ -7543,6 +7556,7 @@
               "kind": "kod",
               "title": "drugiSpisak",
               "language": "javascript",
+              "side": "browser",
               "text": "const drugiSpisak = document.querySelector(\"#arhiva\");\ndrugiSpisak.append(stavka); // pomera postojeći element"
             },
             {
@@ -7622,6 +7636,7 @@
               "kind": "kod",
               "title": "HTML",
               "language": "html",
+              "side": "browser",
               "text": "<button id=\"glasaj\" type=\"button\">Glasaj</button>\n<p id=\"broj\">0</p>"
             },
             {
@@ -7629,6 +7644,7 @@
               "kind": "kod",
               "title": "naKlik",
               "language": "javascript",
+              "side": "browser",
               "text": "const dugme = document.querySelector(\"#glasaj\");\nconst broj = document.querySelector(\"#broj\");\nlet glasovi = 0;\n\nfunction naKlik(event) {\n  glasovi++;\n  broj.textContent = String(glasovi);\n  console.log(event.type); // \"click\"\n}\n\ndugme.addEventListener(\"click\", naKlik);"
             },
             {
@@ -7646,6 +7662,7 @@
               "kind": "kod",
               "title": "HTML",
               "language": "html",
+              "side": "browser",
               "text": "<div id=\"kartica\">\n  <button id=\"detalji\" type=\"button\">Detalji</button>\n</div>"
             },
             {
@@ -7658,6 +7675,7 @@
               "kind": "kod",
               "title": "kartica",
               "language": "javascript",
+              "side": "browser",
               "text": "const kartica = document.querySelector(\"#kartica\");\nconst dugme = document.querySelector(\"#detalji\");\n\nkartica.addEventListener(\"click\", () => console.log(\"kartica\"));\ndugme.addEventListener(\"click\", () => console.log(\"dugme\"));\n// Klik na dugme: \"dugme\", pa \"kartica\""
             },
             {
@@ -7670,6 +7688,7 @@
               "kind": "kod",
               "title": "target i currentTarget",
               "language": "javascript",
+              "side": "browser",
               "text": "kartica.addEventListener(\"click\", (event) => {\n  console.log(event.target.id);        // \"detalji\"\n  console.log(event.currentTarget.id); // \"kartica\"\n});"
             },
             {
@@ -7692,6 +7711,7 @@
               "kind": "kod",
               "title": "HTML",
               "language": "html",
+              "side": "browser",
               "text": "<ul id=\"stavke\">\n  <li data-id=\"a1\">Prva <button type=\"button\" data-action=\"obrisi\">Obriši</button></li>\n  <li data-id=\"a2\">Druga <button type=\"button\" data-action=\"obrisi\">Obriši</button></li>\n</ul>"
             },
             {
@@ -7699,6 +7719,7 @@
               "kind": "kod",
               "title": "lista",
               "language": "javascript",
+              "side": "browser",
               "text": "const lista = document.querySelector(\"#stavke\");\n\nlista.addEventListener(\"click\", (event) => {\n  if (!(event.target instanceof Element)) return;\n  const dugme = event.target.closest(\"button[data-action='obrisi']\");\n  if (!dugme || !lista.contains(dugme)) return;\n\n  const stavka = dugme.closest(\"li[data-id]\");\n  if (!stavka) return;\n  console.log(\"Brisanje stavke\", stavka.dataset.id);\n});"
             },
             {
@@ -7820,6 +7841,7 @@
               "kind": "kod",
               "title": "HTML",
               "language": "html",
+              "side": "browser",
               "text": "<form id=\"konverzija\">\n  <label for=\"stepeni\">Temperatura u °C</label>\n  <input id=\"stepeni\" name=\"stepeni\" type=\"number\" required>\n  <button type=\"submit\">Pretvori</button>\n</form>\n<p id=\"rezultat\"></p>"
             },
             {
@@ -7827,6 +7849,7 @@
               "kind": "kod",
               "title": "forma",
               "language": "javascript",
+              "side": "browser",
               "text": "const forma = document.querySelector(\"#konverzija\");\nconst rezultat = document.querySelector(\"#rezultat\");\n\nforma.addEventListener(\"submit\", (event) => {\n  event.preventDefault();\n  const podaci = new FormData(forma);\n  const tekst = podaci.get(\"stepeni\");\n  if (typeof tekst !== \"string\" || tekst.trim() === \"\") return;\n\n  const c = Number(tekst);\n  if (!Number.isFinite(c)) return;\n  rezultat.textContent = `${(c * 9 / 5 + 32).toFixed(1)} °F`;\n});"
             },
             {
@@ -7941,6 +7964,7 @@
               "kind": "kod",
               "title": "HTML",
               "language": "html",
+              "side": "browser",
               "text": "<p>Rezultat: <strong id=\"rezultat\"></strong></p>"
             },
             {
@@ -7948,6 +7972,7 @@
               "kind": "kod",
               "title": "render",
               "language": "javascript",
+              "side": "browser",
               "text": "const stanje = { poeni: 5 };\nconst element = document.querySelector(\"#rezultat\");\n\nfunction render(stanje) {\n  element.textContent = String(stanje.poeni);\n}\n\nrender(stanje); // početni prikaz\nstanje.poeni += 3;\nrender(stanje); // osvežen prikaz"
             },
             {
@@ -7971,6 +7996,7 @@
               "kind": "kod",
               "title": "HTML",
               "language": "html",
+              "side": "browser",
               "text": "<button id=\"uvećaj\" type=\"button\">+1</button>\n<output id=\"brojac\"></output>"
             },
             {
@@ -7978,6 +8004,7 @@
               "kind": "kod",
               "title": "uvecaj",
               "language": "javascript",
+              "side": "browser",
               "text": "const stanje = { broj: 0 };\nconst prikaz = document.querySelector(\"#brojac\");\n\nfunction uvecaj() {\n  stanje.broj += 1;\n}\n\nfunction render() {\n  prikaz.textContent = String(stanje.broj);\n}\n\ndocument.querySelector(\"#uvećaj\").addEventListener(\"click\", () => {\n  uvecaj();\n  render();\n});\n\nrender();"
             },
             {
@@ -8075,6 +8102,7 @@
               "kind": "kod",
               "title": "HTML",
               "language": "html",
+              "side": "browser",
               "text": "<ul id=\"poruke\"></ul>"
             },
             {
@@ -8082,6 +8110,7 @@
               "kind": "kod",
               "title": "prikaziPoruke",
               "language": "javascript",
+              "side": "browser",
               "text": "const stanje = {\n  poruke: [\n    { id: \"m1\", tekst: \"Sastanak u 10\" },\n    { id: \"m2\", tekst: \"Pregled zadataka\" }\n  ]\n};\n\nconst lista = document.querySelector(\"#poruke\");\n\nfunction prikaziPoruke(poruke) {\n  const elementi = poruke.map((poruka) => {\n    const li = document.createElement(\"li\");\n    li.dataset.id = poruka.id;\n    li.textContent = poruka.tekst;\n    return li;\n  });\n  lista.replaceChildren(...elementi);\n}\n\nprikaziPoruke(stanje.poruke);"
             },
             {
@@ -8202,6 +8231,7 @@
               "kind": "kod",
               "title": "sacuvaj",
               "language": "javascript",
+              "side": "browser",
               "text": "const podrazumevano = { tema: \"svetla\", font: 16 };\n\nfunction sacuvaj(podesavanja) {\n  localStorage.setItem(\"podesavanja\", JSON.stringify(podesavanja));\n}\n\nfunction ucitaj() {\n  try {\n    const tekst = localStorage.getItem(\"podesavanja\");\n    if (tekst === null) return { ...podrazumevano };\n\n    const podaci = JSON.parse(tekst);\n    if (!podaci || typeof podaci !== \"object\") {\n      return { ...podrazumevano };\n    }\n    return {\n      tema: podaci.tema === \"tamna\" ? \"tamna\" : \"svetla\",\n      font: Number.isFinite(podaci.font) && podaci.font >= 12 && podaci.font <= 24\n        ? podaci.font : 16\n    };\n  } catch {\n    return { ...podrazumevano };\n  }\n}"
             },
             {
@@ -8288,6 +8318,7 @@
               "kind": "kod",
               "title": "HTML",
               "language": "html",
+              "side": "browser",
               "text": "<!-- Preporučeno -->\n<button id=\"otvori\" type=\"button\">Otvori detalje</button>\n\n<!-- Nije odgovarajuća zamena za dugme -->\n<div id=\"otvori2\" onclick=\"...\">Otvori detalje</div>"
             },
             {
@@ -8300,6 +8331,7 @@
               "kind": "kod",
               "title": "Zvuk",
               "language": "html",
+              "side": "browser",
               "text": "<button id=\"zvuk\" type=\"button\" aria-pressed=\"false\">Zvuk</button>\n<p id=\"poruka\" aria-live=\"polite\"></p>"
             },
             {
@@ -8307,6 +8339,7 @@
               "kind": "kod",
               "title": "zvuk",
               "language": "javascript",
+              "side": "browser",
               "text": "const zvuk = document.querySelector(\"#zvuk\");\nzvuk.setAttribute(\"aria-pressed\", \"true\");\ndocument.querySelector(\"#poruka\").textContent = \"Zvuk je uključen\";"
             },
             {
@@ -8404,6 +8437,7 @@
               "kind": "kod",
               "title": "naKlik",
               "language": "javascript",
+              "side": "browser",
               "text": "function naKlik() {\n  console.log(\"1: događaj je stigao\");\n  promeniStanje();\n  console.log(\"2: stanje\", structuredClone(stanje));\n  render();\n  console.log(\"3: prikaz ažuriran\");\n}"
             },
             {
@@ -8426,6 +8460,7 @@
               "kind": "kod",
               "title": "render",
               "language": "javascript",
+              "side": "browser",
               "text": "const stanje = { vrednost: 0 };\nconst element = document.querySelector(\"#ocitavanje\");\nlet zakazano = false;\n\nfunction render() {\n  element.textContent = String(stanje.vrednost);\n}\n\nfunction zatraziRender() {\n  if (zakazano) return;\n  zakazano = true;\n  requestAnimationFrame(() => {\n    zakazano = false;\n    render();\n  });\n}\n\nfunction novoOcitavanje(vrednost) {\n  stanje.vrednost = vrednost;\n  zatraziRender();\n}"
             },
             {
@@ -8919,6 +8954,7 @@
               "id": "k601b3",
               "kind": "kod",
               "language": "javascript",
+              "side": "server",
               "text": "console.log('JavaScript radi i bez browsera');\nconsole.log(typeof document); // u standardnom Node.js procesu: 'undefined'",
               "title": "server/van-browsera.js"
             },
@@ -9031,6 +9067,7 @@
               "id": "k602b4",
               "kind": "kod",
               "language": "javascript",
+              "side": "server",
               "text": "export function pozdrav(ime) {\n  return `Zdravo, ${ime}`;\n}",
               "title": "poruke.js"
             },
@@ -9038,6 +9075,7 @@
               "id": "k602b5",
               "kind": "kod",
               "language": "javascript",
+              "side": "server",
               "text": "import { pozdrav } from './poruke.js';\nconsole.log(pozdrav('Ana'));",
               "title": "server.js"
             },
@@ -9129,6 +9167,7 @@
               "id": "k603b3",
               "kind": "kod",
               "language": "javascript",
+              "side": "server",
               "text": "import http from 'node:http';\n\nconst server = http.createServer((req, res) => {\n  res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });\n  res.end('Zdravo sa servera');\n});\n\nserver.listen(3000, () => {\n  console.log('Server: http://localhost:3000');\n});",
               "title": "server/http-server.js"
             },
@@ -9241,6 +9280,7 @@
               "id": "k604b3",
               "kind": "kod",
               "language": "javascript",
+              "side": "server",
               "text": "import http from 'node:http';\n\nhttp.createServer((req, res) => {\n  const url = new URL(req.url, 'http://localhost');\n  console.log(req.method);             // npr. 'GET'\n  console.log(url.pathname);           // '/uredjaji'\n  console.log(url.searchParams.get('tip')); // npr. 'senzor'\n  res.end('primljeno');\n}).listen(3000);",
               "title": "server/zahtev.js"
             },
@@ -9346,6 +9386,7 @@
               "id": "k605b3",
               "kind": "kod",
               "language": "javascript",
+              "side": "server",
               "text": "import http from 'node:http';\n\nconst uredjaji = [{ id: 1, naziv: 'Termometar' }];\n\nhttp.createServer((req, res) => {\n  const { pathname } = new URL(req.url, 'http://localhost');\n  res.setHeader('Content-Type', 'application/json; charset=utf-8');\n\n  if (req.method === 'GET' && pathname === '/uredjaji') {\n    res.end(JSON.stringify(uredjaji));\n    return;\n  }\n\n  const poklapanje = /^\\/uredjaji\\/(\\d+)$/.exec(pathname);\n  if (req.method === 'GET' && poklapanje) {\n    const uredjaj = uredjaji.find((u) => u.id === Number(poklapanje[1]));\n    if (!uredjaj) {\n      res.writeHead(404);\n      res.end(JSON.stringify({ greska: 'Uređaj ne postoji' }));\n      return;\n    }\n    res.end(JSON.stringify(uredjaj));\n    return;\n  }\n\n  res.writeHead(404);\n  res.end(JSON.stringify({ greska: 'Ruta nije pronađena' }));\n}).listen(3000);",
               "title": "server/prva-ruta.js"
             },
@@ -9377,6 +9418,7 @@
               "id": "k606b3",
               "kind": "kod",
               "language": "javascript",
+              "side": "server",
               "text": "const poklapanje = /^\\/uredjaji\\/(\\d+)$/.exec(pathname);\nif (req.method === 'GET' && poklapanje) {\n  const uredjaj = uredjaji.find((u) => u.id === Number(poklapanje[1]));\n  if (!uredjaj) {\n    res.writeHead(404);\n    res.end(JSON.stringify({ greska: 'Uređaj ne postoji' }));\n    return;\n  }\n  res.end(JSON.stringify(uredjaj));\n  return;\n}",
               "title": "server/prva-ruta.js, grana za /uredjaji/:id"
             },
@@ -9489,6 +9531,7 @@
               "id": "k607d2",
               "kind": "kod",
               "language": "javascript",
+              "side": "server",
               "text": "class Uredjaj {\n  constructor(id, naziv, aktivan) {\n    this.id = id;\n    this.naziv = naziv;\n    this.aktivan = aktivan;\n  }\n}\n\nconst uredjaji = [];\nlet sledeciId = 1;",
               "title": "server/post-json.js: model"
             },
@@ -9506,6 +9549,7 @@
               "id": "k607d5",
               "kind": "kod",
               "language": "javascript",
+              "side": "server",
               "text": "async function procitajTekst(req) {\n  req.setEncoding('utf8'); // delovi stižu kao tekst, ne kao bajtovi\n  let tekst = '';\n  for await (const deo of req) {\n    tekst += deo;\n  }\n  return tekst;\n}",
               "title": "server/post-json.js: čitanje tela"
             },
@@ -9528,6 +9572,7 @@
               "id": "k607d8",
               "kind": "kod",
               "language": "javascript",
+              "side": "server",
               "text": "function posaljiJson(res, status, podaci) {\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });\n  res.end(JSON.stringify(podaci));\n}\n\nhttp.createServer(async (req, res) => {\n  if (req.method !== 'POST' || req.url !== '/uredjaji') {\n    posaljiJson(res, 404, { greska: 'Ruta nije pronađena' });\n    return;\n  }\n\n  const tekst = await procitajTekst(req);\n\n  let podaci;\n  try {\n    podaci = JSON.parse(tekst);\n  } catch {\n    posaljiJson(res, 400, { greska: 'Neispravan JSON' });\n    return;\n  }\n\n  const uredjaj = new Uredjaj(sledeciId++, podaci.naziv, podaci.aktivan);\n  uredjaji.push(uredjaj);\n  posaljiJson(res, 201, uredjaj);\n}).listen(3000);",
               "title": "server/post-json.js: server, još bez validacije"
             },
@@ -9557,6 +9602,7 @@
               "id": "k607d12",
               "kind": "kod",
               "language": "javascript",
+              "side": "server",
               "text": "function proveriUredjaj(podaci) {\n  if (typeof podaci?.naziv !== 'string' || podaci.naziv === '') {\n    return 'naziv mora biti neprazan tekst';\n  }\n  if (typeof podaci.aktivan !== 'boolean') {\n    return 'aktivan mora biti true ili false';\n  }\n  return null; // podaci su dozvoljeni\n}",
               "title": "server/post-json.js: validacija"
             },
@@ -9564,6 +9610,7 @@
               "id": "k607d13",
               "kind": "kod",
               "language": "javascript",
+              "side": "server",
               "text": "  // ... posle JSON.parse, pre pravljenja modela:\n  const greska = proveriUredjaj(podaci);\n  if (greska) {\n    posaljiJson(res, 400, { greska });\n    return;\n  }\n\n  const uredjaj = new Uredjaj(sledeciId++, podaci.naziv, podaci.aktivan);",
               "title": "server/post-json.js: poziv u handleru"
             },
@@ -9581,6 +9628,7 @@
               "id": "k607b4",
               "kind": "kod",
               "language": "javascript",
+              "side": "server",
               "text": "import http from 'node:http';\n\nclass Uredjaj {\n  constructor(id, naziv, aktivan) {\n    this.id = id;\n    this.naziv = naziv;\n    this.aktivan = aktivan;\n  }\n}\n\nconst uredjaji = [];\nlet sledeciId = 1;\n\nasync function procitajTekst(req) {\n  req.setEncoding('utf8'); // delovi stižu kao tekst, ne kao bajtovi\n  let tekst = '';\n  for await (const deo of req) {\n    tekst += deo;\n  }\n  return tekst;\n}\n\nfunction posaljiJson(res, status, podaci) {\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });\n  res.end(JSON.stringify(podaci));\n}\n\nfunction proveriUredjaj(podaci) {\n  if (typeof podaci?.naziv !== 'string' || podaci.naziv === '') {\n    return 'naziv mora biti neprazan tekst';\n  }\n  if (typeof podaci.aktivan !== 'boolean') {\n    return 'aktivan mora biti true ili false';\n  }\n  return null; // podaci su dozvoljeni\n}\n\nhttp.createServer(async (req, res) => {\n  if (req.method !== 'POST' || req.url !== '/uredjaji') {\n    posaljiJson(res, 404, { greska: 'Ruta nije pronađena' });\n    return;\n  }\n\n  const tekst = await procitajTekst(req);\n\n  let podaci;\n  try {\n    podaci = JSON.parse(tekst);\n  } catch {\n    posaljiJson(res, 400, { greska: 'Neispravan JSON' });\n    return;\n  }\n\n  const greska = proveriUredjaj(podaci);\n  if (greska) {\n    posaljiJson(res, 400, { greska });\n    return;\n  }\n\n  const uredjaj = new Uredjaj(sledeciId++, podaci.naziv, podaci.aktivan);\n  uredjaji.push(uredjaj);\n  posaljiJson(res, 201, uredjaj);\n}).listen(3000);",
               "title": "server/post-json.js"
             },
@@ -10439,6 +10487,7 @@
               "kind": "kod",
               "title": "Tri sekunde zauzete niti",
               "language": "javascript",
+              "side": "browser",
               "text": "document.body.onclick = () => console.log(\"klik\");\nconst kraj = Date.now() + 3000;\nwhile (Date.now() < kraj) {}\nconsole.log(\"petlja gotova\");"
             },
             {
@@ -11047,6 +11096,7 @@
               "kind": "kod",
               "title": "then/catch i async/await",
               "language": "javascript",
+              "side": "browser",
               "text": "// then / catch\nfunction procitajThen() {\n  return fetch(\"/api/soba\")\n    .then((response) => response.json())\n    .then((telo) => { displej.textContent = String(telo.temperatura); })\n    .catch(() => { displej.textContent = \"Err\"; });\n}\n\n// async / await\nasync function procitajAwait() {\n  try {\n    const response = await fetch(\"/api/soba\");\n    const telo = await response.json();\n    displej.textContent = String(telo.temperatura);\n  } catch {\n    displej.textContent = \"Err\";\n  }\n}"
             },
             {
@@ -11667,6 +11717,7 @@
               "kind": "kod",
               "title": "Dva čekanja",
               "language": "javascript",
+              "side": "browser",
               "text": "async function procitaj() {\n  const response = await fetch(\"/api/soba\"); // čekanje 1: statusna linija i zaglavlja\n  const telo = await response.json();        // čekanje 2: telo i JSON.parse\n  displej.textContent = String(telo.temperatura);\n}"
             },
             {
@@ -11845,6 +11896,7 @@
               "kind": "kod",
               "title": "client/js/displej.js",
               "language": "javascript",
+              "side": "browser",
               "text": "// Čita sobu i vraća tekst za displej. Ne dira DOM.\nasync function procitajSobu() {\n  try {\n    const response = await fetch(\"/api/soba\", { signal: AbortSignal.timeout(3000) });\n    if (!response.ok) return \"Err\";          // odgovor stigao, posao nije uspeo\n    const telo = await response.json();      // drugi izvor greške: telo nije JSON\n    return String(telo.temperatura);\n  } catch {\n    return \"Err\";                            // nema odgovora: ugašen proces, mreža, rok\n  }\n}\n\nasync function procitaj() {\n  displej.textContent = \"----\";              // stanje: čeka\n  displej.textContent = await procitajSobu(); // stanje: podatak ili greška\n}"
             },
             {
@@ -12118,6 +12170,7 @@
               "kind": "kod",
               "title": "client/js/displej.js",
               "language": "javascript",
+              "side": "browser",
               "text": "// Čita sobu i vraća tekst za displej. Ne dira DOM.\nasync function procitajSobu() {\n  try {\n    const response = await fetch(\"/api/soba\", { signal: AbortSignal.timeout(3000) });\n    if (!response.ok) return \"Err\";          // odgovor stigao, posao nije uspeo\n    const telo = await response.json();      // drugi izvor greške: telo nije JSON\n    return String(telo.temperatura);\n  } catch {\n    return \"Err\";                            // nema odgovora: ugašen proces, mreža, rok\n  }\n}\n\nasync function procitaj() {\n  displej.textContent = \"----\";              // stanje: čeka\n  displej.textContent = await procitajSobu(); // stanje: podatak ili greška\n}\n\n// Dva klika, dva zahteva: upisuje samo poslednji poslati.\nlet poslednji = 0;\nasync function procitajPoslednje() {\n  const broj = ++poslednji;\n  displej.textContent = \"----\";\n  const tekst = await procitajSobu();\n  if (broj !== poslednji) return;            // stigao je zastareli odgovor\n  displej.textContent = tekst;\n}"
             },
             {
@@ -12278,6 +12331,7 @@
               "kind": "kod",
               "title": "Handler koji zaustavi server",
               "language": "javascript",
+              "side": "server",
               "text": "setInterval(() => { temperatura += 0.5; }, 1000); // takt\n\nfunction izvestaj() {               // GET /api/izvestaj\n  const kraj = Date.now() + 5000;\n  while (Date.now() < kraj) {}      // pet sekundi računa\n  return { status: 200 };\n}"
             },
             {
@@ -12285,6 +12339,7 @@
               "kind": "kod",
               "title": "server/ventilator.js",
               "language": "javascript",
+              "side": "server",
               "text": "// Handler ventilatora deli jednu nit sa taktom i svim drugim zahtevima.\n// Izvučen kabl: odgovor 500 vraća se odmah i nit ostaje slobodna.\nif (!prikljucen) return { status: 500 };"
             },
             {
