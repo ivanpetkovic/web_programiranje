@@ -12932,26 +12932,26 @@
           "level": "Osnovno",
           "minutes": 10,
           "exampleKind": "aplikacija",
-          "text": "### The server has to recognize who sends a request\n\nHTTP does not remember earlier requests: each one arrives as if it were the first. For the server to know who sends a command, it needs something that arrives **with every request**. That is the cookie.\n\nWe build the example from scratch: a server on `localhost:3000` serves the page and has an API. The user logs in with a name and password, the server gives them a session key in a cookie, and the browser sends that key back with every following request. The whole example is in the `primeri/8_sesije_cors` folder.\n\nFirst we build only the API and check it with `curl`, without a browser: that way the cookie is visible in the headers. We add the page at the end of the step. Snippets are marked **Server** or **Browser**, depending on where the code runs. The whole example is in the editor.",
+          "text": "### The server has to recognize who sends a request\n\nHTTP does not remember earlier requests: each one arrives as if it were the first. For the server to know who sends a command, it needs something that arrives **with every request**. That is the cookie.\n\nWe build the example from scratch: a server on `localhost:3000` serves the page and has an API. The user logs in with a name and password, the server gives them a session key in a cookie, and the browser sends that key back with every following request. The whole example is in the `primeri/8_sesije_cors` folder.\n\nFirst we build only the API and check it with `curl`, without a browser: that way the cookie is visible in the headers. We add the page at the end of the step. Snippets are marked **Server** or **Browser**, depending on where the code runs. The whole example is in the editor.\n\n### The server and its routes\n\nWe start from the place where every request arrives. There the method and path pick the function that answers:",
           "keyIdea": "The cookie carries a random session key. Only the server knows what the key means: the role is in the `SESIJE` map, not in the request.",
           "blocks": [
             {
               "id": "t11k1b1",
               "kind": "tekst",
-              "text": "### The server has to recognize who sends a request\n\nHTTP does not remember earlier requests: each one arrives as if it were the first. For the server to know who sends a command, it needs something that arrives **with every request**. That is the cookie.\n\nWe build the example from scratch: a server on `localhost:3000` serves the page and has an API. The user logs in with a name and password, the server gives them a session key in a cookie, and the browser sends that key back with every following request. The whole example is in the `primeri/8_sesije_cors` folder.\n\nFirst we build only the API and check it with `curl`, without a browser: that way the cookie is visible in the headers. We add the page at the end of the step. Snippets are marked **Server** or **Browser**, depending on where the code runs. The whole example is in the editor."
+              "text": "### The server has to recognize who sends a request\n\nHTTP does not remember earlier requests: each one arrives as if it were the first. For the server to know who sends a command, it needs something that arrives **with every request**. That is the cookie.\n\nWe build the example from scratch: a server on `localhost:3000` serves the page and has an API. The user logs in with a name and password, the server gives them a session key in a cookie, and the browser sends that key back with every following request. The whole example is in the `primeri/8_sesije_cors` folder.\n\nFirst we build only the API and check it with `curl`, without a browser: that way the cookie is visible in the headers. We add the page at the end of the step. Snippets are marked **Server** or **Browser**, depending on where the code runs. The whole example is in the editor.\n\n### The server and its routes\n\nWe start from the place where every request arrives. There the method and path pick the function that answers:"
             },
             {
-              "id": "t11k1b2",
+              "id": "t11k1b14",
               "kind": "kod",
-              "title": "server.js: imports and helper functions",
+              "title": "server.js: server and routes",
               "language": "javascript",
               "side": "server",
-              "text": "import http from 'node:http';\nimport crypto from 'node:crypto';\n\nconst PORT = 3000;\n\nasync function procitajTekst(req) {\n  req.setEncoding('utf8'); // delovi stižu kao tekst, ne kao bajtovi\n  let tekst = '';\n  for await (const deo of req) {\n    tekst += deo;\n  }\n  return tekst;\n}\n\nasync function procitajJson(req) {\n  try {\n    return JSON.parse(await procitajTekst(req));\n  } catch {\n    return null; // neispravan JSON\n  }\n}\n\nfunction posaljiJson(res, status, podaci, zaglavlja = {}) {\n  if (podaci === undefined) {\n    res.writeHead(status, zaglavlja); // npr. 204: bez tela\n    res.end();\n    return;\n  }\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...zaglavlja });\n  res.end(JSON.stringify(podaci));\n}"
+              "text": "import http from 'node:http';\n\nconst PORT = 3000;\n\nhttp.createServer((req, res) => {\n  const adresa = `http://${req.headers.host}`;\n  if (!URL.canParse(req.url, adresa)) {\n    res.writeHead(400);\n    res.end();\n    return;\n  }\n  const putanja = new URL(req.url, adresa).pathname;\n  console.log(req.method, putanja);\n\n  if (req.method === 'POST' && putanja === '/api/prijava') return prijava(req, res);\n  if (req.method === 'GET' && putanja === '/api/ja') return ja(req, res);\n\n  res.writeHead(404); // nijedna ruta se ne poklapa\n  res.end();\n}).listen(PORT, () => {\n  console.log(`Server radi na http://localhost:${PORT}`);\n});"
             },
             {
-              "id": "t11k1b3",
+              "id": "t11k1b15",
               "kind": "tekst",
-              "text": "- We know `procitajTekst`, `procitajJson` and `posaljiJson` from the Node.js server topic. For invalid JSON `procitajJson` returns `null`, which the route turns into 400.\n- `posaljiJson` now also takes `zaglavlja`. When `podaci` is `undefined`, it sends only the status and headers: we need that for the **204 No Content** response with a `Set-Cookie` header.\n- `node:crypto` is a module that comes with Node. It gives us a random session key."
+              "text": "- Node calls the function we pass to `createServer` **for every request**. `req` is that request, and we send the response through `res`.\n- Each `if` is one **route**: `POST /api/prijava` is handled by the function `prijava`, and `GET /api/ja` by the function `ja`. We write both below. If no route matches, the response is 404.\n- `req.url` is only the path with the parameters, e.g. `/api/ja?x=1`. We take the start of the address from the `Host` header: here `req.headers.host` is `localhost:3000`.\n- `new URL(req.url, adresa).pathname` separates the path from the parameters: `/api/ja?x=1` becomes `/api/ja`.\n- The client writes `Host`, so it can also be malformed. `new URL` would then throw and shut the server down, so `URL.canParse` checks the address first and we answer 400.\n- `console.log` prints every request. In step 4 this shows that a request arrived even when the browser blocks it.\n\nIn the whole file this part is at the bottom, below the functions it calls.\n\n### Data that outlives a request\n\nThe server remembers the accounts, the sessions and the state of the fan:"
             },
             {
               "id": "t11k1b4",
@@ -12964,7 +12964,7 @@
             {
               "id": "t11k1b5",
               "kind": "tekst",
-              "text": "- `KORISNICI` is the list of accounts. Ana is an operator and may control the fan; Marko is an observer and may only watch. Passwords are readable only in the example: a real server stores only their hash (bcrypt, argon2), so even someone who steals the database does not see the passwords.\n- `SESIJE` starts empty. Login writes a key into it, together with whom that key belongs to.\n- `stanje` is what the fan is doing right now.\n\n**The login request** sends the name and password in a JSON body:"
+              "text": "- `KORISNICI` is the list of accounts. Ana is an operator and may control the fan; Marko is an observer and may only watch. Passwords are readable only in the example: a real server stores only their hash (bcrypt, argon2), so even someone who steals the database does not see the passwords.\n- `SESIJE` starts empty. Login writes a key into it, together with whom that key belongs to.\n- `stanje` is what the fan is doing right now.\n\nThese three variables are defined **outside** the functions that handle requests. They are created once, when the server starts, and all requests use the same ones:\n\n| Variables | Where they are defined | How long they live |\n|---|---|---|\n| `KORISNICI`, `SESIJE`, `stanje` | at module level | while the Node process runs |\n| `req`, `res`, `putanja` | in the function that handles the request | for that one request |\n\n- That is why login works: one request writes the key into `SESIJE`, and the next one finds it there. The same goes for `stanje`: when Ana turns the fan on, everyone sees it.\n- **Restarting the server erases everything written.** `SESIJE` is empty again, and `stanje` is `false` again. The browser still sends the old cookie, but the server does not know that key and answers 401. Permanent storage, in a database, comes in topic 10.\n- So data about one user must not go into a shared variable. With `let trenutniKorisnik`, Marko's login would overwrite Ana's. In the `SESIJE` map everyone has their own key.\n\n### Login\n\n**The login request** sends the name and password in a JSON body:"
             },
             {
               "id": "t11k1b6",
@@ -12979,12 +12979,38 @@
               "title": "server.js: POST /api/prijava",
               "language": "javascript",
               "side": "server",
-              "text": "async function prijava(req, res) {\n  const podaci = await procitajJson(req);\n  const nalog = podaci && KORISNICI.get(podaci.korisnik);\n  if (!nalog || nalog.lozinka !== podaci.lozinka) {\n    posaljiJson(res, 401, { greska: 'pogrešno ime ili lozinka' });\n    return;\n  }\n  const kljuc = crypto.randomBytes(16).toString('hex');\n  SESIJE.set(kljuc, { korisnik: podaci.korisnik, uloga: nalog.uloga });\n  posaljiJson(res, 204, undefined, {\n    'Set-Cookie': `sesija=${kljuc}; HttpOnly; Path=/; SameSite=Lax`,\n  });\n}"
+              "text": "import crypto from 'node:crypto'; // na vrhu fajla\n\nasync function prijava(req, res) {\n  const podaci = await procitajJson(req);\n  const nalog = podaci && KORISNICI.get(podaci.korisnik);\n  if (!nalog || nalog.lozinka !== podaci.lozinka) {\n    posaljiJson(res, 401, { greska: 'pogrešno ime ili lozinka' });\n    return;\n  }\n  const kljuc = crypto.randomBytes(16).toString('hex');\n  SESIJE.set(kljuc, { korisnik: podaci.korisnik, uloga: nalog.uloga });\n  posaljiJson(res, 204, undefined, {\n    'Set-Cookie': `sesija=${kljuc}; HttpOnly; Path=/; SameSite=Lax`,\n  });\n}"
             },
             {
               "id": "t11k1b8",
               "kind": "tekst",
-              "text": "Line by line:\n1. `procitajJson(req)` gives `{ korisnik: 'ana', lozinka: 'ana123' }`.\n2. `KORISNICI.get('ana')` returns Ana's account or `undefined`. The `podaci &&` expression guards against invalid JSON (`null`).\n3. If the account does not exist **or** the password is wrong, the response is **401**. The message is the same in both cases, so an attacker cannot learn which names exist.\n4. `crypto.randomBytes(16).toString('hex')` makes a random 32-character key. Guessing it is practically impossible.\n5. `SESIJE.set(kljuc, ...)`: the server remembers that this key belongs to Ana, an operator.\n6. The response is **204** with no body and a `Set-Cookie` header:"
+              "text": "Line by line:\n1. `procitajJson(req)` gives `{ korisnik: 'ana', lozinka: 'ana123' }`.\n2. `KORISNICI.get('ana')` returns Ana's account or `undefined`. The `podaci &&` expression guards against invalid JSON (`null`).\n3. If the account does not exist **or** the password is wrong, the response is **401**. The message is the same in both cases, so an attacker cannot learn which names exist.\n4. `crypto.randomBytes(16).toString('hex')` makes a random 32-character key. Guessing it is practically impossible.\n5. `SESIJE.set(kljuc, ...)`: the server remembers that this key belongs to Ana, an operator.\n6. The response is **204** with no body (`undefined`) and a `Set-Cookie` header.\n\n`node:crypto` is a module that comes with Node.\n\nThe function `prijava` uses two helper functions. `procitajJson` reads the request body, as in topic 6:"
+            },
+            {
+              "id": "t11k1b2",
+              "kind": "kod",
+              "title": "server.js: reading the request body",
+              "language": "javascript",
+              "side": "server",
+              "text": "async function procitajTekst(req) {\n  req.setEncoding('utf8'); // delovi stižu kao tekst, ne kao bajtovi\n  let tekst = '';\n  for await (const deo of req) {\n    tekst += deo;\n  }\n  return tekst;\n}\n\nasync function procitajJson(req) {\n  try {\n    return JSON.parse(await procitajTekst(req));\n  } catch {\n    return null; // neispravan JSON\n  }\n}"
+            },
+            {
+              "id": "t11k1b3",
+              "kind": "tekst",
+              "text": "For invalid JSON `procitajJson` returns `null`, and each route decides what to do with it: login answers 401, and the command in step 2 answers 400.\n\nThe other one is `posaljiJson`. Login sends two kinds of response: an error with a JSON body, and a success with no body but with a `Set-Cookie` header. So we extend the function from topic 6:"
+            },
+            {
+              "id": "t11k1b3a",
+              "kind": "kod",
+              "title": "server.js: sending the response",
+              "language": "javascript",
+              "side": "server",
+              "text": "function posaljiJson(res, status, podaci, zaglavlja = {}) {\n  if (podaci === undefined) {\n    res.writeHead(status, zaglavlja); // npr. 204: bez tela\n    res.end();\n    return;\n  }\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...zaglavlja });\n  res.end(JSON.stringify(podaci));\n}"
+            },
+            {
+              "id": "t11k1b3b",
+              "kind": "tekst",
+              "text": "- The new parameter `zaglavlja` takes extra headers, e.g. `Set-Cookie`. If we leave it out, it is empty.\n- When `podaci` is `undefined`, only the status and headers are sent: that is our 204 response.\n\nNow the server can explain an error too. In `createServer` we replace the empty 400 and 404 responses with `posaljiJson(res, 400, { greska: 'neispravna adresa' })` and `posaljiJson(res, 404, { greska: 'Ruta nije pronađena' })`.\n\n**The response to a successful login** looks like this:"
             },
             {
               "id": "t11k1b9",
@@ -13016,27 +13042,14 @@
             {
               "id": "t11k1b13",
               "kind": "tekst",
-              "text": "- `req.headers.cookie` is the whole `Cookie:` line. If the server sets several cookies, the browser sends them in one line, e.g. `tema=tamna; sesija=0cc3…`.\n- `split(';')` and `trim()` split the line into single cookies, `find` picks the one starting with `sesija=`, and `slice` cuts off the name and keeps only the key.\n- `SESIJE.get(kljuc)` returns `{ korisnik: 'ana', uloga: 'operater' }`. If there is no cookie or the key is made up, it returns `undefined`.\n- `GET /api/ja` answers **401** when there is no session, otherwise it returns who is logged in.\n\nWhat is left is to connect the routes and start the server:"
-            },
-            {
-              "id": "t11k1b14",
-              "kind": "kod",
-              "title": "server.js: routes and start",
-              "language": "javascript",
-              "side": "server",
-              "text": "http.createServer((req, res) => {\n  const adresa = `http://${req.headers.host}`;\n  if (!URL.canParse(req.url, adresa)) return posaljiJson(res, 400, { greska: 'neispravna adresa' });\n  const putanja = new URL(req.url, adresa).pathname;\n  console.log(req.method, putanja);\n\n  if (req.method === 'POST' && putanja === '/api/prijava') return prijava(req, res);\n  if (req.method === 'GET' && putanja === '/api/ja') return ja(req, res);\n\n  posaljiJson(res, 404, { greska: 'Ruta nije pronađena' });\n}).listen(PORT, () => {\n  console.log(`Server radi na http://localhost:${PORT}`);\n});"
-            },
-            {
-              "id": "t11k1b15",
-              "kind": "tekst",
-              "text": "- `req.url` is only the path with the parameters, e.g. `/api/ja?x=1`. We take the start of the address from the `Host` header: here `req.headers.host` is `localhost:3000`.\n- The client writes `Host`, so it can also be malformed. `new URL` would then throw and shut the server down, so `URL.canParse` checks the address first and we answer 400.\n- `new URL(req.url, adresa).pathname` separates the path from the parameters: `/api/ja?x=1` becomes `/api/ja`.\n- `console.log` prints every request. In step 4 this shows that a request arrived even when the browser blocks it.\n- Each `if` is one route: method and path pick the function. If nothing matches, the response is 404.\n\n### Checking without a browser\n\nWe start the server with `node server.js` and send requests from a second terminal. `curl -i` also shows the response headers:"
+              "text": "- `req.headers.cookie` is the whole `Cookie:` line. If the server sets several cookies, the browser sends them in one line, e.g. `tema=tamna; sesija=0cc3…`.\n- `split(';')` and `trim()` split the line into single cookies, `find` picks the one starting with `sesija=`, and `slice` cuts off the name and keeps only the key.\n- `SESIJE.get(kljuc)` returns `{ korisnik: 'ana', uloga: 'operater' }`. If there is no cookie or the key is made up, it returns `undefined`.\n- `GET /api/ja` answers **401** when there is no session, otherwise it returns who is logged in.\n\n### Checking without a browser\n\nWe start the server with `node server.js` and send requests from a second terminal. `curl -i` also shows the response headers:"
             },
             {
               "id": "t11k1b15a",
               "kind": "kod",
               "title": "Terminal: login and session",
               "language": "text",
-              "text": "# bez cookie-ja server ne zna ko smo\ncurl -i localhost:3000/api/ja\n\n# prijava\ncurl -i -X POST localhost:3000/api/prijava -H \"Content-Type: application/json\" -d '{\"korisnik\":\"ana\",\"lozinka\":\"ana123\"}'\n\n# ključ iz Set-Cookie vraćamo u zaglavlju Cookie\ncurl -i localhost:3000/api/ja -H \"Cookie: sesija=0cc33f15598b6bda7a0fd26e8c69c2a3"
+              "text": "# bez cookie-ja server ne zna ko smo\ncurl -i localhost:3000/api/ja\n\n# prijava\ncurl -i -X POST localhost:3000/api/prijava -H \"Content-Type: application/json\" -d '{\"korisnik\":\"ana\",\"lozinka\":\"ana123\"}'\n\n# ključ iz Set-Cookie vraćamo u zaglavlju Cookie\ncurl -i localhost:3000/api/ja -H \"Cookie: sesija=0cc33f15598b6bda7a0fd26e8c69c2a3\""
             },
             {
               "id": "t11k1b15b",
