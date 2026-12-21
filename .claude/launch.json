@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "sajt",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["server/server.js"],
+      "env": { "PORT": "8811", "SAMO_CITANJE": "1" },
+      "port": 8811
+    }
+  ]
+}
