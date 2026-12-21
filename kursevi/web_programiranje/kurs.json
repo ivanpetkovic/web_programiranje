@@ -12932,26 +12932,26 @@
           "level": "Osnovno",
           "minutes": 10,
           "exampleKind": "aplikacija",
-          "text": "### Server mora da prepozna ko šalje zahtev\n\nHTTP ne pamti prethodne zahteve: svaki stiže kao da je prvi. Da bi server znao ko šalje komandu, potrebno mu je nešto što stiže **uz svaki zahtev**. To je cookie.\n\nPrimer gradimo od početka: server na `localhost:3000` šalje stranicu i ima API. Korisnik se prijavi imenom i lozinkom, server mu da ključ sesije u cookie-ju, a browser taj ključ vraća uz svaki sledeći zahtev. Ceo primer je u folderu `primeri/8_sesije_cors`.\n\nPrvo gradimo samo API i proveravamo ga `curl`-om, bez browsera: tako se cookie vidi u zaglavljima. Stranicu dodajemo na kraju koraka. Isečci su označeni sa **Server** ili **Browser**, prema tome gde se kod izvršava. Ceo primer je u editoru.",
+          "text": "### Server mora da prepozna ko šalje zahtev\n\nHTTP ne pamti prethodne zahteve: svaki stiže kao da je prvi. Da bi server znao ko šalje komandu, potrebno mu je nešto što stiže **uz svaki zahtev**. To je cookie.\n\nPrimer gradimo od početka: server na `localhost:3000` šalje stranicu i ima API. Korisnik se prijavi imenom i lozinkom, server mu da ključ sesije u cookie-ju, a browser taj ključ vraća uz svaki sledeći zahtev. Ceo primer je u folderu `primeri/8_sesije_cors`.\n\nPrvo gradimo samo API i proveravamo ga `curl`-om, bez browsera: tako se cookie vidi u zaglavljima. Stranicu dodajemo na kraju koraka. Isečci su označeni sa **Server** ili **Browser**, prema tome gde se kod izvršava. Ceo primer je u editoru.\n\n### Server i rute\n\nPočinjemo od mesta na koje stiže svaki zahtev. Tu se po metodi i putanji bira funkcija koja odgovara:",
           "keyIdea": "Cookie nosi nasumičan ključ sesije. Šta ključ znači, zna samo server: uloga je u mapi `SESIJE`, a ne u zahtevu.",
           "blocks": [
             {
               "id": "t11k1b1",
               "kind": "tekst",
-              "text": "### Server mora da prepozna ko šalje zahtev\n\nHTTP ne pamti prethodne zahteve: svaki stiže kao da je prvi. Da bi server znao ko šalje komandu, potrebno mu je nešto što stiže **uz svaki zahtev**. To je cookie.\n\nPrimer gradimo od početka: server na `localhost:3000` šalje stranicu i ima API. Korisnik se prijavi imenom i lozinkom, server mu da ključ sesije u cookie-ju, a browser taj ključ vraća uz svaki sledeći zahtev. Ceo primer je u folderu `primeri/8_sesije_cors`.\n\nPrvo gradimo samo API i proveravamo ga `curl`-om, bez browsera: tako se cookie vidi u zaglavljima. Stranicu dodajemo na kraju koraka. Isečci su označeni sa **Server** ili **Browser**, prema tome gde se kod izvršava. Ceo primer je u editoru."
+              "text": "### Server mora da prepozna ko šalje zahtev\n\nHTTP ne pamti prethodne zahteve: svaki stiže kao da je prvi. Da bi server znao ko šalje komandu, potrebno mu je nešto što stiže **uz svaki zahtev**. To je cookie.\n\nPrimer gradimo od početka: server na `localhost:3000` šalje stranicu i ima API. Korisnik se prijavi imenom i lozinkom, server mu da ključ sesije u cookie-ju, a browser taj ključ vraća uz svaki sledeći zahtev. Ceo primer je u folderu `primeri/8_sesije_cors`.\n\nPrvo gradimo samo API i proveravamo ga `curl`-om, bez browsera: tako se cookie vidi u zaglavljima. Stranicu dodajemo na kraju koraka. Isečci su označeni sa **Server** ili **Browser**, prema tome gde se kod izvršava. Ceo primer je u editoru.\n\n### Server i rute\n\nPočinjemo od mesta na koje stiže svaki zahtev. Tu se po metodi i putanji bira funkcija koja odgovara:"
             },
             {
-              "id": "t11k1b2",
+              "id": "t11k1b14",
               "kind": "kod",
-              "title": "server.js: uvoz i pomoćne funkcije",
+              "title": "server.js: server i rute",
               "language": "javascript",
               "side": "server",
-              "text": "import http from 'node:http';\nimport crypto from 'node:crypto';\n\nconst PORT = 3000;\n\nasync function procitajTekst(req) {\n  req.setEncoding('utf8'); // delovi stižu kao tekst, ne kao bajtovi\n  let tekst = '';\n  for await (const deo of req) {\n    tekst += deo;\n  }\n  return tekst;\n}\n\nasync function procitajJson(req) {\n  try {\n    return JSON.parse(await procitajTekst(req));\n  } catch {\n    return null; // neispravan JSON\n  }\n}\n\nfunction posaljiJson(res, status, podaci, zaglavlja = {}) {\n  if (podaci === undefined) {\n    res.writeHead(status, zaglavlja); // npr. 204: bez tela\n    res.end();\n    return;\n  }\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...zaglavlja });\n  res.end(JSON.stringify(podaci));\n}"
+              "text": "import http from 'node:http';\n\nconst PORT = 3000;\n\nhttp.createServer((req, res) => {\n  const adresa = `http://${req.headers.host}`;\n  if (!URL.canParse(req.url, adresa)) {\n    res.writeHead(400);\n    res.end();\n    return;\n  }\n  const putanja = new URL(req.url, adresa).pathname;\n  console.log(req.method, putanja);\n\n  if (req.method === 'POST' && putanja === '/api/prijava') return prijava(req, res);\n  if (req.method === 'GET' && putanja === '/api/ja') return ja(req, res);\n\n  res.writeHead(404); // nijedna ruta se ne poklapa\n  res.end();\n}).listen(PORT, () => {\n  console.log(`Server radi na http://localhost:${PORT}`);\n});"
             },
             {
-              "id": "t11k1b3",
+              "id": "t11k1b15",
               "kind": "tekst",
-              "text": "- `procitajTekst`, `procitajJson` i `posaljiJson` znamo iz teme o Node.js serveru. Za neispravan JSON `procitajJson` vraća `null`, pa ruta od toga pravi 400.\n- `posaljiJson` sada prima i `zaglavlja`. Kad je `podaci` `undefined`, šalje samo status i zaglavlja: to nam treba za odgovor **204 No Content** sa zaglavljem `Set-Cookie`.\n- `node:crypto` je modul koji dolazi uz Node. Iz njega dobijamo nasumičan ključ sesije."
+              "text": "- Funkciju koju predajemo `createServer` Node poziva **za svaki zahtev**. `req` je taj zahtev, a preko `res` šaljemo odgovor.\n- Svaki `if` je jedna **ruta**: `POST /api/prijava` obrađuje funkcija `prijava`, a `GET /api/ja` funkcija `ja`. Obe pišemo u nastavku. Ako se nijedna ruta ne poklopi, odgovor je 404.\n- `req.url` je samo putanja sa parametrima, npr. `/api/ja?x=1`. Početak adrese uzimamo iz zaglavlja `Host`: `req.headers.host` je ovde `localhost:3000`.\n- `new URL(req.url, adresa).pathname` odvaja putanju od parametara: `/api/ja?x=1` postaje `/api/ja`.\n- `Host` upisuje klijent, pa može da bude i neispravan. `new URL` bi tada bacio grešku i ugasio server, zato pre toga `URL.canParse` proverava adresu i vraćamo 400.\n- `console.log` ispisuje svaki zahtev. U koraku 4 tako vidimo da je zahtev stigao i kad ga browser blokira.\n\nU celom fajlu ovaj deo stoji na dnu, ispod funkcija koje poziva.\n\n### Podaci koji žive duže od zahteva\n\nServer pamti naloge, sesije i stanje ventilatora:"
             },
             {
               "id": "t11k1b4",
@@ -12964,7 +12964,7 @@
             {
               "id": "t11k1b5",
               "kind": "tekst",
-              "text": "- `KORISNICI` je spisak naloga. Ana je operater i sme da upravlja ventilatorom; Marko je posmatrač i sme samo da gleda. Lozinke su čitljive samo u primeru: pravi server čuva samo njihov heš (bcrypt, argon2), pa ni onaj ko ukrade bazu ne vidi lozinke.\n- `SESIJE` je na početku prazna. Prijava u nju upisuje ključ i to kome pripada.\n- `stanje` je ono što ventilator trenutno radi.\n\n**Zahtev za prijavu** šalje ime i lozinku u JSON telu:"
+              "text": "- `KORISNICI` je spisak naloga. Ana je operater i sme da upravlja ventilatorom; Marko je posmatrač i sme samo da gleda. Lozinke su čitljive samo u primeru: pravi server čuva samo njihov heš (bcrypt, argon2), pa ni onaj ko ukrade bazu ne vidi lozinke.\n- `SESIJE` je na početku prazna. Prijava u nju upisuje ključ i to kome pripada.\n- `stanje` je ono što ventilator trenutno radi.\n\nOve tri promenljive su definisane **van** funkcija koje obrađuju zahteve. Nastaju jednom, pri pokretanju servera, i svi zahtevi koriste iste:\n\n| Promenljive | Gde su definisane | Koliko žive |\n|---|---|---|\n| `KORISNICI`, `SESIJE`, `stanje` | na nivou modula | dok radi Node proces |\n| `req`, `res`, `putanja` | u funkciji koja obrađuje zahtev | za taj jedan zahtev |\n\n- Zato prijava ima smisla: jedan zahtev upiše ključ u `SESIJE`, a sledeći ga tamo nađe. Isto važi za `stanje`: kad Ana uključi ventilator, to vide svi.\n- **Restart servera briše sve što je upisano.** `SESIJE` je opet prazna, a `stanje` opet `false`. Browser i dalje šalje stari cookie, ali server ne poznaje taj ključ i odgovara sa 401. Trajno čuvanje, u bazi, dolazi u temi 10.\n- Podatak o jednom korisniku zato ne sme u zajedničku promenljivu. Da piše `let trenutniKorisnik`, Markova prijava bi prepisala Aninu. U mapi `SESIJE` svako ima svoj ključ.\n\n### Prijava\n\n**Zahtev za prijavu** šalje ime i lozinku u JSON telu:"
             },
             {
               "id": "t11k1b6",
@@ -12979,12 +12979,38 @@
               "title": "server.js: POST /api/prijava",
               "language": "javascript",
               "side": "server",
-              "text": "async function prijava(req, res) {\n  const podaci = await procitajJson(req);\n  const nalog = podaci && KORISNICI.get(podaci.korisnik);\n  if (!nalog || nalog.lozinka !== podaci.lozinka) {\n    posaljiJson(res, 401, { greska: 'pogrešno ime ili lozinka' });\n    return;\n  }\n  const kljuc = crypto.randomBytes(16).toString('hex');\n  SESIJE.set(kljuc, { korisnik: podaci.korisnik, uloga: nalog.uloga });\n  posaljiJson(res, 204, undefined, {\n    'Set-Cookie': `sesija=${kljuc}; HttpOnly; Path=/; SameSite=Lax`,\n  });\n}"
+              "text": "import crypto from 'node:crypto'; // na vrhu fajla\n\nasync function prijava(req, res) {\n  const podaci = await procitajJson(req);\n  const nalog = podaci && KORISNICI.get(podaci.korisnik);\n  if (!nalog || nalog.lozinka !== podaci.lozinka) {\n    posaljiJson(res, 401, { greska: 'pogrešno ime ili lozinka' });\n    return;\n  }\n  const kljuc = crypto.randomBytes(16).toString('hex');\n  SESIJE.set(kljuc, { korisnik: podaci.korisnik, uloga: nalog.uloga });\n  posaljiJson(res, 204, undefined, {\n    'Set-Cookie': `sesija=${kljuc}; HttpOnly; Path=/; SameSite=Lax`,\n  });\n}"
             },
             {
               "id": "t11k1b8",
               "kind": "tekst",
-              "text": "Red po red:\n1. `procitajJson(req)` daje `{ korisnik: 'ana', lozinka: 'ana123' }`.\n2. `KORISNICI.get('ana')` vraća Anin nalog ili `undefined`. Izraz `podaci &&` štiti od neispravnog JSON-a (`null`).\n3. Ako nalog ne postoji **ili** lozinka nije tačna, odgovor je **401**. Poruka je ista u oba slučaja, da napadač ne sazna koja imena postoje.\n4. `crypto.randomBytes(16).toString('hex')` pravi nasumičan ključ od 32 znaka. Pogoditi ga je praktično nemoguće.\n5. `SESIJE.set(kljuc, ...)`: server pamti da ovaj ključ pripada Ani, operateru.\n6. Odgovor je **204** bez tela, sa zaglavljem `Set-Cookie`:"
+              "text": "Red po red:\n1. `procitajJson(req)` daje `{ korisnik: 'ana', lozinka: 'ana123' }`.\n2. `KORISNICI.get('ana')` vraća Anin nalog ili `undefined`. Izraz `podaci &&` štiti od neispravnog JSON-a (`null`).\n3. Ako nalog ne postoji **ili** lozinka nije tačna, odgovor je **401**. Poruka je ista u oba slučaja, da napadač ne sazna koja imena postoje.\n4. `crypto.randomBytes(16).toString('hex')` pravi nasumičan ključ od 32 znaka. Pogoditi ga je praktično nemoguće.\n5. `SESIJE.set(kljuc, ...)`: server pamti da ovaj ključ pripada Ani, operateru.\n6. Odgovor je **204** bez tela (`undefined`), sa zaglavljem `Set-Cookie`.\n\n`node:crypto` je modul koji dolazi uz Node.\n\nFunkcija `prijava` koristi dve pomoćne funkcije. `procitajJson` čita telo zahteva, kao u temi 6:"
+            },
+            {
+              "id": "t11k1b2",
+              "kind": "kod",
+              "title": "server.js: čitanje tela zahteva",
+              "language": "javascript",
+              "side": "server",
+              "text": "async function procitajTekst(req) {\n  req.setEncoding('utf8'); // delovi stižu kao tekst, ne kao bajtovi\n  let tekst = '';\n  for await (const deo of req) {\n    tekst += deo;\n  }\n  return tekst;\n}\n\nasync function procitajJson(req) {\n  try {\n    return JSON.parse(await procitajTekst(req));\n  } catch {\n    return null; // neispravan JSON\n  }\n}"
+            },
+            {
+              "id": "t11k1b3",
+              "kind": "tekst",
+              "text": "Za neispravan JSON `procitajJson` vraća `null`, a svaka ruta odlučuje šta s tim: prijava odgovara sa 401, a komanda u koraku 2 sa 400.\n\nDruga je `posaljiJson`. Prijava šalje dve vrste odgovora: grešku sa JSON telom i uspeh bez tela, ali sa zaglavljem `Set-Cookie`. Zato funkciju iz teme 6 proširujemo:"
+            },
+            {
+              "id": "t11k1b3a",
+              "kind": "kod",
+              "title": "server.js: slanje odgovora",
+              "language": "javascript",
+              "side": "server",
+              "text": "function posaljiJson(res, status, podaci, zaglavlja = {}) {\n  if (podaci === undefined) {\n    res.writeHead(status, zaglavlja); // npr. 204: bez tela\n    res.end();\n    return;\n  }\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...zaglavlja });\n  res.end(JSON.stringify(podaci));\n}"
+            },
+            {
+              "id": "t11k1b3b",
+              "kind": "tekst",
+              "text": "- Novi parametar `zaglavlja` prima dodatna zaglavlja, npr. `Set-Cookie`. Ako ga ne navedemo, prazan je.\n- Kad je `podaci` `undefined`, šalju se samo status i zaglavlja: to je naš odgovor 204.\n\nSada i server može da objasni grešku. U `createServer` prazne odgovore 400 i 404 menjamo sa `posaljiJson(res, 400, { greska: 'neispravna adresa' })` i `posaljiJson(res, 404, { greska: 'Ruta nije pronađena' })`.\n\n**Odgovor na uspešnu prijavu** izgleda ovako:"
             },
             {
               "id": "t11k1b9",
@@ -13016,27 +13042,14 @@
             {
               "id": "t11k1b13",
               "kind": "tekst",
-              "text": "- `req.headers.cookie` je ceo red `Cookie:`. Ako server postavi više cookie-ja, browser ih šalje u jednom redu, npr. `tema=tamna; sesija=0cc3…`.\n- `split(';')` i `trim()` dele red na pojedinačne cookie-je, `find` nalazi onaj koji počinje sa `sesija=`, a `slice` odseca ime i ostavlja samo ključ.\n- `SESIJE.get(kljuc)` vraća `{ korisnik: 'ana', uloga: 'operater' }`. Ako cookie-ja nema ili je ključ izmišljen, vraća `undefined`.\n- `GET /api/ja` odgovara **401** kad sesije nema, a inače vraća ko je prijavljen.\n\nOstaje da rute povežemo i pokrenemo server:"
-            },
-            {
-              "id": "t11k1b14",
-              "kind": "kod",
-              "title": "server.js: rute i pokretanje",
-              "language": "javascript",
-              "side": "server",
-              "text": "http.createServer((req, res) => {\n  const adresa = `http://${req.headers.host}`;\n  if (!URL.canParse(req.url, adresa)) return posaljiJson(res, 400, { greska: 'neispravna adresa' });\n  const putanja = new URL(req.url, adresa).pathname;\n  console.log(req.method, putanja);\n\n  if (req.method === 'POST' && putanja === '/api/prijava') return prijava(req, res);\n  if (req.method === 'GET' && putanja === '/api/ja') return ja(req, res);\n\n  posaljiJson(res, 404, { greska: 'Ruta nije pronađena' });\n}).listen(PORT, () => {\n  console.log(`Server radi na http://localhost:${PORT}`);\n});"
-            },
-            {
-              "id": "t11k1b15",
-              "kind": "tekst",
-              "text": "- `req.url` je samo putanja sa parametrima, npr. `/api/ja?x=1`. Početak adrese uzimamo iz zaglavlja `Host`: `req.headers.host` je ovde `localhost:3000`.\n- `Host` upisuje klijent, pa može da bude i neispravan. `new URL` bi tada bacio grešku i ugasio server, zato pre toga `URL.canParse` proverava adresu i vraćamo 400.\n- `new URL(req.url, adresa).pathname` odvaja putanju od parametara: `/api/ja?x=1` postaje `/api/ja`.\n- `console.log` ispisuje svaki zahtev. U koraku 4 tako vidimo da je zahtev stigao i kad ga browser blokira.\n- Svaki `if` je jedna ruta: metoda i putanja određuju funkciju. Ako se ništa ne poklopi, odgovor je 404.\n\n### Provera bez browsera\n\nServer pokrenemo sa `node server.js`, a u drugom terminalu šaljemo zahteve. `curl -i` prikazuje i zaglavlja odgovora:"
+              "text": "- `req.headers.cookie` je ceo red `Cookie:`. Ako server postavi više cookie-ja, browser ih šalje u jednom redu, npr. `tema=tamna; sesija=0cc3…`.\n- `split(';')` i `trim()` dele red na pojedinačne cookie-je, `find` nalazi onaj koji počinje sa `sesija=`, a `slice` odseca ime i ostavlja samo ključ.\n- `SESIJE.get(kljuc)` vraća `{ korisnik: 'ana', uloga: 'operater' }`. Ako cookie-ja nema ili je ključ izmišljen, vraća `undefined`.\n- `GET /api/ja` odgovara **401** kad sesije nema, a inače vraća ko je prijavljen.\n\n### Provera bez browsera\n\nServer pokrenemo sa `node server.js`, a u drugom terminalu šaljemo zahteve. `curl -i` prikazuje i zaglavlja odgovora:"
             },
             {
               "id": "t11k1b15a",
               "kind": "kod",
               "title": "Terminal: prijava i sesija",
               "language": "text",
-              "text": "# bez cookie-ja server ne zna ko smo\ncurl -i localhost:3000/api/ja\n\n# prijava\ncurl -i -X POST localhost:3000/api/prijava -H \"Content-Type: application/json\" -d '{\"korisnik\":\"ana\",\"lozinka\":\"ana123\"}'\n\n# ključ iz Set-Cookie vraćamo u zaglavlju Cookie\ncurl -i localhost:3000/api/ja -H \"Cookie: sesija=0cc33f15598b6bda7a0fd26e8c69c2a3"
+              "text": "# bez cookie-ja server ne zna ko smo\ncurl -i localhost:3000/api/ja\n\n# prijava\ncurl -i -X POST localhost:3000/api/prijava -H \"Content-Type: application/json\" -d '{\"korisnik\":\"ana\",\"lozinka\":\"ana123\"}'\n\n# ključ iz Set-Cookie vraćamo u zaglavlju Cookie\ncurl -i localhost:3000/api/ja -H \"Cookie: sesija=0cc33f15598b6bda7a0fd26e8c69c2a3\""
             },
             {
               "id": "t11k1b15b",
