@@ -12877,67 +12877,33 @@
           "level": "Osnovno",
           "minutes": 10,
           "exampleKind": "aplikacija",
-          "text": "### Server mora da prepozna ko šalje zahtev\n\nHTTP ne pamti prethodne zahteve: svaki stiže kao da je prvi. Da bi server znao ko šalje komandu, potrebno mu je nešto što stiže **uz svaki zahtev**. To je cookie.\n\nPrimer gradimo od početka: server na `localhost:3000` šalje stranicu i ima API. Korisnik se prijavi imenom i lozinkom, server mu da ključ sesije u cookie-ju, a browser taj ključ vraća uz svaki sledeći zahtev. Ceo primer je u folderu `primeri/8_sesije_cors`.\n\nServer gradimo deo po deo; ceo `server.js` je u editoru. Prvo vrh fajla i pomoćne funkcije koje koriste sve rute. `procitajTekst` i `posaljiJson` već znamo iz teme o Node.js serveru; `posaljiJson` sada prima i zaglavlja, a dodajemo `procitajJson` i `posaljiFajl`.",
+          "text": "### Server mora da prepozna ko šalje zahtev\n\nHTTP ne pamti prethodne zahteve: svaki stiže kao da je prvi. Da bi server znao ko šalje komandu, potrebno mu je nešto što stiže **uz svaki zahtev**. To je cookie.\n\nPrimer gradimo od početka: server na `localhost:3000` šalje stranicu i ima API. Korisnik se prijavi imenom i lozinkom, server mu da ključ sesije u cookie-ju, a browser taj ključ vraća uz svaki sledeći zahtev. Ceo primer je u folderu `primeri/8_sesije_cors`.\n\nPrvo gradimo samo API i proveravamo ga `curl`-om, bez browsera: tako se cookie vidi u zaglavljima. Stranicu dodajemo na kraju koraka. Isečci su označeni sa **Server** ili **Browser**, prema tome gde se kod izvršava. Ceo primer je u editoru.",
           "keyIdea": "Cookie nosi nasumičan ključ sesije. Šta ključ znači, zna samo server: uloga je u mapi `SESIJE`, a ne u zahtevu.",
           "blocks": [
             {
               "id": "t11k1b1",
               "kind": "tekst",
-              "text": "### Server mora da prepozna ko šalje zahtev\n\nHTTP ne pamti prethodne zahteve: svaki stiže kao da je prvi. Da bi server znao ko šalje komandu, potrebno mu je nešto što stiže **uz svaki zahtev**. To je cookie.\n\nPrimer gradimo od početka: server na `localhost:3000` šalje stranicu i ima API. Korisnik se prijavi imenom i lozinkom, server mu da ključ sesije u cookie-ju, a browser taj ključ vraća uz svaki sledeći zahtev. Ceo primer je u folderu `primeri/8_sesije_cors`.\n\nServer gradimo deo po deo; ceo `server.js` je u editoru. Prvo vrh fajla i pomoćne funkcije koje koriste sve rute. `procitajTekst` i `posaljiJson` već znamo iz teme o Node.js serveru; `posaljiJson` sada prima i zaglavlja, a dodajemo `procitajJson` i `posaljiFajl`."
+              "text": "### Server mora da prepozna ko šalje zahtev\n\nHTTP ne pamti prethodne zahteve: svaki stiže kao da je prvi. Da bi server znao ko šalje komandu, potrebno mu je nešto što stiže **uz svaki zahtev**. To je cookie.\n\nPrimer gradimo od početka: server na `localhost:3000` šalje stranicu i ima API. Korisnik se prijavi imenom i lozinkom, server mu da ključ sesije u cookie-ju, a browser taj ključ vraća uz svaki sledeći zahtev. Ceo primer je u folderu `primeri/8_sesije_cors`.\n\nPrvo gradimo samo API i proveravamo ga `curl`-om, bez browsera: tako se cookie vidi u zaglavljima. Stranicu dodajemo na kraju koraka. Isečci su označeni sa **Server** ili **Browser**, prema tome gde se kod izvršava. Ceo primer je u editoru."
             },
             {
               "id": "t11k1b2",
               "kind": "kod",
-              "title": "server.js: uvoz i folder javni",
+              "title": "server.js: uvoz i pomoćne funkcije",
               "language": "javascript",
-              "text": "import http from 'node:http';\nimport fs from 'node:fs/promises';\nimport path from 'node:path';\nimport crypto from 'node:crypto';\n\nconst PORT = 3000;\nconst JAVNI = path.join(import.meta.dirname, 'javni');"
+              "side": "server",
+              "text": "import http from 'node:http';\nimport crypto from 'node:crypto';\n\nconst PORT = 3000;\n\nasync function procitajTekst(req) {\n  req.setEncoding('utf8'); // delovi stižu kao tekst, ne kao bajtovi\n  let tekst = '';\n  for await (const deo of req) {\n    tekst += deo;\n  }\n  return tekst;\n}\n\nasync function procitajJson(req) {\n  try {\n    return JSON.parse(await procitajTekst(req));\n  } catch {\n    return null; // neispravan JSON\n  }\n}\n\nfunction posaljiJson(res, status, podaci, zaglavlja = {}) {\n  if (podaci === undefined) {\n    res.writeHead(status, zaglavlja); // npr. 204: bez tela\n    res.end();\n    return;\n  }\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...zaglavlja });\n  res.end(JSON.stringify(podaci));\n}"
             },
             {
               "id": "t11k1b3",
               "kind": "tekst",
-              "text": "- `node:http`, `node:fs/promises`, `node:path` i `node:crypto` su moduli koji dolaze uz Node: server, čitanje fajlova, rad sa putanjama i slučajni ključevi.\n- `import.meta.dirname` je apsolutna putanja foldera u kome je ovaj fajl, npr. `/home/ana/8_sesije_cors`.\n- `path.join` spaja delove u jednu putanju i sam stavlja separator (`/`, a na Windows-u `\\`). `JAVNI` je zato `/home/ana/8_sesije_cors/javni`.\n- Zašto ne samo `'javni'`? Relativna putanja se računa od foldera iz kog je pokrenut `node`, a ne od foldera gde je `server.js`. Ako pokrenemo `node 8_sesije_cors/server.js` iz roditeljskog foldera, `'javni'` pokazuje na pogrešno mesto i svaki fajl dobija 404. Sa `import.meta.dirname` putanja je ista odakle god pokrenemo server."
-            },
-            {
-              "id": "t11k1b3a",
-              "kind": "kod",
-              "title": "server.js: čitanje tela zahteva",
-              "language": "javascript",
-              "text": "async function procitajTekst(req) {\n  req.setEncoding('utf8'); // delovi stižu kao tekst, ne kao bajtovi\n  let tekst = '';\n  for await (const deo of req) {\n    tekst += deo;\n  }\n  return tekst;\n}\n\nasync function procitajJson(req) {\n  try {\n    return JSON.parse(await procitajTekst(req));\n  } catch {\n    return null; // neispravan JSON\n  }\n}"
-            },
-            {
-              "id": "t11k1b3b",
-              "kind": "tekst",
-              "text": "- Telo zahteva ne stiže odjednom, nego u delovima. `for await` čeka deo po deo, a `procitajTekst` ih lepi u jedan tekst.\n- `procitajJson` taj tekst pretvara u objekat. Za neispravan JSON vraća `null`, pa ruta od toga pravi 400."
-            },
-            {
-              "id": "t11k1b3c",
-              "kind": "kod",
-              "title": "server.js: slanje JSON odgovora",
-              "language": "javascript",
-              "text": "function posaljiJson(res, status, podaci, zaglavlja = {}) {\n  if (podaci === undefined) {\n    res.writeHead(status, zaglavlja); // npr. 204: bez tela\n    res.end();\n    return;\n  }\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...zaglavlja });\n  res.end(JSON.stringify(podaci));\n}"
-            },
-            {
-              "id": "t11k1b3d",
-              "kind": "tekst",
-              "text": "- `posaljiJson(res, status, podaci, zaglavlja)` upisuje statusnu liniju i zaglavlja (`writeHead`) i šalje telo (`end`).\n- Kad je `podaci` `undefined`, šalje samo status i zaglavlja: to nam treba za odgovor **204 No Content**.\n- `...zaglavlja` dodaje zaglavlja koja traži pozivalac, npr. `Set-Cookie`."
-            },
-            {
-              "id": "t11k1b3e",
-              "kind": "kod",
-              "title": "server.js: slanje fajla iz javni/",
-              "language": "javascript",
-              "text": "const TIPOVI = {\n  '.html': 'text/html; charset=utf-8',\n  '.js': 'text/javascript; charset=utf-8',\n};\n\nasync function posaljiFajl(res, ime) {\n  try {\n    const sadrzaj = await fs.readFile(path.join(JAVNI, ime));\n    res.writeHead(200, { 'Content-Type': TIPOVI[path.extname(ime)] });\n    res.end(sadrzaj);\n  } catch {\n    posaljiJson(res, 404, { greska: 'Fajl nije pronađen' });\n  }\n}"
-            },
-            {
-              "id": "t11k1b3f",
-              "kind": "tekst",
-              "text": "- `posaljiFajl` čita fajl iz foldera `javni/`: `path.join(JAVNI, ime)` je puna putanja do njega.\n- `path.extname(ime)` daje nastavak (`.html`, `.js`), a `TIPOVI` po njemu bira `Content-Type`.\n- Ako fajla nema, odgovor je 404. Isti server šalje i stranicu i API."
+              "text": "- `procitajTekst`, `procitajJson` i `posaljiJson` znamo iz teme o Node.js serveru. Za neispravan JSON `procitajJson` vraća `null`, pa ruta od toga pravi 400.\n- `posaljiJson` sada prima i `zaglavlja`. Kad je `podaci` `undefined`, šalje samo status i zaglavlja: to nam treba za odgovor **204 No Content** sa zaglavljem `Set-Cookie`.\n- `node:crypto` je modul koji dolazi uz Node. Iz njega dobijamo nasumičan ključ sesije."
             },
             {
               "id": "t11k1b4",
               "kind": "kod",
               "title": "server.js: korisnici i sesije",
               "language": "javascript",
+              "side": "server",
               "text": "// ---------- podaci ----------\n\nconst KORISNICI = new Map([\n  ['ana', { lozinka: 'ana123', uloga: 'operater' }],\n  ['marko', { lozinka: 'marko123', uloga: 'posmatrac' }],\n]);\n\nconst SESIJE = new Map(); // ključ sesije → { korisnik, uloga }\n\nconst stanje = { ukljucen: false };"
             },
             {
@@ -12957,6 +12923,7 @@
               "kind": "kod",
               "title": "server.js: POST /api/prijava",
               "language": "javascript",
+              "side": "server",
               "text": "async function prijava(req, res) {\n  const podaci = await procitajJson(req);\n  const nalog = podaci && KORISNICI.get(podaci.korisnik);\n  if (!nalog || nalog.lozinka !== podaci.lozinka) {\n    posaljiJson(res, 401, { greska: 'pogrešno ime ili lozinka' });\n    return;\n  }\n  const kljuc = crypto.randomBytes(16).toString('hex');\n  SESIJE.set(kljuc, { korisnik: podaci.korisnik, uloga: nalog.uloga });\n  posaljiJson(res, 204, undefined, {\n    'Set-Cookie': `sesija=${kljuc}; HttpOnly; Path=/; SameSite=Lax`,\n  });\n}"
             },
             {
@@ -12988,6 +12955,7 @@
               "kind": "kod",
               "title": "server.js: sesija iz cookie-ja i GET /api/ja",
               "language": "javascript",
+              "side": "server",
               "text": "// ---------- sesija ----------\n\nfunction kljucIzKolacica(req) {\n  const zaglavlje = req.headers.cookie || '';\n  const kolacic = zaglavlje\n    .split(';')\n    .map((deo) => deo.trim())\n    .find((deo) => deo.startsWith('sesija='));\n  if (!kolacic) return '';\n  return kolacic.slice('sesija='.length);\n}\n\nfunction sesijaIzZahteva(req) {\n  return SESIJE.get(kljucIzKolacica(req));\n}\n\nfunction ja(req, res) {\n  const sesija = sesijaIzZahteva(req);\n  if (!sesija) {\n    posaljiJson(res, 401, { greska: 'niste prijavljeni' });\n    return;\n  }\n  posaljiJson(res, 200, sesija);\n}"
             },
             {
@@ -13000,26 +12968,66 @@
               "kind": "kod",
               "title": "server.js: rute i pokretanje",
               "language": "javascript",
-              "text": "http.createServer((req, res) => {\n  const putanja = new URL(req.url, 'http://localhost').pathname;\n  console.log(req.method, putanja);\n\n  if (req.method === 'GET' && putanja === '/') return posaljiFajl(res, 'index.html');\n  if (req.method === 'GET' && putanja === '/app.js') return posaljiFajl(res, 'app.js');\n  if (req.method === 'POST' && putanja === '/api/prijava') return prijava(req, res);\n  if (req.method === 'GET' && putanja === '/api/ja') return ja(req, res);\n\n  posaljiJson(res, 404, { greska: 'Ruta nije pronađena' });\n}).listen(PORT, () => {\n  console.log(`Server radi na http://localhost:${PORT}`);\n});"
+              "side": "server",
+              "text": "http.createServer((req, res) => {\n  const putanja = new URL(req.url, 'http://localhost').pathname;\n  console.log(req.method, putanja);\n\n  if (req.method === 'POST' && putanja === '/api/prijava') return prijava(req, res);\n  if (req.method === 'GET' && putanja === '/api/ja') return ja(req, res);\n\n  posaljiJson(res, 404, { greska: 'Ruta nije pronađena' });\n}).listen(PORT, () => {\n  console.log(`Server radi na http://localhost:${PORT}`);\n});"
             },
             {
               "id": "t11k1b15",
               "kind": "tekst",
-              "text": "- `new URL(req.url, 'http://localhost').pathname` odvaja putanju od parametara: `/api/ja?x=1` postaje `/api/ja`.\n- `console.log` ispisuje svaki zahtev. U koraku 4 tako vidimo da je zahtev stigao i kad ga browser blokira.\n- Svaki `if` je jedna ruta: metoda i putanja određuju funkciju. Ako se ništa ne poklopi, odgovor je 404.\n\n**Klijent** ima formu za prijavu, red sa imenom prijavljenog i dugmad za komande:"
+              "text": "- `new URL(req.url, 'http://localhost').pathname` odvaja putanju od parametara: `/api/ja?x=1` postaje `/api/ja`.\n- `console.log` ispisuje svaki zahtev. U koraku 4 tako vidimo da je zahtev stigao i kad ga browser blokira.\n- Svaki `if` je jedna ruta: metoda i putanja određuju funkciju. Ako se ništa ne poklopi, odgovor je 404.\n\n### Provera bez browsera\n\nServer pokrenemo sa `node server.js`, a u drugom terminalu šaljemo zahteve. `curl -i` prikazuje i zaglavlja odgovora:"
+            },
+            {
+              "id": "t11k1b15a",
+              "kind": "kod",
+              "title": "Terminal: prijava i sesija",
+              "language": "text",
+              "text": "# bez cookie-ja server ne zna ko smo\ncurl -i localhost:3000/api/ja\n\n# prijava\ncurl -i -X POST localhost:3000/api/prijava -H \"Content-Type: application/json\" -d '{\"korisnik\":\"ana\",\"lozinka\":\"ana123\"}'\n\n# ključ iz Set-Cookie vraćamo u zaglavlju Cookie\ncurl -i localhost:3000/api/ja -H \"Cookie: sesija=0cc33f15598b6bda7a0fd26e8c69c2a3"
+            },
+            {
+              "id": "t11k1b15b",
+              "kind": "kod",
+              "title": "Odgovori, redom",
+              "language": "text",
+              "text": "HTTP/1.1 401 Unauthorized\n{\"greska\":\"niste prijavljeni\"}\n\nHTTP/1.1 204 No Content\nSet-Cookie: sesija=0cc33f15598b6bda7a0fd26e8c69c2a3; HttpOnly; Path=/; SameSite=Lax\n\nHTTP/1.1 200 OK\n{\"korisnik\":\"ana\",\"uloga\":\"operater\"}"
+            },
+            {
+              "id": "t11k1b15c",
+              "kind": "tekst",
+              "text": "- Ključ je pri svakoj prijavi drugačiji: u treći zahtev prepisujemo onaj iz `Set-Cookie`.\n- `curl` ništa ne pamti sam, pa cookie šaljemo ručno, zaglavljem `Cookie`. Browser to radi sam.\n- Izmišljen ključ daje isto što i zahtev bez cookie-ja: 401.\n\n### Stranica sa istog servera\n\nSada isto iz browsera. Stranicu šalje **isti server** koji ima API. Kad bismo HTML fajl otvorili duplim klikom, adresa bi bila `file:///…`: `fetch('/api/ja')` ne bi otišao na `localhost:3000`, a cookie servera ne bi pripadao toj stranici. Kad stranicu i API šalje isti server, imaju isto **poreklo**, pa browser uz svaki `fetch` sam šalje cookie. Šta je tačno poreklo, vidimo u koraku 4.\n\nStranicu pravi funkcija koja vraća HTML kao tekst:"
             },
             {
               "id": "t11k1b16",
               "kind": "kod",
-              "title": "javni/index.html",
-              "language": "html",
-              "text": "<!doctype html>\n<html lang=\"sr\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Kontrolna soba</title>\n</head>\n<body>\n  <h1>Kontrolna soba</h1>\n\n  <form id=\"prijava\">\n    <input name=\"korisnik\" placeholder=\"korisnik\">\n    <input name=\"lozinka\" type=\"password\" placeholder=\"lozinka\">\n    <button>Prijavi se</button>\n  </form>\n  <p id=\"ko\">Niste prijavljeni.</p>\n\n  <p>Ventilator: <strong id=\"ventilator\">?</strong></p>\n  <div id=\"komande\" hidden>\n    <button id=\"ukljuci\">Uključi</button>\n    <button id=\"iskljuci\">Isključi</button>\n  </div>\n\n  <p id=\"poruka\"></p>\n\n  <script src=\"/app.js\"></script>\n</body>\n</html>"
+              "title": "stranica.js: HTML stranice",
+              "language": "javascript",
+              "side": "server",
+              "text": "// tekst skripta stranice: njegov sadržaj su isečci sa oznakom Browser\nconst SKRIPT = `\n  // ...\n`;\n\nexport function stranica() {\n  return `<!doctype html>\n<html lang=\"sr\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Kontrolna soba</title>\n</head>\n<body>\n  <h1>Kontrolna soba</h1>\n\n  <form id=\"prijava\">\n    <input name=\"korisnik\" placeholder=\"korisnik\">\n    <input name=\"lozinka\" type=\"password\" placeholder=\"lozinka\">\n    <button>Prijavi se</button>\n  </form>\n  <p id=\"ko\">Niste prijavljeni.</p>\n\n  <p>Ventilator: <strong id=\"ventilator\">?</strong></p>\n  <div id=\"komande\" hidden>\n    <button id=\"ukljuci\">Uključi</button>\n    <button id=\"iskljuci\">Isključi</button>\n  </div>\n\n  <p id=\"poruka\"></p>\n\n  <script>${SKRIPT}</script>\n</body>\n</html>`;\n}"
+            },
+            {
+              "id": "t11k1b16a",
+              "kind": "tekst",
+              "text": "- `stranica()` vraća ceo HTML kao jedan string. Server ga ne izvršava, samo ga pošalje, a browser ga prikaže.\n- `SKRIPT` je tekst skripta stranice. Server ga ubaci u `<script>` i pošalje kao deo HTML-a, a izvršava ga **browser**. Zato su isečci tog skripta označeni sa Browser.\n- U skriptu ne pišemo `${...}`: unutar stringa `SKRIPT` to bi izračunao server, pre slanja. Tekst spajamo sa `+`.\n- `stranica.js` je poseban modul (`export`), jer istu stranicu u koraku 4 šalje i drugi server.\n\nServer dobija rutu za stranicu:"
+            },
+            {
+              "id": "t11k1b16b",
+              "kind": "kod",
+              "title": "server.js: ruta za stranicu",
+              "language": "javascript",
+              "side": "server",
+              "text": "import { stranica } from './stranica.js';\n\nfunction posaljiStranicu(res) {\n  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });\n  res.end(stranica());\n}\n\n// u http.createServer, pre ostalih ruta:\n//   if (req.method === 'GET' && putanja === '/') return posaljiStranicu(res);"
+            },
+            {
+              "id": "t11k1b16c",
+              "kind": "tekst",
+              "text": "`Content-Type: text/html` kaže browseru da je odgovor stranica, a ne JSON. Otvorimo `http://localhost:3000`.\n\n**Skript stranice** šalje prijavu i prikazuje ko je prijavljen:"
             },
             {
               "id": "t11k1b17",
               "kind": "kod",
-              "title": "javni/app.js: prijava",
+              "title": "skript stranice: prijava",
               "language": "javascript",
-              "text": "const forma = document.querySelector('#prijava');\nconst ko = document.querySelector('#ko');\nconst komande = document.querySelector('#komande');\nconst poruka = document.querySelector('#poruka');\n\nasync function ucitajKoSam() {\n  const odgovor = await fetch('/api/ja');\n  if (odgovor.status === 401) {\n    ko.textContent = 'Niste prijavljeni.';\n    komande.hidden = true;\n    return;\n  }\n  const { korisnik, uloga } = await odgovor.json();\n  ko.textContent = `Prijavljeni ste kao ${korisnik} (${uloga}).`;\n  komande.hidden = uloga !== 'operater';\n}\n\nforma.addEventListener('submit', async (dogadjaj) => {\n  dogadjaj.preventDefault();\n  const podaci = Object.fromEntries(new FormData(forma));\n  const odgovor = await fetch('/api/prijava', {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify(podaci),\n  });\n  if (odgovor.status === 401) {\n    poruka.textContent = 'Pogrešno ime ili lozinka.';\n    return;\n  }\n  poruka.textContent = '';\n  await ucitajKoSam();\n});\n\nucitajKoSam();"
+              "side": "browser",
+              "text": "const forma = document.querySelector('#prijava');\nconst ko = document.querySelector('#ko');\nconst komande = document.querySelector('#komande');\nconst poruka = document.querySelector('#poruka');\n\nasync function ucitajKoSam() {\n  const odgovor = await fetch('/api/ja');\n  if (odgovor.status === 401) {\n    ko.textContent = 'Niste prijavljeni.';\n    komande.hidden = true;\n    return;\n  }\n  const { korisnik, uloga } = await odgovor.json();\n  ko.textContent = 'Prijavljeni ste kao ' + korisnik + ' (' + uloga + ').';\n  komande.hidden = uloga !== 'operater';\n}\n\nforma.addEventListener('submit', async (dogadjaj) => {\n  dogadjaj.preventDefault();\n  const podaci = Object.fromEntries(new FormData(forma));\n  const odgovor = await fetch('/api/prijava', {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify(podaci),\n  });\n  if (odgovor.status === 401) {\n    poruka.textContent = 'Pogrešno ime ili lozinka.';\n    return;\n  }\n  poruka.textContent = '';\n  await ucitajKoSam();\n});\n\nucitajKoSam();"
             },
             {
               "id": "t11k1b18",
@@ -13242,6 +13250,7 @@
               "kind": "kod",
               "title": "server.js: komanda i čitanje",
               "language": "javascript",
+              "side": "server",
               "text": "async function ventilator(req, res) {\n  const sesija = sesijaIzZahteva(req);\n  if (!sesija) {\n    posaljiJson(res, 401, { greska: 'niste prijavljeni' });\n    return;\n  }\n  if (sesija.uloga !== 'operater') {\n    posaljiJson(res, 403, { greska: 'posmatrač ne sme da menja ventilator' });\n    return;\n  }\n  const podaci = await procitajJson(req);\n  if (typeof podaci?.ukljucen !== 'boolean') {\n    posaljiJson(res, 400, { greska: 'očekujem { \"ukljucen\": true ili false }' });\n    return;\n  }\n  stanje.ukljucen = podaci.ukljucen;\n  posaljiJson(res, 200, stanje);\n}\n\nfunction soba(req, res) {\n  posaljiJson(res, 200, stanje);\n}\n\n// u http.createServer, uz ostale rute:\n//   if (req.method === 'GET' && putanja === '/api/soba') return soba(req, res);\n//   if (req.method === 'PUT' && putanja === '/api/ventilator') return ventilator(req, res);"
             },
             {
@@ -13252,9 +13261,10 @@
             {
               "id": "t11k2b4",
               "kind": "kod",
-              "title": "javni/app.js: stanje i komande",
+              "title": "skript stranice: stanje i komande",
               "language": "javascript",
-              "text": "const ventilator = document.querySelector('#ventilator');\n\nfunction prikaziStanje(stanje) {\n  ventilator.textContent = stanje.ukljucen ? 'uključen' : 'isključen';\n}\n\nasync function ucitajSobu() {\n  const odgovor = await fetch('/api/soba');\n  prikaziStanje(await odgovor.json());\n}\n\nasync function posaljiKomandu(ukljucen) {\n  const odgovor = await fetch('/api/ventilator', {\n    method: 'PUT',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify({ ukljucen }),\n  });\n  const telo = await odgovor.json();\n  if (!odgovor.ok) {\n    poruka.textContent = `${odgovor.status}: ${telo.greska}`;\n    return;\n  }\n  poruka.textContent = '';\n  prikaziStanje(telo);\n}\n\ndocument.querySelector('#ukljuci').addEventListener('click', () => posaljiKomandu(true));\ndocument.querySelector('#iskljuci').addEventListener('click', () => posaljiKomandu(false));\n\nucitajSobu();"
+              "side": "browser",
+              "text": "const ventilator = document.querySelector('#ventilator');\n\nfunction prikaziStanje(stanje) {\n  ventilator.textContent = stanje.ukljucen ? 'uključen' : 'isključen';\n}\n\nasync function ucitajSobu() {\n  const odgovor = await fetch('/api/soba');\n  prikaziStanje(await odgovor.json());\n}\n\nasync function posaljiKomandu(ukljucen) {\n  const odgovor = await fetch('/api/ventilator', {\n    method: 'PUT',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify({ ukljucen }),\n  });\n  const telo = await odgovor.json();\n  if (!odgovor.ok) {\n    poruka.textContent = odgovor.status + ': ' + telo.greska;\n    return;\n  }\n  poruka.textContent = '';\n  prikaziStanje(telo);\n}\n\ndocument.querySelector('#ukljuci').addEventListener('click', () => posaljiKomandu(true));\ndocument.querySelector('#iskljuci').addEventListener('click', () => posaljiKomandu(false));\n\nucitajSobu();"
             },
             {
               "id": "t11k2b5",
@@ -13266,6 +13276,7 @@
               "kind": "kod",
               "title": "Konzola browsera, prijavljen Marko",
               "language": "javascript",
+              "side": "browser",
               "text": "// Marko je prijavljen; dugmad ne vidi. U konzoli browsera:\nconst r = await fetch('/api/ventilator', {\n  method: 'PUT',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({ ukljucen: true }),\n});\nr.status;        // 403\nawait r.text();  // {\"greska\":\"posmatrač ne sme da menja ventilator\"}"
             },
             {
@@ -13649,56 +13660,34 @@
           "level": "Osnovno",
           "minutes": 8,
           "exampleKind": "eksperiment",
-          "text": "### Šta je poreklo\n\n**Poreklo (origin) = šema + host + port.** Dva URL-a imaju isto poreklo samo ako se poklapaju u sva tri dela.\n\n| Stranica | Zahtev ka | Isto poreklo | Razlog |\n|---|---|---|---|\n| `http://localhost:3000` | `http://localhost:3000/api/soba` | ✅ | sva tri dela su ista |\n| `http://localhost:5500` | `http://localhost:3000` | ❌ | drugi port |\n| `http://localhost:3000` | `http://127.0.0.1:3000` | ❌ | drugi host (isti računar, drugo ime) |\n| `http://domenA.rs` | `https://domenA.rs` | ❌ | druga šema |\n| `https://domenA.rs` | `https://api.domenA.rs` | ❌ | drugi host |\n| `https://domenA.rs` | `https://domenB.rs` | ❌ | drugi host |\n\n**Pravilo istog porekla** (same-origin policy) je pravilo browsera: JavaScript stranice sme da **čita** odgovore samo sa svog porekla. Do sada je jedan server slao i stranicu i API, pa je sve bilo isto poreklo.\n\n### Stranica i API na dva porta\n\nČesto stranicu šalje jedan server, a API je na drugom. U razvoju je to npr. Live Server iz VS Code-a na portu 5500. U primeru stranice šalje mali server `staticki.js`. Ceo je u editoru, a ovde ga čitamo deo po deo:",
+          "text": "### Šta je poreklo\n\n**Poreklo (origin) = šema + host + port.** Dva URL-a imaju isto poreklo samo ako se poklapaju u sva tri dela.\n\n| Stranica | Zahtev ka | Isto poreklo | Razlog |\n|---|---|---|---|\n| `http://localhost:3000` | `http://localhost:3000/api/soba` | ✅ | sva tri dela su ista |\n| `http://localhost:5500` | `http://localhost:3000` | ❌ | drugi port |\n| `http://localhost:3000` | `http://127.0.0.1:3000` | ❌ | drugi host (isti računar, drugo ime) |\n| `http://domenA.rs` | `https://domenA.rs` | ❌ | druga šema |\n| `https://domenA.rs` | `https://api.domenA.rs` | ❌ | drugi host |\n| `https://domenA.rs` | `https://domenB.rs` | ❌ | drugi host |\n\n**Pravilo istog porekla** (same-origin policy) je pravilo browsera: JavaScript stranice sme da **čita** odgovore samo sa svog porekla. Do sada je jedan server slao i stranicu i API, pa je sve bilo isto poreklo.\n\n### Stranica i API na dva porta\n\nČesto stranicu šalje jedan server, a API je na drugom. U razvoju je to npr. Live Server iz VS Code-a na portu 5500. U primeru stranicu šalje mali server `staticki.js`, sa porta 5500:",
           "keyIdea": "Poreklo je šema + host + port. Browser blokira čitanje odgovora sa drugog porekla, ne slanje: GET stiže do servera, a JS ne dobija odgovor.",
           "blocks": [
             {
               "id": "t11k4b1",
               "kind": "tekst",
-              "text": "### Šta je poreklo\n\n**Poreklo (origin) = šema + host + port.** Dva URL-a imaju isto poreklo samo ako se poklapaju u sva tri dela.\n\n| Stranica | Zahtev ka | Isto poreklo | Razlog |\n|---|---|---|---|\n| `http://localhost:3000` | `http://localhost:3000/api/soba` | ✅ | sva tri dela su ista |\n| `http://localhost:5500` | `http://localhost:3000` | ❌ | drugi port |\n| `http://localhost:3000` | `http://127.0.0.1:3000` | ❌ | drugi host (isti računar, drugo ime) |\n| `http://domenA.rs` | `https://domenA.rs` | ❌ | druga šema |\n| `https://domenA.rs` | `https://api.domenA.rs` | ❌ | drugi host |\n| `https://domenA.rs` | `https://domenB.rs` | ❌ | drugi host |\n\n**Pravilo istog porekla** (same-origin policy) je pravilo browsera: JavaScript stranice sme da **čita** odgovore samo sa svog porekla. Do sada je jedan server slao i stranicu i API, pa je sve bilo isto poreklo.\n\n### Stranica i API na dva porta\n\nČesto stranicu šalje jedan server, a API je na drugom. U razvoju je to npr. Live Server iz VS Code-a na portu 5500. U primeru stranice šalje mali server `staticki.js`. Ceo je u editoru, a ovde ga čitamo deo po deo:"
+              "text": "### Šta je poreklo\n\n**Poreklo (origin) = šema + host + port.** Dva URL-a imaju isto poreklo samo ako se poklapaju u sva tri dela.\n\n| Stranica | Zahtev ka | Isto poreklo | Razlog |\n|---|---|---|---|\n| `http://localhost:3000` | `http://localhost:3000/api/soba` | ✅ | sva tri dela su ista |\n| `http://localhost:5500` | `http://localhost:3000` | ❌ | drugi port |\n| `http://localhost:3000` | `http://127.0.0.1:3000` | ❌ | drugi host (isti računar, drugo ime) |\n| `http://domenA.rs` | `https://domenA.rs` | ❌ | druga šema |\n| `https://domenA.rs` | `https://api.domenA.rs` | ❌ | drugi host |\n| `https://domenA.rs` | `https://domenB.rs` | ❌ | drugi host |\n\n**Pravilo istog porekla** (same-origin policy) je pravilo browsera: JavaScript stranice sme da **čita** odgovore samo sa svog porekla. Do sada je jedan server slao i stranicu i API, pa je sve bilo isto poreklo.\n\n### Stranica i API na dva porta\n\nČesto stranicu šalje jedan server, a API je na drugom. U razvoju je to npr. Live Server iz VS Code-a na portu 5500. U primeru stranicu šalje mali server `staticki.js`, sa porta 5500:"
             },
             {
               "id": "t11k4b2",
               "kind": "kod",
-              "title": "staticki.js: port, folder i tipovi",
+              "title": "staticki.js",
               "language": "javascript",
-              "text": "import http from 'node:http';\nimport fs from 'node:fs/promises';\nimport path from 'node:path';\n\nconst PORT = Number(process.env.PORT) || 5500;\nconst JAVNI = path.join(import.meta.dirname, 'javni');\nconst TIPOVI = {\n  '.html': 'text/html; charset=utf-8',\n  '.js': 'text/javascript; charset=utf-8',\n};"
-            },
-            {
-              "id": "t11k4b2a",
-              "kind": "tekst",
-              "text": "- `process.env.PORT` je promenljiva okruženja. Ako je zadamo pri pokretanju (`PORT=5501 node staticki.js`), server sluša na tom portu. Inače `|| 5500` bira 5500. `Number` pretvara tekst u broj.\n- `JAVNI` i `TIPOVI` su isti kao u `server.js` iz koraka 1: apsolutna putanja do `javni/` i `Content-Type` po nastavku fajla."
-            },
-            {
-              "id": "t11k4b2b",
-              "kind": "kod",
-              "title": "staticki.js: od adrese do imena fajla",
-              "language": "javascript",
-              "text": "http.createServer(async (req, res) => {\n  let putanja = new URL(req.url, 'http://localhost').pathname;\n  if (putanja === '/') putanja = '/index.html';\n  const ime = path.basename(putanja); // samo ime fajla: /../server.js ne izlazi iz javni/"
-            },
-            {
-              "id": "t11k4b2c",
-              "kind": "tekst",
-              "text": "- `new URL(req.url, 'http://localhost').pathname` odvaja putanju od parametara.\n- Adresa `/` znači početnu stranu, pa je zamenjujemo sa `/index.html`.\n- `path.basename` uzima samo ime fajla: od `/../server.js` ostaje `server.js`. Zato zahtev ne može da izađe iz foldera `javni/` i pročita kod servera."
-            },
-            {
-              "id": "t11k4b2d",
-              "kind": "kod",
-              "title": "staticki.js: čitanje i slanje fajla",
-              "language": "javascript",
-              "text": "  try {\n    const sadrzaj = await fs.readFile(path.join(JAVNI, ime));\n    res.writeHead(200, { 'Content-Type': TIPOVI[path.extname(ime)] });\n    res.end(sadrzaj);\n  } catch {\n    res.writeHead(404);\n    res.end();\n  }\n}).listen(PORT, () => {\n  console.log(`Stranice na http://localhost:${PORT}`);\n});"
+              "side": "server",
+              "text": "import http from 'node:http';\nimport { stranica } from './stranica.js';\n\nhttp.createServer((req, res) => {\n  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });\n  res.end(stranica());\n}).listen(5500, () => {\n  console.log('Stranica na http://localhost:5500');\n});"
             },
             {
               "id": "t11k4b3",
               "kind": "tekst",
-              "text": "- `fs.readFile(path.join(JAVNI, ime))` čita fajl iz `javni/`, a `Content-Type` se bira po nastavku.\n- Ako fajla nema, odgovor je 404 bez tela. Ovaj server nema `posaljiJson`, jer ne šalje JSON.\n- Šalje samo fajlove iz `javni/`. Nema API, sesiju ni cookie.\n\nU `app.js` adresa API-ja više nije podrazumevana, nego je zapisana na vrhu:"
+              "text": "- Šalje istu stranicu kao `server.js`, uvezenu iz `stranica.js`, ali sa porta 5500. Nema API, sesiju ni cookie.\n- Svaki zahtev dobija stranicu, bez obzira na putanju.\n\nU skriptu stranice adresa API-ja više nije podrazumevana, nego je zapisana na vrhu:"
             },
             {
               "id": "t11k4b4",
               "kind": "kod",
-              "title": "javni/app.js: adresa API-ja",
+              "title": "skript stranice: adresa API-ja",
               "language": "javascript",
-              "text": "const API = 'http://localhost:3000';\n\n// svaki poziv sada ide na drugi origin:\nconst odgovor = await fetch(`${API}/api/soba`);\n// isto za `${API}/api/ja`, `${API}/api/prijava` i `${API}/api/ventilator`"
+              "side": "browser",
+              "text": "const API = 'http://localhost:3000';\n\n// svaki poziv sada ide na drugo poreklo:\nconst odgovor = await fetch(API + '/api/soba');\n// isto za API + '/api/ja', API + '/api/prijava' i API + '/api/ventilator'"
             },
             {
               "id": "t11k4b5",
@@ -13717,6 +13706,7 @@
               "kind": "kod",
               "title": "Konzola browsera",
               "language": "text",
+              "side": "browser",
               "text": "Access to fetch at 'http://localhost:3000/api/soba' from origin 'http://localhost:5500'\nhas been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present\non the requested resource.\nUncaught (in promise) TypeError: Failed to fetch"
             },
             {
@@ -13734,13 +13724,14 @@
             {
               "id": "t11k4b10",
               "kind": "tekst",
-              "text": "**Zahtev je stigao i server je odgovorio.** Browser je primio odgovor, ali ga **nije dao JavaScriptu**. Za `app.js` to izgleda kao da je mreža pukla: `TypeError: Failed to fetch`.\n\nProbamo i komandu iz konzole na stranici `localhost:5500`:"
+              "text": "**Zahtev je stigao i server je odgovorio.** Browser je primio odgovor, ali ga **nije dao JavaScriptu**. Za skript stranice to izgleda kao da je mreža pukla: `TypeError: Failed to fetch`.\n\nProbamo i komandu iz konzole na stranici `localhost:5500`:"
             },
             {
               "id": "t11k4b11",
               "kind": "kod",
               "title": "Konzola browsera na localhost:5500",
               "language": "javascript",
+              "side": "browser",
               "text": "await fetch('http://localhost:3000/api/ventilator', {\n  method: 'PUT',\n  headers: { 'Content-Type': 'application/json' },\n  body: '{\"ukljucen\":true}',\n});\n// TypeError: Failed to fetch"
             },
             {
@@ -13759,7 +13750,7 @@
               "id": "t11k4b14",
               "kind": "mermaid",
               "title": "GET stiže, odgovor ne ide JS-u; za PUT stiže samo OPTIONS",
-              "text": "sequenceDiagram\n  participant JS as app.js (localhost:5500)\n  participant B as Browser\n  participant S as server.js (localhost:3000)\n  JS->>B: fetch GET /api/soba\n  B->>S: GET /api/soba + Origin: http://localhost:5500\n  S-->>B: 200 {\"ukljucen\":false}, bez Access-Control-Allow-Origin\n  B-->>JS: TypeError: Failed to fetch\n  JS->>B: fetch PUT /api/ventilator (JSON)\n  B->>S: OPTIONS /api/ventilator (preflight)\n  S-->>B: 404, bez odobrenja\n  B-->>JS: TypeError: Failed to fetch\n  Note over B,S: pravi PUT nije ni poslat"
+              "text": "sequenceDiagram\n  participant JS as skript stranice (localhost:5500)\n  participant B as Browser\n  participant S as server.js (localhost:3000)\n  JS->>B: fetch GET /api/soba\n  B->>S: GET /api/soba + Origin: http://localhost:5500\n  S-->>B: 200 {\"ukljucen\":false}, bez Access-Control-Allow-Origin\n  B-->>JS: TypeError: Failed to fetch\n  JS->>B: fetch PUT /api/ventilator (JSON)\n  B->>S: OPTIONS /api/ventilator (preflight)\n  S-->>B: 404, bez odobrenja\n  B-->>JS: TypeError: Failed to fetch\n  Note over B,S: pravi PUT nije ni poslat"
             },
             {
               "id": "t11k4b15",
@@ -13966,6 +13957,7 @@
               "kind": "kod",
               "title": "server.js: CORS",
               "language": "javascript",
+              "side": "server",
               "text": "// ---------- CORS ----------\n\nconst DOZVOLJENI = new Set(['http://localhost:5500']);\n\nfunction cors(req, res) {\n  const origin = req.headers.origin;\n  if (!DOZVOLJENI.has(origin)) return;\n  res.setHeader('Access-Control-Allow-Origin', origin);\n  res.setHeader('Vary', 'Origin');\n}\n\nfunction preflight(req, res) {\n  res.writeHead(204, {\n    'Access-Control-Allow-Methods': 'GET, POST, PUT',\n    'Access-Control-Allow-Headers': 'Content-Type',\n  });\n  res.end();\n}"
             },
             {
@@ -13978,6 +13970,7 @@
               "kind": "kod",
               "title": "server.js: CORS pre ruta",
               "language": "javascript",
+              "side": "server",
               "text": "http.createServer((req, res) => {\n  const putanja = new URL(req.url, 'http://localhost').pathname;\n  console.log(req.method, putanja, req.headers.origin || '');\n\n  cors(req, res);\n  if (req.method === 'OPTIONS') return preflight(req, res);\n\n  // ... rute kao ranije\n});"
             },
             {
@@ -14061,7 +14054,7 @@
               "options": [
                 {
                   "key": "A",
-                  "text": "U `app.js`: dodati zaglavlje `Access-Control-Allow-Origin` u `fetch`.",
+                  "text": "U skriptu stranice: dodati zaglavlje `Access-Control-Allow-Origin` u `fetch`.",
                   "ok": false,
                   "why": "To zaglavlje važi samo u odgovoru servera. Stranica ne može sama sebi da dozvoli pristup."
                 },
@@ -14141,7 +14134,7 @@
               "options": [
                 {
                   "key": "A",
-                  "text": "U `app.js`: dodati zaglavlje `Access-Control-Allow-Origin` u `fetch`.",
+                  "text": "U skriptu stranice: dodati zaglavlje `Access-Control-Allow-Origin` u `fetch`.",
                   "ok": false,
                   "why": "To zaglavlje važi samo u odgovoru servera. Stranica ne može sama sebi da dozvoli pristup."
                 },
@@ -14213,7 +14206,7 @@
           "options": [
             {
               "key": "A",
-              "text": "U `app.js`: dodati zaglavlje `Access-Control-Allow-Origin` u `fetch`.",
+              "text": "U skriptu stranice: dodati zaglavlje `Access-Control-Allow-Origin` u `fetch`.",
               "ok": false,
               "why": "To zaglavlje važi samo u odgovoru servera. Stranica ne može sama sebi da dozvoli pristup."
             },
@@ -14248,9 +14241,10 @@
             {
               "id": "t11k6b2",
               "kind": "kod",
-              "title": "javni/app.js: credentials",
+              "title": "skript stranice: credentials",
               "language": "javascript",
-              "text": "const odgovor = await fetch(`${API}/api/prijava`, {\n  method: 'POST',\n  credentials: 'include',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify(podaci),\n});\n\n// isto i u ostalim pozivima:\nfetch(`${API}/api/soba`, { credentials: 'include' });\nfetch(`${API}/api/ja`, { credentials: 'include' });\nfetch(`${API}/api/ventilator`, { method: 'PUT', credentials: 'include', /* ... */ });"
+              "side": "browser",
+              "text": "const odgovor = await fetch(API + '/api/prijava', {\n  method: 'POST',\n  credentials: 'include',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify(podaci),\n});\n\n// isto i u ostalim pozivima:\nfetch(API + '/api/soba', { credentials: 'include' });\nfetch(API + '/api/ja', { credentials: 'include' });\nfetch(API + '/api/ventilator', { method: 'PUT', credentials: 'include', /* ... */ });"
             },
             {
               "id": "t11k6b3",
@@ -14262,6 +14256,7 @@
               "kind": "kod",
               "title": "server.js: cors sa Allow-Credentials",
               "language": "javascript",
+              "side": "server",
               "text": "function cors(req, res) {\n  const origin = req.headers.origin;\n  if (!DOZVOLJENI.has(origin)) return;\n  res.setHeader('Access-Control-Allow-Origin', origin);\n  res.setHeader('Access-Control-Allow-Credentials', 'true');\n  res.setHeader('Vary', 'Origin');\n}"
             },
             {
@@ -14486,6 +14481,7 @@
               "kind": "kod",
               "title": "napad/zli.html",
               "language": "html",
+              "side": "browser",
               "text": "<!doctype html>\n<html lang=\"sr\">\n<head><meta charset=\"utf-8\"><title>Besplatne nagrade</title></head>\n<body>\n  <h1>Čestitamo, osvojili ste nagradu!</h1>\n\n  <form id=\"napad\" action=\"http://localhost:3000/api/ventilator\"\n        method=\"POST\" enctype=\"text/plain\">\n    <input name='{\"ukljucen\": true, \"x\": \"' value='\"}'>\n  </form>\n\n  <script>\n    document.querySelector('#napad').submit();\n  </script>\n</body>\n</html>"
             },
             {
@@ -14510,6 +14506,7 @@
               "kind": "kod",
               "title": "server.js: zaštita od CSRF i konačna komanda",
               "language": "javascript",
+              "side": "server",
               "text": "// ---------- zaštita od CSRF ----------\n\nconst SVOJ_ORIGIN = `http://localhost:${PORT}`;\n\nfunction komandaSaDozvoljenogMesta(req) {\n  const origin = req.headers.origin;\n  if (origin === undefined) return true; // nije poslao browser (npr. curl)\n  return origin === SVOJ_ORIGIN || DOZVOLJENI.has(origin);\n}\n\nfunction teloJeJson(req) {\n  return (req.headers['content-type'] || '').startsWith('application/json');\n}\n\nasync function ventilator(req, res) {\n  if (!komandaSaDozvoljenogMesta(req)) {\n    posaljiJson(res, 403, { greska: 'komanda sa nedozvoljene stranice' });\n    return;\n  }\n  const sesija = sesijaIzZahteva(req);\n  if (!sesija) {\n    posaljiJson(res, 401, { greska: 'niste prijavljeni' });\n    return;\n  }\n  if (sesija.uloga !== 'operater') {\n    posaljiJson(res, 403, { greska: 'posmatrač ne sme da menja ventilator' });\n    return;\n  }\n  if (!teloJeJson(req)) {\n    posaljiJson(res, 415, { greska: 'telo mora biti application/json' });\n    return;\n  }\n  const podaci = await procitajJson(req);\n  if (typeof podaci?.ukljucen !== 'boolean') {\n    posaljiJson(res, 400, { greska: 'očekujem { \"ukljucen\": true ili false }' });\n    return;\n  }\n  stanje.ukljucen = podaci.ukljucen;\n  posaljiJson(res, 200, stanje);\n}"
             },
             {
@@ -14736,18 +14733,20 @@
               "kind": "kod",
               "title": "express/server.js",
               "language": "javascript",
-              "text": "import express from 'express';\nimport cors from 'cors';\nimport crypto from 'node:crypto';\nimport path from 'node:path';\n\nconst app = express();\n\napp.use(cors({\n  origin: ['http://localhost:5500'],\n  methods: ['GET', 'POST', 'PUT'],\n  credentials: true,\n}));\napp.use(express.static(path.join(import.meta.dirname, '..', 'javni')));\n\nconst KORISNICI = new Map([\n  ['ana', { lozinka: 'ana123', uloga: 'operater' }],\n  ['marko', { lozinka: 'marko123', uloga: 'posmatrac' }],\n]);\nconst SESIJE = new Map();\nconst stanje = { ukljucen: false };\n\nfunction kljucIzKolacica(req) {\n  const kolacic = (req.headers.cookie || '')\n    .split(';')\n    .map((deo) => deo.trim())\n    .find((deo) => deo.startsWith('sesija='));\n  return kolacic ? kolacic.slice('sesija='.length) : '';\n}\n\n// ---------- middleware: provere ----------\n\nfunction samoSaDozvoljenogMesta(req, res, next) {\n  const origin = req.headers.origin;\n  if (origin && origin !== 'http://localhost:3000' && origin !== 'http://localhost:5500') {\n    return res.status(403).json({ greska: 'komanda sa nedozvoljene stranice' });\n  }\n  next();\n}\n\nfunction traziSesiju(req, res, next) {\n  const sesija = SESIJE.get(kljucIzKolacica(req));\n  if (!sesija) return res.status(401).json({ greska: 'niste prijavljeni' });\n  req.sesija = sesija;\n  next();\n}\n\nfunction traziOperatera(req, res, next) {\n  if (req.sesija.uloga !== 'operater') {\n    return res.status(403).json({ greska: 'posmatrač ne sme da menja ventilator' });\n  }\n  next();\n}\n\nfunction validirajTelo(req, res, next) {\n  if (!req.is('application/json')) {\n    return res.status(415).json({ greska: 'telo mora biti application/json' });\n  }\n  if (typeof req.body?.ukljucen !== 'boolean') {\n    return res.status(400).json({ greska: 'očekujem { \"ukljucen\": true ili false }' });\n  }\n  next();\n}\n\n// ---------- rute ----------\n\napp.post('/api/prijava', express.json(), (req, res) => {\n  const { korisnik, lozinka } = req.body ?? {};\n  const nalog = KORISNICI.get(korisnik);\n  if (!nalog || nalog.lozinka !== lozinka) {\n    return res.status(401).json({ greska: 'pogrešno ime ili lozinka' });\n  }\n  const kljuc = crypto.randomBytes(16).toString('hex');\n  SESIJE.set(kljuc, { korisnik, uloga: nalog.uloga });\n  res.cookie('sesija', kljuc, { httpOnly: true, path: '/', sameSite: 'lax' });\n  res.status(204).end();\n});\n\napp.get('/api/ja', traziSesiju, (req, res) => res.json(req.sesija));\n\napp.get('/api/soba', (req, res) => res.json(stanje));\n\napp.put('/api/ventilator',\n  samoSaDozvoljenogMesta, traziSesiju, traziOperatera, express.json(), validirajTelo,\n  (req, res) => {\n    stanje.ukljucen = req.body.ukljucen;\n    res.json(stanje);\n  });\n\n// ---------- greška pri čitanju JSON-a ----------\n\napp.use((greska, req, res, next) => {\n  if (greska.type === 'entity.parse.failed') {\n    return res.status(400).json({ greska: 'neispravan JSON' });\n  }\n  res.status(500).json({ greska: 'greška na serveru' });\n});\n\napp.listen(3000, () => console.log('Server radi na http://localhost:3000'));"
+              "side": "server",
+              "text": "import express from 'express';\nimport cors from 'cors';\nimport crypto from 'node:crypto';\nimport { stranica } from '../stranica.js';\n\nconst app = express();\n\napp.use(cors({\n  origin: ['http://localhost:5500'],\n  methods: ['GET', 'POST', 'PUT'],\n  credentials: true,\n}));\napp.get('/', (req, res) => res.type('html').send(stranica()));\n\nconst KORISNICI = new Map([\n  ['ana', { lozinka: 'ana123', uloga: 'operater' }],\n  ['marko', { lozinka: 'marko123', uloga: 'posmatrac' }],\n]);\nconst SESIJE = new Map();\nconst stanje = { ukljucen: false };\n\nfunction kljucIzKolacica(req) {\n  const kolacic = (req.headers.cookie || '')\n    .split(';')\n    .map((deo) => deo.trim())\n    .find((deo) => deo.startsWith('sesija='));\n  return kolacic ? kolacic.slice('sesija='.length) : '';\n}\n\n// ---------- middleware: provere ----------\n\nfunction samoSaDozvoljenogMesta(req, res, next) {\n  const origin = req.headers.origin;\n  if (origin && origin !== 'http://localhost:3000' && origin !== 'http://localhost:5500') {\n    return res.status(403).json({ greska: 'komanda sa nedozvoljene stranice' });\n  }\n  next();\n}\n\nfunction traziSesiju(req, res, next) {\n  const sesija = SESIJE.get(kljucIzKolacica(req));\n  if (!sesija) return res.status(401).json({ greska: 'niste prijavljeni' });\n  req.sesija = sesija;\n  next();\n}\n\nfunction traziOperatera(req, res, next) {\n  if (req.sesija.uloga !== 'operater') {\n    return res.status(403).json({ greska: 'posmatrač ne sme da menja ventilator' });\n  }\n  next();\n}\n\nfunction validirajTelo(req, res, next) {\n  if (!req.is('application/json')) {\n    return res.status(415).json({ greska: 'telo mora biti application/json' });\n  }\n  if (typeof req.body?.ukljucen !== 'boolean') {\n    return res.status(400).json({ greska: 'očekujem { \"ukljucen\": true ili false }' });\n  }\n  next();\n}\n\n// ---------- rute ----------\n\napp.post('/api/prijava', express.json(), (req, res) => {\n  const { korisnik, lozinka } = req.body ?? {};\n  const nalog = KORISNICI.get(korisnik);\n  if (!nalog || nalog.lozinka !== lozinka) {\n    return res.status(401).json({ greska: 'pogrešno ime ili lozinka' });\n  }\n  const kljuc = crypto.randomBytes(16).toString('hex');\n  SESIJE.set(kljuc, { korisnik, uloga: nalog.uloga });\n  res.cookie('sesija', kljuc, { httpOnly: true, path: '/', sameSite: 'lax' });\n  res.status(204).end();\n});\n\napp.get('/api/ja', traziSesiju, (req, res) => res.json(req.sesija));\n\napp.get('/api/soba', (req, res) => res.json(stanje));\n\napp.put('/api/ventilator',\n  samoSaDozvoljenogMesta, traziSesiju, traziOperatera, express.json(), validirajTelo,\n  (req, res) => {\n    stanje.ukljucen = req.body.ukljucen;\n    res.json(stanje);\n  });\n\n// ---------- greška pri čitanju JSON-a ----------\n\napp.use((greska, req, res, next) => {\n  if (greska.type === 'entity.parse.failed') {\n    return res.status(400).json({ greska: 'neispravan JSON' });\n  }\n  res.status(500).json({ greska: 'greška na serveru' });\n});\n\napp.listen(3000, () => console.log('Server radi na http://localhost:3000'));"
             },
             {
               "id": "t11k8b4",
               "kind": "tekst",
-              "text": "- `app.use(cors({...}))` važi za sve rute. Paket sam odgovara na `OPTIONS` i šalje `Access-Control-Allow-Origin`, `Access-Control-Allow-Credentials` i `Vary`. `methods` je naveden da bude isto kao u ručnoj verziji; podrazumevano bi dozvolio i PATCH i DELETE.\n- `express.static` zamenjuje `posaljiFajl` i rute za `/` i `/app.js`.\n- `res.cookie('sesija', kljuc, { httpOnly: true, path: '/', sameSite: 'lax' })` šalje isti `Set-Cookie` kao u koraku 1.\n- `req.sesija = sesija` u `traziSesiju` predaje podatak sledećoj funkciji u lancu.\n- Funkcija sa **četiri** parametra `(greska, req, res, next)` je u Express-u posebna: poziva se kad neki middleware pukne. Ovde od greške pri čitanju JSON-a pravi uredan odgovor 400.\n\n### Greška koju smo napravili pri prvom pisanju\n\nU prvoj verziji `express.json()` je stajao globalno, na vrhu:"
+              "text": "- `app.use(cors({...}))` važi za sve rute. Paket sam odgovara na `OPTIONS` i šalje `Access-Control-Allow-Origin`, `Access-Control-Allow-Credentials` i `Vary`. `methods` je naveden da bude isto kao u ručnoj verziji; podrazumevano bi dozvolio i PATCH i DELETE.\n- `res.type('html').send(stranica())` zamenjuje `posaljiStranicu`: `type('html')` postavlja `Content-Type: text/html`.\n- `res.cookie('sesija', kljuc, { httpOnly: true, path: '/', sameSite: 'lax' })` šalje isti `Set-Cookie` kao u koraku 1.\n- `req.sesija = sesija` u `traziSesiju` predaje podatak sledećoj funkciji u lancu.\n- Funkcija sa **četiri** parametra `(greska, req, res, next)` je u Express-u posebna: poziva se kad neki middleware pukne. Ovde od greške pri čitanju JSON-a pravi uredan odgovor 400.\n\n### Greška koju smo napravili pri prvom pisanju\n\nU prvoj verziji `express.json()` je stajao globalno, na vrhu:"
             },
             {
               "id": "t11k8b5",
               "kind": "kod",
               "title": "Prva verzija: express.json() globalno",
               "language": "text",
+              "side": "server",
               "text": "app.use(express.json());   // globalno, pre svih provera\n\n# PUT bez cookie-ja, telo '{\"ukljucen\":'\n# → 400 <!DOCTYPE html>…SyntaxError: Unexpected end of JSON input\n#       at JSON.parse … /node_modules/body-parser/lib/types/json.js …"
             },
             {
@@ -14760,7 +14759,7 @@
               "kind": "kod",
               "title": "Ručno i Express",
               "language": "text",
-              "text": "ručno (koraci 1–7)                         Express\nposaljiJson(res, 401, {...})               res.status(401).json({...})\nprocitajJson(req)                          express.json() → req.body\nposaljiFajl + rute za / i /app.js          express.static(...)\nniz if (metoda && putanja)                 app.get(...), app.put(...)\n'Set-Cookie': 'sesija=…; HttpOnly; …'      res.cookie('sesija', kljuc, { httpOnly, … })\ncors() + preflight() + DOZVOLJENI          cors({ origin, methods, credentials })\nredosled if-ova u ventilator               redosled middleware-a u app.put(...)"
+              "text": "ručno (koraci 1–7)                         Express\nposaljiJson(res, 401, {...})               res.status(401).json({...})\nprocitajJson(req)                          express.json() → req.body\nposaljiStranicu(res)                       res.type('html').send(...)\nniz if (metoda && putanja)                 app.get(...), app.put(...)\n'Set-Cookie': 'sesija=…; HttpOnly; …'      res.cookie('sesija', kljuc, { httpOnly, … })\ncors() + preflight() + DOZVOLJENI          cors({ origin, methods, credentials })\nredosled if-ova u ventilator               redosled middleware-a u app.put(...)"
             },
             {
               "id": "t11k8b8",

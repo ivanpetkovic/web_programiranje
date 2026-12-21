@@ -19,6 +19,9 @@
   --on-amber: #1a1204;
   --good: #d7e7a1;
   --bad: #ff8f7a;
+  --strana-server: #f0b35a;
+  --strana-browser: #8ab8ff;
+  --strana-tekst: #1a1612;
   --paper: #1c1a16;
   --code: #111111;
   --chart: #111111;
@@ -43,6 +46,9 @@ html[data-tema="ugalj"] {
   --on-amber: #1a1204;
   --good: #d7e7a1;
   --bad: #ff8f7a;
+  --strana-server: #f0b35a;
+  --strana-browser: #8ab8ff;
+  --strana-tekst: #1a1612;
   --paper: #1c1a16;
   --code: #111111;
   --chart: #111111;
@@ -67,6 +73,9 @@ html[data-tema="mornar"] {
   --on-amber: #1a1204;
   --good: #d7e7a1;
   --bad: #ff8f7a;
+  --strana-server: #f0b35a;
+  --strana-browser: #8ab8ff;
+  --strana-tekst: #1a1612;
   --paper: #051c38;
   --code: #081b33;
   --chart: #111111;
@@ -91,6 +100,9 @@ html[data-tema="pesak"] {
   --on-amber: #fffdf8;
   --good: #3f6212;
   --bad: #9f2d22;
+  --strana-server: #8a4b00;
+  --strana-browser: #1f5aa6;
+  --strana-tekst: #ffffff;
   --paper: #fefefe;
   --code: #f7f1e6;
   --chart: #111111;
@@ -115,6 +127,9 @@ html[data-tema="terakota"] {
   --on-amber: #fffdf8;
   --good: #3f6212;
   --bad: #9f2d22;
+  --strana-server: #8a4b00;
+  --strana-browser: #1f5aa6;
+  --strana-tekst: #ffffff;
   --paper: #fef8f1;
   --code: #faf7f3;
   --chart: #111111;
@@ -140,6 +155,9 @@ html[data-tema="terakota"] {
     --on-amber: #fffdf8;
     --good: #3f6212;
     --bad: #9f2d22;
+    --strana-server: #8a4b00;
+    --strana-browser: #1f5aa6;
+    --strana-tekst: #ffffff;
     --paper: #fefefe;
     --code: #f7f1e6;
     --chart: #111111;
@@ -1524,6 +1542,14 @@ body.rezim-uredjivanja .sekcija-lekcije .isecak header { padding-right: 0.4rem; 
 .isecak-mermaid .figura { margin: 0; padding: 0.7rem 0.85rem 0.9rem; }
 .isecak header { display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0.7rem; background: var(--paper); }
 .isecak pre { margin: 0; border-radius: 0; }
+.isecak-server, .isecak-browser { border-left-width: 4px; }
+.isecak-server { border-left-color: var(--strana-server); }
+.isecak-browser { border-left-color: var(--strana-browser); }
+.isecak-server header .ikona { color: var(--strana-server); }
+.isecak-browser header .ikona { color: var(--strana-browser); }
+.oznaka-strane { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 0.05rem 0.45rem; border-radius: 999px; color: var(--strana-tekst); }
+.isecak-server .oznaka-strane { background: var(--strana-server); }
+.isecak-browser .oznaka-strane { background: var(--strana-browser); }
 .isecak .err { margin: 0; padding: 0.45rem 0.7rem; border-top: 1px solid var(--line); }
 .isecak .br { display: inline-block; width: 1.6rem; color: var(--muted); }
 .isecak .komentar { color: var(--good); }

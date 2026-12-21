@@ -32,6 +32,21 @@ test("svaka vrsta bloka uvozi sopstveni markdown", () => {
     tekst: "GET / HTTP/1.1\n```\nHost: localhost",
   });
   assert.equal(new Kod({ vrsta: "kod", naslov: "Mali eksperiment", jezik: "text", tekst: "GET /" }).izvoz().includes("Mali eksperiment"), false);
+  assert.deepEqual(krug(Kod, { vrsta: "kod", strana: "server", naslov: "POST /api/prijava", jezik: "javascript", tekst: "x();" }), {
+    vrsta: "kod",
+    tekst: "x();",
+    jezik: "javascript",
+    naslov: "POST /api/prijava",
+    strana: "server",
+  });
+  assert.deepEqual(krug(Kod, { vrsta: "kod", strana: "browser", jezik: "javascript", tekst: "y();" }), {
+    vrsta: "kod",
+    tekst: "y();",
+    jezik: "javascript",
+    strana: "browser",
+  });
+  assert.equal(new Kod({ vrsta: "kod", strana: "server", jezik: "text", tekst: "z" }).ikona(), "server");
+  assert.equal(new Kod({ vrsta: "kod", strana: "browser", jezik: "text", tekst: "z" }).ikona(), "monitor");
   assert.deepEqual(krug(Mermaid, { vrsta: "mermaid", naslov: "Dijagram", tekst: "flowchart LR\n  Browser --> Server" }), {
     vrsta: "mermaid",
     naslov: "Dijagram",

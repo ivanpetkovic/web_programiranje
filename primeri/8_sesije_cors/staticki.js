@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 const PORT = Number(process.env.PORT) || 5500;
-const JAVNI = path.join(import.meta.dirname, 'javni');
+const KLIJENT = path.join(import.meta.dirname, 'client');
 const TIPOVI = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -12,9 +12,9 @@ const TIPOVI = {
 http.createServer(async (req, res) => {
   let putanja = new URL(req.url, 'http://localhost').pathname;
   if (putanja === '/') putanja = '/index.html';
-  const ime = path.basename(putanja); // samo ime fajla: /../server.js ne izlazi iz javni/
+  const ime = path.basename(putanja); // samo ime fajla: /../server.js ne izlazi iz client/
   try {
-    const sadrzaj = await fs.readFile(path.join(JAVNI, ime));
+    const sadrzaj = await fs.readFile(path.join(KLIJENT, ime));
     res.writeHead(200, { 'Content-Type': TIPOVI[path.extname(ime)] });
     res.end(sadrzaj);
   } catch {

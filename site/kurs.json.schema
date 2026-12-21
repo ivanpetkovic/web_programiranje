@@ -608,6 +608,13 @@
         "extraAnswer": {
           "type": "string"
         },
+        "side": {
+          "type": "string",
+          "enum": [
+            "server",
+            "browser"
+          ]
+        },
         "options": {
           "type": "array",
           "minItems": 2,

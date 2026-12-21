@@ -4,7 +4,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 
 const PORT = 3000;
-const JAVNI = path.join(import.meta.dirname, 'javni');
+const KLIJENT = path.join(import.meta.dirname, 'client');
 
 // ---------- pomoćne funkcije ----------
 
@@ -42,7 +42,7 @@ const TIPOVI = {
 
 async function posaljiFajl(res, ime) {
   try {
-    const sadrzaj = await fs.readFile(path.join(JAVNI, ime));
+    const sadrzaj = await fs.readFile(path.join(KLIJENT, ime));
     res.writeHead(200, { 'Content-Type': TIPOVI[path.extname(ime)] });
     res.end(sadrzaj);
   } catch {
