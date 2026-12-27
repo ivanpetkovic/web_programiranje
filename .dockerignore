@@ -4,3 +4,5 @@ node_modules
 6_ts_vite
 .scratch
 docs
+soba.db
+soba.db-journal

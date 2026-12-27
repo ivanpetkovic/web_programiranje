@@ -16,7 +16,7 @@ function slobodanPort() {
 test("GET /tema i /uvod vraćaju stranicu časa", async () => {
   const port = await slobodanPort();
   const dete = spawn(process.execPath, ["server/server.js"], {
-    env: { ...process.env, PORT: String(port), DATABASE_URL: "" },
+    env: { ...process.env, PORT: String(port), BAZA: ":memory:" },
     stdio: "ignore",
   });
   const koren = `http://127.0.0.1:${port}`;

@@ -8,7 +8,8 @@ RUN npm ci --omit=dev
 COPY server server
 COPY client client
 COPY site site
-COPY assets assets
+COPY kursevi kursevi
+COPY primeri primeri
 
 ENV PORT=8787
 EXPOSE 8787

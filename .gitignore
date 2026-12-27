@@ -4,3 +4,5 @@ _site/
 .DS_Store
 primeri/10_menza/*.db
 primeri/10_menza/*.db-journal
+soba.db
+soba.db-journal

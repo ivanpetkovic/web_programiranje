@@ -179,8 +179,8 @@ async function citanjeSobe(odgovor, url) {
     const baza = dohvatiBazu();
     if (!baza) rezultat.body.istorija = [];
     else {
-      const redovi = await baza.query("SELECT komanda FROM istorija ORDER BY id");
-      rezultat.body.istorija = redovi.rows.map((red) => red.komanda);
+      const redovi = baza.prepare("SELECT komanda FROM istorija ORDER BY id").all();
+      rezultat.body.istorija = redovi.map((red) => red.komanda);
     }
   }
   posaljiJson(odgovor, rezultat.status, rezultat.body);
@@ -488,13 +488,15 @@ const server = http.createServer(async (zahtev, odgovor) => {
   }
 });
 
-// Priprema baze pravi tabele i početni red, pa se javni server na bazu i ne povezuje.
-(SAMO_CITANJE ? Promise.resolve() : pripremiBazu())
-  .catch((greska) => {
+// Priprema baze pravi fajl, tabele i početni red, pa je javni server i ne otvara.
+if (!SAMO_CITANJE) {
+  try {
+    pripremiBazu();
+  } catch (greska) {
     console.error("baza nije dostupna:", greska.message);
-  })
-  .finally(() => {
-    server.listen(PORT, "0.0.0.0", () => {
-      console.log(`Web Programiranje http://127.0.0.1:${PORT}`);
-    });
-  });
+  }
+}
+
+server.listen(PORT, "0.0.0.0", () => {
+  console.log(`Web Programiranje http://127.0.0.1:${PORT}`);
+});

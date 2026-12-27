@@ -344,12 +344,12 @@ const server = http.createServer(async (zahtev, odgovor) => {
   }
 });
 
-pripremiBazu()
-  .catch((greska) => {
-    console.error("baza nije dostupna:", greska.message);
-  })
-  .finally(() => {
-    server.listen(PORT, "0.0.0.0", () => {
-      console.log(`kontrolna soba http://127.0.0.1:${PORT}`);
-    });
-  });
+try {
+  pripremiBazu();
+} catch (greska) {
+  console.error("baza nije dostupna:", greska.message);
+}
+
+server.listen(PORT, "0.0.0.0", () => {
+  console.log(`kontrolna soba http://127.0.0.1:${PORT}`);
+});

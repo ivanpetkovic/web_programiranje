@@ -14,11 +14,11 @@
   "introduction": {
     "title": "Before the first topic",
     "image": "/icons/uvod.svg",
-    "goal": "The course follows one Control Room action from the browser, through a Node process, to a PostgreSQL database. The panel has a temperature and one fan. There is no physical hardware. After the course, students can distinguish the display from the state, explain an error, a missing response, and a repeated request, and say what they can trust on screen and what the server must verify.",
+    "goal": "The course follows one Control Room action from the browser, through a Node process, to an SQLite database. The panel has a temperature and one fan. There is no physical hardware. After the course, students can distinguish the display from the state, explain an error, a missing response, and a repeated request, and say what they can trust on screen and what the server must verify.",
     "expectations": [
       "Prerequisites are object-oriented programming, algorithms, and SQL. No previous web course is required.",
       "In class, choose an answer before seeing its explanation. The Material tab provides text for after class.",
-      "The example uses HTML, CSS, and JavaScript in the browser, the Node http module, and PostgreSQL. React and Next.js provide orientation rather than code to write. Express appears once, in the access-control topic, as another way to express the same chain of checks; the server continues to use the http module.",
+      "The example uses HTML, CSS, and JavaScript in the browser, the Node http module, and SQLite. React and Next.js provide orientation rather than code to write. Express appears once, in the access-control topic, as another way to express the same chain of checks; the server continues to use the http module.",
       "Lectures focus on demonstration and discussion. A broader subject states which problem it solves and stops there."
     ],
     "foundations": [
@@ -43,7 +43,7 @@
   "firstPrerequisite": "There is no file yet. The story begins before the page.",
   "connectingExample": {
     "name": "Control Room",
-    "description": "One panel, a temperature, and one fan. There is no physical hardware. Students follow one action from the browser, through a Node process, to a PostgreSQL database."
+    "description": "One panel, a temperature, and one fan. There is no physical hardware. Students follow one action from the browser, through a Node process, to an SQLite database."
   },
   "teachingPattern": {
     "stepNote": "In class, the Discussion tab guides each step with a question; the instructor expands orally on the explanation in the document. Material provides text, a key idea, and a snippet for independent study. A question must not simply repeat the preceding sentence: it asks about a cause, consequence, or mistaken assumption. The instructor reveals the explanation (analizaPitalice) after voting.",
@@ -109,11 +109,11 @@
     "exitForm": "A sentence on the last step. There are no options, completion stamps, or input fields.",
     "independentLearning": "Each topic includes additional independent examples. Students can answer every question and see a detailed analysis without an instructor; in class, the instructor selects a subset. Executable code runs in an isolated editor; some examples require a DOM or server environment and must be marked before execution.",
     "editorExtraExamples": "Support the predvidi and ispravi-gresku kinds; the original example code does not overwrite Control Room files. Show the task, options, explanation, suggested fix, and expected result, with Run, Check, Reset, and Return to application buttons.",
-    "noReact": "The course deliberately stays with HTML, CSS, standard JavaScript, Node.js, and PostgreSQL. Prototypes, the event loop, and LLM analysis are part of the material; testing remains embedded in short checks.",
+    "noReact": "The course deliberately stays with HTML, CSS, standard JavaScript, Node.js, and SQLite. Prototypes, the event loop, and LLM analysis are part of the material; testing remains embedded in short checks.",
     "learningWithoutInstructor": "Students can open explanations in order, solve each short or additional question, and compare their hypothesis with the correct answer. In lectures, the instructor selects a smaller subset; the remaining tasks do not take time from the 90-minute class. Answers must remain hidden until an attempt, and every incorrect choice must show a reason.",
     "codeCheck": "The text type and diagrams are not executable code. A JS snippet with DOM, fetch, or server variables needs a specified environment, mock, or existing project. Test the question and expected result in isolation, without changing Control Room files. Error-fix tasks must have a suggested correction and verifiable expected behavior.",
     "timeAllocation": "90 minutes per topic: recommended lecture steps take up to 55 minutes and one main discussion up to 35 minutes. Additional examples are primarily for independent study; the instructor is not expected to cover everything in class.",
-    "executionStatus": "Isolated JS, CSS, and DOM behavior and TS compilation have been checked; code containing deliberate errors failed before correction. HTTP used a local mock service; SQL used SQLite to check transactional principles. PostgreSQL, Docker, integration of the entire Control Room, and the existing editor have not been tested as a complete system."
+    "executionStatus": "Isolated JS, CSS, and DOM behavior and TS compilation have been checked; code containing deliberate errors failed before correction. HTTP used a local mock service; SQL used SQLite to check transactional principles. The persistent state of the Control Room is checked with a real SQLite database. PostgreSQL and Docker from the extra part in topic 10 have not been tested."
   },
   "glossaryAdditions": [
     {
@@ -18765,7 +18765,7 @@
           "minutes": 5,
           "exampleKind": "aplikacija",
           "text": "One request passes through the prepared parts. A PUT travels through the browser, network, Node handler, database, and back. Each segment can leave a different trace in the Network panel, logs, and tables; a correlation ID helps link those traces.",
-          "keyIdea": "The demonstration follows one request through browser, Node, and PostgreSQL.",
+          "keyIdea": "The demonstration follows one request through browser, Node, and SQLite.",
           "path": "server/server.js",
           "snippetTitle": "Path",
           "snippetLanguage": "text",
@@ -18776,7 +18776,7 @@
               "id": "t12k1q1",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "An operator clicks `Uključi` in the browser, and the client sends `PUT /api/ventilator` with the body `{ \"ukljucen\": true }`. The request travels through the browser, the network, the Node handler and PostgreSQL. Where do the traces of one such request show up?",
+              "text": "An operator clicks `Uključi` in the browser, and the client sends `PUT /api/ventilator` with the body `{ \"ukljucen\": true }`. The request travels through the browser, the network, the Node handler and SQLite. Where do the traces of one such request show up?",
               "options": [
                 {
                   "key": "A",
@@ -18803,7 +18803,7 @@
               "id": "t12k1q2",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "Why does diagnosing a fault in the control room follow one `PUT /api/ventilator` request through a local Node server and PostgreSQL, instead of first deploying the whole system to a public HTTPS address?",
+              "text": "Why does diagnosing a fault in the control room follow one `PUT /api/ventilator` request through a local Node server and SQLite, instead of first deploying the whole system to a public HTTPS address?",
               "options": [
                 {
                   "key": "A",
@@ -18827,7 +18827,7 @@
               "analysis": "Diagnosis means following a known path, and the local server already has the browser, Node and the database with their traces. A deployment would add layers and hide the path behind a new address without saying where the fault is."
             }
           ],
-          "prompt": "An operator clicks `Uključi` in the browser, and the client sends `PUT /api/ventilator` with the body `{ \"ukljucen\": true }`. The request travels through the browser, the network, the Node handler and PostgreSQL. Where do the traces of one such request show up?",
+          "prompt": "An operator clicks `Uključi` in the browser, and the client sends `PUT /api/ventilator` with the body `{ \"ukljucen\": true }`. The request travels through the browser, the network, the Node handler and SQLite. Where do the traces of one such request show up?",
           "options": [
             {
               "key": "A",
@@ -18851,7 +18851,7 @@
           "promptAnalysis": "A single `PUT /api/ventilator` leaves traces in several places: a status in the browser, a line in the server log, a change in the tables. No single trace describes the whole path; a correlation ID joins them into one story.",
           "prompts": [
             {
-              "prompt": "An operator clicks `Uključi` in the browser, and the client sends `PUT /api/ventilator` with the body `{ \"ukljucen\": true }`. The request travels through the browser, the network, the Node handler and PostgreSQL. Where do the traces of one such request show up?",
+              "prompt": "An operator clicks `Uključi` in the browser, and the client sends `PUT /api/ventilator` with the body `{ \"ukljucen\": true }`. The request travels through the browser, the network, the Node handler and SQLite. Where do the traces of one such request show up?",
               "options": [
                 {
                   "key": "A",
@@ -18875,7 +18875,7 @@
               "promptAnalysis": "A single `PUT /api/ventilator` leaves traces in several places: a status in the browser, a line in the server log, a change in the tables. No single trace describes the whole path; a correlation ID joins them into one story."
             },
             {
-              "prompt": "Why does diagnosing a fault in the control room follow one `PUT /api/ventilator` request through a local Node server and PostgreSQL, instead of first deploying the whole system to a public HTTPS address?",
+              "prompt": "Why does diagnosing a fault in the control room follow one `PUT /api/ventilator` request through a local Node server and SQLite, instead of first deploying the whole system to a public HTTPS address?",
               "options": [
                 {
                   "key": "A",
@@ -18952,7 +18952,7 @@
                   "key": "A",
                   "text": "Because the browser does not change the button text until the server sends `COMMIT`.",
                   "ok": false,
-                  "why": "This mixes up layers. `COMMIT` is an SQL command between the Node server and PostgreSQL and never goes to the browser; the browser changes the DOM as soon as the script asks."
+                  "why": "This mixes up layers. `COMMIT` is an SQL command between the Node server and SQLite and never goes to the browser; the browser changes the DOM as soon as the script asks."
                 },
                 {
                   "key": "B",
@@ -19044,7 +19044,7 @@
                 {
                   "key": "A",
                   "text": "Because the browser does not change the button text until the server sends `COMMIT`.",
-                  "why": "This mixes up layers. `COMMIT` is an SQL command between the Node server and PostgreSQL and never goes to the browser; the browser changes the DOM as soon as the script asks.",
+                  "why": "This mixes up layers. `COMMIT` is an SQL command between the Node server and SQLite and never goes to the browser; the browser changes the DOM as soon as the script asks.",
                   "ok": false
                 },
                 {
@@ -19218,7 +19218,7 @@
           "level": "Primena",
           "minutes": 5,
           "exampleKind": "pitalica-kod",
-          "text": "The client sends a command, the server commits the transaction, and the response disappears. A request can be successfully written to PostgreSQL while the client still gets a timeout. The network does not guarantee that the final confirmation will arrive, even after the business operation has finished.",
+          "text": "The client sends a command, the server commits the transaction, and the response disappears. A request can be successfully written to SQLite while the client still gets a timeout. The network does not guarantee that the final confirmation will arrive, even after the business operation has finished.",
           "keyIdea": "A missing response does not prove the request was not executed.",
           "standaloneExample": {
             "language": "text",
@@ -19234,7 +19234,7 @@
               "id": "t12k4q1",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "The server receives `PUT /api/ventilator` with the body `{ \"ukljucen\": true }`, PostgreSQL runs `COMMIT`, and the connection breaks before the reply reaches the client, so the client gets a timeout. Which claim may the client make based on what it saw itself?",
+              "text": "The server receives `PUT /api/ventilator` with the body `{ \"ukljucen\": true }`, SQLite runs `COMMIT`, and the connection breaks before the reply reaches the client, so the client gets a timeout. Which claim may the client make based on what it saw itself?",
               "options": [
                 {
                   "key": "A",
@@ -19279,7 +19279,7 @@
                   "key": "C",
                   "text": "Because the server always rolls back the transaction as soon as the client drops the connection.",
                   "ok": false,
-                  "why": "This assumes PostgreSQL tracks the HTTP connection. It does not: the Node handler keeps going, and `COMMIT` may have gone through before the drop."
+                  "why": "This assumes SQLite tracks the HTTP connection. It does not: the Node handler keeps going, and `COMMIT` may have gone through before the drop."
                 }
               ],
               "analysis": "A timeout is the client's decision to stop waiting, not a message from the server. Turning that gap into \"not done\" leads to blindly repeating the command."
@@ -19306,7 +19306,7 @@
               "analysis": "The first move is to admit the outcome is unknown and look for a trace. Whether to retry depends on what a retry would do if the first command already went through."
             }
           ],
-          "prompt": "The server receives `PUT /api/ventilator` with the body `{ \"ukljucen\": true }`, PostgreSQL runs `COMMIT`, and the connection breaks before the reply reaches the client, so the client gets a timeout. Which claim may the client make based on what it saw itself?",
+          "prompt": "The server receives `PUT /api/ventilator` with the body `{ \"ukljucen\": true }`, SQLite runs `COMMIT`, and the connection breaks before the reply reaches the client, so the client gets a timeout. Which claim may the client make based on what it saw itself?",
           "options": [
             {
               "key": "A",
@@ -19330,7 +19330,7 @@
           "promptAnalysis": "In the scenario described, the database already says \"on\", and the client cannot know it. The network does not guarantee the last confirmation arrives even when the work is done, so the client claims only what it saw: there is no confirmation.",
           "prompts": [
             {
-              "prompt": "The server receives `PUT /api/ventilator` with the body `{ \"ukljucen\": true }`, PostgreSQL runs `COMMIT`, and the connection breaks before the reply reaches the client, so the client gets a timeout. Which claim may the client make based on what it saw itself?",
+              "prompt": "The server receives `PUT /api/ventilator` with the body `{ \"ukljucen\": true }`, SQLite runs `COMMIT`, and the connection breaks before the reply reaches the client, so the client gets a timeout. Which claim may the client make based on what it saw itself?",
               "options": [
                 {
                   "key": "A",
@@ -19371,7 +19371,7 @@
                 {
                   "key": "C",
                   "text": "Because the server always rolls back the transaction as soon as the client drops the connection.",
-                  "why": "This assumes PostgreSQL tracks the HTTP connection. It does not: the Node handler keeps going, and `COMMIT` may have gone through before the drop.",
+                  "why": "This assumes SQLite tracks the HTTP connection. It does not: the Node handler keeps going, and `COMMIT` may have gone through before the drop.",
                   "ok": false
                 }
               ],
@@ -19999,7 +19999,7 @@
           "level": "Osnovno",
           "minutes": 3,
           "exampleKind": "aplikacija",
-          "text": "The diagram shows two addresses. Differences among a localhost address, a container host, and a public HTTPS address affect availability, CORS, and security. A full in-class deployment is unnecessary to understand those boundaries.",
+          "text": "The diagram shows two addresses. Differences among a localhost address, an address on the local network, and a public HTTPS address affect availability, CORS, and security. A full in-class deployment is unnecessary to understand those boundaries.",
           "keyIdea": "The diagram shows local and public addresses. A full deployment is not performed.",
           "path": "server/server.js",
           "snippetTitle": "Addresses",
@@ -20013,19 +20013,19 @@
               "id": "t12k11q1",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "A Node server in a Docker container listens on `127.0.0.1:8787`, and `docker-compose.yml` maps the port `8787:8787`. A browser on the host machine opens `http://localhost:8787/api/soba`. What is the outcome?",
+              "text": "A Node server on a laptop listens on `127.0.0.1:8787`. On the local network the laptop has the address `192.168.1.20`. A phone on the same network opens `http://192.168.1.20:8787/api/soba`. What is the outcome?",
               "options": [
                 {
                   "key": "A",
-                  "text": "It works, because `127.0.0.1` in the container and `localhost` on the host mean the same machine.",
+                  "text": "It works, because `127.0.0.1` and `192.168.1.20` mean the same laptop.",
                   "ok": false,
-                  "why": "This assumes the container shares loopback with the host. A container has its own network namespace and its own `127.0.0.1`."
+                  "why": "This assumes that all addresses of one computer are equally reachable. Only requests from the laptop itself reach `127.0.0.1`."
                 },
                 {
                   "key": "B",
-                  "text": "The connection fails: `127.0.0.1` in the container is the container's own loopback, so the server must listen on `0.0.0.0` for the mapped port to work.",
+                  "text": "The connection fails: `127.0.0.1` accepts only requests from the same computer, so the server must listen on `0.0.0.0` for the phone to reach it.",
                   "ok": true,
-                  "why": "Correct. The mapped port forwards traffic to the container's network interface, and a server listening only on loopback does not receive it."
+                  "why": "Correct. The request from the phone arrives at the laptop's network interface, and a server listening only on loopback does not receive it."
                 },
                 {
                   "key": "C",
@@ -20034,7 +20034,7 @@
                   "why": "This confuses CORS with connectivity. CORS is a browser rule for reading responses from another origin; here the request does not even reach the server."
                 }
               ],
-              "analysis": "The address the server listens on decides who can reach it. That boundary is visible locally, with one container, without a full deployment to a public address."
+              "analysis": "The address the server listens on decides who can reach it. That boundary is visible on a local network, without a full deployment to a public address."
             },
             {
               "id": "t12k11q2",
@@ -20061,21 +20061,21 @@
                   "why": "This assumes the server enforces CORS. Here the server returns `200`; the browser enforces the restriction."
                 }
               ],
-              "analysis": "The difference between `localhost`, the container address and a public HTTPS address changes reachability, CORS and security. These boundaries can be understood on a diagram and a local example, without carrying out a full deployment."
+              "analysis": "The difference between `localhost`, an address on the local network and a public HTTPS address changes reachability, CORS and security. These boundaries can be understood on a diagram and a local example, without carrying out a full deployment."
             }
           ],
-          "prompt": "A Node server in a Docker container listens on `127.0.0.1:8787`, and `docker-compose.yml` maps the port `8787:8787`. A browser on the host machine opens `http://localhost:8787/api/soba`. What is the outcome?",
+          "prompt": "A Node server on a laptop listens on `127.0.0.1:8787`. On the local network the laptop has the address `192.168.1.20`. A phone on the same network opens `http://192.168.1.20:8787/api/soba`. What is the outcome?",
           "options": [
             {
               "key": "A",
-              "text": "It works, because `127.0.0.1` in the container and `localhost` on the host mean the same machine.",
-              "why": "This assumes the container shares loopback with the host. A container has its own network namespace and its own `127.0.0.1`.",
+              "text": "It works, because `127.0.0.1` and `192.168.1.20` mean the same laptop.",
+              "why": "This assumes that all addresses of one computer are equally reachable. Only requests from the laptop itself reach `127.0.0.1`.",
               "ok": false
             },
             {
               "key": "B",
-              "text": "The connection fails: `127.0.0.1` in the container is the container's own loopback, so the server must listen on `0.0.0.0` for the mapped port to work.",
-              "why": "Correct. The mapped port forwards traffic to the container's network interface, and a server listening only on loopback does not receive it.",
+              "text": "The connection fails: `127.0.0.1` accepts only requests from the same computer, so the server must listen on `0.0.0.0` for the phone to reach it.",
+              "why": "Correct. The request from the phone arrives at the laptop's network interface, and a server listening only on loopback does not receive it.",
               "ok": true
             },
             {
@@ -20085,21 +20085,21 @@
               "ok": false
             }
           ],
-          "promptAnalysis": "The address the server listens on decides who can reach it. That boundary is visible locally, with one container, without a full deployment to a public address.",
+          "promptAnalysis": "The address the server listens on decides who can reach it. That boundary is visible on a local network, without a full deployment to a public address.",
           "prompts": [
             {
-              "prompt": "A Node server in a Docker container listens on `127.0.0.1:8787`, and `docker-compose.yml` maps the port `8787:8787`. A browser on the host machine opens `http://localhost:8787/api/soba`. What is the outcome?",
+              "prompt": "A Node server on a laptop listens on `127.0.0.1:8787`. On the local network the laptop has the address `192.168.1.20`. A phone on the same network opens `http://192.168.1.20:8787/api/soba`. What is the outcome?",
               "options": [
                 {
                   "key": "A",
-                  "text": "It works, because `127.0.0.1` in the container and `localhost` on the host mean the same machine.",
-                  "why": "This assumes the container shares loopback with the host. A container has its own network namespace and its own `127.0.0.1`.",
+                  "text": "It works, because `127.0.0.1` and `192.168.1.20` mean the same laptop.",
+                  "why": "This assumes that all addresses of one computer are equally reachable. Only requests from the laptop itself reach `127.0.0.1`.",
                   "ok": false
                 },
                 {
                   "key": "B",
-                  "text": "The connection fails: `127.0.0.1` in the container is the container's own loopback, so the server must listen on `0.0.0.0` for the mapped port to work.",
-                  "why": "Correct. The mapped port forwards traffic to the container's network interface, and a server listening only on loopback does not receive it.",
+                  "text": "The connection fails: `127.0.0.1` accepts only requests from the same computer, so the server must listen on `0.0.0.0` for the phone to reach it.",
+                  "why": "Correct. The request from the phone arrives at the laptop's network interface, and a server listening only on loopback does not receive it.",
                   "ok": true
                 },
                 {
@@ -20109,7 +20109,7 @@
                   "ok": false
                 }
               ],
-              "promptAnalysis": "The address the server listens on decides who can reach it. That boundary is visible locally, with one container, without a full deployment to a public address."
+              "promptAnalysis": "The address the server listens on decides who can reach it. That boundary is visible on a local network, without a full deployment to a public address."
             },
             {
               "prompt": "The page was loaded from `http://localhost:8787`, and `displej.js` sends `fetch(\"http://127.0.0.1:8787/api/soba\")`. The server does not send an `Access-Control-Allow-Origin` header. Why does the browser not hand the response body to the script?",
@@ -20133,7 +20133,7 @@
                   "ok": false
                 }
               ],
-              "promptAnalysis": "The difference between `localhost`, the container address and a public HTTPS address changes reachability, CORS and security. These boundaries can be understood on a diagram and a local example, without carrying out a full deployment."
+              "promptAnalysis": "The difference between `localhost`, an address on the local network and a public HTTPS address changes reachability, CORS and security. These boundaries can be understood on a diagram and a local example, without carrying out a full deployment."
             }
           ]
         },
@@ -20375,7 +20375,7 @@
               "id": "t12k13q2",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "Why is it better for a diagnosis exercise to cause one limited failure, for example `500` on `PUT /api/ventilator`, than to stop the Node server and PostgreSQL at once?",
+              "text": "Why is it better for a diagnosis exercise to cause one limited failure, for example `500` on `PUT /api/ventilator`, than to stop the Node server and delete the database file at once?",
               "options": [
                 {
                   "key": "A",
@@ -20441,7 +20441,7 @@
               "promptAnalysis": "A deliberate fault is followed from the message on screen, through the HTTP status or network error, to the log and the database. The goal is to prove at which layer it arose, not just that it exists."
             },
             {
-              "prompt": "Why is it better for a diagnosis exercise to cause one limited failure, for example `500` on `PUT /api/ventilator`, than to stop the Node server and PostgreSQL at once?",
+              "prompt": "Why is it better for a diagnosis exercise to cause one limited failure, for example `500` on `PUT /api/ventilator`, than to stop the Node server and delete the database file at once?",
               "options": [
                 {
                   "key": "A",
@@ -20516,7 +20516,7 @@
                 },
                 {
                   "key": "B",
-                  "text": "The server checks the right from the session and returns `403` to an observer; the state lives in the `ventilator` table in PostgreSQL.",
+                  "text": "The server checks the right from the session and returns `403` to an observer; the state lives in the `ventilator` table in SQLite.",
                   "ok": true,
                   "why": "Correct. The access decision and the state sit on the server and in the database, where the client cannot bypass them."
                 }
@@ -20582,7 +20582,7 @@
                 },
                 {
                   "key": "B",
-                  "text": "The server checks the right from the session and returns `403` to an observer; the state lives in the `ventilator` table in PostgreSQL.",
+                  "text": "The server checks the right from the session and returns `403` to an observer; the state lives in the `ventilator` table in SQLite.",
                   "why": "Correct. The access decision and the state sit on the server and in the database, where the client cannot bypass them.",
                   "ok": true
                 }
@@ -20637,11 +20637,11 @@
               "id": "t12k15q2",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "Why does even a panel with only one temperature and one fan, together with a Node server and PostgreSQL, have the essential problem of a distributed system?",
+              "text": "Why does even a panel with only one temperature and one fan, together with one Node server and a database, have the essential problem of a distributed system?",
               "options": [
                 {
                   "key": "A",
-                  "text": "Because the browser, the Node server and PostgreSQL each hold their own picture of the state, and messages between them can be delayed or lost.",
+                  "text": "Because the browser and the Node server each hold their own picture of the state, and messages between them can be delayed or lost.",
                   "ok": true,
                   "why": "Correct. The problem does not come from the number of devices but from several participants linked by an unreliable network."
                 },
@@ -20655,7 +20655,7 @@
                   "key": "C",
                   "text": "Because a single fan requires a distributed database with several replicas.",
                   "ok": false,
-                  "why": "This assumes the problem comes from the database. There is one database here; the problem arises between the browser, the server and the database."
+                  "why": "This assumes the problem comes from the database. The database here is one file next to the server; the problem arises between the browser and the server."
                 }
               ],
               "analysis": "The example deliberately stays small: one temperature and one fan. That is enough to see the gap between requested, confirmed and displayed values, without a new product at the end of the topic."
@@ -20709,11 +20709,11 @@
               "promptAnalysis": "Small scope does not mean a simple problem. A single room already has a requested, a confirmed and a displayed value, and the gap between them is the essence of a distributed system."
             },
             {
-              "prompt": "Why does even a panel with only one temperature and one fan, together with a Node server and PostgreSQL, have the essential problem of a distributed system?",
+              "prompt": "Why does even a panel with only one temperature and one fan, together with one Node server and a database, have the essential problem of a distributed system?",
               "options": [
                 {
                   "key": "A",
-                  "text": "Because the browser, the Node server and PostgreSQL each hold their own picture of the state, and messages between them can be delayed or lost.",
+                  "text": "Because the browser and the Node server each hold their own picture of the state, and messages between them can be delayed or lost.",
                   "why": "Correct. The problem does not come from the number of devices but from several participants linked by an unreliable network.",
                   "ok": true
                 },
@@ -20726,7 +20726,7 @@
                 {
                   "key": "C",
                   "text": "Because a single fan requires a distributed database with several replicas.",
-                  "why": "This assumes the problem comes from the database. There is one database here; the problem arises between the browser, the server and the database.",
+                  "why": "This assumes the problem comes from the database. The database here is one file next to the server; the problem arises between the browser and the server.",
                   "ok": false
                 }
               ],
@@ -20738,10 +20738,10 @@
       "independentLearning": {
         "introduction": "This topic develops the Control Room through a familiar problem. A visible UI is not proof of transaction commitment. Unknown outcomes, runtime validation, and LLM verification require concrete experiments and evidence. Before opening a question's explanation, write your own hypothesis, run the code, and compare the actual outcome with your prediction.",
         "detailedMaterial": [
-          "The complete application connects the control UI, HTTP communication, Node server, and PostgreSQL transaction. The issue is not just whether a button's label changed, but which component currently holds confirmed information. The screen may show an optimistic assumption, the last reading, or an error; none automatically proves a physical effect.",
+          "The complete application connects the control UI, HTTP communication, Node server, and database transaction. The issue is not just whether a button's label changed, but which component currently holds confirmed information. The screen may show an optimistic assumption, the last reading, or an error; none automatically proves a physical effect.",
           "With a timeout, the request may have arrived and executed while the response was lost. Repetition is safer when the operation sets a desired state and the system can check or deduplicate attempts. Diagnostics follow the request through the Network panel, server logs, and database state. Conclusions must rest on evidence, not on the absence of a message.",
           "An LLM can suggest code, refactoring, or an explanation, but its conclusions are not authoritative without verification. For each suggestion, formulate a testable claim, run a minimal example, check input boundaries, and return to documentation or source code. TypeScript can detect some errors before execution, but does not validate JSON at runtime. The course thus ends with an engineering verification method rather than another framework.",
-          "Now follow one command's whole path from click through HTTP, Node validation and authorization, PostgreSQL transaction, and response. The Network panel shows what the browser actually received, logs show what the server saw, and the database shows what was committed. Different traces are not an analytical mistake, but the essence of distributed work.",
+          "Now follow one command's whole path from click through HTTP, Node validation and authorization, database transaction, and response. The Network panel shows what the browser actually received, logs show what the server saw, and the database shows what was committed. Different traces are not an analytical mistake, but the essence of distributed work.",
           "The most important final problem is an unknown outcome. The server can commit a database change and lose the response on its way to the client. A timeout does not prove the operation was not executed. Safe repetition, state checking, command IDs, and possibly deduplication are needed, depending on system requirements.",
           "Use an LLM to help suggest hypotheses and inspect code, not as a source of truth. If it claims fetch automatically throws on 500, build a minimal counterexample. If it suggests polling code, check overlapping requests and older responses. A TypeScript annotation helps static analysis, but does not check arbitrary JSON arriving at runtime."
         ],

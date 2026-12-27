@@ -23,6 +23,11 @@ Stara tema je imala 14 koraka od 3 do 5 minuta. Svaki je bio jedan pasus sa nepo
 | 4 | Transakcija: oba upisa ili nijedan | 13 |
 | 5 | Kada server padne | 11 |
 
-## Sledeće
+## Kontrolna soba i tema 11
 
-Kontrolna soba i tema 11 još koriste PostgreSQL. Prelaze na SQLite u posebnoj izmeni. Do tada `server/baza.js` u prikazu lekcije u editoru ima samo odlomak iz teme 11, jer su stari koraci teme 10 bili izvor ostalih odlomaka.
+I Kontrolna soba je prešla na SQLite, da gradivo i editor koriste istu bazu:
+
+- `server/baza.js` otvara fajl `soba.db` pri svakom pokretanju. `BAZA` bira drugi fajl. Paket `pg` je uklonjen.
+- Javni sajt i dalje ne otvara bazu.
+- U temi 11 PostgreSQL je zamenjen SQLite-om. Pitanje o portu u Docker kontejneru sada je pitanje o telefonu u lokalnoj mreži, sa istom poentom: adresa na kojoj server sluša određuje ko može da ga dosegne.
+- `server/baza.js` u prikazu lekcije u editoru ima samo odlomak iz teme 11, jer su ostali odlomci dolazili iz starih koraka teme 10. Ceo fajl je na disku.

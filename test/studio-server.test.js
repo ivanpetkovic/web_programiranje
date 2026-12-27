@@ -8,7 +8,7 @@ const test = require("node:test");
 const { dokumentJeKurs, skiniMinuteBlokova } = require("../server/kurs");
 
 const KORENI = path.join(__dirname, "..");
-const PORT = 8807;
+const PORT = 8835;
 const FASCIKLA = fs.mkdtempSync(path.join(os.tmpdir(), "kurs-studio-"));
 const DATOTEKA = path.join(FASCIKLA, "kurs.json");
 
@@ -77,7 +77,7 @@ test("čuvanje kursa piše JSON i odbija dokument koji čas ne bi učitao", asyn
       ...process.env,
       PORT: String(PORT),
       KURS_DATOTEKA: DATOTEKA,
-      DATABASE_URL: "",
+      BAZA: ":memory:",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });

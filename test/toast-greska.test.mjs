@@ -16,7 +16,7 @@ async function stranica(t) {
   const server = pokreni(process.execPath, ["server/server.js"], {
     PORT: String(portSajta),
     KURS_DATOTEKA: datoteka,
-    DATABASE_URL: "",
+    BAZA: ":memory:",
   });
   let strana;
   t.after(() => {

@@ -66,7 +66,7 @@ export async function cekajHttp(url, ms = 8000) {
 export function pokreni(komanda, args, env) {
   const dete = spawn(komanda, args, {
     cwd: koren,
-    env: { ...process.env, ...env },
+    env: { ...process.env, BAZA: ":memory:", ...env },
     stdio: ["ignore", "pipe", "pipe"],
     detached: true,
   });

@@ -6,7 +6,7 @@ Tekst tema, koraka i pitalica je `kursevi/web_programiranje/kurs.json`. Cilj kur
 
 ## Instalacija i pokretanje
 
-Potrebni su Node.js 22 i npm. Docker i Docker Compose trebaju od teme u kojoj stanje ide u bazu.
+Potrebni su Node.js 22.13 ili noviji i npm.
 
 Iz korena repozitorijuma:
 
@@ -17,26 +17,29 @@ npm start
 
 Sajt časa je na [http://127.0.0.1:8787](http://127.0.0.1:8787). U terminalu treba da se pojavi `Web Programiranje http://127.0.0.1:8787`.
 
-Port menja promenljiva `PORT`. Bez `DATABASE_URL` proces i dalje krene: baza se ne otvara, a časovi pre trajnog stanja rade. Panel sam, van toka časa, otvara se na [http://127.0.0.1:8787/client/index.html](http://127.0.0.1:8787/client/index.html).
+Port menja promenljiva `PORT`. Panel sam, van toka časa, otvara se na [http://127.0.0.1:8787/client/index.html](http://127.0.0.1:8787/client/index.html).
 
 ### Baza
 
-Cela kutija, sajt i PostgreSQL 16:
+Baza je SQLite, u jednom fajlu, i dolazi uz Node. `npm start` pri prvom pokretanju napravi `soba.db` u korenu repozitorijuma, sa tabelama `ventilator` i `istorija` i isključenim ventilatorom. Restart procesa čuva režim. Kad ugasiš server i obrišeš `soba.db`, sledeće pokretanje kreće iznova.
+
+Drugi fajl bira promenljiva `BAZA`:
+
+```bash
+BAZA=proba.db npm start
+```
+
+Fajl `soba.db` nije u Git-u. Node ispisuje upozorenje da je SQLite eksperimentalan deo Node-a.
+
+### Docker
+
+Docker nije potreban. Ko hoće da pokrene sajt u kontejneru:
 
 ```bash
 docker compose up --build
 ```
 
-Isti sajt ostaje na portu 8787. Baza `kontrolna` sluša na portu 5432, nalog je `kutija`, lozinka `kutija`. Volumen `pgdata` čuva režim. `docker compose down` sklanja kontejnere i ostavlja volumen. `docker compose down -v` briše i to skladište.
-
-Ako Node treba da radi na mašini, a baza u Dockeru:
-
-```bash
-docker compose up -d db
-DATABASE_URL=postgres://kutija:kutija@127.0.0.1:5432/kontrolna npm start
-```
-
-Pri prvom startu sa `DATABASE_URL` proces napravi tabele `ventilator` i `istorija` i ubaci početni isključen režim.
+Sajt ostaje na portu 8787, a baza je u volumenu `podaci`. `docker compose down` sklanja kontejner i ostavlja volumen. `docker compose down -v` briše i bazu.
 
 ### Lokalno stanje i beleške
 

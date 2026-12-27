@@ -14,11 +14,11 @@
   "introduction": {
     "title": "Pre prve teme",
     "image": "/icons/uvod.svg",
-    "goal": "Predmet prati jednu radnju Kontrolne sobe od browsera, preko Node procesa, do PostgreSQL baze. Panel ima temperaturu i jedan ventilator. Nema stvarnog hardvera. Posle kursa student razlikuje prikaz od stanja, obrazloži grešku, izostanak odgovora i ponovljeni zahtev, i kaže šta sme da veruje ekranu, a šta mora da proveri server.",
+    "goal": "Predmet prati jednu radnju Kontrolne sobe od browsera, preko Node procesa, do SQLite baze. Panel ima temperaturu i jedan ventilator. Nema stvarnog hardvera. Posle kursa student razlikuje prikaz od stanja, obrazloži grešku, izostanak odgovora i ponovljeni zahtev, i kaže šta sme da veruje ekranu, a šta mora da proveri server.",
     "expectations": [
       "Preduslov je objektno programiranje, algoritmi i SQL. Prethodni web kurs nije potreban.",
       "Na času se bira odgovor pre obrazloženja. Tab Gradivo je tekst za posle časa.",
-      "Primer je HTML, CSS i JavaScript u browseru, Node modul http i PostgreSQL. React i Next.js ostaju orijentacija, ne kod koji se piše. Express se pokazuje jednom, u temi o pravima pristupa, kao drugi zapis istog lanca provera; server ostaje na modulu http.",
+      "Primer je HTML, CSS i JavaScript u browseru, Node modul http i SQLite. React i Next.js ostaju orijentacija, ne kod koji se piše. Express se pokazuje jednom, u temi o pravima pristupa, kao drugi zapis istog lanca provera; server ostaje na modulu http.",
       "Predavanje drži demonstraciju i diskusiju. Šira tema kaže koji problem rešava, i staje tu."
     ],
     "foundations": [
@@ -43,7 +43,7 @@
   "firstPrerequisite": "Još nema fajla. Priča počinje pre stranice.",
   "connectingExample": {
     "name": "Kontrolna soba",
-    "description": "Jedan panel, temperatura i jedan ventilator. Nema stvarnog hardvera. Student prati jednu radnju od browsera, preko Node procesa, do PostgreSQL baze."
+    "description": "Jedan panel, temperatura i jedan ventilator. Nema stvarnog hardvera. Student prati jednu radnju od browsera, preko Node procesa, do SQLite baze."
   },
   "teachingPattern": {
     "stepNote": "Na času tab Diskusija vodi kroz korak pitalicom; nastavnik usmeno nadograđuje obrazloženje iz dokumenta. Tab Gradivo daje tekst, ključnu ideju i isečak za samostalno učenje. Pitalica ne sme biti prosta reprodukcija prethodne rečenice: pita za uzrok, posledicu ili pogrešnu pretpostavku. Obrazloženje (analizaPitalice) otkriva nastavnik posle glasanja.",
@@ -109,11 +109,11 @@
     "exitForm": "Rečenica na poslednjem koraku. Nema opcija, pečata ni polja za upis.",
     "independentLearning": "Svaka tema sadrži dodatne samostalne primere. Student može odgovoriti na sve pitalice i videti detaljnu analizu bez prisustva nastavnika; na predavanju nastavnik bira podskup. Izvršivi kod radi u izolovanom editoru; pojedini primeri zahtevaju DOM ili server okruženje i treba ih označiti pre pokretanja.",
     "editorExtraExamples": "Podrži vrste: predvidi i ispravi-gresku; originalni kod primera ne prepisuje fajlove Kontrolne sobe. Prikaži zadatak, opcije, objašnjenje, predlog popravke, očekivani rezultat; dugmad Pokreni, Proveri, Resetuj i Vrati na aplikaciju.",
-    "noReact": "Kurs namerno ostaje na HTML, CSS, standardnom JavaScriptu, Node.js i PostgreSQL; prototipovi, event loop i LLM analiza jesu deo gradiva, dok testiranje ostaje ugrađeno u kratke provere.",
+    "noReact": "Kurs namerno ostaje na HTML, CSS, standardnom JavaScriptu, Node.js i SQLite; prototipovi, event loop i LLM analiza jesu deo gradiva, dok testiranje ostaje ugrađeno u kratke provere.",
     "learningWithoutInstructor": "Student može redom otvoriti objašnjenje, rešiti svaku kratku ili dodatnu pitalicu i porediti hipotezu sa tačnim odgovorom. Na predavanju nastavnik bira manji skup, ostali zadaci nemaju trajanje u 90-minutnom času. Odgovori moraju biti sakriveni do pokušaja, a za svaki netačan izbor prikazuje se razlog.",
     "codeCheck": "Tip text i dijagram nisu izvršiv kod. JS isečak sa DOM, fetch ili serverskim promenljivama zahteva označeno okruženje, mock ili postojeći projekat. Pitanje i očekivani rezultat testirati u izolaciji, bez izmene fajlova Kontrolne sobe. Error-fix zadaci moraju imati predlog popravke i proverljivo očekivano ponašanje.",
     "timeAllocation": "90 minuta po temi: preporučeni koraci za predavanje do 55 minuta i jedna glavna diskusija do 35 minuta. Dodatni primeri su prvenstveno za samostalno učenje; nije cilj da nastavnik sve uradi na času.",
-    "executionStatus": "Proverena su izolovana JS, CSS i DOM ponašanja i TS kompilacija; kodovi sa namernom greškom nisu prošli pre popravke. Za HTTP korišćen je lokalni mock servis, za SQL transakcioni princip SQLite. PostgreSQL, Docker, integracija celokupne Kontrolne sobe i postojeći editor nisu testirani kao kompletan sistem."
+    "executionStatus": "Proverena su izolovana JS, CSS i DOM ponašanja i TS kompilacija; kodovi sa namernom greškom nisu prošli pre popravke. Za HTTP korišćen je lokalni mock servis, za SQL transakcioni princip SQLite. Trajno stanje Kontrolne sobe proverava se sa pravom SQLite bazom. PostgreSQL i Docker iz dodatka u temi 10 nisu testirani."
   },
   "glossaryAdditions": [
     {
@@ -18765,7 +18765,7 @@
           "minutes": 5,
           "exampleKind": "aplikacija",
           "text": "Jedan zahtev prođe kroz već pripremljene delove. Jedan PUT zahteva putovanje kroz browser, mrežu, Node handler, bazu i nazad. Svaki segment može dati drugačiji trag u Network panelu, logovima i tabelama; korelacioni ID pomaže povezivanju tih tragova.",
-          "keyIdea": "Demonstracija je jedan zahtev kroz browser, Node i PostgreSQL.",
+          "keyIdea": "Demonstracija je jedan zahtev kroz browser, Node i SQLite.",
           "path": "server/server.js",
           "snippetTitle": "Put",
           "snippetLanguage": "text",
@@ -18776,7 +18776,7 @@
               "id": "t12k1q1",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "Operater u browseru klikne `Uključi`, pa klijent pošalje `PUT /api/ventilator` sa telom `{ \"ukljucen\": true }`. Zahtev prolazi kroz browser, mrežu, Node handler i PostgreSQL. Gde se vide tragovi jednog takvog zahteva?",
+              "text": "Operater u browseru klikne `Uključi`, pa klijent pošalje `PUT /api/ventilator` sa telom `{ \"ukljucen\": true }`. Zahtev prolazi kroz browser, mrežu, Node handler i SQLite. Gde se vide tragovi jednog takvog zahteva?",
               "options": [
                 {
                   "key": "A",
@@ -18803,7 +18803,7 @@
               "id": "t12k1q2",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "Zašto se za dijagnozu greške u kontrolnoj sobi prati jedan zahtev `PUT /api/ventilator` kroz lokalni Node server i PostgreSQL, umesto da se ceo sistem prvo objavi na javnoj HTTPS adresi?",
+              "text": "Zašto se za dijagnozu greške u kontrolnoj sobi prati jedan zahtev `PUT /api/ventilator` kroz lokalni Node server i SQLite, umesto da se ceo sistem prvo objavi na javnoj HTTPS adresi?",
               "options": [
                 {
                   "key": "A",
@@ -18827,7 +18827,7 @@
               "analysis": "Dijagnoza je praćenje poznatog puta, a lokalni server već ima browser, Node i bazu sa tragovima. Deploy bi dodao slojeve i sakrio put iza nove adrese, a ne bi rekao gde je kvar."
             }
           ],
-          "prompt": "Operater u browseru klikne `Uključi`, pa klijent pošalje `PUT /api/ventilator` sa telom `{ \"ukljucen\": true }`. Zahtev prolazi kroz browser, mrežu, Node handler i PostgreSQL. Gde se vide tragovi jednog takvog zahteva?",
+          "prompt": "Operater u browseru klikne `Uključi`, pa klijent pošalje `PUT /api/ventilator` sa telom `{ \"ukljucen\": true }`. Zahtev prolazi kroz browser, mrežu, Node handler i SQLite. Gde se vide tragovi jednog takvog zahteva?",
           "options": [
             {
               "key": "A",
@@ -18851,7 +18851,7 @@
           "promptAnalysis": "Jedan `PUT /api/ventilator` ostavlja tragove na više mesta: status u browseru, red u logu servera, promenu u tabelama. Nijedan trag sam ne opisuje ceo put; korelacioni ID ih spaja u jednu priču.",
           "prompts": [
             {
-              "prompt": "Operater u browseru klikne `Uključi`, pa klijent pošalje `PUT /api/ventilator` sa telom `{ \"ukljucen\": true }`. Zahtev prolazi kroz browser, mrežu, Node handler i PostgreSQL. Gde se vide tragovi jednog takvog zahteva?",
+              "prompt": "Operater u browseru klikne `Uključi`, pa klijent pošalje `PUT /api/ventilator` sa telom `{ \"ukljucen\": true }`. Zahtev prolazi kroz browser, mrežu, Node handler i SQLite. Gde se vide tragovi jednog takvog zahteva?",
               "options": [
                 {
                   "key": "A",
@@ -18875,7 +18875,7 @@
               "promptAnalysis": "Jedan `PUT /api/ventilator` ostavlja tragove na više mesta: status u browseru, red u logu servera, promenu u tabelama. Nijedan trag sam ne opisuje ceo put; korelacioni ID ih spaja u jednu priču."
             },
             {
-              "prompt": "Zašto se za dijagnozu greške u kontrolnoj sobi prati jedan zahtev `PUT /api/ventilator` kroz lokalni Node server i PostgreSQL, umesto da se ceo sistem prvo objavi na javnoj HTTPS adresi?",
+              "prompt": "Zašto se za dijagnozu greške u kontrolnoj sobi prati jedan zahtev `PUT /api/ventilator` kroz lokalni Node server i SQLite, umesto da se ceo sistem prvo objavi na javnoj HTTPS adresi?",
               "options": [
                 {
                   "key": "A",
@@ -18952,7 +18952,7 @@
                   "key": "A",
                   "text": "Zato što browser ne menja tekst dugmeta dok server ne pošalje `COMMIT`.",
                   "ok": false,
-                  "why": "Pretpostavka meša slojeve. `COMMIT` je SQL naredba između Node servera i PostgreSQL-a i nikad ne ide browseru; browser menja DOM čim skripta to zatraži."
+                  "why": "Pretpostavka meša slojeve. `COMMIT` je SQL naredba između Node servera i SQLite-a i nikad ne ide browseru; browser menja DOM čim skripta to zatraži."
                 },
                 {
                   "key": "B",
@@ -19044,7 +19044,7 @@
                 {
                   "key": "A",
                   "text": "Zato što browser ne menja tekst dugmeta dok server ne pošalje `COMMIT`.",
-                  "why": "Pretpostavka meša slojeve. `COMMIT` je SQL naredba između Node servera i PostgreSQL-a i nikad ne ide browseru; browser menja DOM čim skripta to zatraži.",
+                  "why": "Pretpostavka meša slojeve. `COMMIT` je SQL naredba između Node servera i SQLite-a i nikad ne ide browseru; browser menja DOM čim skripta to zatraži.",
                   "ok": false
                 },
                 {
@@ -19218,7 +19218,7 @@
           "level": "Primena",
           "minutes": 5,
           "exampleKind": "pitalica-kod",
-          "text": "Klijent pošalje komandu, server potvrdi transakciju, odgovor nestane. Zahtev može biti uspešno upisan u PostgreSQL, a klijent ipak dobiti timeout. Mreža ne garantuje da će poslednja potvrda stići, čak i kada je poslovna operacija već završena.",
+          "text": "Klijent pošalje komandu, server potvrdi transakciju, odgovor nestane. Zahtev može biti uspešno upisan u SQLite, a klijent ipak dobiti timeout. Mreža ne garantuje da će poslednja potvrda stići, čak i kada je poslovna operacija već završena.",
           "keyIdea": "Odsustvo odgovora ne dokazuje da zahtev nije izvršen.",
           "standaloneExample": {
             "language": "text",
@@ -19234,7 +19234,7 @@
               "id": "t12k4q1",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "Server primi `PUT /api/ventilator` sa telom `{ \"ukljucen\": true }`, PostgreSQL izvrši `COMMIT`, a veza pukne pre nego što odgovor stigne do klijenta, pa klijent dobije timeout. Koju tvrdnju klijent sme da izgovori na osnovu onoga što je sam video?",
+              "text": "Server primi `PUT /api/ventilator` sa telom `{ \"ukljucen\": true }`, SQLite izvrši `COMMIT`, a veza pukne pre nego što odgovor stigne do klijenta, pa klijent dobije timeout. Koju tvrdnju klijent sme da izgovori na osnovu onoga što je sam video?",
               "options": [
                 {
                   "key": "A",
@@ -19279,7 +19279,7 @@
                   "key": "C",
                   "text": "Zato što server uvek odbaci transakciju čim klijent prekine vezu.",
                   "ok": false,
-                  "why": "Pretpostavka je da PostgreSQL prati HTTP vezu. Ne prati: Node handler nastavlja, a `COMMIT` je možda već prošao pre prekida."
+                  "why": "Pretpostavka je da SQLite prati HTTP vezu. Ne prati: Node handler nastavlja, a `COMMIT` je možda već prošao pre prekida."
                 }
               ],
               "analysis": "Timeout je odluka klijenta da prestane da čeka, a ne poruka servera. Pretvaranje te praznine u „nije urađeno” vodi slepom ponavljanju komande."
@@ -19306,7 +19306,7 @@
               "analysis": "Prvi potez je priznati da je ishod nepoznat i potražiti trag. Odluka o ponavljanju zavisi od toga šta bi ponavljanje uradilo ako je prva komanda već prošla."
             }
           ],
-          "prompt": "Server primi `PUT /api/ventilator` sa telom `{ \"ukljucen\": true }`, PostgreSQL izvrši `COMMIT`, a veza pukne pre nego što odgovor stigne do klijenta, pa klijent dobije timeout. Koju tvrdnju klijent sme da izgovori na osnovu onoga što je sam video?",
+          "prompt": "Server primi `PUT /api/ventilator` sa telom `{ \"ukljucen\": true }`, SQLite izvrši `COMMIT`, a veza pukne pre nego što odgovor stigne do klijenta, pa klijent dobije timeout. Koju tvrdnju klijent sme da izgovori na osnovu onoga što je sam video?",
           "options": [
             {
               "key": "A",
@@ -19330,7 +19330,7 @@
           "promptAnalysis": "U opisanom scenariju baza već kaže „uključen”, a klijent to ne može da zna. Mreža ne garantuje da će poslednja potvrda stići ni kad je posao završen, pa klijent tvrdi samo ono što je video: potvrde nema.",
           "prompts": [
             {
-              "prompt": "Server primi `PUT /api/ventilator` sa telom `{ \"ukljucen\": true }`, PostgreSQL izvrši `COMMIT`, a veza pukne pre nego što odgovor stigne do klijenta, pa klijent dobije timeout. Koju tvrdnju klijent sme da izgovori na osnovu onoga što je sam video?",
+              "prompt": "Server primi `PUT /api/ventilator` sa telom `{ \"ukljucen\": true }`, SQLite izvrši `COMMIT`, a veza pukne pre nego što odgovor stigne do klijenta, pa klijent dobije timeout. Koju tvrdnju klijent sme da izgovori na osnovu onoga što je sam video?",
               "options": [
                 {
                   "key": "A",
@@ -19371,7 +19371,7 @@
                 {
                   "key": "C",
                   "text": "Zato što server uvek odbaci transakciju čim klijent prekine vezu.",
-                  "why": "Pretpostavka je da PostgreSQL prati HTTP vezu. Ne prati: Node handler nastavlja, a `COMMIT` je možda već prošao pre prekida.",
+                  "why": "Pretpostavka je da SQLite prati HTTP vezu. Ne prati: Node handler nastavlja, a `COMMIT` je možda već prošao pre prekida.",
                   "ok": false
                 }
               ],
@@ -19999,7 +19999,7 @@
           "level": "Osnovno",
           "minutes": 3,
           "exampleKind": "aplikacija",
-          "text": "Na dijagramu stoje dve adrese. Razlika između localhost adrese, hosta kontejnera i javne HTTPS adrese utiče na dostupnost, CORS i sigurnost. Nije potrebno napraviti ceo deployment na času da bi se razumele te granice.",
+          "text": "Na dijagramu stoje dve adrese. Razlika između localhost adrese, adrese u lokalnoj mreži i javne HTTPS adrese utiče na dostupnost, CORS i sigurnost. Nije potrebno napraviti ceo deployment na času da bi se razumele te granice.",
           "keyIdea": "Lokalna i javna adresa stoje na dijagramu. Ceo deployment se ne izvodi.",
           "path": "server/server.js",
           "snippetTitle": "Adrese",
@@ -20013,19 +20013,19 @@
               "id": "t12k11q1",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "Node server u Docker kontejneru sluša na `127.0.0.1:8787`, a u `docker-compose.yml` stoji mapiranje porta `8787:8787`. Browser na host mašini otvori `http://localhost:8787/api/soba`. Kakav je ishod?",
+              "text": "Node server na laptopu sluša na `127.0.0.1:8787`. Laptop u lokalnoj mreži ima adresu `192.168.1.20`. Telefon na istoj mreži otvori `http://192.168.1.20:8787/api/soba`. Kakav je ishod?",
               "options": [
                 {
                   "key": "A",
-                  "text": "Radi, jer `127.0.0.1` u kontejneru i `localhost` na hostu označavaju istu mašinu.",
+                  "text": "Radi, jer `127.0.0.1` i `192.168.1.20` označavaju isti laptop.",
                   "ok": false,
-                  "why": "Pretpostavka je da kontejner deli loopback sa hostom. Kontejner ima svoj mrežni prostor i svoj `127.0.0.1`."
+                  "why": "Pretpostavka je da su sve adrese jednog računara jednako dostupne. Na `127.0.0.1` stižu samo zahtevi sa samog laptopa."
                 },
                 {
                   "key": "B",
-                  "text": "Veza ne uspe: `127.0.0.1` u kontejneru je loopback samog kontejnera, pa server mora da sluša na `0.0.0.0` da bi mapirani port radio.",
+                  "text": "Veza ne uspe: `127.0.0.1` prima samo zahteve sa istog računara, pa server mora da sluša na `0.0.0.0` da bi ga telefon dosegao.",
                   "ok": true,
-                  "why": "Tačno. Mapirani port prosleđuje saobraćaj na mrežni interfejs kontejnera, a server koji sluša samo na loopback-u ga ne prima."
+                  "why": "Tačno. Zahtev sa telefona stiže na mrežni interfejs laptopa, a server koji sluša samo na loopback-u ga ne prima."
                 },
                 {
                   "key": "C",
@@ -20034,7 +20034,7 @@
                   "why": "Pretpostavka meša CORS sa vezom. CORS je pravilo browsera za čitanje odgovora sa drugog porekla; ovde do servera ne stigne ni zahtev."
                 }
               ],
-              "analysis": "Adresa na kojoj server sluša određuje ko može da ga dosegne. Ta granica se vidi već lokalno, sa jednim kontejnerom, bez celog deploya na javnu adresu."
+              "analysis": "Adresa na kojoj server sluša određuje ko može da ga dosegne. Ta granica se vidi već u lokalnoj mreži, bez celog deploya na javnu adresu."
             },
             {
               "id": "t12k11q2",
@@ -20061,21 +20061,21 @@
                   "why": "Pretpostavka je da CORS sprovodi server. Server ovde vrati `200`; zabranu sprovodi browser."
                 }
               ],
-              "analysis": "Razlika između `localhost`, adrese kontejnera i javne HTTPS adrese menja dostupnost, CORS i bezbednost. Te granice se razumeju na dijagramu i lokalnom primeru, bez izvođenja celog deploya."
+              "analysis": "Razlika između `localhost`, adrese u lokalnoj mreži i javne HTTPS adrese menja dostupnost, CORS i bezbednost. Te granice se razumeju na dijagramu i lokalnom primeru, bez izvođenja celog deploya."
             }
           ],
-          "prompt": "Node server u Docker kontejneru sluša na `127.0.0.1:8787`, a u `docker-compose.yml` stoji mapiranje porta `8787:8787`. Browser na host mašini otvori `http://localhost:8787/api/soba`. Kakav je ishod?",
+          "prompt": "Node server na laptopu sluša na `127.0.0.1:8787`. Laptop u lokalnoj mreži ima adresu `192.168.1.20`. Telefon na istoj mreži otvori `http://192.168.1.20:8787/api/soba`. Kakav je ishod?",
           "options": [
             {
               "key": "A",
-              "text": "Radi, jer `127.0.0.1` u kontejneru i `localhost` na hostu označavaju istu mašinu.",
-              "why": "Pretpostavka je da kontejner deli loopback sa hostom. Kontejner ima svoj mrežni prostor i svoj `127.0.0.1`.",
+              "text": "Radi, jer `127.0.0.1` i `192.168.1.20` označavaju isti laptop.",
+              "why": "Pretpostavka je da su sve adrese jednog računara jednako dostupne. Na `127.0.0.1` stižu samo zahtevi sa samog laptopa.",
               "ok": false
             },
             {
               "key": "B",
-              "text": "Veza ne uspe: `127.0.0.1` u kontejneru je loopback samog kontejnera, pa server mora da sluša na `0.0.0.0` da bi mapirani port radio.",
-              "why": "Tačno. Mapirani port prosleđuje saobraćaj na mrežni interfejs kontejnera, a server koji sluša samo na loopback-u ga ne prima.",
+              "text": "Veza ne uspe: `127.0.0.1` prima samo zahteve sa istog računara, pa server mora da sluša na `0.0.0.0` da bi ga telefon dosegao.",
+              "why": "Tačno. Zahtev sa telefona stiže na mrežni interfejs laptopa, a server koji sluša samo na loopback-u ga ne prima.",
               "ok": true
             },
             {
@@ -20085,21 +20085,21 @@
               "ok": false
             }
           ],
-          "promptAnalysis": "Adresa na kojoj server sluša određuje ko može da ga dosegne. Ta granica se vidi već lokalno, sa jednim kontejnerom, bez celog deploya na javnu adresu.",
+          "promptAnalysis": "Adresa na kojoj server sluša određuje ko može da ga dosegne. Ta granica se vidi već u lokalnoj mreži, bez celog deploya na javnu adresu.",
           "prompts": [
             {
-              "prompt": "Node server u Docker kontejneru sluša na `127.0.0.1:8787`, a u `docker-compose.yml` stoji mapiranje porta `8787:8787`. Browser na host mašini otvori `http://localhost:8787/api/soba`. Kakav je ishod?",
+              "prompt": "Node server na laptopu sluša na `127.0.0.1:8787`. Laptop u lokalnoj mreži ima adresu `192.168.1.20`. Telefon na istoj mreži otvori `http://192.168.1.20:8787/api/soba`. Kakav je ishod?",
               "options": [
                 {
                   "key": "A",
-                  "text": "Radi, jer `127.0.0.1` u kontejneru i `localhost` na hostu označavaju istu mašinu.",
-                  "why": "Pretpostavka je da kontejner deli loopback sa hostom. Kontejner ima svoj mrežni prostor i svoj `127.0.0.1`.",
+                  "text": "Radi, jer `127.0.0.1` i `192.168.1.20` označavaju isti laptop.",
+                  "why": "Pretpostavka je da su sve adrese jednog računara jednako dostupne. Na `127.0.0.1` stižu samo zahtevi sa samog laptopa.",
                   "ok": false
                 },
                 {
                   "key": "B",
-                  "text": "Veza ne uspe: `127.0.0.1` u kontejneru je loopback samog kontejnera, pa server mora da sluša na `0.0.0.0` da bi mapirani port radio.",
-                  "why": "Tačno. Mapirani port prosleđuje saobraćaj na mrežni interfejs kontejnera, a server koji sluša samo na loopback-u ga ne prima.",
+                  "text": "Veza ne uspe: `127.0.0.1` prima samo zahteve sa istog računara, pa server mora da sluša na `0.0.0.0` da bi ga telefon dosegao.",
+                  "why": "Tačno. Zahtev sa telefona stiže na mrežni interfejs laptopa, a server koji sluša samo na loopback-u ga ne prima.",
                   "ok": true
                 },
                 {
@@ -20109,7 +20109,7 @@
                   "ok": false
                 }
               ],
-              "promptAnalysis": "Adresa na kojoj server sluša određuje ko može da ga dosegne. Ta granica se vidi već lokalno, sa jednim kontejnerom, bez celog deploya na javnu adresu."
+              "promptAnalysis": "Adresa na kojoj server sluša određuje ko može da ga dosegne. Ta granica se vidi već u lokalnoj mreži, bez celog deploya na javnu adresu."
             },
             {
               "prompt": "Stranica je učitana sa `http://localhost:8787`, a `displej.js` šalje `fetch(\"http://127.0.0.1:8787/api/soba\")`. Server ne šalje zaglavlje `Access-Control-Allow-Origin`. Zašto browser skripti ne preda telo odgovora?",
@@ -20133,7 +20133,7 @@
                   "ok": false
                 }
               ],
-              "promptAnalysis": "Razlika između `localhost`, adrese kontejnera i javne HTTPS adrese menja dostupnost, CORS i bezbednost. Te granice se razumeju na dijagramu i lokalnom primeru, bez izvođenja celog deploya."
+              "promptAnalysis": "Razlika između `localhost`, adrese u lokalnoj mreži i javne HTTPS adrese menja dostupnost, CORS i bezbednost. Te granice se razumeju na dijagramu i lokalnom primeru, bez izvođenja celog deploya."
             }
           ]
         },
@@ -20375,7 +20375,7 @@
               "id": "t12k13q2",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "Zašto je za vežbu dijagnoze bolje izazvati jedan ograničen neuspeh, na primer `500` na `PUT /api/ventilator`, nego istovremeno ugasiti Node server i PostgreSQL?",
+              "text": "Zašto je za vežbu dijagnoze bolje izazvati jedan ograničen neuspeh, na primer `500` na `PUT /api/ventilator`, nego istovremeno ugasiti Node server i obrisati fajl baze?",
               "options": [
                 {
                   "key": "A",
@@ -20441,7 +20441,7 @@
               "promptAnalysis": "Namerni kvar se prati od poruke na ekranu, preko HTTP statusa ili mrežne greške, do loga i baze. Cilj je dokazati na kom sloju je nastao, ne samo da postoji."
             },
             {
-              "prompt": "Zašto je za vežbu dijagnoze bolje izazvati jedan ograničen neuspeh, na primer `500` na `PUT /api/ventilator`, nego istovremeno ugasiti Node server i PostgreSQL?",
+              "prompt": "Zašto je za vežbu dijagnoze bolje izazvati jedan ograničen neuspeh, na primer `500` na `PUT /api/ventilator`, nego istovremeno ugasiti Node server i obrisati fajl baze?",
               "options": [
                 {
                   "key": "A",
@@ -20516,7 +20516,7 @@
                 },
                 {
                   "key": "B",
-                  "text": "Pravo proverava server iz sesije i posmatraču vraća `403`; stanje živi u tabeli `ventilator` u PostgreSQL-u.",
+                  "text": "Pravo proverava server iz sesije i posmatraču vraća `403`; stanje živi u tabeli `ventilator` u SQLite-u.",
                   "ok": true,
                   "why": "Tačno. Odluka o pravu i stanje su na serveru i u bazi, gde ih klijent ne može da zaobiđe."
                 }
@@ -20582,7 +20582,7 @@
                 },
                 {
                   "key": "B",
-                  "text": "Pravo proverava server iz sesije i posmatraču vraća `403`; stanje živi u tabeli `ventilator` u PostgreSQL-u.",
+                  "text": "Pravo proverava server iz sesije i posmatraču vraća `403`; stanje živi u tabeli `ventilator` u SQLite-u.",
                   "why": "Tačno. Odluka o pravu i stanje su na serveru i u bazi, gde ih klijent ne može da zaobiđe.",
                   "ok": true
                 }
@@ -20637,11 +20637,11 @@
               "id": "t12k15q2",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "Zašto i panel sa samo jednom temperaturom i jednim ventilatorom, uz Node server i PostgreSQL, ima suštinski problem distribuiranog sistema?",
+              "text": "Zašto i panel sa samo jednom temperaturom i jednim ventilatorom, uz jedan Node server i bazu, ima suštinski problem distribuiranog sistema?",
               "options": [
                 {
                   "key": "A",
-                  "text": "Zato što browser, Node server i PostgreSQL drže svaki svoju sliku stanja, a poruke među njima mogu da kasne ili nestanu.",
+                  "text": "Zato što browser i Node server drže svaki svoju sliku stanja, a poruke među njima mogu da kasne ili nestanu.",
                   "ok": true,
                   "why": "Tačno. Problem ne dolazi od broja uređaja, već od više učesnika povezanih nepouzdanom mrežom."
                 },
@@ -20655,7 +20655,7 @@
                   "key": "C",
                   "text": "Zato što jedan ventilator zahteva distribuiranu bazu sa više kopija.",
                   "ok": false,
-                  "why": "Pretpostavka je da problem dolazi iz baze. Baza je ovde jedna; problem nastaje između browsera, servera i baze."
+                  "why": "Pretpostavka je da problem dolazi iz baze. Baza je ovde jedan fajl uz server; problem nastaje između browsera i servera."
                 }
               ],
               "analysis": "Primer namerno ostaje mali: jedna temperatura i jedan ventilator. To je dovoljno da se vidi razlika između tražene, potvrđene i prikazane vrednosti, bez novog proizvoda na kraju teme."
@@ -20709,11 +20709,11 @@
               "promptAnalysis": "Mali obim ne znači jednostavan problem. Već jedna soba ima traženu, potvrđenu i prikazanu vrednost, i razlika među njima je suština distribuiranog sistema."
             },
             {
-              "prompt": "Zašto i panel sa samo jednom temperaturom i jednim ventilatorom, uz Node server i PostgreSQL, ima suštinski problem distribuiranog sistema?",
+              "prompt": "Zašto i panel sa samo jednom temperaturom i jednim ventilatorom, uz jedan Node server i bazu, ima suštinski problem distribuiranog sistema?",
               "options": [
                 {
                   "key": "A",
-                  "text": "Zato što browser, Node server i PostgreSQL drže svaki svoju sliku stanja, a poruke među njima mogu da kasne ili nestanu.",
+                  "text": "Zato što browser i Node server drže svaki svoju sliku stanja, a poruke među njima mogu da kasne ili nestanu.",
                   "why": "Tačno. Problem ne dolazi od broja uređaja, već od više učesnika povezanih nepouzdanom mrežom.",
                   "ok": true
                 },
@@ -20726,7 +20726,7 @@
                 {
                   "key": "C",
                   "text": "Zato što jedan ventilator zahteva distribuiranu bazu sa više kopija.",
-                  "why": "Pretpostavka je da problem dolazi iz baze. Baza je ovde jedna; problem nastaje između browsera, servera i baze.",
+                  "why": "Pretpostavka je da problem dolazi iz baze. Baza je ovde jedan fajl uz server; problem nastaje između browsera i servera.",
                   "ok": false
                 }
               ],
@@ -20738,10 +20738,10 @@
       "independentLearning": {
         "introduction": "Ova tema razvija Kontrolnu sobu kroz poznat problem. Vidljivi UI nije dokaz potvrde transakcije. Nepoznat ishod, runtime validacija i LLM proveravanje zahtevaju konkretan eksperiment i dokaz. Pre nego što otvoriš objašnjenje pitalice, napiši sopstvenu pretpostavku, pokreni kod i uporedi stvarni ishod sa očekivanjem.",
         "detailedMaterial": [
-          "Celokupna aplikacija povezuje kontrolni UI, HTTP komunikaciju, Node server i PostgreSQL transakciju. Problem nije samo da li je dugme promenilo natpis, već koja komponenta trenutno poseduje potvrđenu informaciju. Ekran može prikazivati optimističku pretpostavku, poslednje očitavanje ili grešku; nijedno od toga nije automatski dokaz fizičkog efekta.",
+          "Celokupna aplikacija povezuje kontrolni UI, HTTP komunikaciju, Node server i transakciju u bazi. Problem nije samo da li je dugme promenilo natpis, već koja komponenta trenutno poseduje potvrđenu informaciju. Ekran može prikazivati optimističku pretpostavku, poslednje očitavanje ili grešku; nijedno od toga nije automatski dokaz fizičkog efekta.",
           "Kod timeout-a zahtev je možda stigao i izvršen, ali je odgovor izgubljen. Ponavljanje je bezbednije kada operacija postavlja željeno stanje i kada sistem ume da proveri ili deduplikuje pokušaje. Dijagnostika prati zahtev kroz Network panel, serverske logove i stanje baze. Zaključak mora da se zasniva na dokazu, ne na odsustvu poruke.",
           "LLM može predložiti kod, refaktorisanje ili objašnjenje, ali njegovi zaključci nisu merodavni bez provere. Za svaki predlog formuliši testabilnu tvrdnju, pokreni minimalan primer, proveri granice ulaza i vrati se dokumentaciji ili izvornom kodu. TypeScript može otkriti neke greške pre izvršavanja, ali ne validira JSON tokom rada. Time se kurs završava metodom inženjerske provere, a ne učenjem još jednog frameworka.",
-          "Sada posmatraj ceo put jedne komande od klika, preko HTTP zahteva, validacije i autorizacije u Node-u do PostgreSQL transakcije i odgovora. Network panel govori šta je browser zaista primio, logovi šta je server video, a baza šta je potvrđeno. Razlika u tragovima nije greška analize, nego suština distribuiranog rada.",
+          "Sada posmatraj ceo put jedne komande od klika, preko HTTP zahteva, validacije i autorizacije u Node-u do transakcije u bazi i odgovora. Network panel govori šta je browser zaista primio, logovi šta je server video, a baza šta je potvrđeno. Razlika u tragovima nije greška analize, nego suština distribuiranog rada.",
           "Najvažniji završni problem je nepoznat ishod. Server može potvrditi promenu u bazi i izgubiti odgovor na putu do klijenta. Timeout nije dokaz da operacija nije izvršena. Potrebni su bezbedno ponavljanje, provera stanja, ID komande i eventualno deduplikacija, u zavisnosti od zahteva sistema.",
           "LLM koristi kao pomoć pri predlaganju hipoteza i pregledanju koda, a ne kao izvor istine. Ako tvrdi da fetch automatski baca grešku na 500, napravi minimalan kontraprimer. Ako predloži polling kod, proveri preklopljene zahteve i starije odgovore. TypeScript anotacija pomaže u statičkoj analizi, ali ne proverava proizvoljan JSON koji je stigao u toku rada."
         ],

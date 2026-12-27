@@ -22,7 +22,7 @@ function zahtev(method, put) {
 test("rečnik je sirov spisak, a soba i dalje vraća očitavanje", async () => {
   const proc = spawn(process.execPath, ["server/server.js"], {
     cwd: KORENI,
-    env: { ...process.env, PORT: String(PORT), DATABASE_URL: "postgres://kutija:kutija@127.0.0.1:5432/kontrolna" },
+    env: { ...process.env, PORT: String(PORT), BAZA: ":memory:" },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let dnevnik = "";

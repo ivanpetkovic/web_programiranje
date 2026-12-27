@@ -6,7 +6,7 @@ Ako se ovaj opis i sajt raziđu, važi sajt i testovi. OpenSpec u `openspec/spec
 
 ## Pokretanje
 
-`npm start` diže Node proces iz `server/server.js`. On servira sajt, čita dokument kursa i, kad postoji `DATABASE_URL`, drži kutiju. Bez te promenljive proces i dalje krene: baza se ne otvara. Pokretanje, port i Docker su u [README](../README.md). Javni pregled bez baze je u [DEPLOY.md](../DEPLOY.md).
+`npm start` diže Node proces iz `server/server.js`. On servira sajt, čita dokument kursa i drži kutiju. Baza kutije je SQLite fajl `soba.db`. Ako ne može da se otvori, proces ipak krene, a kutija radi bez trajnog stanja. Pokretanje, port i baza su u [README](../README.md). Javni pregled bez baze je u [DEPLOY.md](../DEPLOY.md).
 
 ## Stranica časa
 

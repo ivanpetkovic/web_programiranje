@@ -63,7 +63,7 @@ test("GET /api/primeri servira foldere, ne kontrolnu sobu sa diska", async () =>
   const port = 8819;
   const proc = spawn(process.execPath, ["server/server.js"], {
     cwd: KORENI,
-    env: { ...process.env, PORT: String(port), DATABASE_URL: "" },
+    env: { ...process.env, PORT: String(port), BAZA: ":memory:" },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let dnevnik = "";
