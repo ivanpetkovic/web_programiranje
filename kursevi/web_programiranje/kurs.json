@@ -15456,7 +15456,7 @@
             {
               "id": "r9c1b3",
               "kind": "tekst",
-              "text": "### Šta server pamti\n\nDve stvari:\n- **polaske:** za svaki id, koliko autobus ukupno ima mesta;\n- **rezervacije:** za svaki id, koji je polazak, na čije ime i koliko karata.\n\nBroj slobodnih mesta **ne pamtimo**, nego ga računamo: ukupno mesta minus zbir karata za taj polazak. Kad bismo ga pamtili posebno, morali bismo da ga menjamo uz svaku rezervaciju. Jedna zaboravljena izmena, i dva podatka se više ne slažu.\n\nPrvo pravimo server i zahteve šaljemo iz terminala, jer se tamo vidi svaki red. Stranicu dodajemo u koraku 3.\n\n### Gotov deo\n\nNapravi folder `rezervacije` i u njemu `package.json` sa sadržajem `{ \"type\": \"module\" }`, da bi `import` radio. Zatim prekopiraj `pomocne.js`. Taj fajl ne menjamo do kraja teme:"
+              "text": "### Šta server pamti\n\nDve stvari:\n- **polaske:** za svaki id, koliko autobus ukupno ima mesta;\n- **rezervacije:** za svaki id, koji je polazak, na čije ime i koliko karata.\n\nBroj slobodnih mesta **ne pamtimo**, nego ga računamo: ukupno mesta minus zbir karata za taj polazak. Kad bismo ga pamtili posebno, morali bismo da ga menjamo uz svaku rezervaciju. Jedna zaboravljena izmena, i dva podatka se više ne slažu.\n\nU punoj implementaciji putnik bi se prvo prijavio. Server bi tada iz sesije znao ko rezerviše, njegovo ime i prezime, pa se oni **ne bi slali u zahtevu**: telo bi imalo samo polazak i broj karata. Tako niko ne bi mogao ni da rezerviše u tuđe ime. Ovde prijavu izostavljamo da bi primer bio kratak, i zato ime šaljemo u telu.\n\nPrvo pravimo server i zahteve šaljemo iz terminala, jer se tamo vidi svaki red. Stranicu dodajemo u koraku 3.\n\n### Gotov deo\n\nNapravi folder `rezervacije` i u njemu `package.json` sa sadržajem `{ \"type\": \"module\" }`, da bi `import` radio. Zatim prekopiraj `pomocne.js`. Taj fajl ne menjamo do kraja teme:"
             },
             {
               "id": "r9c1b4",
@@ -15597,7 +15597,7 @@
               "kind": "pitanje",
               "form": "tekst",
               "text": "Osmislite sistem za rezervaciju autobuskih karata.\n\n- Sedišta nisu numerisana: putnik kupuje kartu, a ne određeno mesto.\n- Svaki polazak ima svoj id. Na primer, `NI-NS-1830` je Niš – Novi Sad u 18:30.\n- Jednom rezervacijom može da se uzme više karata.\n\nŠta server mora da pamti?",
-              "answer": "Dve stvari:\n\n- **Polaske:** `NI-NS-1830` ima ukupno 50 mesta.\n- **Rezervacije:** rezervacija 1 je za polazak `NI-NS-1830`, na ime Ana, 3 karte.\n\nBroj slobodnih mesta ne mora da se pamti, jer se računa: 50 minus zbir karata za taj polazak, ovde 47. Raspored sedišta nam ne treba, jer sedišta nisu numerisana.",
+              "answer": "Dve stvari:\n\n- **Polaske:** `NI-NS-1830` ima ukupno 50 mesta.\n- **Rezervacije:** rezervacija 1 je za polazak `NI-NS-1830`, na ime Ana, 3 karte.\n\nBroj slobodnih mesta ne mora da se pamti, jer se računa: 50 minus zbir karata za taj polazak, ovde 47. Raspored sedišta nam ne treba, jer sedišta nisu numerisana.\n\nU punoj implementaciji se putnik prvo prijavi, pa server već zna njegovo ime i prezime. Zato se oni ne šalju u zahtevu, nego samo polazak i broj karata.",
               "extra": "Slobodna su 4 mesta, a putnik traži 5 karata. Šta server treba da uradi?",
               "extraAnswer": "Da odbije ceo zahtev, ne rezerviše ništa i kaže da su slobodna 4 mesta. Petoro ljudi koji putuju zajedno možda ne žele 4 karte. Ako im 4 odgovara, putnik pošalje nov zahtev za 4."
             },
@@ -15745,7 +15745,7 @@
           "prompts": [
             {
               "prompt": "Osmislite sistem za rezervaciju autobuskih karata.\n\n- Sedišta nisu numerisana: putnik kupuje kartu, a ne određeno mesto.\n- Svaki polazak ima svoj id. Na primer, `NI-NS-1830` je Niš – Novi Sad u 18:30.\n- Jednom rezervacijom može da se uzme više karata.\n\nŠta server mora da pamti?",
-              "answer": "Dve stvari:\n\n- **Polaske:** `NI-NS-1830` ima ukupno 50 mesta.\n- **Rezervacije:** rezervacija 1 je za polazak `NI-NS-1830`, na ime Ana, 3 karte.\n\nBroj slobodnih mesta ne mora da se pamti, jer se računa: 50 minus zbir karata za taj polazak, ovde 47. Raspored sedišta nam ne treba, jer sedišta nisu numerisana."
+              "answer": "Dve stvari:\n\n- **Polaske:** `NI-NS-1830` ima ukupno 50 mesta.\n- **Rezervacije:** rezervacija 1 je za polazak `NI-NS-1830`, na ime Ana, 3 karte.\n\nBroj slobodnih mesta ne mora da se pamti, jer se računa: 50 minus zbir karata za taj polazak, ovde 47. Raspored sedišta nam ne treba, jer sedišta nisu numerisana.\n\nU punoj implementaciji se putnik prvo prijavi, pa server već zna njegovo ime i prezime. Zato se oni ne šalju u zahtevu, nego samo polazak i broj karata."
             },
             {
               "prompt": "Autobus ima 50 mesta, a slobodno je 47. Server pre upisa proverava samo jedno: da li je traženi broj karata veći od broja slobodnih mesta. Slobodna mesta računa kao 50 minus zbir svih karata. Neko pošalje rezervaciju za **−30** karata. Šta se desi?",
