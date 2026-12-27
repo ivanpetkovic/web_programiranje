@@ -100,7 +100,7 @@ test("English course passes the original schema with identical structure, IDs an
   assert.deepEqual(proveriSemu(schema, en).greske, []);
   parity(sr, en);
   assert.equal(en.title, "Web Programming");
-  assert.equal(en.themeCount, 12);
+  assert.equal(en.themeCount, 11);
   assert.equal(en.topics.length, sr.topics.length);
   for (let i = 0; i < en.topics.length; i++) {
     assert.notEqual(en.topics[i].title, sr.topics[i].title);

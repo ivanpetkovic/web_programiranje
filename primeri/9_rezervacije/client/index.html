@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="sr">
+<head>
+  <meta charset="utf-8">
+  <title>Autobus Niš – Beograd</title>
+</head>
+<body>
+  <h1>Autobus Niš – Beograd</h1>
+  <p>Slobodnih mesta: <strong id="slobodno">?</strong> <span id="starost"></span></p>
+  <button id="osvezi" type="button">Osveži</button>
+  <p>Veza: <span id="veza">povezujem se</span></p>
+
+  <form id="rezervacija">
+    <label>Broj mesta <input name="mesta" type="number" min="1" max="5" value="2"></label>
+    <button>Rezerviši</button>
+  </form>
+  <label><input type="checkbox" id="uspori"> Odgovor kasni 5 s (eksperiment)</label>
+  <p id="poruka"></p>
+
+  <script src="/app.js"></script>
+</body>
+</html>

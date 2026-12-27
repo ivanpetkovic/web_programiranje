@@ -203,78 +203,6 @@
   {
     "path": [
       "topics",
-      8,
-      "steps",
-      7,
-      "snippet"
-    ],
-    "source": "odgovor: { ukljucen: true }",
-    "translation": "response: { ukljucen: true }",
-    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
-  },
-  {
-    "path": [
-      "topics",
-      8,
-      "steps",
-      7,
-      "fragment"
-    ],
-    "source": "odgovor: { ukljucen: true }",
-    "translation": "response: { ukljucen: true }",
-    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
-  },
-  {
-    "path": [
-      "topics",
-      8,
-      "steps",
-      7,
-      "original"
-    ],
-    "source": "// cifre ostaju",
-    "translation": "// digits stay unchanged",
-    "reason": "Instructional comment-only sketch; there is no executable source in this string."
-  },
-  {
-    "path": [
-      "topics",
-      8,
-      "steps",
-      12,
-      "snippet"
-    ],
-    "source": "200 i 200",
-    "translation": "200 and 200",
-    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
-  },
-  {
-    "path": [
-      "topics",
-      8,
-      "steps",
-      12,
-      "fragment"
-    ],
-    "source": "200 i 200",
-    "translation": "200 and 200",
-    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
-  },
-  {
-    "path": [
-      "topics",
-      8,
-      "steps",
-      12,
-      "original"
-    ],
-    "source": "// 200 nije smisao ponavljanja",
-    "translation": "// 200 does not define repetition semantics",
-    "reason": "Instructional comment-only sketch; there is no executable source in this string."
-  },
-  {
-    "path": [
-      "topics",
       9,
       "steps",
       7,
@@ -348,236 +276,6 @@
     "path": [
       "topics",
       10,
-      "steps",
-      0,
-      "snippet"
-    ],
-    "source": "displej ostaje 24",
-    "translation": "display stays at 24",
-    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
-  },
-  {
-    "path": [
-      "topics",
-      10,
-      "steps",
-      0,
-      "fragment"
-    ],
-    "source": "displej ostaje 24",
-    "translation": "display stays at 24",
-    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
-  },
-  {
-    "path": [
-      "topics",
-      10,
-      "steps",
-      0,
-      "original"
-    ],
-    "source": "// cifre čekaju čitanje",
-    "translation": "// digits await a read",
-    "reason": "Instructional comment-only sketch; there is no executable source in this string."
-  },
-  {
-    "path": [
-      "topics",
-      10,
-      "steps",
-      4,
-      "standaloneExample",
-      "text"
-    ],
-    "source": "A: {t:24, version:10} // stiže poslednji\nB: {t:25, version:11} // stiže prvi\n// ekran čuva najveću poznatu verziju",
-    "translation": "A: {t:24, version:10} // arrives last\nB: {t:25, version:11} // arrives first\n// the screen keeps the highest known version",
-    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
-  },
-  {
-    "path": [
-      "topics",
-      10,
-      "steps",
-      4,
-      "diagram",
-      "text"
-    ],
-    "source": "zahtev A ─────────── odgovor v10\n  zahtev B ─ odgovor v11",
-    "translation": "request A ─────────── response v10\n  request B ─ response v11",
-    "reason": "Non-executable text diagram; only human labels change, while technical tokens and values stay the same."
-  },
-  {
-    "path": [
-      "topics",
-      10,
-      "steps",
-      7,
-      "original"
-    ],
-    "source": "// PUT ne nosi trenutak čitanja",
-    "translation": "// PUT does not contain the reading time",
-    "reason": "Instructional comment-only sketch; there is no executable source in this string."
-  },
-  {
-    "path": [
-      "topics",
-      10,
-      "steps",
-      8,
-      "snippet"
-    ],
-    "source": "soba mašina dobije broj",
-    "translation": "the machine room receives a number",
-    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
-  },
-  {
-    "path": [
-      "topics",
-      10,
-      "steps",
-      8,
-      "fragment"
-    ],
-    "source": "soba mašina dobije broj",
-    "translation": "the machine room receives a number",
-    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
-  },
-  {
-    "path": [
-      "topics",
-      10,
-      "steps",
-      8,
-      "original"
-    ],
-    "source": "// soba prekidača ignoriše push",
-    "translation": "// the switch room ignores push",
-    "reason": "Instructional comment-only sketch; there is no executable source in this string."
-  },
-  {
-    "path": [
-      "topics",
-      10,
-      "steps",
-      10,
-      "snippet"
-    ],
-    "source": "displej i dalje čita",
-    "translation": "the display still reads",
-    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
-  },
-  {
-    "path": [
-      "topics",
-      10,
-      "steps",
-      10,
-      "fragment"
-    ],
-    "source": "displej i dalje čita",
-    "translation": "the display still reads",
-    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
-  },
-  {
-    "path": [
-      "topics",
-      10,
-      "steps",
-      10,
-      "original"
-    ],
-    "source": "// nema novog servera",
-    "translation": "// no new server",
-    "reason": "Instructional comment-only sketch; there is no executable source in this string."
-  },
-  {
-    "path": [
-      "topics",
-      10,
-      "steps",
-      11,
-      "snippet"
-    ],
-    "source": "dugme Pročitaj",
-    "translation": "Read button",
-    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
-  },
-  {
-    "path": [
-      "topics",
-      10,
-      "steps",
-      11,
-      "fragment"
-    ],
-    "source": "dugme Pročitaj",
-    "translation": "Read button",
-    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
-  },
-  {
-    "path": [
-      "topics",
-      10,
-      "steps",
-      12,
-      "snippet"
-    ],
-    "source": "uvek upiši pristigli broj",
-    "translation": "always write the received number",
-    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
-  },
-  {
-    "path": [
-      "topics",
-      10,
-      "steps",
-      12,
-      "fragment"
-    ],
-    "source": "uvek upiši pristigli broj",
-    "translation": "always write the received number",
-    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
-  },
-  {
-    "path": [
-      "topics",
-      10,
-      "steps",
-      13,
-      "snippet"
-    ],
-    "source": "Cache-Control nije jedan rok za sve",
-    "translation": "Cache-Control is not one lifetime for everything",
-    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
-  },
-  {
-    "path": [
-      "topics",
-      10,
-      "steps",
-      13,
-      "fragment"
-    ],
-    "source": "Cache-Control nije jedan rok za sve",
-    "translation": "Cache-Control is not one lifetime for everything",
-    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
-  },
-  {
-    "path": [
-      "topics",
-      10,
-      "steps",
-      13,
-      "original"
-    ],
-    "source": "// dva resursa, dva roka",
-    "translation": "// two resources, two lifetimes",
-    "reason": "Instructional comment-only sketch; there is no executable source in this string."
-  },
-  {
-    "path": [
-      "topics",
-      11,
       "lessonTerms",
       0,
       "code"
@@ -589,7 +287,7 @@
   {
     "path": [
       "topics",
-      11,
+      10,
       "steps",
       0,
       "snippet"
@@ -601,7 +299,7 @@
   {
     "path": [
       "topics",
-      11,
+      10,
       "steps",
       0,
       "fragment"
@@ -613,7 +311,7 @@
   {
     "path": [
       "topics",
-      11,
+      10,
       "steps",
       1,
       "snippet"
@@ -625,7 +323,7 @@
   {
     "path": [
       "topics",
-      11,
+      10,
       "steps",
       1,
       "fragment"
@@ -637,7 +335,7 @@
   {
     "path": [
       "topics",
-      11,
+      10,
       "steps",
       1,
       "original"
@@ -649,7 +347,7 @@
   {
     "path": [
       "topics",
-      11,
+      10,
       "steps",
       2,
       "snippet"
@@ -661,7 +359,7 @@
   {
     "path": [
       "topics",
-      11,
+      10,
       "steps",
       2,
       "fragment"
@@ -673,7 +371,7 @@
   {
     "path": [
       "topics",
-      11,
+      10,
       "steps",
       2,
       "original"
@@ -685,7 +383,7 @@
   {
     "path": [
       "topics",
-      11,
+      10,
       "steps",
       3,
       "standaloneExample",
@@ -698,7 +396,7 @@
   {
     "path": [
       "topics",
-      11,
+      10,
       "steps",
       3,
       "diagram",
@@ -711,7 +409,7 @@
   {
     "path": [
       "topics",
-      11,
+      10,
       "steps",
       4,
       "snippet"
@@ -723,7 +421,7 @@
   {
     "path": [
       "topics",
-      11,
+      10,
       "steps",
       4,
       "fragment"
@@ -735,7 +433,7 @@
   {
     "path": [
       "topics",
-      11,
+      10,
       "steps",
       4,
       "original"
@@ -747,9 +445,9 @@
   {
     "path": [
       "topics",
-      11,
-      "steps",
       10,
+      "steps",
+      8,
       "snippet"
     ],
     "source": "127.0.0.1 i javna adresa",
@@ -759,9 +457,9 @@
   {
     "path": [
       "topics",
-      11,
-      "steps",
       10,
+      "steps",
+      8,
       "fragment"
     ],
     "source": "127.0.0.1 i javna adresa",
@@ -771,9 +469,9 @@
   {
     "path": [
       "topics",
-      11,
-      "steps",
       10,
+      "steps",
+      8,
       "original"
     ],
     "source": "// dijagram, ne deploy",
@@ -783,9 +481,9 @@
   {
     "path": [
       "topics",
-      11,
+      10,
       "steps",
-      12,
+      10,
       "snippet"
     ],
     "source": "500 ili nema statusa",
@@ -795,9 +493,9 @@
   {
     "path": [
       "topics",
-      11,
+      10,
       "steps",
-      12,
+      10,
       "fragment"
     ],
     "source": "500 ili nema statusa",
@@ -807,9 +505,9 @@
   {
     "path": [
       "topics",
-      11,
+      10,
       "steps",
-      12,
+      10,
       "original"
     ],
     "source": "// jedan zahtev",
@@ -819,9 +517,9 @@
   {
     "path": [
       "topics",
-      11,
+      10,
       "steps",
-      13,
+      11,
       "snippet"
     ],
     "source": "gde je pravo, gde je stanje, šta ćutanje ne dokazuje",
@@ -831,9 +529,9 @@
   {
     "path": [
       "topics",
-      11,
+      10,
       "steps",
-      13,
+      11,
       "fragment"
     ],
     "source": "gde je pravo, gde je stanje, šta ćutanje ne dokazuje",
@@ -843,9 +541,9 @@
   {
     "path": [
       "topics",
-      11,
+      10,
       "steps",
-      13,
+      11,
       "original"
     ],
     "source": "gde je pravo\ngde je stanje\nšta ćutanje ne dokazuje",
@@ -855,9 +553,9 @@
   {
     "path": [
       "topics",
-      11,
+      10,
       "steps",
-      14,
+      12,
       "snippet"
     ],
     "source": "jedna temperatura, jedan ventilator",
@@ -867,9 +565,9 @@
   {
     "path": [
       "topics",
-      11,
+      10,
       "steps",
-      14,
+      12,
       "fragment"
     ],
     "source": "jedna temperatura, jedan ventilator",
@@ -879,9 +577,9 @@
   {
     "path": [
       "topics",
-      11,
+      10,
       "steps",
-      14,
+      12,
       "original"
     ],
     "source": "// nema drugog glasanja",
@@ -891,7 +589,7 @@
   {
     "path": [
       "topics",
-      11,
+      10,
       "extraExamples",
       4,
       "code"

@@ -87,7 +87,7 @@ test("učitavanje i snimanje vraća isti engleski dokument", () => {
   assert.equal(procitan.ok, true, procitan.greska);
   assert.equal(procitan.napomena, "");
   assert.equal(procitan.kurs.naslov, "Web programiranje");
-  assert.equal(procitan.kurs.teme.length, 12);
+  assert.equal(procitan.kurs.teme.length, 11);
   assert.equal(procitan.kurs.teme[0].steps[0].naslov, "Počeci");
   assert.equal(procitan.kurs.teme[0].dodatniPrimeri[0].kod.length > 0, true);
   assert.equal(procitan.kurs.teme[0].dodatniPrimeri[0].code, undefined);
