@@ -131,7 +131,7 @@ test("svaki fajl svake teme i koraka otvara se u editoru u celosti", () => {
 
 test("svaki fajl primera sa diska otvara se u editoru", () => {
   const spisak = spisakPrimera(primeriKoren).filter((primer) => primer.id !== "kontrolna-soba");
-  assert.deepEqual(spisak.map((primer) => primer.id), ["7_tipovi", "8_sesije_cors", "9_rezervacije"]);
+  assert.deepEqual(spisak.map((primer) => primer.id), ["10_menza", "7_tipovi", "8_sesije_cors", "9_rezervacije"]);
   let otvoreno = 0;
   for (const stavka of spisak) {
     const primer = ucitajPrimer(primeriKoren, stavka.id);

@@ -204,7 +204,7 @@ test("jedanaest časova ima naslov i 5 do 22 koraka", () => {
     "Asinhronost: event loop, async/await i neuspeh",
     "Bezbednost: sesije, CORS i CSRF",
     "Zahtevi preko nepouzdane mreže",
-    "PostgreSQL, transakcije i Docker",
+    "Baza podataka i transakcije",
     "Ceo sistem, dijagnostika i LLM",
   ];
   lectures.forEach((cas, i) => {
@@ -497,7 +497,7 @@ test("rezerve 1–9 imaju pitanje, čas 10 nema glasanje", () => {
     /Drugi klik/,
     /CORS greške/,
     /stigne odgovor sa brojem 50/,
-    /Browser ih ne dobija/,
+    /Poslati ime kao parametar/,
   ];
   const istorija = lectures[0];
   const tekstIstorije = [istorija.rezerva.problem, ...istorija.rezerva.options.map((opcija) => opcija.text)].join("\n");
@@ -534,7 +534,7 @@ test("gradivo ne krije termin kalkom", () => {
   assert.match(telo, /veza između krajnjih uređaja/);
   assert.match(telo, /blockchain/);
   assert.match(telo, /opaque token/);
-  assert.match(telo, /credential baze/);
+  assert.match(telo, /SQL injection/);
 });
 
 test("nema preglednog spiska ni naslova Osvrt", () => {
@@ -583,7 +583,7 @@ test("svaki korak nosi pitalice redom, prva ostaje postojeća", () => {
   }
   assert.equal(bezDiskusije, 0);
   assert.equal(saDrugom, dokument.teme.reduce((n, t) => n + t.steps.length, 0) - bezDiskusije);
-  assert.ok(kljucevi.A > 40 && kljucevi.B > 40);
+  assert.ok(kljucevi.A > 30 && kljucevi.B > 30);
 });
 
 test("čas 11 ne tvrdi da je upis prošao", () => {

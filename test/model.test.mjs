@@ -61,7 +61,7 @@ test("adapter čita dokument i ne drži naslove", () => {
     ["/icons/tema-07.png", "Asinhronost: event loop, async/await i neuspeh"],
     ["/icons/tema-11.svg", "Bezbednost: sesije, CORS i CSRF"],
     ["/icons/tema-08.png", "Zahtevi preko nepouzdane mreže"],
-    ["/icons/tema-09.png", "PostgreSQL, transakcije i Docker"],
+    ["/icons/tema-09.png", "Baza podataka i transakcije"],
     ["/icons/tema-12.svg", "Ceo sistem, dijagnostika i LLM"],
   ];
   dokument.teme.forEach((tema, i) => {

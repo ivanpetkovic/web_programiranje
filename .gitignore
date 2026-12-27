@@ -2,3 +2,5 @@ node_modules/
 dist/
 _site/
 .DS_Store
+primeri/10_menza/*.db
+primeri/10_menza/*.db-journal
