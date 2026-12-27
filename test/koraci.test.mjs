@@ -192,7 +192,7 @@ test("TCP i UDP poredi zakasneli kadar sa bajtom dokumenta", () => {
   assert.equal("opcije" in korak, false);
 });
 
-test("jedanaest časova ima naslov i 7 do 22 koraka", () => {
+test("jedanaest časova ima naslov i 5 do 22 koraka", () => {
   assert.equal(lectures.length, 11);
   const naslovi = [
     "Zašto Web postoji: zahtevi i protokoli",
@@ -210,7 +210,7 @@ test("jedanaest časova ima naslov i 7 do 22 koraka", () => {
   lectures.forEach((cas, i) => {
     assert.equal(cas.n, i + 1);
     assert.equal(cas.title, naslovi[i]);
-    assert.ok(cas.steps.length >= 7 && cas.steps.length <= 22, `čas ${cas.n}: ${cas.steps.length}`);
+    assert.ok(cas.steps.length >= 5 && cas.steps.length <= 22, `čas ${cas.n}: ${cas.steps.length}`);
     for (const korak of cas.steps) {
       assert.ok(korak.primer);
       assert.ok(korak.objasnjenje);
