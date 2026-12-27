@@ -285,22 +285,12 @@ test("svi primeri se izvršavaju, a namerno pogrešni ne daju ispravan ishod", {
     ["06-e02", "pre f-početak posle f-nastavak"],
     ["06-r01", "s p1 p2 t1 t2"],
     ["06-r02", "odbijeno: mreža"],
-    ["07-e01", "true"],
-    ["07-e02", "false"],
-    ["07-r01", "true"],
-    ["07-r02", "true"],
-    ["07-r04", "false"],
-    ["09-r02", "2"],
     ["10-r01", "false"],
+    ["13-e01", "3 4"],
+    ["13-e02", "45"],
+    ["13-e04", "1"],
   ]) {
     await izlaz(id, ocekivano);
-  }
-
-  {
-    const id = "09-e02";
-    const rezultat = logsOf(await runNode(primer(id).kod, 400));
-    const tekst = rezultat.logs.join(" ");
-    evidentiraj(id, tekst === "2" && !rezultat.throw, tekst);
   }
 
   {
@@ -315,13 +305,6 @@ test("svi primeri se izvršavaju, a namerno pogrešni ne daju ispravan ishod", {
     const polomljen = logsOf(await runNode(primer(id).kod));
     const ispravan = stdout(await runNode('"use strict";\nconst soba={temperatura:24, procitaj(){return this.temperatura;}};\nconst f = soba.procitaj.bind(soba); console.log(f());'));
     evidentiraj(id, polomljen.throw === "TypeError" && ispravan === "24", `${polomljen.throw} / ${ispravan}`);
-  }
-
-  {
-    const id = "07-r03";
-    const polomljen = stdout(await runNode(primer(id).kod));
-    const ispravan = logsOf(await runNode('let ukljucen = false;\nconst body = JSON.parse(\'{"ukljucen":"da"}\');\nif (typeof body.ukljucen !== "boolean") throw new Error("neispravno telo");\nukljucen = body.ukljucen;\nconsole.log(typeof ukljucen);'));
-    evidentiraj(id, polomljen === "string" && ispravan.throw === "Error", `${polomljen} / ${ispravan.throw}`);
   }
 
   {
@@ -548,23 +531,6 @@ procitaj().then((v) => console.log("SHOW", JSON.stringify(v))).catch((e) => cons
   );
 
   {
-    const id = "07-e03";
-    const polomljen = stdout(await runNode(`
-const form = { valid: true };
-const data = { ukljucen: "da" };
-const fetch = async (url, opts) => { console.log("POSLATO", opts.body); return { ok: true }; };
-${primer(id).kod}
-await new Promise((r) => setTimeout(r, 0));
-`));
-    const ispravan = logsOf(await runNode(`
-const data = { ukljucen: "da" };
-function badRequest(){ throw new Error("bad"); }
-if (typeof data?.ukljucen !== "boolean") badRequest();
-`));
-    evidentiraj(id, polomljen.includes('POSLATO {"ukljucen":"da"}') && ispravan.throw === "Error", `${polomljen} / ${ispravan.throw}`);
-  }
-
-  {
     const id = "08-e01";
     const naziv = "a'; DROP TABLE ventilator;--";
     const polomljen = await python(`
@@ -648,19 +614,6 @@ console.log(trag.join("|"));
   }
 
   {
-    const id = "09-r03";
-    const polomljen = stdout(await runNode(primer(id).kod));
-    const ispravan = stdout(await runNode(`
-const poznataVerzija = 12;
-const prikazi = v => console.log(v);
-const odgovor = {version:11, temperatura:22};
-if (odgovor.version >= poznataVerzija) prikazi(odgovor.temperatura);
-console.log("kraj");
-`));
-    evidentiraj(id, polomljen === "22" && ispravan === "kraj", `${polomljen} / ${ispravan}`);
-  }
-
-  {
     const id = "11-e04";
     const trka = stdout(await runNode(`
 const shown = [];
@@ -693,17 +646,17 @@ console.log("poslednje", shown.at(-1).t);
 
   {
     // Konceptualni primer na JSON-u: šemu i telo proverava validator koji sajt koristi za kurs.
-    const id = "07-e05";
+    const id = "13-e03";
     const p = primer(id);
     const deo = (oznaka) => JSON.parse(p.kod.split("\n").find((red) => red.startsWith(oznaka)).slice(oznaka.length));
     const sema = deo("Šema:");
     const telo = deo("Telo:");
     const sa = proveriSemu(sema, telo);
-    const bez = proveriSemu(sema, { ukljucen: telo.ukljucen });
+    const bez = proveriSemu(sema, { mesta: telo.mesta });
     const tacan = (p.opcije || []).filter((o) => o.ok);
     evidentiraj(
       id,
-      p.okruzenje === "konceptualni-zapis" && !sa.ok && sa.greske.some((g) => g.includes("temperatura")) && bez.ok &&
+      p.okruzenje === "konceptualni-zapis" && !sa.ok && sa.greske.some((g) => g.includes("popust")) && bez.ok &&
         tacan.length === 1 && tacan[0].text === p.tacanOdgovor && p.ocekivaniRezultat === p.tacanOdgovor && /^Ne\b/.test(p.tacanOdgovor),
       `${sa.greske.join("; ")} / ${p.tacanOdgovor}`,
     );

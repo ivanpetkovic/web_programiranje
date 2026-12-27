@@ -3436,14 +3436,14 @@ function fitPanel() {
   const local = cas < 5;
   sobaMasina.hidden = local;
   procitaj.hidden = cas < 5;
-  polling.hidden = cas < 10;
-  svezina.hidden = cas < 10;
-  prag.hidden = cas < 10;
+  polling.hidden = cas < 9;
+  svezina.hidden = cas < 9;
+  prag.hidden = cas < 9;
   stanjeCitanja.hidden = cas < 6;
-  istorija.hidden = cas < 9;
+  istorija.hidden = cas < 10;
   kabl.hidden = cas < 6;
   sesije.hidden = cas < 11;
-  starost.hidden = cas < 10;
+  starost.hidden = cas < 9;
   if (stranaRucno && !usko() && serverTabVidljiv(cas)) uskladiSesijuSaStranom(stranaModa);
   osveziSpisakTema();
   osveziDugmePrimera();
@@ -3469,7 +3469,7 @@ function fitPanel() {
     fajlIzAdrese = "";
     primeniFajlIzAdrese(trazeni);
   }
-  if (cas < 10) zaustaviPeriodicno();
+  if (cas < 9) zaustaviPeriodicno();
   if (cas >= 5 && !dovod && !bezServera) connectDovod();
   uskladiKutiju();
 }
@@ -3495,9 +3495,9 @@ function uskladiKutiju() {
   return Promise.all([
     uskladiZastavicu("takt", "/api/takt", cas >= 6),
     uskladiZastavicu("uloge", "/api/uloge", cas >= 11),
-    uskladiZastavicu("baza", "/api/baza", cas >= 9),
+    uskladiZastavicu("baza", "/api/baza", cas >= 10),
   ]).then(() => {
-    if (cas >= 9) return osveziIstoriju();
+    if (cas >= 10) return osveziIstoriju();
     return undefined;
   });
 }
@@ -3512,7 +3512,7 @@ function nacrtajIstoriju(komande) {
 }
 
 async function osveziIstoriju() {
-  if (cas < 9 || bezServera) return;
+  if (cas < 10 || bezServera) return;
   const response = await fetch("/api/soba");
   const data = await response.json().catch(() => null);
   if (!data || !data.istorija) return;
@@ -4186,7 +4186,7 @@ function connectDovod() {
 }
 
 async function readRoom() {
-  const path = cas >= 10 ? "/api/soba?svezina=1" : "/api/soba";
+  const path = cas >= 9 ? "/api/soba?svezina=1" : "/api/soba";
   const provera = svezina.getAttribute("aria-pressed") === "true";
   if (cas >= 6) stanjeCitanja.textContent = t("čekanje");
   try {
@@ -4206,7 +4206,7 @@ async function readRoom() {
       starost.textContent = data.trenutak;
     }
     if (cas >= 6) stanjeCitanja.textContent = t("podatak");
-    if (cas >= 9) nacrtajIstoriju(data.istorija);
+    if (cas >= 10) nacrtajIstoriju(data.istorija);
     kutijaMsg.textContent = "HTTP 200";
   } catch {
     if (cas >= 6) stanjeCitanja.textContent = t("greška");

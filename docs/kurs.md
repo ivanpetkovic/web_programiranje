@@ -30,6 +30,10 @@ Pogrešno obrazloženje se ne prekida odmah. Traži se pretpostavka koja ga drž
 
 Jedna duga diskusija pripada celoj temi. Kratke pitalice koraka proveravaju prethodno objašnjeno i ne troše budžet te diskusije. Dokument kursa nosi i ishod teme i tekst pitanja.
 
+## Primer jedne teme
+
+Gradivo teme ima svoj primer, koji počinje i završava se u toj temi. Ne nastavlja primer iz prethodne teme. Tako tema može da se čita i predaje samostalno. Primeri u editoru smeju da se nastavljaju, kao Kontrolna soba.
+
 ## Povezujući primer
 
 Kontrolna soba je jedna aplikacija kojoj se časovi vraćaju. Jedan panel, temperatura i jedan ventilator. Nema stvarnog hardvera.

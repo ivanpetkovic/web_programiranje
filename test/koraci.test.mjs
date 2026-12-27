@@ -14,7 +14,7 @@ function tekst(korak) {
 }
 
 test("uvod stoji pre tema i nije tema", () => {
-  assert.equal(dokument.teme.length, 12);
+  assert.equal(dokument.teme.length, 11);
   assert.equal(dokument.teme.some((tema) => tema.naslov === "Uvod"), false);
   assert.match(dokument.uvod.cilj, /Kontrolne sobe/);
   assert.ok(dokument.uvod.ocekivanje.length >= 3);
@@ -192,8 +192,8 @@ test("TCP i UDP poredi zakasneli kadar sa bajtom dokumenta", () => {
   assert.equal("opcije" in korak, false);
 });
 
-test("dvanaest časova ima naslov i 7 do 22 koraka", () => {
-  assert.equal(lectures.length, 12);
+test("jedanaest časova ima naslov i 7 do 22 koraka", () => {
+  assert.equal(lectures.length, 11);
   const naslovi = [
     "Zašto Web postoji: zahtevi i protokoli",
     "Browser: HTML, CSS i prikaz",
@@ -203,9 +203,8 @@ test("dvanaest časova ima naslov i 7 do 22 koraka", () => {
     "Node.js, HTTP server i Web API",
     "Asinhronost: event loop, async/await i neuspeh",
     "Bezbednost: sesije, CORS i CSRF",
-    "API komande, validacija i idempotentnost",
+    "Zahtevi preko nepouzdane mreže",
     "PostgreSQL, transakcije i Docker",
-    "Svežina podataka, periodično čitanje i push",
     "Ceo sistem, dijagnostika i LLM",
   ];
   lectures.forEach((cas, i) => {
@@ -497,22 +496,21 @@ test("rezerve 1–9 imaju pitanje, čas 10 nema glasanje", () => {
     /404/,
     /Drugi klik/,
     /CORS greške/,
-    /HTTP 400/,
+    /stigne odgovor sa brojem 50/,
     /Browser ih ne dobija/,
-    /[Cc]ache ikonice/,
   ];
   const istorija = lectures[0];
   const tekstIstorije = [istorija.rezerva.problem, ...istorija.rezerva.options.map((opcija) => opcija.text)].join("\n");
   assert.match(tekstIstorije, /Kadar sme da se odbaci/);
   assert.match(tekstIstorije, /dokument ne sme da izgubi bajt/);
-  lectures.slice(1, 11).forEach((cas, i) => {
+  lectures.slice(1, 10).forEach((cas, i) => {
     assert.ok(cas.rezerva);
     assert.ok(cas.rezerva.options.length >= 2);
     assert.equal(cas.rezerva.options.filter((opcija) => opcija.ok).length, 1);
     const tekstRezerve = [cas.rezerva.problem, ...cas.rezerva.options.map((opcija) => opcija.text)].join("\n");
     assert.match(tekstRezerve, trag[i]);
   });
-  const poslednji = lectures[11];
+  const poslednji = lectures[10];
   assert.equal(poslednji.rezerva ?? null, null);
   assert.match(poslednji.izlaz, /gde se proverava pravo/i);
   assert.match(poslednji.izlaz, /gde stoji stanje/);
@@ -588,8 +586,8 @@ test("svaki korak nosi pitalice redom, prva ostaje postojeća", () => {
   assert.ok(kljucevi.A > 40 && kljucevi.B > 40);
 });
 
-test("čas 12 ne tvrdi da je upis prošao", () => {
-  const cas = lectures[11];
+test("čas 11 ne tvrdi da je upis prošao", () => {
+  const cas = lectures[10];
   const tacno = cas.options.find((opcija) => opcija.ok);
   assert.match(tacno.text, /Ne znamo ishod/);
   assert.doesNotMatch(cas.outcome, /upis jeste prošao/);

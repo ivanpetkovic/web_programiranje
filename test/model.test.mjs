@@ -60,9 +60,8 @@ test("adapter čita dokument i ne drži naslove", () => {
     ["/icons/tema-06.png", "Node.js, HTTP server i Web API"],
     ["/icons/tema-07.png", "Asinhronost: event loop, async/await i neuspeh"],
     ["/icons/tema-11.svg", "Bezbednost: sesije, CORS i CSRF"],
-    ["/icons/tema-08.png", "API komande, validacija i idempotentnost"],
+    ["/icons/tema-08.png", "Zahtevi preko nepouzdane mreže"],
     ["/icons/tema-09.png", "PostgreSQL, transakcije i Docker"],
-    ["/icons/tema-10.png", "Svežina podataka, periodično čitanje i push"],
     ["/icons/tema-12.svg", "Ceo sistem, dijagnostika i LLM"],
   ];
   dokument.teme.forEach((tema, i) => {
@@ -85,8 +84,8 @@ test("adapter čita dokument i ne drži naslove", () => {
   assert.equal(lectures[1].slika, "/icons/tema-02.png");
   assert.equal(lectures[0].slika, "/icons/tema-01.png");
   assert.equal(lectures[0].ikona, "");
-  assert.equal(dokument.trajanjeTema, 12);
-  assert.equal(lectures.length, 12);
+  assert.equal(dokument.trajanjeTema, 11);
+  assert.equal(lectures.length, 11);
   assert.equal(lectures[0].title, "Zašto Web postoji: zahtevi i protokoli");
   assert.equal(lectures[1].title, "Browser: HTML, CSS i prikaz");
   assert.equal(lectures[0].steps[0].nivo, "Osnovno");

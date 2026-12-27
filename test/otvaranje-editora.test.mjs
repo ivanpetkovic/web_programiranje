@@ -131,7 +131,7 @@ test("svaki fajl svake teme i koraka otvara se u editoru u celosti", () => {
 
 test("svaki fajl primera sa diska otvara se u editoru", () => {
   const spisak = spisakPrimera(primeriKoren).filter((primer) => primer.id !== "kontrolna-soba");
-  assert.deepEqual(spisak.map((primer) => primer.id), ["7_tipovi", "8_sesije_cors"]);
+  assert.deepEqual(spisak.map((primer) => primer.id), ["7_tipovi", "8_sesije_cors", "9_rezervacije"]);
   let otvoreno = 0;
   for (const stavka of spisak) {
     const primer = ucitajPrimer(primeriKoren, stavka.id);
@@ -258,7 +258,7 @@ test("editor na strani prikazuje ceo index.html i ostale fajlove teme", { timeou
     }
   }
 
-  await strana.idi(`http://127.0.0.1:${portSajta}/#cas-12`);
+  await strana.idi(`http://127.0.0.1:${portSajta}/#cas-11`);
   await pokusaj(`document.querySelector("#tab-editor").click()`);
   await pokusaj(klikNaKorak("Izlaz"));
   await pokusaj(`document.querySelector("#moj-kod").click()`);
