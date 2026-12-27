@@ -125,7 +125,11 @@ The running process MUST keep reading `server/soba.js`, `server/ventilator.js`, 
 
 #### Scenario: Lesson modules keep the process contract
 - **WHEN** the Lekcija side of any step from week 5 on is written for `server/soba.js`, `server/ventilator.js`, or `server/sesija.js`
-- **THEN** that file is valid JavaScript, exports what the process calls (`citaj`, `komanda`, `odbijenaKomanda`, `kljucZaUlogu`), returns `{ status, body }`, and after the last step of the course each of them has the same text as its copy in `server/prepared/`
+- **THEN** that file is valid JavaScript, exports what the process calls (`citaj`, `komanda`, `odbijenaKomanda`, `kljucZaUlogu`), and returns `{ status, body }`
+
+#### Scenario: Fragment is not a whole module
+- **WHEN** the text sent for one of those three files does not export every function the process calls, such as a step fragment that is only a comment
+- **THEN** the server answers `400`, the file on disk keeps its previous text, and the next room read still works
 
 ### Requirement: Panel prati čas
 Before the server lecture, the shell MUST NOT send a room read or a command. From that lecture, the shell machine room MUST follow the live box, and a shell read control MAY send one room read. The iframe MAY send a request only when the loaded document does. The shell MUST NOT add a next-step control.
@@ -829,7 +833,7 @@ On a single-column layout a file under `server/` MUST open in the editor and MUS
 - **THEN** the editor accepts the text and the preview posts the per-request server files
 
 ### Requirement: Server prati Moj kod i Lekciju
-On a layout wider than one column, the preview MUST send every server file in the open step's tree to `POST /api/fajl` as the whole text the Moj kod / Lekcija switch selects. The Node process MUST write that text and reload `soba.js`, `ventilator.js`, and `sesija.js` from disk. The browser MUST NOT run that file. On a single-column layout this write MUST NOT happen.
+On a layout wider than one column, the preview MUST send every server file in the open step's tree to `POST /api/fajl` as the whole text the Moj kod / Lekcija switch selects. The Node process MUST write that text and reload `soba.js`, `ventilator.js`, and `sesija.js` from disk, unless the text is not a whole module, in which case the previous file MUST stay. The browser MUST NOT run that file. On a single-column layout this write MUST NOT happen.
 
 #### Scenario: Lekcija writes the snapshot
 - **WHEN** the teacher selects Lekcija and the tree contains `server/soba.js`

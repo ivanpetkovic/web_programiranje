@@ -45,6 +45,7 @@ export function prevediGresku(vrednost) {
   let m;
   if ((m = tekst.match(/^(.+) nije definisano$/))) return t`${m[1]} nije definisano`;
   if ((m = tekst.match(/^Nije definisano: (.+)$/))) return t`Nije definisano: ${m[1]}`;
+  if ((m = tekst.match(/^(\S+) ne izvozi: (.+)$/))) return t`${m[1]} ne izvozi: ${m[2]}`;
   return t(tekst);
 }
 

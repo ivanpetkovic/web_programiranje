@@ -34,7 +34,7 @@ Editor ima tab Klijent za `client/` i, od teme koja uvodi server, tab Server za 
 
 Za otvoreni fajl postoje Lekcija i Moj kod. Lekcija je snimak tog fajla na otvorenom koraku i samo se čita. Moj kod je radna verzija u ovom browseru, pod svojim ključem, zajednička za sve korake istog fajla. Reset vraća radnu verziju na snimak otvorenog koraka. Radna verzija nije u zapisu lokalnog stanja i Obriši progres je ne briše.
 
-Pregled je iframe klijentskog stabla. Izmena klijentskog fajla menja iframe i ne piše taj fajl na disk. Dok je Editor otvoren, pregled za fajlove koje proces čita po zahtevu šalje tekst aktivnog prekidača na `POST /api/fajl`. `server/server.js`, `server/stanje.js` i `server/baza.js` se ne pišu iz editora. Proces ih čita kad krene.
+Pregled je iframe klijentskog stabla. Izmena klijentskog fajla menja iframe i ne piše taj fajl na disk. Dok je Editor otvoren, pregled za fajlove koje proces čita po zahtevu šalje tekst aktivnog prekidača na `POST /api/fajl`. Server odbija odlomak koji ne izvozi funkcije koje proces zove, i ostavlja prethodni fajl. `server/server.js`, `server/stanje.js` i `server/baza.js` se ne pišu iz editora. Proces ih čita kad krene.
 
 ## Dokument kursa
 
