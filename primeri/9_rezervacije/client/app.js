@@ -1,3 +1,4 @@
+const POLAZAK = 'NI-NS-1830';
 const slobodno = document.querySelector('#slobodno');
 const starost = document.querySelector('#starost');
 let poslednje = null; // poslednje očitavanje: { slobodno, izmereno }
@@ -10,7 +11,7 @@ let idRezervacije = crypto.randomUUID(); // važi dok ne stigne potvrda
 async function ucitajPolazak() {
   const kasni = uspori.checked ? '?kasni=5000' : '';
   try {
-    const odgovor = await fetch('/polazak' + kasni, { signal: AbortSignal.timeout(10000) });
+    const odgovor = await fetch(`/polasci/${POLAZAK}${kasni}`, { signal: AbortSignal.timeout(10000) });
     if (odgovor.ok) prihvati(await odgovor.json());
   } catch {
     // nema odgovora: stari broj ostaje, a njegova starost raste
@@ -38,7 +39,12 @@ async function ponavljaj() {
 
 async function rezervisi(dogadjaj) {
   dogadjaj.preventDefault(); // bez ovoga bi browser napustio stranicu
-  const ime = new FormData(forma).get('ime');
+  const polja = new FormData(forma);
+  const rezervacija = {
+    polazak: POLAZAK,
+    ime: polja.get('ime'),
+    broj: Number(polja.get('broj')), // iz forme stiže tekst
+  };
   const kasni = uspori.checked ? '?kasni=5000' : '';
   poruka.textContent = 'Šaljem…';
 
@@ -46,15 +52,15 @@ async function rezervisi(dogadjaj) {
     const odgovor = await fetch(`/rezervacije/${idRezervacije}${kasni}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ime }),
+      body: JSON.stringify(rezervacija),
       signal: AbortSignal.timeout(2000), // posle 2 s odustajemo
     });
     const podaci = await odgovor.json();
     if (odgovor.ok) {
-      poruka.textContent = `Rezervisano za: ${podaci.ime}.`;
+      poruka.textContent = `Rezervisano: ${podaci.ime}, karata: ${podaci.broj}.`;
       idRezervacije = crypto.randomUUID(); // sledeći klik je nova rezervacija
     } else {
-      poruka.textContent = `Nije rezervisano: ${podaci.greska}.`;
+      poruka.textContent = `Odbijeno: ${podaci.greska}.`;
     }
   } catch {
     poruka.textContent = 'Nema odgovora. Klikni ponovo, nećeš rezervisati dvaput.';

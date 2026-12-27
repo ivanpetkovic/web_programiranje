@@ -15335,7 +15335,7 @@
       "discussionMinutes": 35,
       "independentTasks": "van-casa",
       "prerequisite": "The server knows who sends a request. The browser guards who may read the response.",
-      "problem": "A passenger reserves a seat on a bus. After two seconds the page stops waiting, because no response has arrived. May the passenger click again?",
+      "problem": "A passenger reserves 3 bus tickets. After two seconds the page stops waiting, because no response has arrived. May the passenger click again?",
       "assumption": "If no response arrived, the command was not executed.",
       "options": [
         {
@@ -15381,7 +15381,7 @@
           "name": "Validation",
           "hint": "the server checks the body",
           "body": "The server checks the body before writing. A bad body is 400, and a valid request that conflicts with the current state is 409.",
-          "code": "{\"ime\":\"\"} → 400",
+          "code": "{\"broj\":-30} → 400",
           "codeLanguage": "text"
         },
         {
@@ -15397,7 +15397,7 @@
           "name": "Idempotency",
           "hint": "twice is the same as once",
           "body": "Several executions leave the same state as one. Such a command may be repeated.",
-          "code": "PUT /rezervacije/a1\n{\"ime\":\"Ana\"}",
+          "code": "PUT /rezervacije/a1\n{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}",
           "codeLanguage": "text"
         },
         {
@@ -15429,34 +15429,34 @@
           "name": "SSE",
           "hint": "the server announces a change",
           "body": "The response stays open, and the server sends messages through it. The browser receives them through an EventSource object and reconnects by itself.",
-          "code": "new EventSource('/dogadjaji')",
+          "code": "new EventSource('/dogadjaji/NI-NS-1830')",
           "codeLanguage": "javascript"
         }
       ],
       "steps": [
         {
-          "title": "One reservation, and what the server rejects",
+          "title": "Reserving tickets, and what the server rejects",
           "level": "Osnovno",
           "minutes": 12,
           "exampleKind": "aplikacija",
-          "text": "### A bus with 50 seats\n\nWe sell seats on a single bus. One reservation is one seat. Other passengers are looking at the same page at the same time.\n\nThe page and the server talk in two ways:\n- **a read:** \"how many seats are free?\", which changes nothing;\n- **a command:** \"reserve a seat for Ana\", which changes the state on the server.",
+          "text": "### Bus tickets\n\nWe sell bus tickets for today's departures. The seats are not numbered: a passenger buys a ticket, not a particular seat. One reservation can take several tickets.\n\nEvery departure has its own id. For example, `NI-NS-1830` is the bus from Niš to Novi Sad at 18:30.\n\nThe page and the server talk in two ways:\n- **a read:** \"how many seats are free on departure `NI-NS-1830`?\", which changes nothing;\n- **a command:** \"reserve 3 tickets for Ana\", which changes the state on the server.",
           "keyIdea": "A read changes nothing; a command changes the state on the server. The server checks the body before it writes: a bad body is `400`, and a valid request that cannot be fulfilled right now is `409`.",
           "blocks": [
             {
               "id": "r9c1b1",
               "kind": "tekst",
-              "text": "### A bus with 50 seats\n\nWe sell seats on a single bus. One reservation is one seat. Other passengers are looking at the same page at the same time.\n\nThe page and the server talk in two ways:\n- **a read:** \"how many seats are free?\", which changes nothing;\n- **a command:** \"reserve a seat for Ana\", which changes the state on the server."
+              "text": "### Bus tickets\n\nWe sell bus tickets for today's departures. The seats are not numbered: a passenger buys a ticket, not a particular seat. One reservation can take several tickets.\n\nEvery departure has its own id. For example, `NI-NS-1830` is the bus from Niš to Novi Sad at 18:30.\n\nThe page and the server talk in two ways:\n- **a read:** \"how many seats are free on departure `NI-NS-1830`?\", which changes nothing;\n- **a command:** \"reserve 3 tickets for Ana\", which changes the state on the server."
             },
             {
               "id": "r9c1b2",
               "kind": "mermaid",
               "title": "A command, then a read",
-              "text": "sequenceDiagram\n  participant B as Klijent\n  participant S as server.js\n  B->>S: POST /rezervacije { ime: \"Ana\" }\n  S->>S: upiše rezervaciju\n  S-->>B: 201 { id, ime }\n  B->>S: GET /polazak\n  S-->>B: 200 { slobodno: 49 }"
+              "text": "sequenceDiagram\n  participant B as Klijent\n  participant S as server.js\n  B->>S: POST /rezervacije { polazak: \"NI-NS-1830\", ime: \"Ana\", broj: 3 }\n  S->>S: upiše rezervaciju\n  S-->>B: 201 { id, polazak, ime, broj }\n  B->>S: GET /polasci/NI-NS-1830\n  S-->>B: 200 { slobodno: 47 }"
             },
             {
               "id": "r9c1b3",
               "kind": "tekst",
-              "text": "First we build the server and send requests from the terminal, because every line is visible there. We add the page in step 3.\n\n### The ready-made part\n\nCreate a folder named `rezervacije` with a `package.json` that contains `{ \"type\": \"module\" }`, so that `import` works. Then copy `pomocne.js`. We do not change this file until the end of the topic:"
+              "text": "### What the server remembers\n\nTwo things:\n- **departures:** for each id, how many seats the bus has in total;\n- **reservations:** for each id, which departure, in whose name, and how many tickets.\n\nWe **do not store** the number of free seats; we compute it: total seats minus the sum of tickets for that departure. If we stored it separately, we would have to change it with every reservation. One forgotten change, and the two values no longer agree.\n\nFirst we build the server and send requests from the terminal, because every line is visible there. We add the page in step 3.\n\n### The ready-made part\n\nCreate a folder named `rezervacije` with a `package.json` that contains `{ \"type\": \"module\" }`, so that `import` works. Then copy `pomocne.js`. We do not change this file until the end of the topic:"
             },
             {
               "id": "r9c1b4",
@@ -15477,87 +15477,240 @@
               "title": "server.js",
               "language": "javascript",
               "side": "server",
-              "text": "import http from 'node:http';\nimport { posaljiJson, posaljiFajl, procitajJson, sacekaj } from './pomocne.js';\n\nconst PORT = Number(process.env.PORT) || 3000;\nconst UKUPNO = 50;\nconst rezervacije = new Map(); // id rezervacije → ime putnika\nlet sledeciId = 1;\n\nfunction slobodnaMesta() {\n  return UKUPNO - rezervacije.size;\n}\n\nfunction ispravna(podaci) {\n  return typeof podaci?.ime === 'string'\n    && podaci.ime !== ''\n    && Object.keys(podaci).length === 1; // samo polje ime\n}\n\nasync function novaRezervacija(req, res) {\n  const podaci = await procitajJson(req); // { ime: 'Ana' }\n  if (!ispravna(podaci)) return posaljiJson(res, 400, { greska: 'telo mora da ima samo ime' });\n  if (slobodnaMesta() === 0) return posaljiJson(res, 409, { greska: 'nema slobodnih mesta' });\n\n  const id = String(sledeciId++);\n  rezervacije.set(id, podaci.ime);\n  posaljiJson(res, 201, { id, ime: podaci.ime });\n}\n\nasync function obradi(req, res) {\n  const putanja = req.url.split('?')[0];\n  const ruta = `${req.method} ${putanja}`;\n\n  if (ruta === 'GET /polazak') posaljiJson(res, 200, { slobodno: slobodnaMesta() });\n  else if (ruta === 'POST /rezervacije') await novaRezervacija(req, res);\n  else posaljiJson(res, 404, { greska: 'nema te rute' });\n}\n\nhttp.createServer(obradi).listen(PORT, () => {\n  console.log(`Autobus na http://localhost:${PORT}`);\n});"
+              "text": "import http from 'node:http';\nimport { posaljiJson, posaljiFajl, procitajJson, sacekaj } from './pomocne.js';\n\nconst PORT = Number(process.env.PORT) || 3000;\nconst polasci = new Map([\n  ['NI-NS-1830', { ukupno: 50 }], // Niš – Novi Sad u 18:30\n  ['NI-BG-0700', { ukupno: 50 }], // Niš – Beograd u 7:00\n]);\nconst rezervacije = new Map(); // id rezervacije → { polazak, ime, broj }\nlet sledeciId = 1;\n\nfunction slobodnaMesta(polazak) {\n  let slobodno = polasci.get(polazak).ukupno;\n  for (const rezervacija of rezervacije.values()) {\n    if (rezervacija.polazak === polazak) slobodno -= rezervacija.broj;\n  }\n  return slobodno;\n}\n\nfunction citajPolazak(req, res, polazak) {\n  if (!polasci.has(polazak)) return posaljiJson(res, 404, { greska: 'nema tog polaska' });\n  posaljiJson(res, 200, { slobodno: slobodnaMesta(polazak) });\n}\n\nasync function novaRezervacija(req, res) {\n  const podaci = await procitajJson(req); // { polazak, ime, broj }\n  const slobodno = slobodnaMesta(podaci.polazak);\n  if (podaci.broj > slobodno) return posaljiJson(res, 409, { greska: 'nema dovoljno mesta', slobodno });\n\n  const id = String(sledeciId++);\n  rezervacije.set(id, podaci);\n  posaljiJson(res, 201, { id, ...podaci });\n}\n\nasync function obradi(req, res) {\n  const putanja = req.url.split('?')[0];\n  const ruta = `${req.method} ${putanja}`;\n\n  if (req.method === 'GET' && putanja.startsWith('/polasci/')) {\n    await citajPolazak(req, res, putanja.slice('/polasci/'.length));\n  }\n  else if (ruta === 'POST /rezervacije') await novaRezervacija(req, res);\n  else posaljiJson(res, 404, { greska: 'nema te rute' });\n}\n\nhttp.createServer(obradi).listen(PORT, () => {\n  console.log(`Karte na http://localhost:${PORT}`);\n});"
             },
             {
               "id": "r9c1b7",
               "kind": "tekst",
-              "text": "We do not store the number of free seats separately; we compute it from the reservations. The data is in memory and disappears when the server stops; the next topic introduces a database.\n\nRun `node server.js` and send this from a second terminal:"
+              "text": "The function `slobodnaMesta` goes through all reservations and subtracts only the tickets for the given departure. The data is in memory and disappears when the server stops; the next topic introduces a database.\n\nThis first version checks only whether there are enough seats. It accepts everything else.\n\nRun `node server.js` and send this from a second terminal:"
             },
             {
               "id": "r9c1b8",
               "kind": "kod",
               "title": "Terminal: a reservation, then a read",
               "language": "bash",
-              "text": "curl -i -X POST localhost:3000/rezervacije -d '{\"ime\":\"Ana\"}'\ncurl localhost:3000/polazak"
+              "text": "curl -i -X POST localhost:3000/rezervacije -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830"
             },
             {
               "id": "r9c1b9",
               "kind": "kod",
               "title": "Result, only the relevant headers",
               "language": "text",
-              "text": "HTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"id\":\"1\",\"ime\":\"Ana\"}\n{\"slobodno\":49}"
+              "text": "HTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"id\":\"1\",\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}\n{\"slobodno\":47}"
             },
             {
               "id": "r9c1b10",
               "kind": "tekst",
-              "text": "- `201 Created`: a new resource was created.\n- `\"id\":\"1\"`: the label assigned by the server.\n- The number of free seats is **not** in the response to the command. That is why we send a new read after it.\n\n### What the server rejects\n\nAnyone can send a request, even without our page. So the server checks the body **before** it writes anything:\n\n| Body | Free | Response | Why |\n|---|---|---|---|\n| `{\"ime\":\"Ana\"}` | 50 | `201` | everything is fine |\n| `{\"ime\":\"\"}` | 50 | `400` | the name is empty |\n| `{\"ime\":\"Ana\",\"popust\":90}` | 50 | `400` | a field we do not know |\n| `{\"ime\":\"Ana\"}` | 0 | `409` | the body is valid, but there are no seats |\n\nWith `400`, the request has to be fixed. With `409`, the same request may succeed later.\n\n### The same rule, written as data\n\nThe rule in the function `ispravna` can also be written as a **JSON Schema**, a document that describes the allowed shape of the data:"
+              "text": "- `201 Created`: a new resource was created.\n- `\"id\":\"1\"`: the label assigned by the server.\n- The number of free seats is **not** in the response to the command. That is why we send a new read after it.\n\n### Someone reserves −30 tickets\n\nThe server is still running. Send it this as well:"
             },
             {
-              "id": "r9c1b11",
+              "id": "r9c1b14",
               "kind": "kod",
-              "title": "JSON Schema for the reservation body",
-              "language": "json",
-              "text": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"ime\": { \"type\": \"string\", \"minLength\": 1 }\n  },\n  \"required\": [\"ime\"],\n  \"additionalProperties\": false\n}"
+              "title": "Terminal: a negative number of tickets",
+              "language": "bash",
+              "text": "curl -X POST localhost:3000/rezervacije -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Marko\",\"broj\":-30}'\ncurl localhost:3000/polasci/NI-NS-1830"
             },
             {
-              "id": "r9c1b12",
+              "id": "r9c1b15",
+              "kind": "kod",
+              "title": "Result: 77 free seats out of 50",
+              "language": "text",
+              "text": "{\"id\":\"2\",\"polazak\":\"NI-NS-1830\",\"ime\":\"Marko\",\"broj\":-30}\n{\"slobodno\":77}"
+            },
+            {
+              "id": "r9c1b16",
               "kind": "tekst",
-              "text": "- `required`: the field `ime` must be present.\n- `minLength`: the name must not be empty.\n- `additionalProperties`: no other fields are allowed.\n\nBoth people and tools read a schema: documentation or a form can be generated from it. The schema itself **rejects nothing**. Something has to apply it to every request, for example the Ajv library. For a single field our function is enough."
+              "text": "The bus has 50 seats, and **77** are free. The condition `-30 > 47` is false, so the server accepted the request. Then it subtracted −30, which means it added 30.\n\nThe form on the page would not allow this, but anyone can send a request, even without our page. So the server has to check the body **before** it writes anything. This is **validation**.\n\n### Validation\n\nAdd this function to `server.js`:"
+            },
+            {
+              "id": "r9c1b17",
+              "kind": "kod",
+              "title": "server.js: what a valid reservation is",
+              "language": "javascript",
+              "side": "server",
+              "text": "function ispravna(podaci) {\n  return typeof podaci?.polazak === 'string'\n    && typeof podaci.ime === 'string' && podaci.ime !== ''\n    && Number.isInteger(podaci.broj) && podaci.broj >= 1\n    && Object.keys(podaci).length === 3; // bez nepoznatih polja\n}"
+            },
+            {
+              "id": "r9c1b18",
+              "kind": "tekst",
+              "text": "In the function `novaRezervacija`, right after reading the body, add two checks:"
+            },
+            {
+              "id": "r9c1b19",
+              "kind": "kod",
+              "title": "server.js: the checks in novaRezervacija",
+              "language": "javascript",
+              "side": "server",
+              "text": "  if (!ispravna(podaci)) return posaljiJson(res, 400, { greska: 'neispravna rezervacija' });\n  if (!polasci.has(podaci.polazak)) return posaljiJson(res, 404, { greska: 'nema tog polaska' });"
+            },
+            {
+              "id": "r9c1b20",
+              "kind": "tekst",
+              "text": "### Asking for 5 tickets when 4 seats are free\n\nRestart the server, fill the bus up to the last 4 seats, and ask for 5:"
+            },
+            {
+              "id": "r9c1b21",
+              "kind": "kod",
+              "title": "Terminal: 46 tickets, then 5",
+              "language": "bash",
+              "text": "curl -X POST localhost:3000/rezervacije -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Škola\",\"broj\":46}'\ncurl -X POST localhost:3000/rezervacije -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":5}'\ncurl localhost:3000/polasci/NI-NS-1830"
+            },
+            {
+              "id": "r9c1b22",
+              "kind": "kod",
+              "title": "Result",
+              "language": "text",
+              "text": "{\"id\":\"1\",\"polazak\":\"NI-NS-1830\",\"ime\":\"Škola\",\"broj\":46}\n{\"greska\":\"nema dovoljno mesta\",\"slobodno\":4}\n{\"slobodno\":4}"
+            },
+            {
+              "id": "r9c1b23",
+              "kind": "tekst",
+              "text": "The server reserves **nothing**, not even those 4 seats. Five people travelling together may not want 4 tickets, so the server does not decide for them. The response says how many seats are free, and Ana can send a new request for 4.\n\nAll outcomes in one place:\n\n| Request | Response | Why |\n|---|---|---|\n| 3 tickets, 50 free | `201` | everything is fine |\n| −30, 0, or 2.5 tickets | `400` | the number must be whole and at least 1 |\n| an empty name or an unknown field | `400` | the body is invalid |\n| departure `NI-XX-0000` | `404` | that departure does not exist |\n| 5 tickets, 4 free | `409` | the body is valid, but there are not enough seats |\n\nWith `400`, the request has to be fixed. With `409`, the same request may succeed later, if someone cancels."
             },
             {
               "id": "r9c1b13",
               "kind": "highlight",
               "role": "kljucna",
               "text": "A read changes nothing; a command changes the state on the server. The server checks the body before it writes: a bad body is `400`, and a valid request that cannot be fulfilled right now is `409`."
+            },
+            {
+              "id": "r9c1b24",
+              "kind": "tekst",
+              "text": "### Extra for independent study: JSON Schema\n\nWe do not cover this part in class. The rule in the function `ispravna` can also be written as a **JSON Schema**, a document that describes the allowed shape of the data:"
+            },
+            {
+              "id": "r9c1b11",
+              "kind": "kod",
+              "title": "JSON Schema for the reservation body",
+              "language": "json",
+              "text": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"polazak\": { \"type\": \"string\" },\n    \"ime\": { \"type\": \"string\", \"minLength\": 1 },\n    \"broj\": { \"type\": \"integer\", \"minimum\": 1 }\n  },\n  \"required\": [\"polazak\", \"ime\", \"broj\"],\n  \"additionalProperties\": false\n}"
+            },
+            {
+              "id": "r9c1b12",
+              "kind": "tekst",
+              "text": "- `required`: all three fields must be present.\n- `minLength`: the name must not be empty.\n- `integer` and `minimum`: the number of tickets is whole and at least 1.\n- `additionalProperties`: no other fields are allowed.\n\nBoth people and tools read a schema: documentation or a form can be generated from it. The schema itself **rejects nothing**. Something has to apply it to every request, for example the Ajv library. For three fields our function is enough."
             }
           ],
           "discussion": [
             {
-              "id": "r9c1q1",
+              "id": "r9c1q7",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Read this exchange line by line:\n\n```http\nPOST /rezervacije HTTP/1.1\n\n{\"ime\":\"Ana\"}\n```\n\n```http\nHTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"id\":\"1\",\"ime\":\"Ana\"}\n```\n\nWhat does the client know once this response arrives, and what does it still not know?",
-              "answer": "It knows that the reservation was created (`201 Created`) and that the server gave it the id `1`. It does not know how many seats are still free. For that it has to send a read, `GET /polazak`.",
-              "extra": "Can the page simply subtract 1 from the number on the screen?",
-              "extraAnswer": "It can, but the number on the screen may be old. Others may have made reservations in the meantime, and only the server knows them all."
+              "text": "Design a system for reserving bus tickets.\n\n- The seats are not numbered: a passenger buys a ticket, not a particular seat.\n- Every departure has its own id. For example, `NI-NS-1830` is the bus from Niš to Novi Sad at 18:30.\n- One reservation can take several tickets.\n\nWhat does the server have to remember?",
+              "answer": "Two things:\n\n- **Departures:** `NI-NS-1830` has 50 seats in total.\n- **Reservations:** reservation 1 is for departure `NI-NS-1830`, in the name of Ana, 3 tickets.\n\nThe number of free seats does not have to be stored, because it can be computed: 50 minus the sum of tickets for that departure, here 47. We need no seating plan, because the seats are not numbered.",
+              "extra": "4 seats are free, and a passenger asks for 5 tickets. What should the server do?",
+              "extraAnswer": "Reject the whole request, reserve nothing, and say that 4 seats are free. Five people travelling together may not want 4 tickets. If 4 is fine, the passenger sends a new request for 4."
+            },
+            {
+              "id": "r9c1q8",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "A bus has 50 seats, and 47 are free. Before writing, the server checks only one thing: whether the requested number of tickets is greater than the number of free seats. It computes the free seats as 50 minus the sum of all tickets. Someone sends a reservation for **−30** tickets. What happens?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "The server rejects the request, because the number of tickets cannot be negative.",
+                  "ok": false,
+                  "why": "We know that. The code has no such check."
+                },
+                {
+                  "key": "B",
+                  "text": "The server accepts the request, and there are 77 free seats.",
+                  "ok": true,
+                  "why": "−30 is not greater than 47, so the check passes. Subtracting −30 adds 30 seats."
+                },
+                {
+                  "key": "C",
+                  "text": "The server accepts the request, and there are still 47 free seats.",
+                  "ok": false,
+                  "why": "The reservation is stored, so its number is part of the sum."
+                }
+              ],
+              "analysis": "Answer: B. A bus with 50 seats now has 77 free ones. The server must also check that the number of tickets is whole and at least 1.",
+              "extra": "The field in the form has `min=\"1\"`. Is that enough?",
+              "extraAnswer": "No. A request can be sent without the form, for example from the terminal. The check in the form helps the passenger; the check on the server protects the data."
             },
             {
               "id": "r9c1q2",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "There are no seats left on the bus. A valid request `{\"ime\":\"Ana\"}` arrives. Which response describes the situation best?",
+              "text": "4 seats are free. Two requests arrive: the first asks for **−30** tickets and the second for **5**. The code `400` means that the request is invalid, and `409` that it is valid but conflicts with the current state. What should the server return?",
               "options": [
                 {
                   "key": "A",
-                  "text": "`400`: the body is invalid.",
+                  "text": "`400` for both, because neither can be fulfilled.",
                   "ok": false,
-                  "why": "The body is fine. On a half-empty bus the same request would succeed."
+                  "why": "The request for 5 tickets is valid. On an emptier bus it would succeed."
                 },
                 {
                   "key": "B",
-                  "text": "`409`: the request is valid but conflicts with the current state.",
-                  "ok": true,
-                  "why": "If someone cancels, the same request may succeed."
+                  "text": "`409` for both, because the numbers do not match the free seats.",
+                  "ok": false,
+                  "why": "−30 tickets make no sense even on an empty bus."
                 },
                 {
                   "key": "C",
-                  "text": "`201`, and the seat is assigned when one becomes free.",
-                  "ok": false,
-                  "why": "`201` says that the reservation already exists, and it does not."
+                  "text": "`400` for −30, and `409` for 5.",
+                  "ok": true,
+                  "why": "The first request has to be fixed. The second may succeed if someone cancels."
                 }
               ],
-              "analysis": "Answer: B. `400` means \"fix the request\"; `409` means \"the request is fine, but not right now\"."
+              "analysis": "Answer: C. `400` means \"fix the request\"; `409` means \"the request is fine, but not right now\"."
+            },
+            {
+              "id": "r9c1d1",
+              "kind": "tekst",
+              "text": "### For independent study\n\nThe following questions are for practice after class."
+            },
+            {
+              "id": "r9c1q1",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Read this exchange line by line:\n\n```http\nPOST /rezervacije HTTP/1.1\n\n{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}\n```\n\n```http\nHTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"id\":\"1\",\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}\n```\n\nWhat does the client know once this response arrives, and what does it still not know?",
+              "answer": "It knows that the reservation was created (`201 Created`) and that the server gave it the id `1`. It does not know how many seats are still free. For that it has to send a read, `GET /polasci/NI-NS-1830`.",
+              "extra": "Can the page simply subtract 3 from the number on the screen?",
+              "extraAnswer": "It can, but the number on the screen may be old. Others may have made reservations in the meantime, and only the server knows them all."
+            },
+            {
+              "id": "r9c1q9",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "The departure id `NI-NS-1830` contains the cities and the time, but not the date. We sell tickets only for today. What would go wrong if we started selling for tomorrow as well, and how can we fix it?",
+              "answer": "Today's and tomorrow's bus would have the same id, so their tickets would be added up as if for one bus. The id must identify exactly one departure, for example `NI-NS-2026-10-18-1830`."
+            },
+            {
+              "id": "r9c1q5",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "The body `{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3,\"popust\":90}` arrives. The server has never heard of the field `popust` (discount). Should it ignore the field or reject the request?",
+              "answer": "We reject it, with `400`. If we silently ignored the field, the client would get `201` and believe the discount applies. In the schema, `additionalProperties: false` says the same."
+            },
+            {
+              "id": "r9c1q6",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Both lines are present, but in this order:\n\n```javascript\nrezervacije.set(id, podaci);\nif (!ispravna(podaci)) return posaljiJson(res, 400, { greska: 'neispravno' });\n```\n\nA reservation for 3 tickets with an empty name arrives, and the server is supposed to reject it. What is the result?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "The client gets `400`, yet 3 seats are taken.",
+                  "ok": true,
+                  "why": "The response says one thing and the state on the server another."
+                },
+                {
+                  "key": "B",
+                  "text": "The client gets `400` and nothing is stored.",
+                  "ok": false,
+                  "why": "The first line already stored it. `return` does not undo that."
+                },
+                {
+                  "key": "C",
+                  "text": "The client gets `201`, because the write succeeded.",
+                  "ok": false,
+                  "why": "The second line still sends `400`."
+                }
+              ],
+              "analysis": "Answer: A. All checks first, and only then the first change."
             },
             {
               "id": "r9c1q3",
@@ -15587,35 +15740,79 @@
               "analysis": "Answer: C. Describing a rule and applying it are two different things.",
               "extra": "Then what is the schema good for?",
               "extraAnswer": "The rule is written in one place, in a form that both people and tools can read. Documentation or a form can be generated from it, and a library such as Ajv can apply it to every request."
+            }
+          ],
+          "prompts": [
+            {
+              "prompt": "Design a system for reserving bus tickets.\n\n- The seats are not numbered: a passenger buys a ticket, not a particular seat.\n- Every departure has its own id. For example, `NI-NS-1830` is the bus from Niš to Novi Sad at 18:30.\n- One reservation can take several tickets.\n\nWhat does the server have to remember?",
+              "answer": "Two things:\n\n- **Departures:** `NI-NS-1830` has 50 seats in total.\n- **Reservations:** reservation 1 is for departure `NI-NS-1830`, in the name of Ana, 3 tickets.\n\nThe number of free seats does not have to be stored, because it can be computed: 50 minus the sum of tickets for that departure, here 47. We need no seating plan, because the seats are not numbered."
             },
             {
-              "id": "r9c1d1",
-              "kind": "tekst",
-              "text": "### For independent study\n\nThe following questions are for practice after class."
-            },
-            {
-              "id": "r9c1q4",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "The name field on the page has the attribute `required`, so the form cannot be submitted empty. Why does the server check the name anyway?",
-              "answer": "Anyone can send a request, for example from the terminal, without our form. The check in the form helps the passenger see a mistake at once. The check on the server protects the data."
-            },
-            {
-              "id": "r9c1q5",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "The body `{\"ime\":\"Ana\",\"popust\":90}` arrives. The server has never heard of the field `popust` (discount). Should it ignore the field or reject the request?",
-              "answer": "We reject it, with `400`. If we silently ignored the field, the client would get `201` and believe the discount applies. In the schema, `additionalProperties: false` says the same."
-            },
-            {
-              "id": "r9c1q6",
-              "kind": "pitanje",
-              "form": "izbor",
-              "text": "Both lines are present, but in this order:\n\n```javascript\nrezervacije.set(id, podaci.ime);\nif (!ispravna(podaci)) return posaljiJson(res, 400, { greska: 'neispravno' });\n```\n\n`{\"ime\":\"\"}` arrives. What is the result?",
+              "prompt": "A bus has 50 seats, and 47 are free. Before writing, the server checks only one thing: whether the requested number of tickets is greater than the number of free seats. It computes the free seats as 50 minus the sum of all tickets. Someone sends a reservation for **−30** tickets. What happens?",
               "options": [
                 {
                   "key": "A",
-                  "text": "The client gets `400`, yet the seat is taken.",
+                  "text": "The server rejects the request, because the number of tickets cannot be negative.",
+                  "ok": false,
+                  "why": "We know that. The code has no such check."
+                },
+                {
+                  "key": "B",
+                  "text": "The server accepts the request, and there are 77 free seats.",
+                  "ok": true,
+                  "why": "−30 is not greater than 47, so the check passes. Subtracting −30 adds 30 seats."
+                },
+                {
+                  "key": "C",
+                  "text": "The server accepts the request, and there are still 47 free seats.",
+                  "ok": false,
+                  "why": "The reservation is stored, so its number is part of the sum."
+                }
+              ],
+              "promptAnalysis": "Answer: B. A bus with 50 seats now has 77 free ones. The server must also check that the number of tickets is whole and at least 1."
+            },
+            {
+              "prompt": "4 seats are free. Two requests arrive: the first asks for **−30** tickets and the second for **5**. The code `400` means that the request is invalid, and `409` that it is valid but conflicts with the current state. What should the server return?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`400` for both, because neither can be fulfilled.",
+                  "ok": false,
+                  "why": "The request for 5 tickets is valid. On an emptier bus it would succeed."
+                },
+                {
+                  "key": "B",
+                  "text": "`409` for both, because the numbers do not match the free seats.",
+                  "ok": false,
+                  "why": "−30 tickets make no sense even on an empty bus."
+                },
+                {
+                  "key": "C",
+                  "text": "`400` for −30, and `409` for 5.",
+                  "ok": true,
+                  "why": "The first request has to be fixed. The second may succeed if someone cancels."
+                }
+              ],
+              "promptAnalysis": "Answer: C. `400` means \"fix the request\"; `409` means \"the request is fine, but not right now\"."
+            },
+            {
+              "prompt": "Read this exchange line by line:\n\n```http\nPOST /rezervacije HTTP/1.1\n\n{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}\n```\n\n```http\nHTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"id\":\"1\",\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}\n```\n\nWhat does the client know once this response arrives, and what does it still not know?",
+              "answer": "It knows that the reservation was created (`201 Created`) and that the server gave it the id `1`. It does not know how many seats are still free. For that it has to send a read, `GET /polasci/NI-NS-1830`."
+            },
+            {
+              "prompt": "The departure id `NI-NS-1830` contains the cities and the time, but not the date. We sell tickets only for today. What would go wrong if we started selling for tomorrow as well, and how can we fix it?",
+              "answer": "Today's and tomorrow's bus would have the same id, so their tickets would be added up as if for one bus. The id must identify exactly one departure, for example `NI-NS-2026-10-18-1830`."
+            },
+            {
+              "prompt": "The body `{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3,\"popust\":90}` arrives. The server has never heard of the field `popust` (discount). Should it ignore the field or reject the request?",
+              "answer": "We reject it, with `400`. If we silently ignored the field, the client would get `201` and believe the discount applies. In the schema, `additionalProperties: false` says the same."
+            },
+            {
+              "prompt": "Both lines are present, but in this order:\n\n```javascript\nrezervacije.set(id, podaci);\nif (!ispravna(podaci)) return posaljiJson(res, 400, { greska: 'neispravno' });\n```\n\nA reservation for 3 tickets with an empty name arrives, and the server is supposed to reject it. What is the result?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "The client gets `400`, yet 3 seats are taken.",
                   "ok": true,
                   "why": "The response says one thing and the state on the server another."
                 },
@@ -15632,37 +15829,7 @@
                   "why": "The second line still sends `400`."
                 }
               ],
-              "analysis": "Answer: A. All checks first, and only then the first change."
-            }
-          ],
-          "prompts": [
-            {
-              "prompt": "Read this exchange line by line:\n\n```http\nPOST /rezervacije HTTP/1.1\n\n{\"ime\":\"Ana\"}\n```\n\n```http\nHTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"id\":\"1\",\"ime\":\"Ana\"}\n```\n\nWhat does the client know once this response arrives, and what does it still not know?",
-              "answer": "It knows that the reservation was created (`201 Created`) and that the server gave it the id `1`. It does not know how many seats are still free. For that it has to send a read, `GET /polazak`."
-            },
-            {
-              "prompt": "There are no seats left on the bus. A valid request `{\"ime\":\"Ana\"}` arrives. Which response describes the situation best?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "`400`: the body is invalid.",
-                  "ok": false,
-                  "why": "The body is fine. On a half-empty bus the same request would succeed."
-                },
-                {
-                  "key": "B",
-                  "text": "`409`: the request is valid but conflicts with the current state.",
-                  "ok": true,
-                  "why": "If someone cancels, the same request may succeed."
-                },
-                {
-                  "key": "C",
-                  "text": "`201`, and the seat is assigned when one becomes free.",
-                  "ok": false,
-                  "why": "`201` says that the reservation already exists, and it does not."
-                }
-              ],
-              "promptAnalysis": "Answer: B. `400` means \"fix the request\"; `409` means \"the request is fine, but not right now\"."
+              "promptAnalysis": "Answer: A. All checks first, and only then the first change."
             },
             {
               "prompt": "A team writes a JSON Schema that makes `ime` a required, non-empty text and puts it in the documentation. The server code is not changed and checks nothing. What happens when `{\"ime\":\"\"}` arrives?",
@@ -15687,41 +15854,9 @@
                 }
               ],
               "promptAnalysis": "Answer: C. Describing a rule and applying it are two different things."
-            },
-            {
-              "prompt": "The name field on the page has the attribute `required`, so the form cannot be submitted empty. Why does the server check the name anyway?",
-              "answer": "Anyone can send a request, for example from the terminal, without our form. The check in the form helps the passenger see a mistake at once. The check on the server protects the data."
-            },
-            {
-              "prompt": "The body `{\"ime\":\"Ana\",\"popust\":90}` arrives. The server has never heard of the field `popust` (discount). Should it ignore the field or reject the request?",
-              "answer": "We reject it, with `400`. If we silently ignored the field, the client would get `201` and believe the discount applies. In the schema, `additionalProperties: false` says the same."
-            },
-            {
-              "prompt": "Both lines are present, but in this order:\n\n```javascript\nrezervacije.set(id, podaci.ime);\nif (!ispravna(podaci)) return posaljiJson(res, 400, { greska: 'neispravno' });\n```\n\n`{\"ime\":\"\"}` arrives. What is the result?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "The client gets `400`, yet the seat is taken.",
-                  "ok": true,
-                  "why": "The response says one thing and the state on the server another."
-                },
-                {
-                  "key": "B",
-                  "text": "The client gets `400` and nothing is stored.",
-                  "ok": false,
-                  "why": "The first line already stored it. `return` does not undo that."
-                },
-                {
-                  "key": "C",
-                  "text": "The client gets `201`, because the write succeeded.",
-                  "ok": false,
-                  "why": "The second line still sends `400`."
-                }
-              ],
-              "promptAnalysis": "Answer: A. All checks first, and only then the first change."
             }
           ],
-          "prompt": "Read this exchange line by line:\n\n```http\nPOST /rezervacije HTTP/1.1\n\n{\"ime\":\"Ana\"}\n```\n\n```http\nHTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"id\":\"1\",\"ime\":\"Ana\"}\n```\n\nWhat does the client know once this response arrives, and what does it still not know?"
+          "prompt": "Design a system for reserving bus tickets.\n\n- The seats are not numbered: a passenger buys a ticket, not a particular seat.\n- Every departure has its own id. For example, `NI-NS-1830` is the bus from Niš to Novi Sad at 18:30.\n- One reservation can take several tickets.\n\nWhat does the server have to remember?"
         },
         {
           "title": "No response arrived: is it reserved?",
@@ -15742,7 +15877,7 @@
               "title": "server.js: after the write in novaRezervacija",
               "language": "javascript",
               "side": "server",
-              "text": "  rezervacije.set(id, podaci.ime);\n  await sacekaj(req); // posao je završen, kasni samo odgovor"
+              "text": "  rezervacije.set(id, podaci);\n  await sacekaj(req); // posao je završen, kasni samo odgovor"
             },
             {
               "id": "r9c2b3",
@@ -15754,30 +15889,30 @@
               "kind": "kod",
               "title": "Terminal: the client gives up, then tries again",
               "language": "bash",
-              "text": "curl -m 2 -X POST 'localhost:3000/rezervacije?kasni=5000' -d '{\"ime\":\"Ana\"}'\ncurl localhost:3000/polazak\n\ncurl -X POST localhost:3000/rezervacije -d '{\"ime\":\"Ana\"}'\ncurl localhost:3000/polazak"
+              "text": "curl -m 2 -X POST 'localhost:3000/rezervacije?kasni=5000' -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830\n\ncurl -X POST localhost:3000/rezervacije -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830"
             },
             {
               "id": "r9c2b5",
               "kind": "kod",
               "title": "Result",
               "language": "text",
-              "text": "curl: (28) Operation timed out after 2002 milliseconds with 0 bytes received\n{\"slobodno\":49}\n\n{\"id\":\"2\",\"ime\":\"Ana\"}\n{\"slobodno\":48}"
+              "text": "curl: (28) Operation timed out after 2002 milliseconds with 0 bytes received\n{\"slobodno\":47}\n\n{\"id\":\"2\",\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}\n{\"slobodno\":44}"
             },
             {
               "id": "r9c2b6",
               "kind": "tekst",
-              "text": "The first attempt ended with an error, yet the seat is taken. Ana tried again, as anyone would, and now she has **two seats**. Here is why:"
+              "text": "The first attempt ended with an error, yet 3 seats are taken. Ana tried again, as anyone would, and now she has **6 tickets** instead of 3. Here is why:"
             },
             {
               "id": "r9c2b7",
               "kind": "mermaid",
               "title": "The timeout expires after the write but before the response",
-              "text": "sequenceDiagram\n  participant B as Klijent\n  participant S as server.js\n  B->>S: POST /rezervacije { ime: \"Ana\" }\n  S->>S: upiše rezervaciju, slobodno 49\n  Note over B: prošle su 2 s, klijent odustaje\n  Note over S: 5 s: odgovor je spreman\n  S--xB: 201 { id: \"1\" } nema ko da primi"
+              "text": "sequenceDiagram\n  participant B as Klijent\n  participant S as server.js\n  B->>S: POST /rezervacije { polazak, ime: \"Ana\", broj: 3 }\n  S->>S: upiše rezervaciju, slobodno 47\n  Note over B: prošle su 2 s, klijent odustaje\n  Note over S: 5 s: odgovor je spreman\n  S--xB: 201 { id: \"1\" } nema ko da primi"
             },
             {
               "id": "r9c2b8",
               "kind": "tekst",
-              "text": "The timeout is the **client's** decision to stop waiting. The server does not undo what it has already written.\n\nSo the client distinguishes three outcomes, not two:\n\n| What arrived | What may be said |\n|---|---|\n| a `201` response | it is reserved |\n| a `400` or `409` response | it is not reserved, and we know why |\n| nothing | **we do not know** |\n\nHow can Ana safely try again without getting a second seat? The next step solves that."
+              "text": "The timeout is the **client's** decision to stop waiting. The server does not undo what it has already written.\n\nSo the client distinguishes three outcomes, not two:\n\n| What arrived | What may be said |\n|---|---|\n| a `201` response | it is reserved |\n| a `400`, `404`, or `409` response | it is not reserved, and we know why |\n| nothing | **we do not know** |\n\nHow can Ana safely try again without getting 3 more tickets? The next step solves that."
             },
             {
               "id": "r9c2b9",
@@ -15818,7 +15953,7 @@
               "id": "r9c2q2",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "A client sends `POST /rezervacije` and gives up after 2 seconds. The server wrote the reservation after 10 milliseconds, but the response was late. What about the reservation?",
+              "text": "A client asks for 3 tickets with `POST /rezervacije` and gives up after 2 seconds. The server wrote the reservation after 10 milliseconds, but the response was late. What about the reservation?",
               "options": [
                 {
                   "key": "A",
@@ -15840,15 +15975,15 @@
                 }
               ],
               "analysis": "Answer: A. The timeout stops the waiting, not the work on the server.",
-              "extra": "The passenger then sends the same `POST` once more and gets `201`. How many seats do they have now?",
-              "extraAnswer": "Two. The server cannot know that the second request is a repeat: the same passenger may really want one more seat. The request lacks a label that would tell the two cases apart."
+              "extra": "The passenger then sends the same `POST` once more and gets `201`. How many tickets do they have now?",
+              "extraAnswer": "Six. The server cannot know that the second request is a repeat: the same passenger may really want 3 more tickets. The request lacks a label that would tell the two cases apart."
             },
             {
               "id": "r9c2q3",
               "kind": "pitanje",
               "form": "tekst",
               "text": "Three outcomes are possible: `201` arrives, `409` arrives, or nothing arrives within 2 seconds. What may the page tell the passenger in each case?",
-              "answer": "- `201`: it is reserved.\n- `409`: it is not reserved, because there are no seats.\n- Nothing: **we do not know** whether it is reserved.\n\nThe third outcome is not a kind of error but a lack of knowledge. That is why it needs its own message.",
+              "answer": "- `201`: it is reserved.\n- `409`: it is not reserved, because there are not enough seats.\n- Nothing: **we do not know** whether it is reserved.\n\nThe third outcome is not a kind of error but a lack of knowledge. That is why it needs its own message.",
               "extra": "And if `500` arrives?",
               "extraAnswer": "The server says something broke on its side, but not whether that was before or after the write. The outcome is not certain then either."
             },
@@ -15861,7 +15996,7 @@
               "id": "r9c2q4",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "The timeout has expired. The passenger reads `GET /polazak` and sees 49 free seats; before sending there were 50. Does that prove that the reservation succeeded?",
+              "text": "A passenger asked for one ticket, and the timeout has expired. The passenger then reads `GET /polasci/NI-NS-1830` and sees 49 free seats; before sending there were 50. Does that prove that the reservation succeeded?",
               "options": [
                 {
                   "key": "A",
@@ -15918,7 +16053,7 @@
               "promptAnalysis": "Answer: C. A missing response tells us only that we do not know the outcome."
             },
             {
-              "prompt": "A client sends `POST /rezervacije` and gives up after 2 seconds. The server wrote the reservation after 10 milliseconds, but the response was late. What about the reservation?",
+              "prompt": "A client asks for 3 tickets with `POST /rezervacije` and gives up after 2 seconds. The server wrote the reservation after 10 milliseconds, but the response was late. What about the reservation?",
               "options": [
                 {
                   "key": "A",
@@ -15943,10 +16078,10 @@
             },
             {
               "prompt": "Three outcomes are possible: `201` arrives, `409` arrives, or nothing arrives within 2 seconds. What may the page tell the passenger in each case?",
-              "answer": "- `201`: it is reserved.\n- `409`: it is not reserved, because there are no seats.\n- Nothing: **we do not know** whether it is reserved.\n\nThe third outcome is not a kind of error but a lack of knowledge. That is why it needs its own message."
+              "answer": "- `201`: it is reserved.\n- `409`: it is not reserved, because there are not enough seats.\n- Nothing: **we do not know** whether it is reserved.\n\nThe third outcome is not a kind of error but a lack of knowledge. That is why it needs its own message."
             },
             {
-              "prompt": "The timeout has expired. The passenger reads `GET /polazak` and sees 49 free seats; before sending there were 50. Does that prove that the reservation succeeded?",
+              "prompt": "A passenger asked for one ticket, and the timeout has expired. The passenger then reads `GET /polasci/NI-NS-1830` and sees 49 free seats; before sending there were 50. Does that prove that the reservation succeeded?",
               "options": [
                 {
                   "key": "A",
@@ -16002,13 +16137,13 @@
           "level": "Primena",
           "minutes": 14,
           "exampleKind": "aplikacija",
-          "text": "### Let us change the sentence\n\n`POST /rezervacije` says: \"make a **new** reservation for Ana\". The server heard the same sentence twice and obeyed twice. It cannot know whether this is a repeated request or Ana wants one more seat.\n\nSo we say it differently: \"reservation **a1** is for Ana\". If we say that twice, there is still one reservation a1.\n\nTwo changes are needed:\n1. The **client** makes the id, before the first attempt. It then knows the id even when no response arrives.\n2. The method is `PUT`, and the id is in the path: `PUT /rezervacije/a1`.\n\n### The server\n\nDelete `sledeciId`, and replace the function `novaRezervacija` with this one:",
+          "text": "### Let us change the sentence\n\n`POST /rezervacije` says: \"make a **new** reservation, 3 tickets for Ana\". The server heard the same sentence twice and obeyed twice. It cannot know whether this is a repeated request or Ana wants 3 more tickets.\n\nSo we say it differently: \"reservation **a1** is: Ana, 3 tickets\". If we say that twice, there is still one reservation a1.\n\nTwo changes are needed:\n1. The **client** makes the id, before the first attempt. It then knows the id even when no response arrives.\n2. The method is `PUT`, and the id is in the path: `PUT /rezervacije/a1`.\n\n### The server\n\nDelete `sledeciId`, and replace the function `novaRezervacija` with this one:",
           "keyIdea": "An operation is idempotent when several executions leave the same state as one. If the client makes the id and sends it in every attempt, it may repeat the command after a lost response.",
           "blocks": [
             {
               "id": "r9c3b1",
               "kind": "tekst",
-              "text": "### Let us change the sentence\n\n`POST /rezervacije` says: \"make a **new** reservation for Ana\". The server heard the same sentence twice and obeyed twice. It cannot know whether this is a repeated request or Ana wants one more seat.\n\nSo we say it differently: \"reservation **a1** is for Ana\". If we say that twice, there is still one reservation a1.\n\nTwo changes are needed:\n1. The **client** makes the id, before the first attempt. It then knows the id even when no response arrives.\n2. The method is `PUT`, and the id is in the path: `PUT /rezervacije/a1`.\n\n### The server\n\nDelete `sledeciId`, and replace the function `novaRezervacija` with this one:"
+              "text": "### Let us change the sentence\n\n`POST /rezervacije` says: \"make a **new** reservation, 3 tickets for Ana\". The server heard the same sentence twice and obeyed twice. It cannot know whether this is a repeated request or Ana wants 3 more tickets.\n\nSo we say it differently: \"reservation **a1** is: Ana, 3 tickets\". If we say that twice, there is still one reservation a1.\n\nTwo changes are needed:\n1. The **client** makes the id, before the first attempt. It then knows the id even when no response arrives.\n2. The method is `PUT`, and the id is in the path: `PUT /rezervacije/a1`.\n\n### The server\n\nDelete `sledeciId`, and replace the function `novaRezervacija` with this one:"
             },
             {
               "id": "r9c3b2",
@@ -16016,12 +16151,25 @@
               "title": "server.js: postaviRezervaciju",
               "language": "javascript",
               "side": "server",
-              "text": "async function postaviRezervaciju(req, res, id) {\n  const podaci = await procitajJson(req);\n  if (!ispravna(podaci)) return posaljiJson(res, 400, { greska: 'telo mora da ima samo ime' });\n  const postoji = rezervacije.has(id);\n  if (!postoji && slobodnaMesta() === 0) return posaljiJson(res, 409, { greska: 'nema slobodnih mesta' });\n\n  rezervacije.set(id, podaci.ime);\n  await sacekaj(req);\n  posaljiJson(res, postoji ? 200 : 201, { id, ime: podaci.ime });\n}"
+              "text": "async function postaviRezervaciju(req, res, id) {\n  const podaci = await procitajJson(req);\n  if (!ispravna(podaci)) return posaljiJson(res, 400, { greska: 'neispravna rezervacija' });\n  if (!polasci.has(podaci.polazak)) return posaljiJson(res, 404, { greska: 'nema tog polaska' });\n  const slobodno = slobodnaMesta(podaci.polazak, id); // bez karata koje ova rezervacija već ima\n  if (podaci.broj > slobodno) return posaljiJson(res, 409, { greska: 'nema dovoljno mesta', slobodno });\n\n  const postoji = rezervacije.has(id);\n  rezervacije.set(id, podaci);\n  await sacekaj(req); // posao je završen, kasni samo odgovor\n  posaljiJson(res, postoji ? 200 : 201, { id, ...podaci });\n}"
+            },
+            {
+              "id": "r9c3b13",
+              "kind": "tekst",
+              "text": "`Map` keeps one value per key, so the second request simply writes the same thing.\n\nBe careful with the free seats. Suppose a1 took the **last 3 tickets** and the response was lost. When the request is repeated, 0 seats are free, and the server would reject Ana although she already has those 3 tickets. So we count the free seats **without the reservation we are writing**. Replace the function `slobodnaMesta` with this one:"
+            },
+            {
+              "id": "r9c3b14",
+              "kind": "kod",
+              "title": "server.js: free seats without one reservation",
+              "language": "javascript",
+              "side": "server",
+              "text": "function slobodnaMesta(polazak, osimId) { // osimId: rezervacija koju ne brojimo\n  let slobodno = polasci.get(polazak).ukupno;\n  for (const [id, rezervacija] of rezervacije) {\n    if (rezervacija.polazak === polazak && id !== osimId) slobodno -= rezervacija.broj;\n  }\n  return slobodno;\n}"
             },
             {
               "id": "r9c3b3",
               "kind": "tekst",
-              "text": "`Map` keeps one value per key, so the second request simply writes the same thing. If a1 already exists, it already has its seat. That is why free seats are checked only for a new reservation.\n\nIn the function `obradi`, replace the chain of `if`s. We also added the two files of the page:"
+              "text": "The same rule applies when Ana changes the number of tickets. If a1 with 3 tickets becomes a1 with 5, the server checks whether there is room for 5, not for 5 on top of those 3.\n\nIn the function `obradi`, replace the chain of `if`s. We also added the two files of the page:"
             },
             {
               "id": "r9c3b4",
@@ -16029,7 +16177,7 @@
               "title": "server.js: the routes",
               "language": "javascript",
               "side": "server",
-              "text": "  if (ruta === 'GET /') await posaljiFajl(res, 'index.html', 'text/html; charset=utf-8');\n  else if (ruta === 'GET /app.js') await posaljiFajl(res, 'app.js', 'text/javascript; charset=utf-8');\n  else if (ruta === 'GET /polazak') posaljiJson(res, 200, { slobodno: slobodnaMesta() });\n  else if (req.method === 'PUT' && putanja.startsWith('/rezervacije/')) {\n    await postaviRezervaciju(req, res, putanja.slice('/rezervacije/'.length));\n  }\n  else posaljiJson(res, 404, { greska: 'nema te rute' });"
+              "text": "  if (ruta === 'GET /') await posaljiFajl(res, 'index.html', 'text/html; charset=utf-8');\n  else if (ruta === 'GET /app.js') await posaljiFajl(res, 'app.js', 'text/javascript; charset=utf-8');\n  else if (req.method === 'GET' && putanja.startsWith('/polasci/')) {\n    await citajPolazak(req, res, putanja.slice('/polasci/'.length));\n  }\n  else if (req.method === 'PUT' && putanja.startsWith('/rezervacije/')) {\n    await postaviRezervaciju(req, res, putanja.slice('/rezervacije/'.length));\n  }\n  else posaljiJson(res, 404, { greska: 'nema te rute' });"
             },
             {
               "id": "r9c3b5",
@@ -16041,19 +16189,19 @@
               "kind": "kod",
               "title": "Terminal: the same PUT twice",
               "language": "bash",
-              "text": "curl -m 2 -X PUT 'localhost:3000/rezervacije/a1?kasni=5000' -d '{\"ime\":\"Ana\"}'\ncurl localhost:3000/polazak\n\ncurl -X PUT localhost:3000/rezervacije/a1 -d '{\"ime\":\"Ana\"}'\ncurl localhost:3000/polazak"
+              "text": "curl -m 2 -X PUT 'localhost:3000/rezervacije/a1?kasni=5000' -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830\n\ncurl -X PUT localhost:3000/rezervacije/a1 -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830"
             },
             {
               "id": "r9c3b7",
               "kind": "kod",
               "title": "Result",
               "language": "text",
-              "text": "curl: (28) Operation timed out after 2002 milliseconds with 0 bytes received\n{\"slobodno\":49}\n\n{\"id\":\"a1\",\"ime\":\"Ana\"}\n{\"slobodno\":49}"
+              "text": "curl: (28) Operation timed out after 2002 milliseconds with 0 bytes received\n{\"slobodno\":47}\n\n{\"id\":\"a1\",\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}\n{\"slobodno\":47}"
             },
             {
               "id": "r9c3b8",
               "kind": "tekst",
-              "text": "There are still 49 seats, and Ana now **knows** that the seat is reserved.\n\n### The word for it: idempotency\n\nAn operation is **idempotent** when several executions leave the same state as one.\n\n| Operation | After once | After twice | Idempotent |\n|---|---|---|---|\n| reservation a1 is for Ana | one, a1 | one, a1 | yes |\n| delete a1 | no a1 | no a1 | yes |\n| make a new reservation for Ana | one | two | no |\n\nWhat counts is the **state**, not the response: the first time `201` arrives and the second time `200`, yet the operation is still idempotent.\n\nSome services keep `POST` and do the same trick through the `Idempotency-Key` header. This is how double charging is prevented, for example.\n\n### The page\n\nCreate a folder named `client` with two files. The first one is complete, and we do not change it again:"
+              "text": "There are still 47 seats, and Ana now **knows** that the tickets are reserved.\n\n### The word for it: idempotency\n\nAn operation is **idempotent** when several executions leave the same state as one.\n\n| Operation | After once | After twice | Idempotent |\n|---|---|---|---|\n| reservation a1 is: Ana, 3 tickets | 3 tickets | 3 tickets | yes |\n| delete a1 | no a1 | no a1 | yes |\n| make a new reservation, 3 tickets | 3 tickets | 6 tickets | no |\n| add 1 more ticket to a1 | 4 tickets | 5 tickets | no |\n\nWhat counts is the **state**, not the response: the first time `201` arrives and the second time `200`, yet the operation is still idempotent.\n\nSome services keep `POST` and do the same trick through the `Idempotency-Key` header. This is how double charging is prevented, for example.\n\n### The page\n\nCreate a folder named `client` with two files. The first one is complete, and we do not change it again:"
             },
             {
               "id": "r9c3b9",
@@ -16061,7 +16209,7 @@
               "title": "client/index.html",
               "language": "html",
               "side": "browser",
-              "text": "<!doctype html>\n<html lang=\"sr\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Autobus Niš – Beograd</title>\n</head>\n<body>\n  <h1>Autobus Niš – Beograd</h1>\n  <p>Slobodnih mesta: <strong id=\"slobodno\">?</strong> <span id=\"starost\"></span></p>\n  <button id=\"osvezi\">Osveži</button>\n\n  <form id=\"rezervacija\">\n    <label>Ime <input name=\"ime\" required></label>\n    <button>Rezerviši</button>\n  </form>\n  <p id=\"poruka\"></p>\n  <label><input type=\"checkbox\" id=\"uspori\"> Odgovor kasni 5 s (eksperiment)</label>\n\n  <script src=\"/app.js\"></script>\n</body>\n</html>"
+              "text": "<!doctype html>\n<html lang=\"sr\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Niš – Novi Sad u 18:30</title>\n</head>\n<body>\n  <h1>Niš – Novi Sad u 18:30</h1>\n  <p>Slobodnih mesta: <strong id=\"slobodno\">?</strong> <span id=\"starost\"></span></p>\n  <button id=\"osvezi\">Osveži</button>\n\n  <form id=\"rezervacija\">\n    <label>Ime <input name=\"ime\" required></label>\n    <label>Broj karata <input name=\"broj\" type=\"number\" min=\"1\" value=\"1\" required></label>\n    <button>Rezerviši</button>\n  </form>\n  <p id=\"poruka\"></p>\n  <label><input type=\"checkbox\" id=\"uspori\"> Odgovor kasni 5 s (eksperiment)</label>\n\n  <script src=\"/app.js\"></script>\n</body>\n</html>"
             },
             {
               "id": "r9c3b10",
@@ -16069,12 +16217,12 @@
               "title": "client/app.js",
               "language": "javascript",
               "side": "browser",
-              "text": "const slobodno = document.querySelector('#slobodno');\nconst osvezi = document.querySelector('#osvezi');\nconst forma = document.querySelector('#rezervacija');\nconst poruka = document.querySelector('#poruka');\nconst uspori = document.querySelector('#uspori');\nlet idRezervacije = crypto.randomUUID(); // važi dok ne stigne potvrda\n\nasync function ucitajPolazak() {\n  const odgovor = await fetch('/polazak');\n  const podaci = await odgovor.json();\n  slobodno.textContent = podaci.slobodno;\n}\n\nasync function rezervisi(dogadjaj) {\n  dogadjaj.preventDefault(); // bez ovoga bi browser napustio stranicu\n  const ime = new FormData(forma).get('ime');\n  const kasni = uspori.checked ? '?kasni=5000' : '';\n  poruka.textContent = 'Šaljem…';\n\n  try {\n    const odgovor = await fetch(`/rezervacije/${idRezervacije}${kasni}`, {\n      method: 'PUT',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify({ ime }),\n      signal: AbortSignal.timeout(2000), // posle 2 s odustajemo\n    });\n    const podaci = await odgovor.json();\n    if (odgovor.ok) {\n      poruka.textContent = `Rezervisano za: ${podaci.ime}.`;\n      idRezervacije = crypto.randomUUID(); // sledeći klik je nova rezervacija\n    } else {\n      poruka.textContent = `Nije rezervisano: ${podaci.greska}.`;\n    }\n  } catch {\n    poruka.textContent = 'Nema odgovora. Klikni ponovo, nećeš rezervisati dvaput.';\n  }\n\n  await ucitajPolazak();\n}\n\nforma.addEventListener('submit', rezervisi);\nosvezi.addEventListener('click', ucitajPolazak);\nucitajPolazak();"
+              "text": "const POLAZAK = 'NI-NS-1830';\nconst slobodno = document.querySelector('#slobodno');\nconst osvezi = document.querySelector('#osvezi');\nconst forma = document.querySelector('#rezervacija');\nconst poruka = document.querySelector('#poruka');\nconst uspori = document.querySelector('#uspori');\nlet idRezervacije = crypto.randomUUID(); // važi dok ne stigne potvrda\n\nasync function ucitajPolazak() {\n  const odgovor = await fetch(`/polasci/${POLAZAK}`);\n  const podaci = await odgovor.json();\n  slobodno.textContent = podaci.slobodno;\n}\n\nasync function rezervisi(dogadjaj) {\n  dogadjaj.preventDefault(); // bez ovoga bi browser napustio stranicu\n  const polja = new FormData(forma);\n  const rezervacija = {\n    polazak: POLAZAK,\n    ime: polja.get('ime'),\n    broj: Number(polja.get('broj')), // iz forme stiže tekst\n  };\n  const kasni = uspori.checked ? '?kasni=5000' : '';\n  poruka.textContent = 'Šaljem…';\n\n  try {\n    const odgovor = await fetch(`/rezervacije/${idRezervacije}${kasni}`, {\n      method: 'PUT',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify(rezervacija),\n      signal: AbortSignal.timeout(2000), // posle 2 s odustajemo\n    });\n    const podaci = await odgovor.json();\n    if (odgovor.ok) {\n      poruka.textContent = `Rezervisano: ${podaci.ime}, karata: ${podaci.broj}.`;\n      idRezervacije = crypto.randomUUID(); // sledeći klik je nova rezervacija\n    } else {\n      poruka.textContent = `Odbijeno: ${podaci.greska}.`;\n    }\n  } catch {\n    poruka.textContent = 'Nema odgovora. Klikni ponovo, nećeš rezervisati dvaput.';\n  }\n\n  await ucitajPolazak();\n}\n\nforma.addEventListener('submit', rezervisi);\nosvezi.addEventListener('click', ucitajPolazak);\nucitajPolazak();"
             },
             {
               "id": "r9c3b11",
               "kind": "tekst",
-              "text": "The three outcomes from the previous step are three messages: success, rejection, and `catch`, when there is no response.\n\nWhat matters most is **when** the id changes:\n- after a timeout the id **stays the same**, because it is still the same reservation;\n- after the confirmation a **new** one is made, because the next click is a new intention.\n\nTry it: open `http://localhost:3000`, turn on the switch, and click `Rezerviši`. Then turn it off and click again. The number of free seats drops by 1, not by 2."
+              "text": "The page shows only one departure, from the constant `POLAZAK`. Values from a form are always text, so we turn `\"3\"` into the number 3. Without that, the server would return `400`.\n\nThe three outcomes from the previous step are three messages: success, rejection, and `catch`, when there is no response.\n\nWhat matters most is **when** the id changes:\n- after a timeout the id **stays the same**, because it is still the same reservation;\n- after the confirmation a **new** one is made, because the next click is a new intention.\n\nTry it: open `http://localhost:3000`, turn on the switch, enter 3 tickets, and click `Rezerviši`. Then turn it off and click again. The number of free seats drops by 3, not by 6."
             },
             {
               "id": "r9c3b12",
@@ -16088,8 +16236,8 @@
               "id": "r9c3q1",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "The command says: \"make a new reservation for Ana\". The server heard it twice and made two. How can we change the sentence so that it is safe to say more than once?",
-              "answer": "\"Reservation **a1** is for Ana.\" The sentence names the reservation and says what the state should be. However many times we repeat it, there is one reservation a1.",
+              "text": "The command says: \"make a new reservation, 3 tickets for Ana\". The server heard it twice and made two. How can we change the sentence so that it is safe to say more than once?",
+              "answer": "\"Reservation **a1** is: Ana, 3 tickets.\" The sentence names the reservation and says what the state should be. However many times we repeat it, there is one reservation a1.",
               "extra": "Who makes the label a1, and when?",
               "extraAnswer": "The client, before the first attempt. If the server made it, the client would learn it only from the response, and the response is exactly what can get lost."
             },
@@ -16097,7 +16245,7 @@
               "id": "r9c3q2",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "A client sends `PUT /rezervacije/a1` with the body `{\"ime\":\"Ana\"}` twice. The first response is `201`, the second `200`. Both times the server writes Ana under a1. Is the operation idempotent?",
+              "text": "A client sends `PUT /rezervacije/a1` with the body `{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}` twice. The first response is `201`, the second `200`. Both times the server writes Ana under a1. Is the operation idempotent?",
               "options": [
                 {
                   "key": "A",
@@ -16115,7 +16263,7 @@
                   "key": "C",
                   "text": "Yes, because the state after two executions is the same as after one.",
                   "ok": true,
-                  "why": "There is one reservation a1, however many times the request is sent."
+                  "why": "There is one reservation a1 with 3 tickets, however many times the request is sent."
                 }
               ],
               "analysis": "Answer: C. The question is always the same: is the state after two executions the same as after one?"
@@ -16158,8 +16306,10 @@
               "id": "r9c3q4",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Reservation a1 took the last seat, and the response was lost. The client repeats `PUT /rezervacije/a1`. What would go wrong if the server checked only `slobodnaMesta() === 0`?",
-              "answer": "It would return `409`, and the passenger would think they have no seat when they do. So the server first looks at whether a1 already exists. If it does, no new seat is needed, and the response is `200`."
+              "text": "Reservation a1 took the last 3 tickets, and the response was lost. The client repeats the same `PUT /rezervacije/a1`. What would go wrong if the server computed the free seats as 50 minus **all** tickets, including those of a1?",
+              "answer": "There would be 0 free seats and 3 are requested, so the server would return `409`. The passenger would think they have no tickets when they do. So the server computes the free seats without a1: it gets 3, the request passes, and the response is `200`.",
+              "extra": "Reservation a1 has 3 tickets, and 1 more seat is free. Ana wants a1 to have 4 tickets. Is that possible?",
+              "extraAnswer": "Yes. Without a1 there are 4 free seats, and a1 asks for 4. For 5 tickets she would get `409`, and the reservation would stay at 3."
             },
             {
               "id": "r9c3q5",
@@ -16171,11 +16321,11 @@
           ],
           "prompts": [
             {
-              "prompt": "The command says: \"make a new reservation for Ana\". The server heard it twice and made two. How can we change the sentence so that it is safe to say more than once?",
-              "answer": "\"Reservation **a1** is for Ana.\" The sentence names the reservation and says what the state should be. However many times we repeat it, there is one reservation a1."
+              "prompt": "The command says: \"make a new reservation, 3 tickets for Ana\". The server heard it twice and made two. How can we change the sentence so that it is safe to say more than once?",
+              "answer": "\"Reservation **a1** is: Ana, 3 tickets.\" The sentence names the reservation and says what the state should be. However many times we repeat it, there is one reservation a1."
             },
             {
-              "prompt": "A client sends `PUT /rezervacije/a1` with the body `{\"ime\":\"Ana\"}` twice. The first response is `201`, the second `200`. Both times the server writes Ana under a1. Is the operation idempotent?",
+              "prompt": "A client sends `PUT /rezervacije/a1` with the body `{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}` twice. The first response is `201`, the second `200`. Both times the server writes Ana under a1. Is the operation idempotent?",
               "options": [
                 {
                   "key": "A",
@@ -16193,7 +16343,7 @@
                   "key": "C",
                   "text": "Yes, because the state after two executions is the same as after one.",
                   "ok": true,
-                  "why": "There is one reservation a1, however many times the request is sent."
+                  "why": "There is one reservation a1 with 3 tickets, however many times the request is sent."
                 }
               ],
               "promptAnalysis": "Answer: C. The question is always the same: is the state after two executions the same as after one?"
@@ -16223,28 +16373,28 @@
               "promptAnalysis": "Answer: A. A repeated attempt must carry the same id. A new id means a new intention."
             },
             {
-              "prompt": "Reservation a1 took the last seat, and the response was lost. The client repeats `PUT /rezervacije/a1`. What would go wrong if the server checked only `slobodnaMesta() === 0`?",
-              "answer": "It would return `409`, and the passenger would think they have no seat when they do. So the server first looks at whether a1 already exists. If it does, no new seat is needed, and the response is `200`."
+              "prompt": "Reservation a1 took the last 3 tickets, and the response was lost. The client repeats the same `PUT /rezervacije/a1`. What would go wrong if the server computed the free seats as 50 minus **all** tickets, including those of a1?",
+              "answer": "There would be 0 free seats and 3 are requested, so the server would return `409`. The passenger would think they have no tickets when they do. So the server computes the free seats without a1: it gets 3, the request passes, and the response is `200`."
             },
             {
               "prompt": "A payment service accepts only `POST /uplate`. The response to a payment of 3000 dinars is lost. How can the client safely repeat the request without charging the customer twice?",
               "answer": "The client makes a random key and sends it in the `Idempotency-Key` header, the same one in every attempt. The server remembers the key and the response. When it sees the key again, it returns the stored response and does not charge again."
             }
           ],
-          "prompt": "The command says: \"make a new reservation for Ana\". The server heard it twice and made two. How can we change the sentence so that it is safe to say more than once?"
+          "prompt": "The command says: \"make a new reservation, 3 tickets for Ana\". The server heard it twice and made two. How can we change the sentence so that it is safe to say more than once?"
         },
         {
           "title": "How old is the number on the screen",
           "level": "Osnovno",
           "minutes": 8,
           "exampleKind": "aplikacija",
-          "text": "### Two passengers, two numbers\n\nSo far we have looked at sending. Now we look at reading.\n\nOpen the page in two windows. Both show 50. Reserve a seat in the left one: the left shows 49, and the right one **still shows 50**. The right window made no mistake. It shows what the server answered the last time it was asked.\n\nThe problem is that the number 50 looks the same when it is one second old and when it is one hour old. So we send the moment it was made along with the number.\n\n### The server sends the moment\n\nAdd two functions to `server.js`:",
+          "text": "### Two passengers, two numbers\n\nSo far we have looked at sending. Now we look at reading.\n\nOpen the page in two windows. Both show 50. Reserve one ticket in the left one: the left shows 49, and the right one **still shows 50**. The right window made no mistake. It shows what the server answered the last time it was asked.\n\nThe problem is that the number 50 looks the same when it is one second old and when it is one hour old. So we send the moment it was made along with the number.\n\n### The server sends the moment\n\nIn `server.js`, replace the function `citajPolazak` with these two:",
           "keyIdea": "The number on the screen is the last known state, not the current one. So a reading also carries the moment it was made, and the page shows its age.",
           "blocks": [
             {
               "id": "r9c4b1",
               "kind": "tekst",
-              "text": "### Two passengers, two numbers\n\nSo far we have looked at sending. Now we look at reading.\n\nOpen the page in two windows. Both show 50. Reserve a seat in the left one: the left shows 49, and the right one **still shows 50**. The right window made no mistake. It shows what the server answered the last time it was asked.\n\nThe problem is that the number 50 looks the same when it is one second old and when it is one hour old. So we send the moment it was made along with the number.\n\n### The server sends the moment\n\nAdd two functions to `server.js`:"
+              "text": "### Two passengers, two numbers\n\nSo far we have looked at sending. Now we look at reading.\n\nOpen the page in two windows. Both show 50. Reserve one ticket in the left one: the left shows 49, and the right one **still shows 50**. The right window made no mistake. It shows what the server answered the last time it was asked.\n\nThe problem is that the number 50 looks the same when it is one second old and when it is one hour old. So we send the moment it was made along with the number.\n\n### The server sends the moment\n\nIn `server.js`, replace the function `citajPolazak` with these two:"
             },
             {
               "id": "r9c4b2",
@@ -16252,20 +16402,12 @@
               "title": "server.js: the state with a moment",
               "language": "javascript",
               "side": "server",
-              "text": "function stanjePolaska() {\n  return { slobodno: slobodnaMesta(), izmereno: new Date().toISOString() };\n}\n\nasync function citajPolazak(req, res) {\n  const stanje = stanjePolaska(); // izbrojano sada\n  await sacekaj(req);             // odlaže samo ako piše ?kasni=…\n  posaljiJson(res, 200, stanje);\n}"
+              "text": "function stanjePolaska(polazak) {\n  return { slobodno: slobodnaMesta(polazak), izmereno: new Date().toISOString() };\n}\n\nasync function citajPolazak(req, res, polazak) {\n  if (!polasci.has(polazak)) return posaljiJson(res, 404, { greska: 'nema tog polaska' });\n  const stanje = stanjePolaska(polazak); // izbrojano sada\n  await sacekaj(req);                    // odlaže samo ako piše ?kasni=…\n  posaljiJson(res, 200, stanje);\n}"
             },
             {
               "id": "r9c4b3",
               "kind": "tekst",
-              "text": "In the function `obradi`, replace the route for reading:"
-            },
-            {
-              "id": "r9c4b4",
-              "kind": "kod",
-              "title": "server.js: the route for reading",
-              "language": "javascript",
-              "side": "server",
-              "text": "  else if (ruta === 'GET /polazak') await citajPolazak(req, res);"
+              "text": "The route stays the same, and the response now carries the moment too:"
             },
             {
               "id": "r9c4b5",
@@ -16298,7 +16440,7 @@
               "title": "client/app.js: showing and reading",
               "language": "javascript",
               "side": "browser",
-              "text": "function prikazi() {\n  if (!poslednje) return;\n  const proslo = Date.now() - Date.parse(poslednje.izmereno);\n  const sekundi = Math.max(0, Math.round(proslo / 1000));\n  slobodno.textContent = poslednje.slobodno;\n  starost.textContent = `(pre ${sekundi} s)`;\n}\n\nasync function ucitajPolazak() {\n  const odgovor = await fetch('/polazak');\n  poslednje = await odgovor.json();\n  prikazi();\n}"
+              "text": "function prikazi() {\n  if (!poslednje) return;\n  const proslo = Date.now() - Date.parse(poslednje.izmereno);\n  const sekundi = Math.max(0, Math.round(proslo / 1000));\n  slobodno.textContent = poslednje.slobodno;\n  starost.textContent = `(pre ${sekundi} s)`;\n}\n\nasync function ucitajPolazak() {\n  const odgovor = await fetch(`/polasci/${POLAZAK}`);\n  poslednje = await odgovor.json();\n  prikazi();\n}"
             },
             {
               "id": "r9c4b10",
@@ -16330,7 +16472,7 @@
               "id": "r9c4q1",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "The same page is open in two windows, and both show 50 free seats. We reserve a seat in the left one, and it shows 49. We do not touch the right one, and it does not ask the server by itself. What does it show?",
+              "text": "The same page is open in two windows, and both show 50 free seats. We reserve one ticket in the left one, and it shows 49. We do not touch the right one, and it does not ask the server by itself. What does it show?",
               "options": [
                 {
                   "key": "A",
@@ -16404,7 +16546,7 @@
           ],
           "prompts": [
             {
-              "prompt": "The same page is open in two windows, and both show 50 free seats. We reserve a seat in the left one, and it shows 49. We do not touch the right one, and it does not ask the server by itself. What does it show?",
+              "prompt": "The same page is open in two windows, and both show 50 free seats. We reserve one ticket in the left one, and it shows 49. We do not touch the right one, and it does not ask the server by itself. What does it show?",
               "options": [
                 {
                   "key": "A",
@@ -16460,7 +16602,7 @@
               "answer": "The logo rarely changes, so an old one for a day bothers nobody. The number of seats changes all the time, and the passenger would look at this morning's number all day. That is why this response carries `no-store`."
             }
           ],
-          "prompt": "The same page is open in two windows, and both show 50 free seats. We reserve a seat in the left one, and it shows 49. We do not touch the right one, and it does not ask the server by itself. What does it show?",
+          "prompt": "The same page is open in two windows, and both show 50 free seats. We reserve one ticket in the left one, and it shows 49. We do not touch the right one, and it does not ask the server by itself. What does it show?",
           "options": [
             {
               "key": "A",
@@ -16512,7 +16654,7 @@
               "id": "r9c5b4",
               "kind": "mermaid",
               "title": "The older data arrives last",
-              "text": "sequenceDiagram\n  participant B as Stranica\n  participant S as server.js\n  B->>S: GET /polazak (prvo čitanje)\n  S->>S: izbroji 50, izmereno 08:00:00\n  Note over S: odgovor putuje sporo\n  B->>S: GET /polazak (drugo čitanje)\n  S-->>B: 49, izmereno 08:00:04\n  Note over B: prikaže 49\n  S-->>B: 50, izmereno 08:00:00\n  Note over B: prikaže 50, a to je starije"
+              "text": "sequenceDiagram\n  participant B as Stranica\n  participant S as server.js\n  B->>S: GET /polasci/NI-NS-1830 (prvo čitanje)\n  S->>S: izbroji 50, izmereno 08:00:00\n  Note over S: odgovor putuje sporo\n  B->>S: GET /polasci/NI-NS-1830 (drugo čitanje)\n  S-->>B: 49, izmereno 08:00:04\n  Note over B: prikaže 49\n  S-->>B: 50, izmereno 08:00:00\n  Note over B: prikaže 50, a to je starije"
             },
             {
               "id": "r9c5b5",
@@ -16525,7 +16667,7 @@
               "title": "client/app.js: prihvati, ucitajPolazak, and ponavljaj",
               "language": "javascript",
               "side": "browser",
-              "text": "function prihvati(podaci) {\n  if (poslednje && podaci.izmereno < poslednje.izmereno) return; // starije od prikazanog\n  poslednje = podaci;\n  prikazi();\n}\n\nasync function ucitajPolazak() {\n  const kasni = uspori.checked ? '?kasni=5000' : '';\n  try {\n    const odgovor = await fetch('/polazak' + kasni, { signal: AbortSignal.timeout(10000) });\n    if (odgovor.ok) prihvati(await odgovor.json());\n  } catch {\n    // nema odgovora: stari broj ostaje, a njegova starost raste\n  }\n}\n\nasync function ponavljaj() {\n  await ucitajPolazak();\n  setTimeout(ponavljaj, 4000); // 4 s posle završenog čitanja\n}"
+              "text": "function prihvati(podaci) {\n  if (poslednje && podaci.izmereno < poslednje.izmereno) return; // starije od prikazanog\n  poslednje = podaci;\n  prikazi();\n}\n\nasync function ucitajPolazak() {\n  const kasni = uspori.checked ? '?kasni=5000' : '';\n  try {\n    const odgovor = await fetch(`/polasci/${POLAZAK}${kasni}`, { signal: AbortSignal.timeout(10000) });\n    if (odgovor.ok) prihvati(await odgovor.json());\n  } catch {\n    // nema odgovora: stari broj ostaje, a njegova starost raste\n  }\n}\n\nasync function ponavljaj() {\n  await ucitajPolazak();\n  setTimeout(ponavljaj, 4000); // 4 s posle završenog čitanja\n}"
             },
             {
               "id": "r9c5b7",
@@ -16543,7 +16685,7 @@
             {
               "id": "r9c5b9",
               "kind": "tekst",
-              "text": "- **`prihvati` rejects an older reading.** The same server wrote both moments in the same format, so comparing the text gives the same order as comparing the time.\n- **`ponavljaj` waits for the read to end** and only then schedules the next one. The 10-second timeout is required: without it, one read without a response would stop the whole sequence.\n\n`prihvati` is still needed. The passenger can click `Osveži` while a periodic read is in progress, and then two reads are under way again.\n\n### Try it\n\n1. Turn on the switch and click `Osveži`. The slow read is on its way and carries 50.\n2. Turn the switch off right away and reserve a seat. The page shows 49.\n3. After 5 seconds the slow read arrives with the number 50. The number stays 49.\n\nThen comment out the first line in the function `prihvati` and repeat. The number jumps back to 50, until the next read corrects it.\n\n### It also works the other way round\n\nPolling asks even when nothing has changed: 1000 open pages send 250 requests per second. Another way is for the page to open one connection and for the **server itself to announce** a change. This is how **Server-Sent Events** (SSE) work.\n\n| Property | Polling | SSE |\n|---|---|---|\n| Who starts | the client asks | the server announces |\n| Delay | up to the length of the interval | almost none |\n| A good choice for | data that may be late | a change that must be visible at once |\n\nIf the number may be a few seconds late, polling is perfectly fine and simpler."
+              "text": "- **`prihvati` rejects an older reading.** The same server wrote both moments in the same format, so comparing the text gives the same order as comparing the time.\n- **`ponavljaj` waits for the read to end** and only then schedules the next one. The 10-second timeout is required: without it, one read without a response would stop the whole sequence.\n\n`prihvati` is still needed. The passenger can click `Osveži` while a periodic read is in progress, and then two reads are under way again.\n\n### Try it\n\n1. Turn on the switch and click `Osveži`. The slow read is on its way and carries 50.\n2. Turn the switch off right away and reserve one ticket. The page shows 49.\n3. After 5 seconds the slow read arrives with the number 50. The number stays 49.\n\nThen comment out the first line in the function `prihvati` and repeat. The number jumps back to 50, until the next read corrects it.\n\n### It also works the other way round\n\nPolling asks even when nothing has changed: 1000 open pages send 250 requests per second. Another way is for the page to open one connection and for the **server itself to announce** a change. This is how **Server-Sent Events** (SSE) work.\n\n| Property | Polling | SSE |\n|---|---|---|\n| Who starts | the client asks | the server announces |\n| Delay | up to the length of the interval | almost none |\n| A good choice for | data that may be late | a change that must be visible at once |\n\nIf the number may be a few seconds late, polling is perfectly fine and simpler."
             },
             {
               "id": "r9c5b10",
@@ -16562,7 +16704,7 @@
               "title": "server.js: who is listening",
               "language": "javascript",
               "side": "server",
-              "text": "const slusaoci = new Set(); // po jedna funkcija za svaku otvorenu stranicu\n\nfunction otvoriDogadjaje(res) {\n  res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' });\n  const javi = () => res.write(`data: ${JSON.stringify(stanjePolaska())}\\n\\n`);\n  slusaoci.add(javi);\n  res.on('close', () => slusaoci.delete(javi)); // stranica je zatvorena\n  javi(); // odmah pošalji trenutno stanje\n}"
+              "text": "const slusaoci = new Set(); // po jedna funkcija za svaku otvorenu stranicu\n\nfunction otvoriDogadjaje(res, polazak) {\n  if (!polasci.has(polazak)) return posaljiJson(res, 404, { greska: 'nema tog polaska' });\n  res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' });\n  const javi = () => res.write(`data: ${JSON.stringify(stanjePolaska(polazak))}\\n\\n`);\n  slusaoci.add(javi);\n  res.on('close', () => slusaoci.delete(javi)); // stranica je zatvorena\n  javi(); // odmah pošalji trenutno stanje\n}"
             },
             {
               "id": "r9c5b13",
@@ -16575,7 +16717,7 @@
               "title": "server.js: the route for events",
               "language": "javascript",
               "side": "server",
-              "text": "  else if (ruta === 'GET /dogadjaji') otvoriDogadjaje(res);"
+              "text": "  else if (req.method === 'GET' && putanja.startsWith('/dogadjaji/')) {\n    otvoriDogadjaje(res, putanja.slice('/dogadjaji/'.length));\n  }"
             },
             {
               "id": "r9c5b15",
@@ -16588,7 +16730,7 @@
               "title": "server.js: after the write",
               "language": "javascript",
               "side": "server",
-              "text": "  rezervacije.set(id, podaci.ime);\n  for (const javi of slusaoci) javi();"
+              "text": "  rezervacije.set(id, podaci);\n  for (const javi of slusaoci) javi();"
             },
             {
               "id": "r9c5b17",
@@ -16601,7 +16743,7 @@
               "title": "client/app.js: instead of polling",
               "language": "javascript",
               "side": "browser",
-              "text": "const dogadjaji = new EventSource('/dogadjaji');\ndogadjaji.onmessage = (dogadjaj) => prihvati(JSON.parse(dogadjaj.data));"
+              "text": "const dogadjaji = new EventSource(`/dogadjaji/${POLAZAK}`);\ndogadjaji.onmessage = (dogadjaj) => prihvati(JSON.parse(dogadjaj.data));"
             },
             {
               "id": "r9c5b19",
@@ -16718,8 +16860,8 @@
               "id": "r9c5q6",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "The SSE connection was broken for 10 seconds, and two reservations arrived in the meantime. Why is it important that the server sends the **whole** state after reconnecting, and not just the differences?",
-              "answer": "Missed messages do not arrive later. If the messages said \"one seat fewer\", the number would stay wrong after the break. The whole state corrects it at once. It is the same idea as with repeating a command: say what the state is, not how much it changes."
+              "text": "The SSE connection was broken for 10 seconds, and two reservations arrived, for 3 and 2 tickets in the meantime. Why is it important that the server sends the **whole** state after reconnecting, and not just the differences?",
+              "answer": "Missed messages do not arrive later. If the messages said \"3 seats fewer\", the number would stay wrong after the break. The whole state corrects it at once. It is the same idea as with repeating a command: say what the state is, not how much it changes."
             }
           ],
           "prompts": [
@@ -16804,8 +16946,8 @@
               "promptAnalysis": "Answer: B. A failed read does not change what we know, only how old it is."
             },
             {
-              "prompt": "The SSE connection was broken for 10 seconds, and two reservations arrived in the meantime. Why is it important that the server sends the **whole** state after reconnecting, and not just the differences?",
-              "answer": "Missed messages do not arrive later. If the messages said \"one seat fewer\", the number would stay wrong after the break. The whole state corrects it at once. It is the same idea as with repeating a command: say what the state is, not how much it changes."
+              "prompt": "The SSE connection was broken for 10 seconds, and two reservations arrived, for 3 and 2 tickets in the meantime. Why is it important that the server sends the **whole** state after reconnecting, and not just the differences?",
+              "answer": "Missed messages do not arrive later. If the messages said \"3 seats fewer\", the number would stay wrong after the break. The whole state corrects it at once. It is the same idea as with repeating a command: say what the state is, not how much it changes."
             }
           ],
           "prompt": "The function `ucitaj` sends a request and sometimes takes 6 seconds. What does `setInterval(ucitaj, 4000)` do while the first read is still in progress?",
@@ -16833,14 +16975,14 @@
         }
       ],
       "independentLearning": {
-        "introduction": "Repeat the topic on the same bus. Start from the server in the first step and add the changes in order. Before each experiment write down which number you expect on the screen.",
+        "introduction": "Repeat the topic on the same ticket sales. Start from the server in the first step and add the changes in order. Before each experiment write down which number you expect on the screen.",
         "detailedMaterial": [
           "When a client gets no response, there are three possible causes: the request did not arrive, the server is still working, or the response was lost. The client cannot tell them apart. So the message on the screen should say that the outcome is unknown, not that the command failed.",
           "Idempotency is a property of the command, not of the network. A command that sets the final state tolerates repetition. A command that changes the state by some amount does not. When creating a new resource, an id made by the client helps, because the server uses it to recognize the same attempt.",
           "An idempotent command can still have side effects. The server may write every attempt to a log or send a message every time. When that is a problem, the server has to recognize a repeated request separately.",
           "The number on the screen always lags behind the server, if only by the time the response travels. Polling and SSE reduce the lag but do not remove it. So the final decision belongs to the server at the moment of the write: it checks the free seats regardless of what the screen said."
         ],
-        "workflow": "1) Run the example and make one reservation without a failure. 2) Turn on the delay and predict the message and the number of seats. 3) Repeat the command and check the number. 4) Open two windows and compare them. 5) Stop the server while the page is open and describe what you see.",
+        "workflow": "1) Run the example and reserve 3 tickets without a failure. 2) Turn on the delay and predict the message and the number of seats. 3) Repeat the command and check the number. 4) Open two windows and compare them. 5) Stop the server while the page is open and describe what you see.",
         "knowledgeBounds": "The example has one server and data in memory, with no login: whoever knows a reservation id can change it. With several servers or a database, transactions are needed as well.",
         "comprehensionCheck": "Add cancelling a reservation with `DELETE /rezervacije/:id`. Explain what should happen when the response is lost and the client repeats the cancellation. Then add SSE from the extra in the last step."
       },
@@ -16882,7 +17024,7 @@
           "correctAnswer": "3 4",
           "explanation": "Both commands could have meant \"let it have 3 suitcases\". Only the first may be repeated after a lost response.",
           "changeAndVerify": "Change one condition in the example, write down the new expectation, and only then check again.",
-          "applicationRelation": "In the seat reservation the server uses setting, so a second click with the same id does not take a new seat.",
+          "applicationRelation": "In the ticket reservation the server uses setting, so a second click with the same id does not take new tickets.",
           "expectedResult": "3 4"
         },
         {
@@ -16962,7 +17104,7 @@
           "correctAnswer": "No, the field `popust` is not allowed.",
           "explanation": "Rejecting unknown fields reveals a client's mistake right away, instead of the server silently ignoring it.",
           "changeAndVerify": "Change one condition in the example, write down the new expectation, and only then check again.",
-          "applicationRelation": "The function `ispravna` on the server does the same check: it allows exactly one field.",
+          "applicationRelation": "The function `ispravna` on the server does the same check: it rejects fields it does not know.",
           "expectedResult": "No, the field `popust` is not allowed."
         },
         {
@@ -17017,7 +17159,7 @@
           "editorExample": true,
           "title": "Caching two responses",
           "introduction": "First predict the result without running it and write down why you think so. Then run the example and compare.",
-          "code": "GET /logo.svg   Cache-Control: max-age=86400\nGET /polazak    Cache-Control: max-age=86400",
+          "code": "GET /logo.svg             Cache-Control: max-age=86400\nGET /polasci/NI-NS-1830   Cache-Control: max-age=86400",
           "question": "Which line does not fit the data it carries?",
           "options": [
             {
@@ -17042,7 +17184,7 @@
           "correctAnswer": "The second: the number of free seats could be a whole day old.",
           "explanation": "The lifetime is chosen for each piece of data separately, by how often it changes.",
           "changeAndVerify": "Change one condition in the example, write down the new expectation, and only then check again.",
-          "applicationRelation": "That is why the response to `GET /polazak` carries `no-store`.",
+          "applicationRelation": "That is why the response to `GET /polasci/NI-NS-1830` carries `no-store`.",
           "expectedResult": "The second: the number of free seats could be a whole day old."
         }
       ]

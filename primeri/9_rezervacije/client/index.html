@@ -2,15 +2,16 @@
 <html lang="sr">
 <head>
   <meta charset="utf-8">
-  <title>Autobus Niš – Beograd</title>
+  <title>Niš – Novi Sad u 18:30</title>
 </head>
 <body>
-  <h1>Autobus Niš – Beograd</h1>
+  <h1>Niš – Novi Sad u 18:30</h1>
   <p>Slobodnih mesta: <strong id="slobodno">?</strong> <span id="starost"></span></p>
   <button id="osvezi">Osveži</button>
 
   <form id="rezervacija">
     <label>Ime <input name="ime" required></label>
+    <label>Broj karata <input name="broj" type="number" min="1" value="1" required></label>
     <button>Rezerviši</button>
   </form>
   <p id="poruka"></p>
