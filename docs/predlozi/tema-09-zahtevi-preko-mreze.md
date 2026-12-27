@@ -1,6 +1,6 @@
 # Predlog: Tema 9 — Zahtevi preko nepouzdane mreže
 
-Jedna tema zamenjuje dve: „API komande, validacija i idempotentnost” (9) i „Svežina podataka, periodično čitanje i push” (11). Predlog je prenet u `kurs.json` i `kurs.en.json`. Konačni tekst koraka je tamo; ovaj dokument ostaje kao obrazloženje izmene.
+Jedna tema zamenjuje dve: „API komande, validacija i idempotentnost” (9) i „Svežina podataka, periodično čitanje i push” (11). Predlog je prenet u `kurs.json` i `kurs.en.json`. Konačni tekst koraka je tamo; ovaj dokument ostaje kao obrazloženje izmene. Tema je zatim skraćena na 5 koraka; razlike su u odeljku 10.
 
 ## 1. Cilj
 
@@ -92,3 +92,22 @@ Kod posle svakog koraka je sklopljen iz isečaka i pokrenut, a stranica je prove
 ## 9. Razlika u odnosu na prvi predlog
 
 Odgovor na čitanje nema polje `verzija`. Redosled se određuje po `izmereno`, koje je ionako potrebno za starost. Brojač verzija bi se vratio na nulu posle restarta servera, pa bi otvorena stranica odbacivala sve nove podatke. Verzija se u koraku 6 pominje kao druga mogućnost.
+
+## 10. Skraćivanje na 5 koraka
+
+Prva verzija nije stajala u 90 minuta: 362 linije koda u 47 isečaka i 45 pitanja. Odeljci 4 i 5 opisuju tu verziju. Sada važi:
+
+- **Jedna rezervacija je jedno mesto.** Telo je `{ "ime": "Ana" }`, pa nema sabiranja mesta ni razlike između starog i novog broja.
+- **Pomoćne funkcije** su gotov fajl `pomocne.js`, koji se ne objašnjava red po red.
+- **Prva dva koraka rade se iz terminala.** Stranica se piše jednom, u koraku 3, odmah sa `PUT` zahtevom.
+- **JSON Schema** ostaje u glavnom toku, u koraku 1.
+- **SSE** se na času samo poredi sa periodičnim čitanjem. Kod je dodatak na kraju koraka 5.
+- **Diskusija** ima 14 pitanja za čas i 12 za samostalni rad, odvojenih naslovom.
+
+| # | Korak | Min |
+|---|---|---|
+| 1 | Jedna rezervacija i šta server odbija | 12 |
+| 2 | Odgovor nije stigao: da li je rezervisano? | 9 |
+| 3 | Komanda koja sme da se ponovi | 14 |
+| 4 | Koliko je star broj na ekranu | 8 |
+| 5 | Periodično čitanje i zakasneli odgovor | 12 |

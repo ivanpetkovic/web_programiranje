@@ -7,15 +7,14 @@
 <body>
   <h1>Autobus Niš – Beograd</h1>
   <p>Slobodnih mesta: <strong id="slobodno">?</strong> <span id="starost"></span></p>
-  <button id="osvezi" type="button">Osveži</button>
-  <p>Veza: <span id="veza">povezujem se</span></p>
+  <button id="osvezi">Osveži</button>
 
   <form id="rezervacija">
-    <label>Broj mesta <input name="mesta" type="number" min="1" max="5" value="2"></label>
+    <label>Ime <input name="ime" required></label>
     <button>Rezerviši</button>
   </form>
-  <label><input type="checkbox" id="uspori"> Odgovor kasni 5 s (eksperiment)</label>
   <p id="poruka"></p>
+  <label><input type="checkbox" id="uspori"> Odgovor kasni 5 s (eksperiment)</label>
 
   <script src="/app.js"></script>
 </body>

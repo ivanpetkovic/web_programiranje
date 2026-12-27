@@ -1,11 +1,21 @@
 const slobodno = document.querySelector('#slobodno');
+const starost = document.querySelector('#starost');
+let poslednje = null; // poslednje očitavanje: { slobodno, izmereno }
+const osvezi = document.querySelector('#osvezi');
 const forma = document.querySelector('#rezervacija');
 const poruka = document.querySelector('#poruka');
 const uspori = document.querySelector('#uspori');
 let idRezervacije = crypto.randomUUID(); // važi dok ne stigne potvrda
-const starost = document.querySelector('#starost');
-const osvezi = document.querySelector('#osvezi');
-let poslednje = null; // poslednje očitavanje: { slobodno, izmereno }
+
+async function ucitajPolazak() {
+  const kasni = uspori.checked ? '?kasni=5000' : '';
+  try {
+    const odgovor = await fetch('/polazak' + kasni, { signal: AbortSignal.timeout(10000) });
+    if (odgovor.ok) prihvati(await odgovor.json());
+  } catch {
+    // nema odgovora: stari broj ostaje, a njegova starost raste
+  }
+}
 
 function prikazi() {
   if (!poslednje) return;
@@ -21,19 +31,14 @@ function prihvati(podaci) {
   prikazi();
 }
 
-async function ucitajPolazak() {
-  const kasni = uspori.checked ? '?kasni=5000' : '';
-  try {
-    const odgovor = await fetch('/polazak' + kasni, { signal: AbortSignal.timeout(10000) });
-    if (odgovor.ok) prihvati(await odgovor.json());
-  } catch {
-    // nema odgovora: stari broj ostaje, a njegova starost raste
-  }
+async function ponavljaj() {
+  await ucitajPolazak();
+  setTimeout(ponavljaj, 4000); // 4 s posle završenog čitanja
 }
 
 async function rezervisi(dogadjaj) {
-  dogadjaj.preventDefault();
-  const mesta = Number(new FormData(forma).get('mesta'));
+  dogadjaj.preventDefault(); // bez ovoga bi browser napustio stranicu
+  const ime = new FormData(forma).get('ime');
   const kasni = uspori.checked ? '?kasni=5000' : '';
   poruka.textContent = 'Šaljem…';
 
@@ -41,12 +46,12 @@ async function rezervisi(dogadjaj) {
     const odgovor = await fetch(`/rezervacije/${idRezervacije}${kasni}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mesta }),
-      signal: AbortSignal.timeout(2000),
+      body: JSON.stringify({ ime }),
+      signal: AbortSignal.timeout(2000), // posle 2 s odustajemo
     });
     const podaci = await odgovor.json();
     if (odgovor.ok) {
-      poruka.textContent = `Rezervisano mesta: ${podaci.mesta}.`;
+      poruka.textContent = `Rezervisano za: ${podaci.ime}.`;
       idRezervacije = crypto.randomUUID(); // sledeći klik je nova rezervacija
     } else {
       poruka.textContent = `Nije rezervisano: ${podaci.greska}.`;
@@ -61,10 +66,4 @@ async function rezervisi(dogadjaj) {
 forma.addEventListener('submit', rezervisi);
 osvezi.addEventListener('click', ucitajPolazak);
 setInterval(prikazi, 1000); // ne pita server, samo osvežava starost
-
-const veza = document.querySelector('#veza');
-const dogadjaji = new EventSource('/dogadjaji');
-
-dogadjaji.onopen = () => { veza.textContent = 'uživo'; };
-dogadjaji.onerror = () => { veza.textContent = 'prekinuta'; };
-dogadjaji.onmessage = (dogadjaj) => prihvati(JSON.parse(dogadjaj.data));
+ponavljaj();
