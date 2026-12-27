@@ -531,86 +531,21 @@ procitaj().then((v) => console.log("SHOW", JSON.stringify(v))).catch((e) => cons
   );
 
   {
-    const id = "08-e01";
-    const naziv = "a'; DROP TABLE ventilator;--";
-    const polomljen = await python(`
-import sqlite3
-naziv = ${JSON.stringify(naziv)}
-sql = "UPDATE ventilator SET naziv = '%s' WHERE id=1" % naziv
-con = sqlite3.connect(":memory:")
-c = con.cursor()
-c.execute("CREATE TABLE ventilator (id INTEGER PRIMARY KEY, naziv TEXT)")
-c.execute("INSERT INTO ventilator VALUES (1, 'stari')")
-try:
-    c.executescript(sql)
-except Exception as e:
-    print("ERR", type(e).__name__)
-print("TABELE", c.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall())
-`);
-    const ispravan = await python(`
-import sqlite3
-naziv = ${JSON.stringify(naziv)}
-con = sqlite3.connect(":memory:")
-c = con.cursor()
-c.execute("CREATE TABLE ventilator (id INTEGER PRIMARY KEY, naziv TEXT)")
-c.execute("INSERT INTO ventilator VALUES (1, 'stari')")
-c.execute("UPDATE ventilator SET naziv=$1 WHERE id=1", {"1": naziv})
-print(c.execute("SELECT naziv FROM ventilator").fetchone()[0])
-print(c.execute("SELECT count(*) FROM sqlite_master WHERE type='table'").fetchone()[0])
-`);
-    const lose = polomljen.out.includes("TABELE []");
-    const dobro = ispravan.out.includes(naziv) && ispravan.out.includes("\n1");
-    evidentiraj(id, lose && dobro && polomljen.code === 0 && ispravan.code === 0, `drop=${polomljen.out.trim()} param=${ispravan.out.trim()}`);
-  }
-
-  {
-    const sql = await python(`
-import sqlite3
-con = sqlite3.connect(":memory:")
-c = con.cursor()
-c.execute("CREATE TABLE ventilator (id INTEGER PRIMARY KEY, ukljucen INTEGER)")
-c.execute("CREATE TABLE istorija (komanda TEXT)")
-c.execute("INSERT INTO ventilator VALUES (1, 0)")
-c.executescript("""
-BEGIN;
-UPDATE ventilator SET ukljucen=true WHERE id=1;
-INSERT INTO istorija(komanda) VALUES ('on');
-ROLLBACK;
-""")
-print("e02", c.execute("SELECT ukljucen FROM ventilator").fetchone()[0], c.execute("SELECT COUNT(*) FROM istorija").fetchone()[0])
-c.execute("BEGIN")
-c.execute("UPDATE ventilator SET ukljucen=1 WHERE id=1")
-c.execute("ROLLBACK")
-print("r02", c.execute("SELECT ukljucen FROM ventilator").fetchone()[0])
-print("r01", c.execute("SELECT id FROM ventilator WHERE id = $1", {"1": 1}).fetchone()[0])
-`);
-    const redovi = sql.out.trim().split("\n");
-    evidentiraj("08-e02", redovi[0] === "e02 0 0", redovi[0] || sql.err);
-    evidentiraj("08-r02", redovi[1] === "r02 0", redovi[1] || sql.err);
-    evidentiraj("08-r01", redovi[2] === "r01 1", redovi[2] || sql.err);
-  }
-
-  async function pool(kod) {
-    return logsOf(await runNode(`
-const trag = [];
-const pool = {
-  async query(sql) { const n = trag.length % 2; trag.push(n + ":" + sql); },
-  async connect() {
-    const log = [];
-    return { async query(sql){ log.push(sql); console.log("ISTA", log.length); }, async release(){} };
-  }
-};
-${kod}
-console.log(trag.join("|"));
-`));
-  }
-  {
-    const polomljen = await pool(primer("08-e04").kod);
-    const ispravan = await pool('const client=await pool.connect(); try {await client.query("BEGIN"); await client.query("UPDATE ventilator SET ukljucen=true"); await client.query("COMMIT")} catch(e){await client.query("ROLLBACK");throw e} finally{client.release()}');
-    const razdvojeno = polomljen.logs.some((l) => l.startsWith("0:BEGIN") && l.includes("1:UPDATE") && l.includes("0:COMMIT"));
-    evidentiraj("08-e04", razdvojeno && ispravan.logs.filter((l) => l.startsWith("ISTA")).length === 3, polomljen.logs.join(" ; "));
-    const polomljen2 = await pool(primer("08-r03").kod);
-    evidentiraj("08-r03", polomljen2.logs.some((l) => l.includes("0:BEGIN") && l.includes("1:UPDATE")), polomljen2.logs.join(" ; "));
+    // Tema 10: pravi SQLite iz Node-a; popravka mora da promeni ishod.
+    const sqlite = async (kod) => (await runSync(process.execPath, ["--no-warnings", "--input-type=module", "-e", kod])).out.trim();
+    const e01 = primer("08-e01");
+    const injekcija = await sqlite(e01.kod);
+    const parametar = await sqlite(e01.kod.replace(/const redovi = .*/, () => e01.predlogPopravke));
+    evidentiraj("08-e01", injekcija === "2" && parametar === "0", `${injekcija} / ${parametar}`);
+    const posleRollback = await sqlite(primer("08-e02").kod);
+    evidentiraj("08-e02", posleRollback === "2", posleRollback);
+    const e04 = primer("08-e04");
+    const progutana = await sqlite(e04.kod);
+    const popravljen = e04.kod
+      .replace(/catch \{[\s\S]*?\n  \}/, () => e04.predlogPopravke)
+      .replace("plati(400);", "try { plati(400); } catch { console.log('odbijeno'); process.exit(); }");
+    const bacena = await sqlite(popravljen);
+    evidentiraj("08-e04", progutana === "plaćeno 100" && bacena === "odbijeno", `${progutana} / ${bacena}`);
   }
 
   {

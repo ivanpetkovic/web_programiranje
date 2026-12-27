@@ -143,7 +143,7 @@ test("kraj kursa otvara svaki serverski js od početka do kraja", () => {
     "server.js": [/nema drugog glasanja/],
     "soba.js": [/type Soba = \{ temperatura: number; ukljucen: boolean \}/],
     "ventilator.js": [/return \{ status: 500 \}/, /teloJeRezim\(telo\)/],
-    "baza.js": [/INSERT INTO istorija/, /nije stiglo/],
+    "baza.js": [/nije stiglo/],
   };
   for (const [ime, trag] of Object.entries(tragovi)) {
     const ocekivano = stablo[`server/${ime}`];

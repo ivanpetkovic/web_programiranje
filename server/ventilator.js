@@ -9,19 +9,16 @@ function nazivKomande(ukljucen) {
   return "iskljuci";
 }
 
-async function upisiCelinu(baza, ukljucen) {
-  const veza = await baza.connect();
+function upisiCelinu(baza, ukljucen) {
+  baza.exec("BEGIN");
   try {
-    await veza.query("BEGIN");
-    await veza.query("UPDATE ventilator SET ukljucen = $1 WHERE id = 1", [ukljucen]);
-    await veza.query("INSERT INTO istorija (komanda) VALUES ($1)", [nazivKomande(ukljucen)]);
-    await veza.query("COMMIT");
+    baza.prepare("UPDATE ventilator SET ukljucen = ? WHERE id = 1").run(Number(ukljucen));
+    baza.prepare("INSERT INTO istorija (komanda) VALUES (?)").run(nazivKomande(ukljucen));
+    baza.exec("COMMIT");
     return null;
   } catch {
-    await veza.query("ROLLBACK");
+    baza.exec("ROLLBACK");
     return { status: 500, body: { greska: "celina nije upisana" } };
-  } finally {
-    veza.release();
   }
 }
 
@@ -32,7 +29,7 @@ async function komanda(kontekst, telo) {
   }
   if (kontekst.state.baza) {
     if (!kontekst.db) return { status: 503, body: { greska: "baza nije pokrenuta" } };
-    const greskaUpisa = await upisiCelinu(kontekst.db, telo.ukljucen);
+    const greskaUpisa = upisiCelinu(kontekst.db, telo.ukljucen);
     if (greskaUpisa) return greskaUpisa;
   }
   kontekst.state.ukljucen = telo.ukljucen;

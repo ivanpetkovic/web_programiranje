@@ -40,8 +40,8 @@ Kontrolna soba je jedna aplikacija kojoj se časovi vraćaju. Jedan panel, tempe
 
 Crtež ima dve sobe. Soba prekidača je ono što browser prikazuje i postoji pre servera. Soba mašina, u kojoj se ventilator prvi put vidi, crta se tek kad se uvodi server.
 
-Primer raste sa temama. Dok servera nema, panel živi u browseru, u `client/`. Od teme koja uvodi Node, panel sluša `server/server.js`, modul `http`, bez web okvira. Od teme koja uvodi trajno stanje, režim i istorija ostaju u PostgreSQL-u.
+Primer raste sa temama. Dok servera nema, panel živi u browseru, u `client/`. Od teme koja uvodi Node, panel sluša `server/server.js`, modul `http`, bez web okvira. Od teme koja uvodi trajno stanje, režim i istorija ostaju u SQLite bazi.
 
-Tehnologija primera je vanilla: HTML, CSS i JavaScript u browseru, Node i PostgreSQL u Dockeru. React i Next.js ostaju mapa oblasti. U primeru se ne pišu. Express se pokazuje jednom, u temi o pravima pristupa, kao drugi zapis lanca provera 401 → 403 → 400 → 500; server sobe ostaje na modulu `http`.
+Tehnologija primera je vanilla: HTML, CSS i JavaScript u browseru, Node i SQLite, koji dolazi uz Node. PostgreSQL i Docker su dodatak za samostalni rad. React i Next.js ostaju mapa oblasti. U primeru se ne pišu. Express se pokazuje jednom, u temi o pravima pristupa, kao drugi zapis lanca provera 401 → 403 → 400 → 500; server sobe ostaje na modulu `http`.
 
 Kucanje u editoru sajta ne menja fajlove na disku. Isti `client/` i `server/` nastavnik prekucava i u svom editoru.

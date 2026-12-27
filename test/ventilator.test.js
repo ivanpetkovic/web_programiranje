@@ -1,4 +1,5 @@
 const assert = require("node:assert/strict");
+const { DatabaseSync } = require("node:sqlite");
 const test = require("node:test");
 const { komanda } = require("../server/ventilator");
 
@@ -26,20 +27,17 @@ test("uključivanje izvučenog ventilatora je 500 i ne menja režim", async () =
 test("pad istorije povlači celinu i ne menja režim", async () => {
   const ctx = kontekst();
   ctx.state.baza = true;
-  ctx.db = {
-    async connect() {
-      return {
-        async query(sql) {
-          if (sql.startsWith("INSERT")) throw new Error("istorija");
-          return { rows: [] };
-        },
-        release() {},
-      };
-    },
-  };
+  ctx.db = new DatabaseSync(":memory:");
+  ctx.db.exec("CREATE TABLE ventilator (id INTEGER PRIMARY KEY, ukljucen INTEGER); INSERT INTO ventilator VALUES (1, 0)");
+  const rezim = () => ctx.db.prepare("SELECT ukljucen FROM ventilator").get().ukljucen;
+  // Tabela istorija još ne postoji, pa drugi upis pada.
   const odgovor = await komanda(ctx, { ukljucen: true });
   assert.equal(odgovor.status, 500);
   assert.equal(ctx.state.ukljucen, false);
+  assert.equal(rezim(), 0);
+  ctx.db.exec("CREATE TABLE istorija (komanda TEXT)");
+  assert.equal((await komanda(ctx, { ukljucen: true })).status, 200);
+  assert.equal(rezim(), 1);
 });
 
 test("boolean režim se upisuje i vraća samo režim", async () => {

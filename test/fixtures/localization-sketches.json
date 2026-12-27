@@ -204,72 +204,12 @@
     "path": [
       "topics",
       9,
-      "steps",
-      7,
-      "original"
-    ],
-    "source": "// nema BEGIN",
-    "translation": "// no BEGIN",
-    "reason": "Instructional comment-only sketch; there is no executable source in this string."
-  },
-  {
-    "path": [
-      "topics",
-      9,
-      "steps",
-      11,
-      "original"
-    ],
-    "source": "// nema lozinke u JSON-u",
-    "translation": "// no password in JSON",
-    "reason": "Instructional comment-only sketch; there is no executable source in this string."
-  },
-  {
-    "path": [
-      "topics",
-      9,
-      "steps",
-      12,
-      "snippet"
-    ],
-    "source": "zahtev → upit → rezultat → odgovor",
-    "translation": "request → query → result → response",
-    "reason": "Non-executable text diagram; only human labels change, while technical tokens and values stay the same."
-  },
-  {
-    "path": [
-      "topics",
-      9,
-      "steps",
-      12,
-      "fragment"
-    ],
-    "source": "zahtev → upit → rezultat → odgovor",
-    "translation": "request → query → result → response",
-    "reason": "Non-executable text diagram; only human labels change, while technical tokens and values stay the same."
-  },
-  {
-    "path": [
-      "topics",
-      9,
       "extraExamples",
       2,
       "code"
     ],
-    "source": "PostgreSQL u kontejneru\npodaci samo u writable sloju kontejnera\nbrisanje kontejnera",
-    "translation": "PostgreSQL in a container\ndata only in the container writable layer\ncontainer deletion",
-    "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
-  },
-  {
-    "path": [
-      "topics",
-      9,
-      "extraExamples",
-      7,
-      "code"
-    ],
-    "source": "LLM tvrdnja: \"Podaci su sigurni jer je PostgreSQL u Docker kontejneru.\"",
-    "translation": "LLM claim: \"The data is safe because PostgreSQL is in a Docker container.\"",
+    "source": "08:00  kopija baze\n09:00  uplata 200, COMMIT\n10:00  nestane fajl baze\n10:05  vraćena kopija",
+    "translation": "08:00  copy of the database\n09:00  payment of 200, COMMIT\n10:00  the database file is lost\n10:05  the copy is restored",
     "reason": "Non-executable learner-facing prose sketch; technical identifiers, HTTP syntax, and referenced literal values are preserved."
   },
   {

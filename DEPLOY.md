@@ -27,7 +27,7 @@ U **Settings → Pages** izaberi izvor **GitHub Actions** ako dashboard to traž
 
 Javna verzija ne sme da menja fajlove na serveru, stanje sobe ni bazu.
 
-- **Render:** server odbija sa `403` svaki zahtev koji nije `GET` i ne povezuje se na bazu. Zabranu uključuje `SAMO_CITANJE=1` iz `render.yaml`, a važi i bez nje, jer Render sam postavlja `RENDER`.
+- **Render:** server odbija sa `403` svaki zahtev koji nije `GET` i ne otvara bazu. Zabranu uključuje `SAMO_CITANJE=1` iz `render.yaml`, a važi i bez nje, jer Render sam postavlja `RENDER`.
 - **GitHub Pages:** servera nema, a klijent ne šalje izmene.
 
 Lokalno (`npm start`) upis radi kao i do sada. Ako lokalni server treba da bude vidljiv drugima, pokreni ga sa `SAMO_CITANJE=1 npm start`.
@@ -43,7 +43,7 @@ Trajna adresa sa Node API-jem: **Render** (besplatan *Web Service*, `plan: free`
 3. Render pročita `render.yaml` i napravi servis `web-programiranje`.
 4. Javna adresa ovog repozitorijuma je **https://web-programiranje-agyv.onrender.com**. Render dodaje sufiks kad je ime servisa zauzeto, pa novi servis dobija drugu adresu; tačna stoji u dashboard-u.
 
-Ne postavljaj `DATABASE_URL` — aplikacija radi bez baze (in-memory stanje).
+Javni server ne otvara bazu, pa `BAZA` ne treba postavljati. Stanje je samo u memoriji.
 
 Alternativa: [Deploy to Render](https://render.com/deploy?repo=https://github.com/ivanpetkovic/web_programiranje) (Blueprint mora biti na grani koju Render gradi, obično `main`).
 

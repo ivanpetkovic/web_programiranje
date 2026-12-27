@@ -1,11 +1,17 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const http = require("node:http");
+const os = require("node:os");
 const path = require("node:path");
 const { spawn } = require("node:child_process");
 const test = require("node:test");
 
-const KORENI = path.join(__dirname, "..");
+// Test menja fajlove servera, pa radi na kopiji, da ne dira pravi projekat ni druge testove.
+const KORENI = fs.mkdtempSync(path.join(os.tmpdir(), "ugovor-"));
+for (const deo of ["server", "client", "site", "kursevi", "primeri"]) {
+  fs.cpSync(path.join(__dirname, "..", deo), path.join(KORENI, deo), { recursive: true });
+}
+test.after(() => fs.rmSync(KORENI, { recursive: true, force: true }));
 const PORT = 8798;
 const SOBA = path.join(KORENI, "server", "soba.js");
 const VENTILATOR = path.join(KORENI, "server", "ventilator.js");
@@ -51,7 +57,7 @@ test("ugovor čitanja, tela, fonta, stabla, istorije i uloge", async (t) => {
     env: {
       ...process.env,
       PORT: String(PORT),
-      DATABASE_URL: process.env.DATABASE_URL || "postgres://kutija:kutija@127.0.0.1:5432/kontrolna",
+      BAZA: ":memory:",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -185,7 +191,7 @@ test("ugovor čitanja, tela, fonta, stabla, istorije i uloge", async (t) => {
     assert.equal(
       JSON.parse(ukljucenaBaza.body).dostupna,
       true,
-      "Ugovor istorije traži pravi Postgres (docker compose up db ili DATABASE_URL). " + dnevnik
+      "Ugovor istorije traži SQLite iz Node-a 22.13 ili novijeg. " + dnevnik
     );
     const preIstorije = JSON.parse((await zahtev("GET", "/api/soba")).body);
     const duzina = preIstorije.istorija.length;
@@ -198,8 +204,8 @@ test("ugovor čitanja, tela, fonta, stabla, istorije i uloge", async (t) => {
     assert.equal(posleUpisa.istorija.at(-1), "iskljuci");
 
     const pokvaren = ventilator.replace(
-      "INSERT INTO istorija (komanda) VALUES ($1)",
-      "INSERT INTO istorija (nema_kolone) VALUES ($1)"
+      "INSERT INTO istorija (komanda) VALUES (?)",
+      "INSERT INTO istorija (nema_kolone) VALUES (?)"
     );
     const sacuvanLos = await zahtev(
       "POST",

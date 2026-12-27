@@ -99,7 +99,7 @@ A room read MUST NOT require a session. A command without a cookie MUST return 4
 - **THEN** the response is 200 and only the mode
 
 ### Requirement: Trajno stanje
-Once the database is part of the lecture, the mode and the command history MUST be stored in PostgreSQL. The mode write and the history write MUST be one unit: both succeed or both are withdrawn. The browser MUST NOT receive database credentials. After a successful unit, restarting only the Node process MUST keep the mode. Removing the database storage MUST drop it.
+Once the database is part of the lecture, the mode and the command history MUST be stored in an SQLite database file. The mode write and the history write MUST be one unit: both succeed or both are withdrawn. The browser MUST NOT receive or open the database file. After a successful unit, restarting only the Node process MUST keep the mode. Removing the database file MUST drop it.
 
 #### Scenario: Process restart
 - **WHEN** a command has been stored in one successful unit and only the Node process restarts

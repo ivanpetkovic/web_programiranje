@@ -43,10 +43,10 @@ test("komanda nije red imenovanog fajla", () => {
 });
 
 test("docker nije red baza.js", () => {
-  const i = indeks("Kontejner");
-  const korak = koraci[i];
-  const tekst = stabloDo(koraci, i).verzije["server/baza.js"];
-  const prikaz = prikazPriloga(korak, ranijeDo(i, korak.putanja));
+  const upit = { putanja: "server/baza.js", isecak: "const saldo = 300;", delic: "const saldo = 300;" };
+  const korak = { putanja: "server/baza.js", isecak: "docker compose down", delic: "docker compose down" };
+  const tekst = stabloDo([upit, korak], 1).verzije["server/baza.js"];
+  const prikaz = prikazPriloga(korak, upit.isecak);
   assert.equal(prikaz.fajl.ime, "baza.js");
   assert.equal(prikaz.komanda, "docker compose down");
   assert.equal(tekst.includes("docker compose down"), false);
@@ -54,14 +54,19 @@ test("docker nije red baza.js", () => {
 });
 
 test("restart pokazuje SQL u fajlu i node kao komandu", () => {
-  const i = indeks("Restart procesa");
-  const korak = koraci[i];
-  const prikaz = prikazPriloga(korak, ranijeDo(i, korak.putanja));
+  const ranije = "const baza = otvori();";
+  const korak = {
+    putanja: "server/baza.js",
+    isecak: "node server/server.js",
+    delic: "node server/server.js",
+    original: `${ranije}\nbaza.query("SELECT ukljucen FROM ventilator WHERE id = 1");`,
+    ugradjen: true,
+  };
+  const prikaz = prikazPriloga(korak, ranije);
   assert.equal(prikaz.fajl.ime, "baza.js");
   assert.equal(prikaz.komanda, "node server/server.js");
   assert.equal(prikaz.fajl.linije.some((linija) => linija.tekst.includes("node server")), false);
   assert.equal(prikaz.fajl.linije.some((linija) => linija.tip === "dodato" && linija.tekst.includes("SELECT ukljucen")), true);
-  assert.match(stabloDo(koraci, i).verzije["server/baza.js"], /SELECT ukljucen/);
 });
 
 test("nijedan sklopljeni js fajl ne sadrži shell liniju", () => {

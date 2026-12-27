@@ -6,7 +6,7 @@ Ako se ovaj opis i sajt raziđu, važi sajt i testovi. OpenSpec u `openspec/spec
 
 ## Pokretanje
 
-`npm start` diže Node proces iz `server/server.js`. On servira sajt, čita dokument kursa i, kad postoji `DATABASE_URL`, drži kutiju. Bez te promenljive proces i dalje krene: baza se ne otvara. Pokretanje, port i Docker su u [README](../README.md). Javni pregled bez baze je u [DEPLOY.md](../DEPLOY.md).
+`npm start` diže Node proces iz `server/server.js`. On servira sajt, čita dokument kursa i drži kutiju. Baza kutije je SQLite fajl `soba.db`. Ako ne može da se otvori, proces ipak krene, a kutija radi bez trajnog stanja. Pokretanje, port i baza su u [README](../README.md). Javni pregled bez baze je u [DEPLOY.md](../DEPLOY.md).
 
 ## Stranica časa
 
@@ -34,7 +34,7 @@ Editor ima tab Klijent za `client/` i, od teme koja uvodi server, tab Server za 
 
 Za otvoreni fajl postoje Lekcija i Moj kod. Lekcija je snimak tog fajla na otvorenom koraku i samo se čita. Moj kod je radna verzija u ovom browseru, pod svojim ključem, zajednička za sve korake istog fajla. Reset vraća radnu verziju na snimak otvorenog koraka. Radna verzija nije u zapisu lokalnog stanja i Obriši progres je ne briše.
 
-Pregled je iframe klijentskog stabla. Izmena klijentskog fajla menja iframe i ne piše taj fajl na disk. Dok je Editor otvoren, pregled za fajlove koje proces čita po zahtevu šalje tekst aktivnog prekidača na `POST /api/fajl`. `server/server.js`, `server/stanje.js` i `server/baza.js` se ne pišu iz editora. Proces ih čita kad krene.
+Pregled je iframe klijentskog stabla. Izmena klijentskog fajla menja iframe i ne piše taj fajl na disk. Dok je Editor otvoren, pregled za fajlove koje proces čita po zahtevu šalje tekst aktivnog prekidača na `POST /api/fajl`. Server odbija odlomak koji ne izvozi funkcije koje proces zove, i ostavlja prethodni fajl. `server/server.js`, `server/stanje.js` i `server/baza.js` se ne pišu iz editora. Proces ih čita kad krene.
 
 ## Dokument kursa
 

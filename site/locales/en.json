@@ -251,6 +251,7 @@
   "Prototipovi": "Prototypes",
   "Instance": "Instances",
   "{{0}} nije definisano": "{{0}} is not defined",
+  "{{0}} ne izvozi: {{1}}": "{{0}} does not export: {{1}}",
   "Nije definisano: {{0}}": "Not defined: {{0}}",
   "{{0}} teme": "{{0}} topics",
   "Studio": "Studio",

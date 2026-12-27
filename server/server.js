@@ -30,7 +30,12 @@ const FONT = path.join(KLIJENT, "assets", "fonts", "digital-7", "digital-7 (mono
 const NAPOMENA_BINARNOG = "Binarni fajl. Pregledač ga učitava kao fajl, ne kao tekst.";
 const TEKSTUALNI = new Set([".html", ".css", ".js", ".mjs", ".json", ".schema", ".md", ".txt", ".svg"]);
 const KORENI = { client: KLIJENT, server: __dirname };
-const MODULI_PO_ZAHTEVU = new Set(["soba.js", "ventilator.js", "sesija.js"]);
+const FUNKCIJE_MODULA = {
+  "soba.js": ["citaj"],
+  "ventilator.js": ["komanda"],
+  "sesija.js": ["odbijenaKomanda", "kljucZaUlogu"],
+};
+const MODULI_PO_ZAHTEVU = new Set(Object.keys(FUNKCIJE_MODULA));
 const MODULI_PRI_POKRETANJU = new Set(["server.js", "stanje.js", "baza.js"]);
 const TIPOVI = {
   ".html": "text/html; charset=utf-8",
@@ -159,9 +164,13 @@ function fajlJeBinaran(fajl) {
 }
 
 function osveziModul(fajl) {
-  if (!MODULI_PO_ZAHTEVU.has(path.basename(fajl))) return;
+  const ime = path.basename(fajl);
+  if (!MODULI_PO_ZAHTEVU.has(ime)) return;
   delete require.cache[require.resolve(fajl)];
-  require(fajl);
+  const modul = require(fajl);
+  // Odlomak iz koraka može da bude ispravan JavaScript, a da nije ceo modul.
+  const fali = FUNKCIJE_MODULA[ime].filter((funkcija) => typeof modul?.[funkcija] !== "function");
+  if (fali.length) throw new Error(`${ime} ne izvozi: ${fali.join(", ")}`);
 }
 
 function sintaksaJeIspravna(izvor, ime) {
@@ -179,8 +188,8 @@ async function citanjeSobe(odgovor, url) {
     const baza = dohvatiBazu();
     if (!baza) rezultat.body.istorija = [];
     else {
-      const redovi = await baza.query("SELECT komanda FROM istorija ORDER BY id");
-      rezultat.body.istorija = redovi.rows.map((red) => red.komanda);
+      const redovi = baza.prepare("SELECT komanda FROM istorija ORDER BY id").all();
+      rezultat.body.istorija = redovi.map((red) => red.komanda);
     }
   }
   posaljiJson(odgovor, rezultat.status, rezultat.body);
@@ -488,13 +497,15 @@ const server = http.createServer(async (zahtev, odgovor) => {
   }
 });
 
-// Priprema baze pravi tabele i početni red, pa se javni server na bazu i ne povezuje.
-(SAMO_CITANJE ? Promise.resolve() : pripremiBazu())
-  .catch((greska) => {
+// Priprema baze pravi fajl, tabele i početni red, pa je javni server i ne otvara.
+if (!SAMO_CITANJE) {
+  try {
+    pripremiBazu();
+  } catch (greska) {
     console.error("baza nije dostupna:", greska.message);
-  })
-  .finally(() => {
-    server.listen(PORT, "0.0.0.0", () => {
-      console.log(`Web Programiranje http://127.0.0.1:${PORT}`);
-    });
-  });
+  }
+}
+
+server.listen(PORT, "0.0.0.0", () => {
+  console.log(`Web Programiranje http://127.0.0.1:${PORT}`);
+});
