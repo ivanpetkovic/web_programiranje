@@ -1,6 +1,6 @@
 # Predlog: Tema 9 — Zahtevi preko nepouzdane mreže
 
-Jedna tema zamenjuje dve: „API komande, validacija i idempotentnost” (9) i „Svežina podataka, periodično čitanje i push” (11). Predlog je prenet u `kurs.json` i `kurs.en.json`. Konačni tekst koraka je tamo; ovaj dokument ostaje kao obrazloženje izmene. Tema je zatim skraćena na 5 koraka; razlike su u odeljku 10.
+Jedna tema zamenjuje dve: „API komande, validacija i idempotentnost” (9) i „Svežina podataka, periodično čitanje i push” (11). Predlog je prenet u `kurs.json` i `kurs.en.json`. Konačni tekst koraka je tamo; ovaj dokument ostaje kao obrazloženje izmene. Tema je zatim skraćena na 5 koraka; razlike su u odeljku 10. Primer je posle toga proširen na više polazaka i više karata; to opisuje odeljak 11.
 
 ## 1. Cilj
 
@@ -111,3 +111,17 @@ Prva verzija nije stajala u 90 minuta: 362 linije koda u 47 isečaka i 45 pitanj
 | 3 | Komanda koja sme da se ponovi | 14 |
 | 4 | Koliko je star broj na ekranu | 8 |
 | 5 | Periodično čitanje i zakasneli odgovor | 12 |
+
+## 11. Više polazaka i više karata
+
+Odeljak 10 važi osim u ovome:
+
+- **Prvo pitanje diskusije je zadatak:** osmisliti sistem za rezervaciju autobuskih karata. Gradivo zatim pravi baš taj sistem.
+- **Server pamti** polaske (`NI-NS-1830` → ukupno mesta) i rezervacije (`{ polazak, ime, broj }`). Slobodna mesta računa. Sedišta nisu numerisana.
+- **Id polaska nema datum**, jer se prodaje samo za danas. Prodaja za sutra je pitanje za samostalni rad.
+- **Korak 1 kreće bez validacije:** rezervacija za −30 karata prođe i slobodno je 77 mesta od 50. Provera se uvodi tek posle toga.
+- **Traži 5, a ima 4:** `409` sa poljem `slobodno`, i ništa se ne rezerviše. Delimičnu rezervaciju server ne nudi sam.
+- **`PUT` može da promeni broj karata**, pa se slobodna mesta računaju bez rezervacije koja se upisuje.
+- **JSON Schema** je dodatak za samostalni rad na kraju koraka 1.
+- **Čitanje** je `GET /polasci/:id`. Stranica prikazuje jedan polazak.
+- **Diskusija** ima 14 pitanja za čas i 14 za samostalni rad.
