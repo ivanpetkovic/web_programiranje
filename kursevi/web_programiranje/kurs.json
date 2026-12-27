@@ -15551,31 +15551,58 @@
           ],
           "discussion": [
             {
-              "id": "r9k1q1",
+              "id": "r9k1q3",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Stranica za autobus pokazuje broj slobodnih mesta i ima dugme za rezervaciju. Koje dve vrste poruka ona šalje serveru i po čemu se razlikuju?",
+              "answer": "**Čitanje** pita koliko ima slobodnih mesta i ništa ne menja: `GET /polazak`. **Komanda** traži da se nešto promeni: `POST /rezervacije`. Posle komande na serveru postoji rezervacija koje ranije nije bilo.",
+              "extra": "Zašto rezervaciju ne bismo napravili preko `GET` zahteva, na primer `GET /rezervisi?mesta=2`?",
+              "extraAnswer": "Po pravilima HTTP-a `GET` samo čita. Zato browser i drugi programi smeju da ga pošalju sami, na primer da unapred učitaju link ili da ponove zahtev. Tada bi rezervacija nastala bez ijednog klika."
+            },
+            {
+              "id": "r9k1q4",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Server pamti rezervacije, a broj slobodnih mesta svaki put izračuna:\n\n```javascript\nfunction slobodnaMesta() {\n  let zauzeto = 0;\n  for (const mesta of rezervacije.values()) zauzeto += mesta;\n  return UKUPNO - zauzeto;\n}\n```\n\nZašto broj slobodnih mesta ne čuva u posebnoj promenljivoj?",
+              "answer": "Broj slobodnih mesta sledi iz rezervacija. Kad bismo ga čuvali posebno, ista činjenica bi bila zapisana na dva mesta. Dovoljno je da jedna funkcija promeni rezervacije i zaboravi broj, pa da se dva zapisa raziđu.",
+              "extra": "Kada bi ipak imalo smisla čuvati gotov zbir?",
+              "extraAnswer": "Kada je rezervacija toliko da je sabiranje sporo. Tada se rezervacija i zbir moraju menjati zajedno, u istoj operaciji."
+            },
+            {
+              "id": "r9k1q5",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "Putnik klikne na dugme za rezervaciju, a stranica ne dobije nikakav odgovor od servera. Šta je sigurno?",
+              "text": "Iz funkcije koja obrađuje slanje forme izbrišemo prvu liniju, `dogadjaj.preventDefault()`. Ostatak funkcije je isti i šalje `fetch`. Putnik klikne na `Rezerviši`. Šta uradi browser?",
               "options": [
                 {
                   "key": "A",
-                  "text": "Rezervacija nije napravljena, jer nema potvrde.",
+                  "text": "Samo `fetch`, jer je funkcija preuzela slanje.",
                   "ok": false,
-                  "why": "Možda se izgubio samo odgovor. Tada rezervacija postoji."
+                  "why": "Funkcija se izvrši uz ugrađeno ponašanje forme, a ne umesto njega."
                 },
                 {
                   "key": "B",
-                  "text": "Ni jedno ni drugo: mogao je da se izgubi zahtev, a mogao je i odgovor.",
-                  "ok": true,
-                  "why": "Stranica u oba slučaja vidi isto, izostanak odgovora."
+                  "text": "Ne uradi ništa, jer forma nema `action`.",
+                  "ok": false,
+                  "why": "Bez `action` forma se šalje na adresu na kojoj već jesmo."
                 },
                 {
                   "key": "C",
-                  "text": "Rezervacija je napravljena, jer je zahtev poslat.",
-                  "ok": false,
-                  "why": "Poslat zahtev ne mora da stigne do servera."
+                  "text": "I sam pošalje formu, pa se stranica učita ponovo.",
+                  "ok": true,
+                  "why": "Poruka i sve što je stranica pamtila nestanu."
                 }
               ],
-              "analysis": "Odgovor: B. Izostanak odgovora govori samo da ne znamo ishod."
+              "analysis": "Odgovor: C. Browser ima svoje ponašanje za formu: ode na novu adresu. `preventDefault` ga isključuje, pa slanje ostaje samo u našem kodu."
+            },
+            {
+              "id": "r9k1q6",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Pročitajte razmenu red po red:\n\n```http\nPOST /rezervacije HTTP/1.1\nContent-Type: application/json\n\n{\"mesta\":2}\n```\n\n```http\nHTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"id\":\"1\",\"mesta\":2}\n```\n\nŠta stranica zna kad ovaj odgovor stigne, a šta još ne zna?",
+              "answer": "Zna da je rezervacija nastala (`201 Created`), da joj je server dao id `1` i da važi za 2 mesta. Ne zna koliko je mesta ostalo slobodno, jer toga u odgovoru nema.",
+              "extra": "Id u ovoj verziji dodeljuje server. Šta putnik nema ako se ovaj odgovor izgubi?",
+              "extraAnswer": "Nema id, pa ne može ni da pita za svoju rezervaciju. Ovo će biti važno kada budemo ponavljali komandu."
             },
             {
               "id": "r9k1q2",
@@ -15603,11 +15630,12 @@
                 }
               ],
               "analysis": "Odgovor: A. Odgovor na komandu opisuje komandu. Stanje autobusa daje čitanje."
-            }
-          ],
-          "prompts": [
+            },
             {
-              "prompt": "Putnik klikne na dugme za rezervaciju, a stranica ne dobije nikakav odgovor od servera. Šta je sigurno?",
+              "id": "r9k1q1",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Putnik klikne na dugme za rezervaciju, a stranica ne dobije nikakav odgovor od servera. Šta je sigurno?",
               "options": [
                 {
                   "key": "A",
@@ -15628,7 +15656,47 @@
                   "why": "Poslat zahtev ne mora da stigne do servera."
                 }
               ],
-              "promptAnalysis": "Odgovor: B. Izostanak odgovora govori samo da ne znamo ishod."
+              "analysis": "Odgovor: B. Izostanak odgovora govori samo da ne znamo ishod.",
+              "extra": "Šta još može da pođe po zlu, a da se nijedna poruka ne izgubi?",
+              "extraAnswer": "Odgovor može da zakasni. Stigne ispravan, ali govori o stanju od pre nekoliko sekundi."
+            }
+          ],
+          "prompts": [
+            {
+              "prompt": "Stranica za autobus pokazuje broj slobodnih mesta i ima dugme za rezervaciju. Koje dve vrste poruka ona šalje serveru i po čemu se razlikuju?",
+              "answer": "**Čitanje** pita koliko ima slobodnih mesta i ništa ne menja: `GET /polazak`. **Komanda** traži da se nešto promeni: `POST /rezervacije`. Posle komande na serveru postoji rezervacija koje ranije nije bilo."
+            },
+            {
+              "prompt": "Server pamti rezervacije, a broj slobodnih mesta svaki put izračuna:\n\n```javascript\nfunction slobodnaMesta() {\n  let zauzeto = 0;\n  for (const mesta of rezervacije.values()) zauzeto += mesta;\n  return UKUPNO - zauzeto;\n}\n```\n\nZašto broj slobodnih mesta ne čuva u posebnoj promenljivoj?",
+              "answer": "Broj slobodnih mesta sledi iz rezervacija. Kad bismo ga čuvali posebno, ista činjenica bi bila zapisana na dva mesta. Dovoljno je da jedna funkcija promeni rezervacije i zaboravi broj, pa da se dva zapisa raziđu."
+            },
+            {
+              "prompt": "Iz funkcije koja obrađuje slanje forme izbrišemo prvu liniju, `dogadjaj.preventDefault()`. Ostatak funkcije je isti i šalje `fetch`. Putnik klikne na `Rezerviši`. Šta uradi browser?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Samo `fetch`, jer je funkcija preuzela slanje.",
+                  "ok": false,
+                  "why": "Funkcija se izvrši uz ugrađeno ponašanje forme, a ne umesto njega."
+                },
+                {
+                  "key": "B",
+                  "text": "Ne uradi ništa, jer forma nema `action`.",
+                  "ok": false,
+                  "why": "Bez `action` forma se šalje na adresu na kojoj već jesmo."
+                },
+                {
+                  "key": "C",
+                  "text": "I sam pošalje formu, pa se stranica učita ponovo.",
+                  "ok": true,
+                  "why": "Poruka i sve što je stranica pamtila nestanu."
+                }
+              ],
+              "promptAnalysis": "Odgovor: C. Browser ima svoje ponašanje za formu: ode na novu adresu. `preventDefault` ga isključuje, pa slanje ostaje samo u našem kodu."
+            },
+            {
+              "prompt": "Pročitajte razmenu red po red:\n\n```http\nPOST /rezervacije HTTP/1.1\nContent-Type: application/json\n\n{\"mesta\":2}\n```\n\n```http\nHTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"id\":\"1\",\"mesta\":2}\n```\n\nŠta stranica zna kad ovaj odgovor stigne, a šta još ne zna?",
+              "answer": "Zna da je rezervacija nastala (`201 Created`), da joj je server dao id `1` i da važi za 2 mesta. Ne zna koliko je mesta ostalo slobodno, jer toga u odgovoru nema."
             },
             {
               "prompt": "Server na uspešnu rezervaciju odgovori sa `{\"id\":\"1\",\"mesta\":2}`. Stranica treba da prikaže koliko je mesta ostalo slobodno. Šta je ispravno?",
@@ -15653,30 +15721,33 @@
                 }
               ],
               "promptAnalysis": "Odgovor: A. Odgovor na komandu opisuje komandu. Stanje autobusa daje čitanje."
-            }
-          ],
-          "prompt": "Putnik klikne na dugme za rezervaciju, a stranica ne dobije nikakav odgovor od servera. Šta je sigurno?",
-          "options": [
-            {
-              "key": "A",
-              "text": "Rezervacija nije napravljena, jer nema potvrde.",
-              "ok": false,
-              "why": "Možda se izgubio samo odgovor. Tada rezervacija postoji."
             },
             {
-              "key": "B",
-              "text": "Ni jedno ni drugo: mogao je da se izgubi zahtev, a mogao je i odgovor.",
-              "ok": true,
-              "why": "Stranica u oba slučaja vidi isto, izostanak odgovora."
-            },
-            {
-              "key": "C",
-              "text": "Rezervacija je napravljena, jer je zahtev poslat.",
-              "ok": false,
-              "why": "Poslat zahtev ne mora da stigne do servera."
+              "prompt": "Putnik klikne na dugme za rezervaciju, a stranica ne dobije nikakav odgovor od servera. Šta je sigurno?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Rezervacija nije napravljena, jer nema potvrde.",
+                  "ok": false,
+                  "why": "Možda se izgubio samo odgovor. Tada rezervacija postoji."
+                },
+                {
+                  "key": "B",
+                  "text": "Ni jedno ni drugo: mogao je da se izgubi zahtev, a mogao je i odgovor.",
+                  "ok": true,
+                  "why": "Stranica u oba slučaja vidi isto, izostanak odgovora."
+                },
+                {
+                  "key": "C",
+                  "text": "Rezervacija je napravljena, jer je zahtev poslat.",
+                  "ok": false,
+                  "why": "Poslat zahtev ne mora da stigne do servera."
+                }
+              ],
+              "promptAnalysis": "Odgovor: B. Izostanak odgovora govori samo da ne znamo ishod."
             }
           ],
-          "promptAnalysis": "Odgovor: B. Izostanak odgovora govori samo da ne znamo ishod."
+          "prompt": "Stranica za autobus pokazuje broj slobodnih mesta i ima dugme za rezervaciju. Koje dve vrste poruka ona šalje serveru i po čemu se razlikuju?"
         },
         {
           "title": "Šta server prihvata",
@@ -15807,7 +15878,83 @@
                   "why": "Pravila u formi važe samo za one koji koriste formu."
                 }
               ],
-              "analysis": "Odgovor: C. Forma pomaže putniku da ne pogreši. Server štiti podatke."
+              "analysis": "Odgovor: C. Forma pomaže putniku da ne pogreši. Server štiti podatke.",
+              "extra": "Čemu onda služi provera u formi?",
+              "extraAnswer": "Putnik odmah vidi grešku, bez čekanja na server. To je pomoć putniku, a ne zaštita podataka."
+            },
+            {
+              "id": "r9k2q4",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Server sabira mesta iz svih rezervacija i zbir oduzima od 50. Još ništa ne proverava. Nema nijedne rezervacije, a neko pošalje telo `{\"mesta\":-30}`. Šta zatim vrati `GET /polazak`?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`{\"slobodno\":80}`",
+                  "ok": true,
+                  "why": "50 − (−30) = 80. Autobus je dobio 30 mesta koja ne postoje."
+                },
+                {
+                  "key": "B",
+                  "text": "`{\"slobodno\":20}`",
+                  "ok": false,
+                  "why": "Toliko bi bilo da je poslato 30, a ne −30."
+                },
+                {
+                  "key": "C",
+                  "text": "`{\"slobodno\":50}`",
+                  "ok": false,
+                  "why": "To bi značilo da je server odbio zahtev, a on ništa ne proverava."
+                }
+              ],
+              "analysis": "Odgovor: A. Račun je tačan, a podatak nije. Kod ne zna da negativan broj mesta nema smisla dok mu to ne napišemo.",
+              "extra": "A ako umesto broja stigne tekst, `{\"mesta\":\"dva\"}`?",
+              "extraAnswer": "Sabiranje sa tekstom daje tekst, a oduzimanje takvog teksta od 50 daje `NaN`. JSON ne poznaje `NaN`, pa ga zapiše kao `null`. Stranica više ne može da prikaže broj nijednom putniku."
+            },
+            {
+              "id": "r9k2q5",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Server čita telo ovako, bez `try`:\n\n```javascript\nconst podaci = JSON.parse(tekst);\n```\n\nNeko pošalje telo `zdravo`. Šta se desi tom klijentu, a šta svim ostalim putnicima?",
+              "answer": "`JSON.parse` baci grešku. Pošto je niko ne uhvati, Node ugasi ceo proces. Klijentu veza pukne, a sajt prestane da radi svima. U našem primeru nestanu i sve rezervacije, jer su u memoriji.",
+              "extra": "Zašto server ograničava i dužinu tela?",
+              "extraAnswer": "Telo se skuplja u memoriji. Bez granice bi jedan klijent mogao da šalje podatke dok serveru ne ponestane memorije. Naše ispravno telo ima desetak znakova, pa je 1000 više nego dovoljno."
+            },
+            {
+              "id": "r9k2q6",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Stigne telo `{\"mesta\":2,\"popust\":90}`. Server za polje `popust` nikad nije čuo. Da li da ga zanemari i rezerviše dva mesta, ili da odbije zahtev?",
+              "answer": "Mi odbijamo, sa `400`. Kad bismo polje prećutali, klijent bi dobio `201` i mislio da ima popust. Bolje je da odmah sazna da takvo polje ne postoji. Isto važi za slovnu grešku u imenu polja.",
+              "extra": "Kada je zanemarivanje nepoznatih polja razumnije?",
+              "extraAnswer": "Kada se klijenti i server ne ažuriraju u isto vreme. Noviji klijent tada šalje i polja koja stariji server ne zna, a ostatak zahteva je i dalje ispravan."
+            },
+            {
+              "id": "r9k2q7",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Obe linije su tu, ali u ovom redosledu:\n\n```javascript\nrezervacije.set(id, podaci.mesta);\nif (!ispravna(podaci)) return posaljiJson(res, 400, { greska: 'neispravno' });\n```\n\nStigne `{\"mesta\":-30}`. Šta je rezultat?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Klijent dobije `400` i ništa nije upisano.",
+                  "ok": false,
+                  "why": "Upis je izvršen u prvoj liniji. `return` ga ne poništava."
+                },
+                {
+                  "key": "B",
+                  "text": "Klijent dobije `400`, a pogrešna rezervacija je ipak upisana.",
+                  "ok": true,
+                  "why": "Odgovor kaže jedno, a stanje na serveru drugo."
+                },
+                {
+                  "key": "C",
+                  "text": "Klijent dobije `201`, jer je upis uspeo.",
+                  "ok": false,
+                  "why": "Druga linija ipak pošalje `400`."
+                }
+              ],
+              "analysis": "Odgovor: B. Prvo sve provere, pa tek onda prva izmena. Odgovor `400` klijentu znači da se ništa nije promenilo, i to mora da bude tačno."
             },
             {
               "id": "r9k2q2",
@@ -15834,7 +15981,9 @@
                   "why": "Server ne sme da tiho promeni ono što je putnik tražio."
                 }
               ],
-              "analysis": "Odgovor: A. `400` znači „popravi zahtev”, a `409` „zahtev je u redu, ali sada ne može”."
+              "analysis": "Odgovor: A. `400` znači „popravi zahtev”, a `409` „zahtev je u redu, ali sada ne može”.",
+              "extra": "Šta stranica treba da napiše putniku kod `400`, a šta kod `409`?",
+              "extraAnswer": "Kod `400`: šta u zahtevu treba popraviti. Kod `409`: da trenutno nema dovoljno mesta, pa može da izabere manje ili da pokuša kasnije."
             },
             {
               "id": "r9k2q3",
@@ -15888,6 +16037,62 @@
                 }
               ],
               "promptAnalysis": "Odgovor: C. Forma pomaže putniku da ne pogreši. Server štiti podatke."
+            },
+            {
+              "prompt": "Server sabira mesta iz svih rezervacija i zbir oduzima od 50. Još ništa ne proverava. Nema nijedne rezervacije, a neko pošalje telo `{\"mesta\":-30}`. Šta zatim vrati `GET /polazak`?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`{\"slobodno\":80}`",
+                  "ok": true,
+                  "why": "50 − (−30) = 80. Autobus je dobio 30 mesta koja ne postoje."
+                },
+                {
+                  "key": "B",
+                  "text": "`{\"slobodno\":20}`",
+                  "ok": false,
+                  "why": "Toliko bi bilo da je poslato 30, a ne −30."
+                },
+                {
+                  "key": "C",
+                  "text": "`{\"slobodno\":50}`",
+                  "ok": false,
+                  "why": "To bi značilo da je server odbio zahtev, a on ništa ne proverava."
+                }
+              ],
+              "promptAnalysis": "Odgovor: A. Račun je tačan, a podatak nije. Kod ne zna da negativan broj mesta nema smisla dok mu to ne napišemo."
+            },
+            {
+              "prompt": "Server čita telo ovako, bez `try`:\n\n```javascript\nconst podaci = JSON.parse(tekst);\n```\n\nNeko pošalje telo `zdravo`. Šta se desi tom klijentu, a šta svim ostalim putnicima?",
+              "answer": "`JSON.parse` baci grešku. Pošto je niko ne uhvati, Node ugasi ceo proces. Klijentu veza pukne, a sajt prestane da radi svima. U našem primeru nestanu i sve rezervacije, jer su u memoriji."
+            },
+            {
+              "prompt": "Stigne telo `{\"mesta\":2,\"popust\":90}`. Server za polje `popust` nikad nije čuo. Da li da ga zanemari i rezerviše dva mesta, ili da odbije zahtev?",
+              "answer": "Mi odbijamo, sa `400`. Kad bismo polje prećutali, klijent bi dobio `201` i mislio da ima popust. Bolje je da odmah sazna da takvo polje ne postoji. Isto važi za slovnu grešku u imenu polja."
+            },
+            {
+              "prompt": "Obe linije su tu, ali u ovom redosledu:\n\n```javascript\nrezervacije.set(id, podaci.mesta);\nif (!ispravna(podaci)) return posaljiJson(res, 400, { greska: 'neispravno' });\n```\n\nStigne `{\"mesta\":-30}`. Šta je rezultat?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Klijent dobije `400` i ništa nije upisano.",
+                  "ok": false,
+                  "why": "Upis je izvršen u prvoj liniji. `return` ga ne poništava."
+                },
+                {
+                  "key": "B",
+                  "text": "Klijent dobije `400`, a pogrešna rezervacija je ipak upisana.",
+                  "ok": true,
+                  "why": "Odgovor kaže jedno, a stanje na serveru drugo."
+                },
+                {
+                  "key": "C",
+                  "text": "Klijent dobije `201`, jer je upis uspeo.",
+                  "ok": false,
+                  "why": "Druga linija ipak pošalje `400`."
+                }
+              ],
+              "promptAnalysis": "Odgovor: B. Prvo sve provere, pa tek onda prva izmena. Odgovor `400` klijentu znači da se ništa nije promenilo, i to mora da bude tačno."
             },
             {
               "prompt": "U autobusu su ostala 3 slobodna mesta. Stigne ispravan zahtev `{\"mesta\":4}`. Koji odgovor najbolje opisuje situaciju?",
@@ -16073,6 +16278,15 @@
           ],
           "discussion": [
             {
+              "id": "r9k3q3",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Putnik je kliknuo na `Rezerviši` i stranica čeka odgovor. Ko odlučuje koliko dugo se čeka, i šta je loše ako je taj rok vrlo kratak ili vrlo dug?",
+              "answer": "Odlučuje klijent, jer on čeka. Sa vrlo kratkim rokom odustaje i od zahteva koji bi uspeli, pa često ne zna ishod. Sa vrlo dugim putnik gleda u stranicu koja ne govori ništa. Nema savršenog broja: rok se bira prema tome koliko odgovor obično traje.",
+              "extra": "Šta server sazna kad klijentu istekne rok?",
+              "extraAnswer": "Najviše da je veza zatvorena. Ne zna zašto, i naš server zbog toga ne prekida započet posao."
+            },
+            {
               "id": "r9k3q1",
               "kind": "pitanje",
               "form": "izbor",
@@ -16097,7 +16311,45 @@
                   "why": "Upis je završen pre isteka roka. Izgubljen je samo odgovor."
                 }
               ],
-              "analysis": "Odgovor: C. Rok zaustavlja čekanje, a ne posao na serveru."
+              "analysis": "Odgovor: C. Rok zaustavlja čekanje, a ne posao na serveru.",
+              "extra": "Zamenimo redosled: server prvo čeka 5 sekundi, pa tek onda upiše rezervaciju. Klijent odustane posle 2 sekunde. Da li je sada bezbedno reći „nije rezervisano”?",
+              "extraAnswer": "Nije. Čitanje odmah posle isteka roka pokaže 50, a tri sekunde kasnije 48, jer server upiše rezervaciju iako niko više ne čeka odgovor."
+            },
+            {
+              "id": "r9k3q4",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Student je napisao:\n\n```javascript\ntry {\n  await fetch('/rezervacije', { method: 'POST', body, signal: AbortSignal.timeout(2000) });\n  poruka.textContent = 'Rezervisano.';\n} catch {\n  poruka.textContent = 'Nije rezervisano.';\n}\n```\n\nServer odgovori `409` posle 50 milisekundi. Šta piše na stranici?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "„Nije rezervisano.”, jer je `409` greška.",
+                  "ok": false,
+                  "why": "Za `fetch` je i `409` uspešno primljen odgovor. Ne baca grešku."
+                },
+                {
+                  "key": "B",
+                  "text": "Ništa, jer `fetch` čeka do isteka roka.",
+                  "ok": false,
+                  "why": "Odgovor je stigao, pa se čekanje završilo."
+                },
+                {
+                  "key": "C",
+                  "text": "„Rezervisano.”, iako je server odbio zahtev.",
+                  "ok": true,
+                  "why": "Kod ne gleda `odgovor.ok`, a `fetch` baca grešku samo kad odgovora nema."
+                }
+              ],
+              "analysis": "Odgovor: C. Ovaj kod greši dvaput. Odbijanje prijavi kao uspeh, a izostanak odgovora kao odbijanje. `catch` znači „nema odgovora”, a uspeh ili odbijanje se čita iz `odgovor.ok`."
+            },
+            {
+              "id": "r9k3q5",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Stranica pošalje rezervaciju. Moguća su tri ishoda: stigne `201`, stigne `409` ili za 2 sekunde ne stigne ništa. Šta sme da napiše putniku u svakom od njih?",
+              "answer": "- `201`: rezervisano je.\n- `409`: nije rezervisano, jer nema dovoljno mesta.\n- Ništa: **ne znamo** da li je rezervisano.\n\nTreći ishod nije vrsta greške, nego nedostatak znanja. Zato mora da ima svoju poruku.",
+              "extra": "A ako stigne `500`?",
+              "extraAnswer": "Server javlja da je kod njega nešto puklo, ali ne kaže da li pre ili posle upisa. Ni tada ishod nije siguran."
             },
             {
               "id": "r9k3q2",
@@ -16125,9 +16377,42 @@
                 }
               ],
               "analysis": "Odgovor: A. Da bismo znali, moramo da pitamo za baš tu rezervaciju. Zato nam treba njen id, a on se izgubio sa odgovorom."
+            },
+            {
+              "id": "r9k3q6",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Slobodno je 50 mesta. Putnik hoće dva, ali odgovor na prvi `POST` se izgubi. Klikne ponovo i ovog puta dobije `201`. Koliko je sada slobodnih mesta, ako niko drugi nije rezervisao?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "48",
+                  "ok": false,
+                  "why": "To bi bilo tačno da je server prepoznao da je drugi zahtev ponovljen."
+                },
+                {
+                  "key": "B",
+                  "text": "46",
+                  "ok": true,
+                  "why": "Oba zahteva su stigla, pa postoje dve rezervacije po dva mesta."
+                },
+                {
+                  "key": "C",
+                  "text": "50",
+                  "ok": false,
+                  "why": "Izgubio se odgovor, a ne prvi upis."
+                }
+              ],
+              "analysis": "Odgovor: B. Putnik je uradio ono što bi uradio svako, a dobio je dvostruku rezervaciju.",
+              "extra": "Zašto server ne odbaci drugi zahtev kad je isti kao prvi?",
+              "extraAnswer": "Ne može da zna da je ponovljen. Isti putnik možda zaista hoće još dva mesta. U zahtevu nedostaje oznaka po kojoj bi se to razlikovalo."
             }
           ],
           "prompts": [
+            {
+              "prompt": "Putnik je kliknuo na `Rezerviši` i stranica čeka odgovor. Ko odlučuje koliko dugo se čeka, i šta je loše ako je taj rok vrlo kratak ili vrlo dug?",
+              "answer": "Odlučuje klijent, jer on čeka. Sa vrlo kratkim rokom odustaje i od zahteva koji bi uspeli, pa često ne zna ishod. Sa vrlo dugim putnik gleda u stranicu koja ne govori ništa. Nema savršenog broja: rok se bira prema tome koliko odgovor obično traje."
+            },
             {
               "prompt": "Klijent pošalje `POST /rezervacije` i odustane posle 2 sekunde. Server je rezervaciju upisao posle 10 milisekundi, a odgovor je zakasnio. Šta je sa rezervacijom?",
               "options": [
@@ -16153,6 +16438,34 @@
               "promptAnalysis": "Odgovor: C. Rok zaustavlja čekanje, a ne posao na serveru."
             },
             {
+              "prompt": "Student je napisao:\n\n```javascript\ntry {\n  await fetch('/rezervacije', { method: 'POST', body, signal: AbortSignal.timeout(2000) });\n  poruka.textContent = 'Rezervisano.';\n} catch {\n  poruka.textContent = 'Nije rezervisano.';\n}\n```\n\nServer odgovori `409` posle 50 milisekundi. Šta piše na stranici?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "„Nije rezervisano.”, jer je `409` greška.",
+                  "ok": false,
+                  "why": "Za `fetch` je i `409` uspešno primljen odgovor. Ne baca grešku."
+                },
+                {
+                  "key": "B",
+                  "text": "Ništa, jer `fetch` čeka do isteka roka.",
+                  "ok": false,
+                  "why": "Odgovor je stigao, pa se čekanje završilo."
+                },
+                {
+                  "key": "C",
+                  "text": "„Rezervisano.”, iako je server odbio zahtev.",
+                  "ok": true,
+                  "why": "Kod ne gleda `odgovor.ok`, a `fetch` baca grešku samo kad odgovora nema."
+                }
+              ],
+              "promptAnalysis": "Odgovor: C. Ovaj kod greši dvaput. Odbijanje prijavi kao uspeh, a izostanak odgovora kao odbijanje. `catch` znači „nema odgovora”, a uspeh ili odbijanje se čita iz `odgovor.ok`."
+            },
+            {
+              "prompt": "Stranica pošalje rezervaciju. Moguća su tri ishoda: stigne `201`, stigne `409` ili za 2 sekunde ne stigne ništa. Šta sme da napiše putniku u svakom od njih?",
+              "answer": "- `201`: rezervisano je.\n- `409`: nije rezervisano, jer nema dovoljno mesta.\n- Ništa: **ne znamo** da li je rezervisano.\n\nTreći ishod nije vrsta greške, nego nedostatak znanja. Zato mora da ima svoju poruku."
+            },
+            {
               "prompt": "Rok je istekao. Stranica pročita `GET /polazak` i vidi da je slobodnih mesta 48, a pre klika ih je bilo 50. Putnik je tražio 2 mesta. Da li je to dokaz da je njegova rezervacija uspela?",
               "options": [
                 {
@@ -16175,30 +16488,33 @@
                 }
               ],
               "promptAnalysis": "Odgovor: A. Da bismo znali, moramo da pitamo za baš tu rezervaciju. Zato nam treba njen id, a on se izgubio sa odgovorom."
-            }
-          ],
-          "prompt": "Klijent pošalje `POST /rezervacije` i odustane posle 2 sekunde. Server je rezervaciju upisao posle 10 milisekundi, a odgovor je zakasnio. Šta je sa rezervacijom?",
-          "options": [
-            {
-              "key": "A",
-              "text": "Server je poništi čim klijent odustane.",
-              "ok": false,
-              "why": "Odustajanje klijenta ne poništava upis. Za to bi server morao da ima poseban kod."
             },
             {
-              "key": "B",
-              "text": "Čeka dok klijent ne pošalje potvrdu.",
-              "ok": false,
-              "why": "HTTP nema takvu potvrdu. Server je upisao odmah."
-            },
-            {
-              "key": "C",
-              "text": "Postoji, iako klijent vidi grešku.",
-              "ok": true,
-              "why": "Upis je završen pre isteka roka. Izgubljen je samo odgovor."
+              "prompt": "Slobodno je 50 mesta. Putnik hoće dva, ali odgovor na prvi `POST` se izgubi. Klikne ponovo i ovog puta dobije `201`. Koliko je sada slobodnih mesta, ako niko drugi nije rezervisao?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "48",
+                  "ok": false,
+                  "why": "To bi bilo tačno da je server prepoznao da je drugi zahtev ponovljen."
+                },
+                {
+                  "key": "B",
+                  "text": "46",
+                  "ok": true,
+                  "why": "Oba zahteva su stigla, pa postoje dve rezervacije po dva mesta."
+                },
+                {
+                  "key": "C",
+                  "text": "50",
+                  "ok": false,
+                  "why": "Izgubio se odgovor, a ne prvi upis."
+                }
+              ],
+              "promptAnalysis": "Odgovor: B. Putnik je uradio ono što bi uradio svako, a dobio je dvostruku rezervaciju."
             }
           ],
-          "promptAnalysis": "Odgovor: C. Rok zaustavlja čekanje, a ne posao na serveru."
+          "prompt": "Putnik je kliknuo na `Rezerviši` i stranica čeka odgovor. Ko odlučuje koliko dugo se čeka, i šta je loše ako je taj rok vrlo kratak ili vrlo dug?"
         },
         {
           "title": "Komanda koja sme da se ponovi",
@@ -16293,58 +16609,13 @@
           ],
           "discussion": [
             {
-              "id": "r9k4q1",
+              "id": "r9k4q4",
               "kind": "pitanje",
-              "form": "izbor",
-              "text": "Klijent dvaput pošalje `PUT /rezervacije/a1` sa telom `{\"mesta\":2}`. Prvi odgovor je `201`, drugi `200`. Server oba puta postavi rezervaciju a1 na 2 mesta. Da li je operacija idempotentna?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Nije, jer su odgovori različiti.",
-                  "ok": false,
-                  "why": "Idempotentnost govori o stanju na serveru, a ne o statusu odgovora."
-                },
-                {
-                  "key": "B",
-                  "text": "Jeste, jer je stanje posle dva izvršavanja isto kao posle jednog.",
-                  "ok": true,
-                  "why": "Postoji jedna rezervacija a1 sa 2 mesta, koliko god puta poslali zahtev."
-                },
-                {
-                  "key": "C",
-                  "text": "Jeste, ali samo zato što je drugi odgovor `200`.",
-                  "ok": false,
-                  "why": "I `POST` koji svaki put pravi novu rezervaciju može da vraća `200`."
-                }
-              ],
-              "analysis": "Odgovor: B. Pitanje je uvek isto: da li je stanje posle dva izvršavanja isto kao posle jednog?"
-            },
-            {
-              "id": "r9k4q2",
-              "kind": "pitanje",
-              "form": "izbor",
-              "text": "Stranica pravi nov nasumičan id **pri svakom kliku**, pa šalje `PUT /rezervacije/<id>`. Odgovor na prvi klik se izgubi i putnik klikne ponovo. Koliko rezervacija ima na serveru?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Jedna, jer je `PUT` idempotentan.",
-                  "ok": false,
-                  "why": "Idempotentan je za isti id. Ovde su to dve različite rezervacije."
-                },
-                {
-                  "key": "B",
-                  "text": "Nijedna, jer se prvi odgovor izgubio.",
-                  "ok": false,
-                  "why": "Izgubio se odgovor, a ne upis."
-                },
-                {
-                  "key": "C",
-                  "text": "Dve, jer svaki klik šalje drugi id.",
-                  "ok": true,
-                  "why": "Za server su to dva nepovezana zahteva."
-                }
-              ],
-              "analysis": "Odgovor: C. Ponovljen pokušaj mora da nosi isti id. Nov id znači nova namera."
+              "form": "tekst",
+              "text": "Komanda glasi: „napravi novu rezervaciju za 2 mesta”. Server je čuo dvaput i napravio dve. Kako da promenimo rečenicu tako da sme da se kaže više puta?",
+              "answer": "„Rezervacija **a1** treba da ima 2 mesta.” Rečenica imenuje rezervaciju i kaže kakvo stanje treba da bude. Koliko god puta je ponovili, postoji jedna rezervacija a1 sa 2 mesta.",
+              "extra": "Ko pravi oznaku a1 i kada?",
+              "extraAnswer": "Klijent, i to pre prvog slanja. Kad bi je pravio server, klijent bi je saznao tek iz odgovora, a baš odgovor može da se izgubi."
             },
             {
               "id": "r9k4q3",
@@ -16372,9 +16643,140 @@
                 }
               ],
               "analysis": "Odgovor: A. Bezbedno se ponavlja komanda koja kaže kakvo stanje treba da bude, a ne za koliko da se promeni."
+            },
+            {
+              "id": "r9k4q1",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Klijent dvaput pošalje `PUT /rezervacije/a1` sa telom `{\"mesta\":2}`. Prvi odgovor je `201`, drugi `200`. Server oba puta postavi rezervaciju a1 na 2 mesta. Da li je operacija idempotentna?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Nije, jer su odgovori različiti.",
+                  "ok": false,
+                  "why": "Idempotentnost govori o stanju na serveru, a ne o statusu odgovora."
+                },
+                {
+                  "key": "B",
+                  "text": "Jeste, jer je stanje posle dva izvršavanja isto kao posle jednog.",
+                  "ok": true,
+                  "why": "Postoji jedna rezervacija a1 sa 2 mesta, koliko god puta poslali zahtev."
+                },
+                {
+                  "key": "C",
+                  "text": "Jeste, ali samo zato što je drugi odgovor `200`.",
+                  "ok": false,
+                  "why": "I `POST` koji svaki put pravi novu rezervaciju može da vraća `200`."
+                }
+              ],
+              "analysis": "Odgovor: B. Pitanje je uvek isto: da li je stanje posle dva izvršavanja isto kao posle jednog?",
+              "extra": "Rezervaciju a1 obrišemo dvaput preko `DELETE /rezervacije/a1`. Prvi put stigne `200`, a drugi put `404`. Da li je brisanje idempotentno?",
+              "extraAnswer": "Jeste. I posle prvog i posle drugog brisanja stanje je isto: rezervacije a1 nema."
+            },
+            {
+              "id": "r9k4q5",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "U funkciji koja obrađuje `PUT /rezervacije/a1` stoji ova linija:\n\n```javascript\nrezervacije.set(id, ranije + podaci.mesta);\n```\n\n`ranije` je broj mesta koji ta rezervacija već ima. Klijent dvaput pošalje telo `{\"mesta\":2}`, a rezervacija a1 pre toga nije postojala. Šta je tačno?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "a1 ima 4 mesta: naziv metoda ne čini operaciju idempotentnom.",
+                  "ok": true,
+                  "why": "Linija dodaje na staro, pa svako izvršavanje menja stanje."
+                },
+                {
+                  "key": "B",
+                  "text": "a1 ima 2 mesta, jer je `PUT` idempotentan.",
+                  "ok": false,
+                  "why": "`PUT` bi po pravilima trebalo da bude idempotentan, ali to mora da ispuni naš kod."
+                },
+                {
+                  "key": "C",
+                  "text": "a1 ima 2 mesta, jer `Map` za isti ključ čuva jednu vrednost.",
+                  "ok": false,
+                  "why": "Čuva jednu vrednost, ali je ta vrednost posle drugog zahteva 4."
+                }
+              ],
+              "analysis": "Odgovor: A. Pravila HTTP-a su obećanje klijentu. Ispunjava ga `rezervacije.set(id, podaci.mesta)`, koja postavlja vrednost umesto da je uveća."
+            },
+            {
+              "id": "r9k4q6",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Rezervacija a1 već drži 2 mesta i autobus je sada pun. Odgovor na nju se izgubio, pa klijent ponovi `PUT /rezervacije/a1` sa telom `{\"mesta\":2}`. Šta bi odgovorila provera `podaci.mesta > slobodnaMesta()`, i šta je ispravno?",
+              "answer": "Provera bi rekla `409`, jer je 2 veće od 0. Putnik bi pomislio da nema mesto, a ima ga. Ponovljen zahtev ne traži nijedno novo mesto, pa server treba da uporedi samo **razliku**: `podaci.mesta - ranije`, ovde 2 − 2 = 0. Odgovor je `200`.",
+              "extra": "Autobus je i dalje pun, a isti klijent traži da a1 ima 3 mesta. Šta tada?",
+              "extraAnswer": "Razlika je 1, a slobodnih mesta nema, pa je odgovor `409`. Rezervacija a1 ostaje na 2 mesta."
+            },
+            {
+              "id": "r9k4q2",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Stranica pravi nov nasumičan id **pri svakom kliku**, pa šalje `PUT /rezervacije/<id>`. Odgovor na prvi klik se izgubi i putnik klikne ponovo. Koliko rezervacija ima na serveru?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Jedna, jer je `PUT` idempotentan.",
+                  "ok": false,
+                  "why": "Idempotentan je za isti id. Ovde su to dve različite rezervacije."
+                },
+                {
+                  "key": "B",
+                  "text": "Nijedna, jer se prvi odgovor izgubio.",
+                  "ok": false,
+                  "why": "Izgubio se odgovor, a ne upis."
+                },
+                {
+                  "key": "C",
+                  "text": "Dve, jer svaki klik šalje drugi id.",
+                  "ok": true,
+                  "why": "Za server su to dva nepovezana zahteva."
+                }
+              ],
+              "analysis": "Odgovor: C. Ponovljen pokušaj mora da nosi isti id. Nov id znači nova namera.",
+              "extra": "U kom trenutku stranica treba da napravi nov id?",
+              "extraAnswer": "Kad stigne potvrda da je rezervacija uspela. Sledeći klik je tada nova namera. Posle isteka roka id ostaje isti, jer putnik i dalje pokušava istu rezervaciju."
+            },
+            {
+              "id": "r9k4q7",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Servis za plaćanje prima samo `POST /uplate`. Odgovor na uplatu od 3000 dinara se izgubi. Kako da klijent sme da ponovi zahtev, a da kupac ne plati dvaput?",
+              "answer": "Isti trik, na drugom mestu: klijent napravi nasumičan ključ i pošalje ga u zaglavlju `Idempotency-Key`, isti u svakom pokušaju. Server zapamti ključ i odgovor. Kad ključ vidi drugi put, vrati zapamćen odgovor i ne naplaćuje ponovo.",
+              "extra": "Stigne isti ključ, ali sa drugim iznosom. Šta server treba da uradi?",
+              "extraAnswer": "Da odbije zahtev. Isti ključ znači „ovo je isti pokušaj”, a drugi iznos kaže da nije. Klijent ima grešku i treba to da sazna."
             }
           ],
           "prompts": [
+            {
+              "prompt": "Komanda glasi: „napravi novu rezervaciju za 2 mesta”. Server je čuo dvaput i napravio dve. Kako da promenimo rečenicu tako da sme da se kaže više puta?",
+              "answer": "„Rezervacija **a1** treba da ima 2 mesta.” Rečenica imenuje rezervaciju i kaže kakvo stanje treba da bude. Koliko god puta je ponovili, postoji jedna rezervacija a1 sa 2 mesta."
+            },
+            {
+              "prompt": "Koja komanda sme da se ponovi kad ne znamo da li je prvi put izvršena?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "„Rezervacija a1 treba da ima 3 mesta.”",
+                  "ok": true,
+                  "why": "Komanda navodi krajnje stanje, pa drugo izvršavanje ne menja ništa."
+                },
+                {
+                  "key": "B",
+                  "text": "„Dodaj još jedno mesto rezervaciji a1.”",
+                  "ok": false,
+                  "why": "Drugo izvršavanje dodaje još jedno mesto."
+                },
+                {
+                  "key": "C",
+                  "text": "„Ako a1 ima prozor, prebaci je do prolaza, a ako je do prolaza, prebaci je do prozora.”",
+                  "ok": false,
+                  "why": "Drugo izvršavanje vraća na početak. Prebacivanje nije idempotentno."
+                }
+              ],
+              "promptAnalysis": "Odgovor: A. Bezbedno se ponavlja komanda koja kaže kakvo stanje treba da bude, a ne za koliko da se promeni."
+            },
             {
               "prompt": "Klijent dvaput pošalje `PUT /rezervacije/a1` sa telom `{\"mesta\":2}`. Prvi odgovor je `201`, drugi `200`. Server oba puta postavi rezervaciju a1 na 2 mesta. Da li je operacija idempotentna?",
               "options": [
@@ -16398,6 +16800,34 @@
                 }
               ],
               "promptAnalysis": "Odgovor: B. Pitanje je uvek isto: da li je stanje posle dva izvršavanja isto kao posle jednog?"
+            },
+            {
+              "prompt": "U funkciji koja obrađuje `PUT /rezervacije/a1` stoji ova linija:\n\n```javascript\nrezervacije.set(id, ranije + podaci.mesta);\n```\n\n`ranije` je broj mesta koji ta rezervacija već ima. Klijent dvaput pošalje telo `{\"mesta\":2}`, a rezervacija a1 pre toga nije postojala. Šta je tačno?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "a1 ima 4 mesta: naziv metoda ne čini operaciju idempotentnom.",
+                  "ok": true,
+                  "why": "Linija dodaje na staro, pa svako izvršavanje menja stanje."
+                },
+                {
+                  "key": "B",
+                  "text": "a1 ima 2 mesta, jer je `PUT` idempotentan.",
+                  "ok": false,
+                  "why": "`PUT` bi po pravilima trebalo da bude idempotentan, ali to mora da ispuni naš kod."
+                },
+                {
+                  "key": "C",
+                  "text": "a1 ima 2 mesta, jer `Map` za isti ključ čuva jednu vrednost.",
+                  "ok": false,
+                  "why": "Čuva jednu vrednost, ali je ta vrednost posle drugog zahteva 4."
+                }
+              ],
+              "promptAnalysis": "Odgovor: A. Pravila HTTP-a su obećanje klijentu. Ispunjava ga `rezervacije.set(id, podaci.mesta)`, koja postavlja vrednost umesto da je uveća."
+            },
+            {
+              "prompt": "Rezervacija a1 već drži 2 mesta i autobus je sada pun. Odgovor na nju se izgubio, pa klijent ponovi `PUT /rezervacije/a1` sa telom `{\"mesta\":2}`. Šta bi odgovorila provera `podaci.mesta > slobodnaMesta()`, i šta je ispravno?",
+              "answer": "Provera bi rekla `409`, jer je 2 veće od 0. Putnik bi pomislio da nema mesto, a ima ga. Ponovljen zahtev ne traži nijedno novo mesto, pa server treba da uporedi samo **razliku**: `podaci.mesta - ranije`, ovde 2 − 2 = 0. Odgovor je `200`."
             },
             {
               "prompt": "Stranica pravi nov nasumičan id **pri svakom kliku**, pa šalje `PUT /rezervacije/<id>`. Odgovor na prvi klik se izgubi i putnik klikne ponovo. Koliko rezervacija ima na serveru?",
@@ -16424,52 +16854,11 @@
               "promptAnalysis": "Odgovor: C. Ponovljen pokušaj mora da nosi isti id. Nov id znači nova namera."
             },
             {
-              "prompt": "Koja komanda sme da se ponovi kad ne znamo da li je prvi put izvršena?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "„Rezervacija a1 treba da ima 3 mesta.”",
-                  "ok": true,
-                  "why": "Komanda navodi krajnje stanje, pa drugo izvršavanje ne menja ništa."
-                },
-                {
-                  "key": "B",
-                  "text": "„Dodaj još jedno mesto rezervaciji a1.”",
-                  "ok": false,
-                  "why": "Drugo izvršavanje dodaje još jedno mesto."
-                },
-                {
-                  "key": "C",
-                  "text": "„Ako a1 ima prozor, prebaci je do prolaza, a ako je do prolaza, prebaci je do prozora.”",
-                  "ok": false,
-                  "why": "Drugo izvršavanje vraća na početak. Prebacivanje nije idempotentno."
-                }
-              ],
-              "promptAnalysis": "Odgovor: A. Bezbedno se ponavlja komanda koja kaže kakvo stanje treba da bude, a ne za koliko da se promeni."
+              "prompt": "Servis za plaćanje prima samo `POST /uplate`. Odgovor na uplatu od 3000 dinara se izgubi. Kako da klijent sme da ponovi zahtev, a da kupac ne plati dvaput?",
+              "answer": "Isti trik, na drugom mestu: klijent napravi nasumičan ključ i pošalje ga u zaglavlju `Idempotency-Key`, isti u svakom pokušaju. Server zapamti ključ i odgovor. Kad ključ vidi drugi put, vrati zapamćen odgovor i ne naplaćuje ponovo."
             }
           ],
-          "prompt": "Klijent dvaput pošalje `PUT /rezervacije/a1` sa telom `{\"mesta\":2}`. Prvi odgovor je `201`, drugi `200`. Server oba puta postavi rezervaciju a1 na 2 mesta. Da li je operacija idempotentna?",
-          "options": [
-            {
-              "key": "A",
-              "text": "Nije, jer su odgovori različiti.",
-              "ok": false,
-              "why": "Idempotentnost govori o stanju na serveru, a ne o statusu odgovora."
-            },
-            {
-              "key": "B",
-              "text": "Jeste, jer je stanje posle dva izvršavanja isto kao posle jednog.",
-              "ok": true,
-              "why": "Postoji jedna rezervacija a1 sa 2 mesta, koliko god puta poslali zahtev."
-            },
-            {
-              "key": "C",
-              "text": "Jeste, ali samo zato što je drugi odgovor `200`.",
-              "ok": false,
-              "why": "I `POST` koji svaki put pravi novu rezervaciju može da vraća `200`."
-            }
-          ],
-          "promptAnalysis": "Odgovor: B. Pitanje je uvek isto: da li je stanje posle dva izvršavanja isto kao posle jednog?"
+          "prompt": "Komanda glasi: „napravi novu rezervaciju za 2 mesta”. Server je čuo dvaput i napravio dve. Kako da promenimo rečenicu tako da sme da se kaže više puta?"
         },
         {
           "title": "Koliko je star broj na ekranu",
@@ -16578,6 +16967,73 @@
           ],
           "discussion": [
             {
+              "id": "r9k5q3",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Ista stranica je otvorena u dva prozora i u oba piše 50 slobodnih mesta. U levom rezervišemo 2 mesta i levi pokaže 48. Desni ne diramo. Šta piše u njemu?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "48, jer oba prozora čitaju sa istog servera.",
+                  "ok": false,
+                  "why": "Čitaju samo kad pošalju zahtev, a desni ga nije poslao."
+                },
+                {
+                  "key": "B",
+                  "text": "50, jer desni prozor nije ponovo pitao server.",
+                  "ok": true,
+                  "why": "Prikazuje poslednji odgovor koji je dobio."
+                },
+                {
+                  "key": "C",
+                  "text": "Grešku, jer podatak više nije tačan.",
+                  "ok": false,
+                  "why": "Desni prozor ne zna da se nešto promenilo."
+                }
+              ],
+              "analysis": "Odgovor: B. HTTP odgovor je slika jednog trenutka. Server ga pošalje i posle toga ne javlja promene.",
+              "extra": "Da li je desni prozor pogrešio?",
+              "extraAnswer": "Nije. Broj je bio tačan kad je pročitan. Greška je što stranica ne pokazuje koliko je star."
+            },
+            {
+              "id": "r9k5q4",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Broj 50 na ekranu izgleda isto kad je star sekundu i kad je star sat. Šta server treba da pošalje uz broj da bi stranica mogla da pokaže razliku?",
+              "answer": "Trenutak kad je izbrojao mesta:\n\n```json\n{ \"slobodno\": 48, \"izmereno\": \"2026-10-18T08:00:04.120Z\" }\n```\n\nStranica tada može da izračuna starost i napiše, na primer, „pre 40 s”.",
+              "extra": "Zašto nije dovoljno da stranica zapamti kada je odgovor **stigao**?",
+              "extraAnswer": "Odgovor je mogao dugo da putuje. Ako je putovao 5 sekundi, broj je po dolasku već star 5 sekundi, a stranica bi napisala „pre 0 s”."
+            },
+            {
+              "id": "r9k5q5",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Zaglavlje `Cache-Control: max-age=86400` dozvoljava browseru da odgovor čuva i koristi ceo dan bez novog pitanja. Za koji od ovih odgovora je to dobar izbor?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Za broj slobodnih mesta, da bi stranica bila brža.",
+                  "ok": false,
+                  "why": "Putnik bi ceo dan gledao jutrošnji broj."
+                },
+                {
+                  "key": "B",
+                  "text": "Za spisak rezervacija jednog putnika.",
+                  "ok": false,
+                  "why": "Posle nove rezervacije spisak bi i dalje bio stari."
+                },
+                {
+                  "key": "C",
+                  "text": "Za logo prevoznika.",
+                  "ok": true,
+                  "why": "Menja se retko, a stari logo jedan dan nikome ne smeta."
+                }
+              ],
+              "analysis": "Odgovor: C. Rok čuvanja ne zavisi od veličine odgovora, nego od toga koliko podatak sme da bude star.",
+              "extra": "Šta za broj slobodnih mesta znači `Cache-Control: no-store`?",
+              "extraAnswer": "Niko na putu, ni browser, ne sme da sačuva odgovor. Zato svako čitanje stigne do servera."
+            },
+            {
               "id": "r9k5q1",
               "kind": "pitanje",
               "form": "izbor",
@@ -16602,7 +17058,9 @@
                   "why": "To je poslednje poznato stanje, sa svojom starošću."
                 }
               ],
-              "analysis": "Odgovor: C. Broj i njegova starost su jedna informacija. Broj bez starosti obećava više nego što znamo."
+              "analysis": "Odgovor: C. Broj i njegova starost su jedna informacija. Broj bez starosti obećava više nego što znamo.",
+              "extra": "Putnik rezerviše 2 mesta i stigne `201` sa telom `{\"id\":\"a1\",\"mesta\":2}`. Da li stranica sme da napiše „pre 0 s” uz broj slobodnih mesta?",
+              "extraAnswer": "Ne sme. Odgovor govori o rezervaciji, a broja slobodnih mesta u njemu nema. Starost se vraća na nulu tek kad stigne novo čitanje."
             },
             {
               "id": "r9k5q2",
@@ -16630,9 +17088,70 @@
                 }
               ],
               "analysis": "Odgovor: A. Svež podatak može da stigne samo sa servera."
+            },
+            {
+              "id": "r9k5q6",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Stranica računa starost ovako:\n\n```javascript\nconst proslo = Date.now() - Date.parse(poslednje.izmereno);\nconst sekundi = Math.max(0, Math.round(proslo / 1000));\n```\n\n`izmereno` je po satu servera, a `Date.now()` po satu telefona. Telefon **žuri** 5 minuta. Broj je upravo stigao. Šta piše, i šta ako telefon 5 minuta **kasni**?",
+              "answer": "Ako žuri, svež broj izgleda star 300 sekundi. Ako kasni, razlika je negativna, pa `Math.max` napiše 0. To je gore: narednih 5 minuta stoji „pre 0 s”, iako broj stari.",
+              "extra": "Kako bi stranica mogla da primeti da se satovi razlikuju?",
+              "extraAnswer": "Može da uporedi svoj sat sa `izmereno` u trenutku kad odgovor stigne. Ako je razlika mnogo veća od trajanja zahteva, satovi se ne slažu i razlika može da se oduzme."
             }
           ],
           "prompts": [
+            {
+              "prompt": "Ista stranica je otvorena u dva prozora i u oba piše 50 slobodnih mesta. U levom rezervišemo 2 mesta i levi pokaže 48. Desni ne diramo. Šta piše u njemu?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "48, jer oba prozora čitaju sa istog servera.",
+                  "ok": false,
+                  "why": "Čitaju samo kad pošalju zahtev, a desni ga nije poslao."
+                },
+                {
+                  "key": "B",
+                  "text": "50, jer desni prozor nije ponovo pitao server.",
+                  "ok": true,
+                  "why": "Prikazuje poslednji odgovor koji je dobio."
+                },
+                {
+                  "key": "C",
+                  "text": "Grešku, jer podatak više nije tačan.",
+                  "ok": false,
+                  "why": "Desni prozor ne zna da se nešto promenilo."
+                }
+              ],
+              "promptAnalysis": "Odgovor: B. HTTP odgovor je slika jednog trenutka. Server ga pošalje i posle toga ne javlja promene."
+            },
+            {
+              "prompt": "Broj 50 na ekranu izgleda isto kad je star sekundu i kad je star sat. Šta server treba da pošalje uz broj da bi stranica mogla da pokaže razliku?",
+              "answer": "Trenutak kad je izbrojao mesta:\n\n```json\n{ \"slobodno\": 48, \"izmereno\": \"2026-10-18T08:00:04.120Z\" }\n```\n\nStranica tada može da izračuna starost i napiše, na primer, „pre 40 s”."
+            },
+            {
+              "prompt": "Zaglavlje `Cache-Control: max-age=86400` dozvoljava browseru da odgovor čuva i koristi ceo dan bez novog pitanja. Za koji od ovih odgovora je to dobar izbor?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Za broj slobodnih mesta, da bi stranica bila brža.",
+                  "ok": false,
+                  "why": "Putnik bi ceo dan gledao jutrošnji broj."
+                },
+                {
+                  "key": "B",
+                  "text": "Za spisak rezervacija jednog putnika.",
+                  "ok": false,
+                  "why": "Posle nove rezervacije spisak bi i dalje bio stari."
+                },
+                {
+                  "key": "C",
+                  "text": "Za logo prevoznika.",
+                  "ok": true,
+                  "why": "Menja se retko, a stari logo jedan dan nikome ne smeta."
+                }
+              ],
+              "promptAnalysis": "Odgovor: C. Rok čuvanja ne zavisi od veličine odgovora, nego od toga koliko podatak sme da bude star."
+            },
             {
               "prompt": "Na stranici piše `Slobodnih mesta: 12 (pre 90 s)`. Šta putnik sme da zaključi?",
               "options": [
@@ -16680,30 +17199,34 @@
                 }
               ],
               "promptAnalysis": "Odgovor: A. Svež podatak može da stigne samo sa servera."
+            },
+            {
+              "prompt": "Stranica računa starost ovako:\n\n```javascript\nconst proslo = Date.now() - Date.parse(poslednje.izmereno);\nconst sekundi = Math.max(0, Math.round(proslo / 1000));\n```\n\n`izmereno` je po satu servera, a `Date.now()` po satu telefona. Telefon **žuri** 5 minuta. Broj je upravo stigao. Šta piše, i šta ako telefon 5 minuta **kasni**?",
+              "answer": "Ako žuri, svež broj izgleda star 300 sekundi. Ako kasni, razlika je negativna, pa `Math.max` napiše 0. To je gore: narednih 5 minuta stoji „pre 0 s”, iako broj stari."
             }
           ],
-          "prompt": "Na stranici piše `Slobodnih mesta: 12 (pre 90 s)`. Šta putnik sme da zaključi?",
+          "prompt": "Ista stranica je otvorena u dva prozora i u oba piše 50 slobodnih mesta. U levom rezervišemo 2 mesta i levi pokaže 48. Desni ne diramo. Šta piše u njemu?",
           "options": [
             {
               "key": "A",
-              "text": "U autobusu je sada 12 slobodnih mesta.",
+              "text": "48, jer oba prozora čitaju sa istog servera.",
               "ok": false,
-              "why": "U tih 90 sekundi je neko mogao da rezerviše ili otkaže."
+              "why": "Čitaju samo kad pošalju zahtev, a desni ga nije poslao."
             },
             {
               "key": "B",
-              "text": "Server ne radi već 90 sekundi.",
-              "ok": false,
-              "why": "Možda stranica samo nije ponovo pitala."
+              "text": "50, jer desni prozor nije ponovo pitao server.",
+              "ok": true,
+              "why": "Prikazuje poslednji odgovor koji je dobio."
             },
             {
               "key": "C",
-              "text": "Pre 90 sekundi je bilo 12 slobodnih mesta; koliko ih je sada, ne znamo.",
-              "ok": true,
-              "why": "To je poslednje poznato stanje, sa svojom starošću."
+              "text": "Grešku, jer podatak više nije tačan.",
+              "ok": false,
+              "why": "Desni prozor ne zna da se nešto promenilo."
             }
           ],
-          "promptAnalysis": "Odgovor: C. Broj i njegova starost su jedna informacija. Broj bez starosti obećava više nego što znamo."
+          "promptAnalysis": "Odgovor: B. HTTP odgovor je slika jednog trenutka. Server ga pošalje i posle toga ne javlja promene."
         },
         {
           "title": "Periodično čitanje i zakasneli odgovor",
@@ -16816,31 +17339,13 @@
           ],
           "discussion": [
             {
-              "id": "r9k6q1",
+              "id": "r9k6q4",
               "kind": "pitanje",
-              "form": "izbor",
-              "text": "Stranica prikazuje broj slobodnih mesta. Prvo stigne odgovor sa `\"slobodno\": 48`, izmeren u 08:00:04, a zatim odgovor sa `\"slobodno\": 50`, izmeren u 08:00:00. Koji broj treba da ostane?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "50, jer je taj odgovor stigao poslednji.",
-                  "ok": false,
-                  "why": "Poslednji je stigao, ali govori o ranijem trenutku."
-                },
-                {
-                  "key": "B",
-                  "text": "48, jer je izmeren kasnije.",
-                  "ok": true,
-                  "why": "Redosled merenja je bitan, a ne redosled dolaska."
-                },
-                {
-                  "key": "C",
-                  "text": "49, prosek dva odgovora.",
-                  "ok": false,
-                  "why": "Autobus nikad nije imao 49 slobodnih mesta. Mešanje dva stanja daje izmišljeno stanje."
-                }
-              ],
-              "analysis": "Odgovor: B. Uz svaki podatak treba znati kada je nastao. Vreme dolaska zavisi samo od mreže."
+              "form": "tekst",
+              "text": "Umesto da putnik klikće `Osveži`, stranica sama pošalje čitanje na svake 4 sekunde. Šta time dobijamo, a šta plaćamo?",
+              "answer": "Broj na ekranu više nije star satima, nego nekoliko sekundi. Plaćamo zahtevima koji stalno stižu, i kad se ništa nije promenilo. Dobija se i nov problem: stranica sada često ima više čitanja u toku.",
+              "extra": "Stranicu drži otvorenu 1000 putnika. Koliko zahteva u sekundi stiže serveru?",
+              "extraAnswer": "1000 / 4 = 250 zahteva u sekundi. Sa razmakom od 10 sekundi bilo bi ih 100, ali bi broj bio stariji."
             },
             {
               "id": "r9k6q2",
@@ -16868,6 +17373,73 @@
                 }
               ],
               "analysis": "Odgovor: C. Zato sledeće čitanje zakazujemo sa `setTimeout` tek kad se prethodno završi."
+            },
+            {
+              "id": "r9k6q1",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Stranica prikazuje broj slobodnih mesta. Prvo stigne odgovor sa `\"slobodno\": 48`, izmeren u 08:00:04, a zatim odgovor sa `\"slobodno\": 50`, izmeren u 08:00:00. Koji broj treba da ostane?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "50, jer je taj odgovor stigao poslednji.",
+                  "ok": false,
+                  "why": "Poslednji je stigao, ali govori o ranijem trenutku."
+                },
+                {
+                  "key": "B",
+                  "text": "48, jer je izmeren kasnije.",
+                  "ok": true,
+                  "why": "Redosled merenja je bitan, a ne redosled dolaska."
+                },
+                {
+                  "key": "C",
+                  "text": "49, prosek dva odgovora.",
+                  "ok": false,
+                  "why": "Autobus nikad nije imao 49 slobodnih mesta. Mešanje dva stanja daje izmišljeno stanje."
+                }
+              ],
+              "analysis": "Odgovor: B. Uz svaki podatak treba znati kada je nastao. Vreme dolaska zavisi samo od mreže.",
+              "extra": "Da li je server u nekom od ta dva odgovora pogrešio?",
+              "extraAnswer": "Nije. Svaki je tačan za svoj trenutak. Greška nastaje na stranici, ako poveruje redosledu dolaska. Ovakva greška, čiji ishod zavisi od toga ko stigne prvi, zove se trka."
+            },
+            {
+              "id": "r9k6q5",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Stranica odbacuje starije očitavanje ovako:\n\n```javascript\nif (podaci.izmereno < poslednje.izmereno) return;\n```\n\nObe vrednosti su **tekst**, na primer `2026-10-18T08:00:04.120Z`. Da li je ovo poređenje ispravno?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Jeste, jer zapis ide od godine ka milisekundi i uvek je iste dužine.",
+                  "ok": true,
+                  "why": "Zato je redosled po tekstu isti kao redosled po vremenu."
+                },
+                {
+                  "key": "B",
+                  "text": "Jeste, jer JavaScript tekst sam pretvori u datum.",
+                  "ok": false,
+                  "why": "Ne pretvara. Dva teksta poredi znak po znak."
+                },
+                {
+                  "key": "C",
+                  "text": "Nije, jer `<` radi samo sa brojevima.",
+                  "ok": false,
+                  "why": "Radi i sa tekstom, po redosledu znakova."
+                }
+              ],
+              "analysis": "Odgovor: A. Oba trenutka je zapisao isti server u istom obliku. Zato je dovoljno poređenje teksta, a sat putnika uopšte ne učestvuje.",
+              "extra": "Kada ovo poređenje više ne bi bilo pouzdano?",
+              "extraAnswer": "Kada odgovaraju dva servera čiji se satovi razlikuju, ili kad se sat servera pomeri unazad. Tada je bolji redni broj izmene, koji raste sa svakom rezervacijom."
+            },
+            {
+              "id": "r9k6q6",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Popravimo raspored: sledeće čitanje krene tek kad se prethodno završi.\n\n```javascript\nasync function ponavljaj() {\n  await ucitajPolazak();\n  setTimeout(ponavljaj, 4000);\n}\n```\n\nDa li je provera koja odbacuje starija očitavanja sada suvišna?",
+              "answer": "Nije. Periodična čitanja se više ne preklapaju međusobno, ali putnik može da klikne `Osveži` ili `Rezerviši` dok jedno od njih traje. Tada su opet dva čitanja u toku i stariji odgovor može da stigne poslednji.",
+              "extra": "Jedno čitanje nikad ne dobije odgovor, a rok nije postavljen. Šta se desi sa funkcijom `ponavljaj`?",
+              "extraAnswer": "Ostane da čeka na `await`, pa sledeće čitanje nikad ne krene. Zato čitanje ima svoj rok: posle 10 sekundi odustaje i niz se nastavlja."
             },
             {
               "id": "r9k6q3",
@@ -16899,28 +17471,8 @@
           ],
           "prompts": [
             {
-              "prompt": "Stranica prikazuje broj slobodnih mesta. Prvo stigne odgovor sa `\"slobodno\": 48`, izmeren u 08:00:04, a zatim odgovor sa `\"slobodno\": 50`, izmeren u 08:00:00. Koji broj treba da ostane?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "50, jer je taj odgovor stigao poslednji.",
-                  "ok": false,
-                  "why": "Poslednji je stigao, ali govori o ranijem trenutku."
-                },
-                {
-                  "key": "B",
-                  "text": "48, jer je izmeren kasnije.",
-                  "ok": true,
-                  "why": "Redosled merenja je bitan, a ne redosled dolaska."
-                },
-                {
-                  "key": "C",
-                  "text": "49, prosek dva odgovora.",
-                  "ok": false,
-                  "why": "Autobus nikad nije imao 49 slobodnih mesta. Mešanje dva stanja daje izmišljeno stanje."
-                }
-              ],
-              "promptAnalysis": "Odgovor: B. Uz svaki podatak treba znati kada je nastao. Vreme dolaska zavisi samo od mreže."
+              "prompt": "Umesto da putnik klikće `Osveži`, stranica sama pošalje čitanje na svake 4 sekunde. Šta time dobijamo, a šta plaćamo?",
+              "answer": "Broj na ekranu više nije star satima, nego nekoliko sekundi. Plaćamo zahtevima koji stalno stižu, i kad se ništa nije promenilo. Dobija se i nov problem: stranica sada često ima više čitanja u toku."
             },
             {
               "prompt": "Funkcija `ucitaj` šalje zahtev i nekad traje 6 sekundi. Šta radi `setInterval(ucitaj, 4000)` dok prvo čitanje još traje?",
@@ -16947,6 +17499,58 @@
               "promptAnalysis": "Odgovor: C. Zato sledeće čitanje zakazujemo sa `setTimeout` tek kad se prethodno završi."
             },
             {
+              "prompt": "Stranica prikazuje broj slobodnih mesta. Prvo stigne odgovor sa `\"slobodno\": 48`, izmeren u 08:00:04, a zatim odgovor sa `\"slobodno\": 50`, izmeren u 08:00:00. Koji broj treba da ostane?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "50, jer je taj odgovor stigao poslednji.",
+                  "ok": false,
+                  "why": "Poslednji je stigao, ali govori o ranijem trenutku."
+                },
+                {
+                  "key": "B",
+                  "text": "48, jer je izmeren kasnije.",
+                  "ok": true,
+                  "why": "Redosled merenja je bitan, a ne redosled dolaska."
+                },
+                {
+                  "key": "C",
+                  "text": "49, prosek dva odgovora.",
+                  "ok": false,
+                  "why": "Autobus nikad nije imao 49 slobodnih mesta. Mešanje dva stanja daje izmišljeno stanje."
+                }
+              ],
+              "promptAnalysis": "Odgovor: B. Uz svaki podatak treba znati kada je nastao. Vreme dolaska zavisi samo od mreže."
+            },
+            {
+              "prompt": "Stranica odbacuje starije očitavanje ovako:\n\n```javascript\nif (podaci.izmereno < poslednje.izmereno) return;\n```\n\nObe vrednosti su **tekst**, na primer `2026-10-18T08:00:04.120Z`. Da li je ovo poređenje ispravno?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Jeste, jer zapis ide od godine ka milisekundi i uvek je iste dužine.",
+                  "ok": true,
+                  "why": "Zato je redosled po tekstu isti kao redosled po vremenu."
+                },
+                {
+                  "key": "B",
+                  "text": "Jeste, jer JavaScript tekst sam pretvori u datum.",
+                  "ok": false,
+                  "why": "Ne pretvara. Dva teksta poredi znak po znak."
+                },
+                {
+                  "key": "C",
+                  "text": "Nije, jer `<` radi samo sa brojevima.",
+                  "ok": false,
+                  "why": "Radi i sa tekstom, po redosledu znakova."
+                }
+              ],
+              "promptAnalysis": "Odgovor: A. Oba trenutka je zapisao isti server u istom obliku. Zato je dovoljno poređenje teksta, a sat putnika uopšte ne učestvuje."
+            },
+            {
+              "prompt": "Popravimo raspored: sledeće čitanje krene tek kad se prethodno završi.\n\n```javascript\nasync function ponavljaj() {\n  await ucitajPolazak();\n  setTimeout(ponavljaj, 4000);\n}\n```\n\nDa li je provera koja odbacuje starija očitavanja sada suvišna?",
+              "answer": "Nije. Periodična čitanja se više ne preklapaju međusobno, ali putnik može da klikne `Osveži` ili `Rezerviši` dok jedno od njih traje. Tada su opet dva čitanja u toku i stariji odgovor može da stigne poslednji."
+            },
+            {
               "prompt": "Periodično čitanje ne uspe jer mreže trenutno nema. Na ekranu je 48, staro 6 sekundi. Šta stranica treba da uradi?",
               "options": [
                 {
@@ -16971,28 +17575,7 @@
               "promptAnalysis": "Odgovor: A. Neuspelo čitanje ne menja ono što znamo, nego samo koliko je to staro."
             }
           ],
-          "prompt": "Stranica prikazuje broj slobodnih mesta. Prvo stigne odgovor sa `\"slobodno\": 48`, izmeren u 08:00:04, a zatim odgovor sa `\"slobodno\": 50`, izmeren u 08:00:00. Koji broj treba da ostane?",
-          "options": [
-            {
-              "key": "A",
-              "text": "50, jer je taj odgovor stigao poslednji.",
-              "ok": false,
-              "why": "Poslednji je stigao, ali govori o ranijem trenutku."
-            },
-            {
-              "key": "B",
-              "text": "48, jer je izmeren kasnije.",
-              "ok": true,
-              "why": "Redosled merenja je bitan, a ne redosled dolaska."
-            },
-            {
-              "key": "C",
-              "text": "49, prosek dva odgovora.",
-              "ok": false,
-              "why": "Autobus nikad nije imao 49 slobodnih mesta. Mešanje dva stanja daje izmišljeno stanje."
-            }
-          ],
-          "promptAnalysis": "Odgovor: B. Uz svaki podatak treba znati kada je nastao. Vreme dolaska zavisi samo od mreže."
+          "prompt": "Umesto da putnik klikće `Osveži`, stranica sama pošalje čitanje na svake 4 sekunde. Šta time dobijamo, a šta plaćamo?"
         },
         {
           "title": "Server sam javlja promenu",
@@ -17106,6 +17689,51 @@
           ],
           "discussion": [
             {
+              "id": "r9k7q3",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Stranicu drži otvorenu 1000 putnika i svaka pita server na 4 sekunde. Broj slobodnih mesta se promeni jednom u minutu. Koliko zahteva stigne između dve promene, i kako bi moglo bez njih?",
+              "answer": "250 u sekundi, dakle 15 000 za minut, a skoro svi dobiju isti broj. Bez njih može ako se uloge zamene: stranica otvori jednu vezu, a **server** kroz nju pošalje poruku kad se broj promeni. Tako rade **Server-Sent Events** (SSE).",
+              "extra": "Šta server plaća umesto tih zahteva?",
+              "extraAnswer": "Drži 1000 otvorenih veza i mora da pamti ko sluša. Zato se zatvorena veza odmah uklanja sa spiska."
+            },
+            {
+              "id": "r9k7q4",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Server šalje događaj kroz otvoren odgovor:\n\n```javascript\nres.write(`data: ${JSON.stringify(stanje)}\\n\\n`);\n```\n\nŠta bi se promenilo da umesto `res.write` stoji `res.end`?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Ništa, obe funkcije šalju tekst.",
+                  "ok": false,
+                  "why": "Obe šalju tekst, ali `end` uz to završava odgovor."
+                },
+                {
+                  "key": "B",
+                  "text": "Poruka bi stigla, ali bi se veza posle nje završila.",
+                  "ok": true,
+                  "why": "Sledeća promena ne bi imala kroz šta da se pošalje."
+                },
+                {
+                  "key": "C",
+                  "text": "Poruka uopšte ne bi stigla.",
+                  "ok": false,
+                  "why": "`end` pošalje tekst pre nego što završi odgovor."
+                }
+              ],
+              "analysis": "Odgovor: B. SSE je običan `GET` čiji se odgovor ne završava. `write` doda još jedan deo, a `end` kaže da je to kraj."
+            },
+            {
+              "id": "r9k7q5",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Kroz jednu vezu je do sada stiglo ovo:\n\n```text\nHTTP/1.1 200 OK\nContent-Type: text/event-stream\n\ndata: {\"slobodno\":50,\"izmereno\":\"2026-10-18T08:00:00.000Z\"}\n\ndata: {\"slobodno\":48,\"izmereno\":\"2026-10-18T08:00:09.310Z\"}\n```\n\nPo čemu browser zna da ovo nije običan dokument, i gde se završava prva poruka?",
+              "answer": "Zna po tipu `text/event-stream`. Svaka poruka počinje sa `data:`, a završava se **praznim redom**. Zato browser može da preda prvu poruku stranici iako odgovor još traje.",
+              "extra": "Između dve poruke je prošlo više od 9 sekundi. Šta je stranica za to vreme slala serveru?",
+              "extraAnswer": "Ništa. Jedan zahtev je otvorio vezu, a server je poslao poruku tek kad je neko rezervisao."
+            },
+            {
               "id": "r9k7q1",
               "kind": "pitanje",
               "form": "izbor",
@@ -17133,6 +17761,44 @@
               "analysis": "Odgovor: C. Celo stanje na početku veze čini propuštene poruke nevažnim."
             },
             {
+              "id": "r9k7q6",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Drugačiji server ne šalje celo stanje, nego samo razlike: „2 mesta manje”, pa „3 mesta manje”. Na stranici piše 50. Prva poruka se izgubi zbog prekida veze, a druga stigne. Šta piše na stranici?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "45, što je tačan broj.",
+                  "ok": false,
+                  "why": "Za 45 su potrebne obe poruke, a jedna nije stigla."
+                },
+                {
+                  "key": "B",
+                  "text": "50, jer je veza bila prekinuta.",
+                  "ok": false,
+                  "why": "Druga poruka je stigla i smanjila broj."
+                },
+                {
+                  "key": "C",
+                  "text": "47, i pogrešan broj ostaje i posle narednih poruka.",
+                  "ok": true,
+                  "why": "Svaka sledeća razlika se računa od pogrešnog broja."
+                }
+              ],
+              "analysis": "Odgovor: C. Izgubljena razlika kvari sve posle sebe. Kad poruka nosi celo stanje, već sledeća poruka ispravi broj.",
+              "extra": "Gde smo istu ideju već videli?",
+              "extraAnswer": "Kod komande koja sme da se ponovi. „a1 treba da ima 2 mesta” je bezbednije od „dodaj 2 mesta”, iz istog razloga: kaže kakvo je stanje, a ne za koliko se menja."
+            },
+            {
+              "id": "r9k7q7",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Server sada sam javlja svaku promenu, a na stranici je ostalo i dugme `Osveži`, koje šalje običan `GET`. Da li i dalje moramo da odbacujemo starija očitavanja?",
+              "answer": "Moramo. Odgovor na `GET` putuje svojim putem, a događaj svojim. Ako `GET` pročita 50, a zatim neko rezerviše dva mesta, događaj sa brojem 48 može da stigne pre tog odgovora. Zato i jedno i drugo prolazi kroz istu proveru vremena merenja.",
+              "extra": "Veza pukne i stranica to primeti. Šta treba da uradi sa brojem na ekranu?",
+              "extraAnswer": "Da ga ostavi, pusti da starost raste i napiše da je veza prekinuta. `EventSource` za to vreme sam pokušava ponovo da se poveže."
+            },
+            {
               "id": "r9k7q2",
               "kind": "pitanje",
               "form": "izbor",
@@ -17157,10 +17823,44 @@
                   "why": "Tačnost podatka ne zavisi od vrste veze."
                 }
               ],
-              "analysis": "Odgovor: A. Način osvežavanja biramo prema tome koliko često se podatak menja i koliko sme da kasni."
+              "analysis": "Odgovor: A. Način osvežavanja biramo prema tome koliko često se podatak menja i koliko sme da kasni.",
+              "extra": "Šta bismo izabrali za čet između dva putnika?",
+              "extraAnswer": "Tu šalju obe strane, često i brzo, pa odgovara WebSocket. Može i SSE za prijem uz običan `POST` za slanje."
             }
           ],
           "prompts": [
+            {
+              "prompt": "Stranicu drži otvorenu 1000 putnika i svaka pita server na 4 sekunde. Broj slobodnih mesta se promeni jednom u minutu. Koliko zahteva stigne između dve promene, i kako bi moglo bez njih?",
+              "answer": "250 u sekundi, dakle 15 000 za minut, a skoro svi dobiju isti broj. Bez njih može ako se uloge zamene: stranica otvori jednu vezu, a **server** kroz nju pošalje poruku kad se broj promeni. Tako rade **Server-Sent Events** (SSE)."
+            },
+            {
+              "prompt": "Server šalje događaj kroz otvoren odgovor:\n\n```javascript\nres.write(`data: ${JSON.stringify(stanje)}\\n\\n`);\n```\n\nŠta bi se promenilo da umesto `res.write` stoji `res.end`?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Ništa, obe funkcije šalju tekst.",
+                  "ok": false,
+                  "why": "Obe šalju tekst, ali `end` uz to završava odgovor."
+                },
+                {
+                  "key": "B",
+                  "text": "Poruka bi stigla, ali bi se veza posle nje završila.",
+                  "ok": true,
+                  "why": "Sledeća promena ne bi imala kroz šta da se pošalje."
+                },
+                {
+                  "key": "C",
+                  "text": "Poruka uopšte ne bi stigla.",
+                  "ok": false,
+                  "why": "`end` pošalje tekst pre nego što završi odgovor."
+                }
+              ],
+              "promptAnalysis": "Odgovor: B. SSE je običan `GET` čiji se odgovor ne završava. `write` doda još jedan deo, a `end` kaže da je to kraj."
+            },
+            {
+              "prompt": "Kroz jednu vezu je do sada stiglo ovo:\n\n```text\nHTTP/1.1 200 OK\nContent-Type: text/event-stream\n\ndata: {\"slobodno\":50,\"izmereno\":\"2026-10-18T08:00:00.000Z\"}\n\ndata: {\"slobodno\":48,\"izmereno\":\"2026-10-18T08:00:09.310Z\"}\n```\n\nPo čemu browser zna da ovo nije običan dokument, i gde se završava prva poruka?",
+              "answer": "Zna po tipu `text/event-stream`. Svaka poruka počinje sa `data:`, a završava se **praznim redom**. Zato browser može da preda prvu poruku stranici iako odgovor još traje."
+            },
             {
               "prompt": "Stranica preko SSE veze dobija broj slobodnih mesta. Veza je bila prekinuta 10 sekundi i za to vreme su stigle dve rezervacije. Šta obezbeđuje da stranica posle povezivanja pokaže tačan broj?",
               "options": [
@@ -17184,6 +17884,34 @@
                 }
               ],
               "promptAnalysis": "Odgovor: C. Celo stanje na početku veze čini propuštene poruke nevažnim."
+            },
+            {
+              "prompt": "Drugačiji server ne šalje celo stanje, nego samo razlike: „2 mesta manje”, pa „3 mesta manje”. Na stranici piše 50. Prva poruka se izgubi zbog prekida veze, a druga stigne. Šta piše na stranici?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "45, što je tačan broj.",
+                  "ok": false,
+                  "why": "Za 45 su potrebne obe poruke, a jedna nije stigla."
+                },
+                {
+                  "key": "B",
+                  "text": "50, jer je veza bila prekinuta.",
+                  "ok": false,
+                  "why": "Druga poruka je stigla i smanjila broj."
+                },
+                {
+                  "key": "C",
+                  "text": "47, i pogrešan broj ostaje i posle narednih poruka.",
+                  "ok": true,
+                  "why": "Svaka sledeća razlika se računa od pogrešnog broja."
+                }
+              ],
+              "promptAnalysis": "Odgovor: C. Izgubljena razlika kvari sve posle sebe. Kad poruka nosi celo stanje, već sledeća poruka ispravi broj."
+            },
+            {
+              "prompt": "Server sada sam javlja svaku promenu, a na stranici je ostalo i dugme `Osveži`, koje šalje običan `GET`. Da li i dalje moramo da odbacujemo starija očitavanja?",
+              "answer": "Moramo. Odgovor na `GET` putuje svojim putem, a događaj svojim. Ako `GET` pročita 50, a zatim neko rezerviše dva mesta, događaj sa brojem 48 može da stigne pre tog odgovora. Zato i jedno i drugo prolazi kroz istu proveru vremena merenja."
             },
             {
               "prompt": "Sajt prikazuje kurs evra koji se menja jednom dnevno. Koji način osvežavanja je najrazumniji?",
@@ -17210,28 +17938,7 @@
               "promptAnalysis": "Odgovor: A. Način osvežavanja biramo prema tome koliko često se podatak menja i koliko sme da kasni."
             }
           ],
-          "prompt": "Stranica preko SSE veze dobija broj slobodnih mesta. Veza je bila prekinuta 10 sekundi i za to vreme su stigle dve rezervacije. Šta obezbeđuje da stranica posle povezivanja pokaže tačan broj?",
-          "options": [
-            {
-              "key": "A",
-              "text": "Browser čuva poruke koje su poslate dok veze nije bilo.",
-              "ok": false,
-              "why": "Browser ne može da sačuva poruke koje do njega nisu stigle."
-            },
-            {
-              "key": "B",
-              "text": "SSE garantuje da nijedna poruka ne može da se izgubi.",
-              "ok": false,
-              "why": "Poruke poslate tokom prekida ne stižu same od sebe."
-            },
-            {
-              "key": "C",
-              "text": "Server odmah posle povezivanja pošalje celo trenutno stanje.",
-              "ok": true,
-              "why": "Tada nije važno koje su poruke propuštene."
-            }
-          ],
-          "promptAnalysis": "Odgovor: C. Celo stanje na početku veze čini propuštene poruke nevažnim."
+          "prompt": "Stranicu drži otvorenu 1000 putnika i svaka pita server na 4 sekunde. Broj slobodnih mesta se promeni jednom u minutu. Koliko zahteva stigne između dve promene, i kako bi moglo bez njih?"
         }
       ],
       "independentLearning": {
