@@ -15551,31 +15551,58 @@
           ],
           "discussion": [
             {
-              "id": "r9k1q1",
+              "id": "r9k1q3",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "A bus page shows the number of free seats and has a button for booking. Which two kinds of messages does it send to the server, and how do they differ?",
+              "answer": "A **read** asks how many seats are free and changes nothing: `GET /polazak`. A **command** asks for a change: `POST /rezervacije`. After the command, the server holds a booking that was not there before.",
+              "extra": "Why not make the booking with a `GET` request, for example `GET /rezervisi?mesta=2`?",
+              "extraAnswer": "By the rules of HTTP, `GET` only reads. Browsers and other programs may therefore send it on their own, for example to preload a link or to retry. A booking would then appear without a single click."
+            },
+            {
+              "id": "r9k1q4",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "The server stores bookings and works out the number of free seats every time:\n\n```javascript\nfunction slobodnaMesta() {\n  let zauzeto = 0;\n  for (const mesta of rezervacije.values()) zauzeto += mesta;\n  return UKUPNO - zauzeto;\n}\n```\n\nWhy does it not keep the number of free seats in a separate variable?",
+              "answer": "The number of free seats follows from the bookings. Storing it separately would write the same fact in two places. It takes only one function that changes the bookings and forgets the number for the two records to disagree.",
+              "extra": "When would storing the total still make sense?",
+              "extraAnswer": "When there are so many bookings that adding them up is slow. The booking and the total must then change together, in one operation."
+            },
+            {
+              "id": "r9k1q5",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "A passenger clicks the reservation button, and the page gets no response from the server. What is certain?",
+              "text": "We delete the first line, `dogadjaj.preventDefault()`, from the function that handles the form submission. The rest of the function is unchanged and sends a `fetch`. The passenger clicks `Rezerviši`. What does the browser do?",
               "options": [
                 {
                   "key": "A",
-                  "text": "The reservation was not created, because there is no confirmation.",
+                  "text": "Only the `fetch`, because the function took over the submission.",
                   "ok": false,
-                  "why": "Maybe only the response was lost. Then the reservation exists."
+                  "why": "The function runs in addition to the form's built-in behaviour, not instead of it."
                 },
                 {
                   "key": "B",
-                  "text": "Neither: the request could have been lost, and so could the response.",
-                  "ok": true,
-                  "why": "The page sees the same thing in both cases: no response."
+                  "text": "Nothing, because the form has no `action`.",
+                  "ok": false,
+                  "why": "Without `action`, the form is submitted to the address we are already on."
                 },
                 {
                   "key": "C",
-                  "text": "The reservation was created, because the request was sent.",
-                  "ok": false,
-                  "why": "A request that was sent does not have to reach the server."
+                  "text": "It also submits the form itself, so the page loads again.",
+                  "ok": true,
+                  "why": "The message and everything the page remembered are gone."
                 }
               ],
-              "analysis": "Answer: B. A missing response tells us only that we do not know the outcome."
+              "analysis": "Answer: C. The browser has its own behaviour for forms: it goes to a new address. `preventDefault` turns that off, so only our code sends the request."
+            },
+            {
+              "id": "r9k1q6",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Read this exchange line by line:\n\n```http\nPOST /rezervacije HTTP/1.1\nContent-Type: application/json\n\n{\"mesta\":2}\n```\n\n```http\nHTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"id\":\"1\",\"mesta\":2}\n```\n\nWhat does the page know once this response arrives, and what does it still not know?",
+              "answer": "It knows that the booking was created (`201 Created`), that the server gave it the id `1`, and that it covers 2 seats. It does not know how many seats are still free, because the response does not say.",
+              "extra": "In this version the server assigns the id. What is the passenger missing if this response is lost?",
+              "extraAnswer": "The id, so they cannot even ask about their booking. This will matter when we repeat the command."
             },
             {
               "id": "r9k1q2",
@@ -15603,11 +15630,12 @@
                 }
               ],
               "analysis": "Answer: A. The response to a command describes the command. The state of the bus comes from a read."
-            }
-          ],
-          "prompts": [
+            },
             {
-              "prompt": "A passenger clicks the reservation button, and the page gets no response from the server. What is certain?",
+              "id": "r9k1q1",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "A passenger clicks the reservation button, and the page gets no response from the server. What is certain?",
               "options": [
                 {
                   "key": "A",
@@ -15628,7 +15656,47 @@
                   "why": "A request that was sent does not have to reach the server."
                 }
               ],
-              "promptAnalysis": "Answer: B. A missing response tells us only that we do not know the outcome."
+              "analysis": "Answer: B. A missing response tells us only that we do not know the outcome.",
+              "extra": "What else can go wrong even if no message is lost?",
+              "extraAnswer": "The response can be late. It arrives intact but describes the state from a few seconds ago."
+            }
+          ],
+          "prompts": [
+            {
+              "prompt": "A bus page shows the number of free seats and has a button for booking. Which two kinds of messages does it send to the server, and how do they differ?",
+              "answer": "A **read** asks how many seats are free and changes nothing: `GET /polazak`. A **command** asks for a change: `POST /rezervacije`. After the command, the server holds a booking that was not there before."
+            },
+            {
+              "prompt": "The server stores bookings and works out the number of free seats every time:\n\n```javascript\nfunction slobodnaMesta() {\n  let zauzeto = 0;\n  for (const mesta of rezervacije.values()) zauzeto += mesta;\n  return UKUPNO - zauzeto;\n}\n```\n\nWhy does it not keep the number of free seats in a separate variable?",
+              "answer": "The number of free seats follows from the bookings. Storing it separately would write the same fact in two places. It takes only one function that changes the bookings and forgets the number for the two records to disagree."
+            },
+            {
+              "prompt": "We delete the first line, `dogadjaj.preventDefault()`, from the function that handles the form submission. The rest of the function is unchanged and sends a `fetch`. The passenger clicks `Rezerviši`. What does the browser do?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Only the `fetch`, because the function took over the submission.",
+                  "ok": false,
+                  "why": "The function runs in addition to the form's built-in behaviour, not instead of it."
+                },
+                {
+                  "key": "B",
+                  "text": "Nothing, because the form has no `action`.",
+                  "ok": false,
+                  "why": "Without `action`, the form is submitted to the address we are already on."
+                },
+                {
+                  "key": "C",
+                  "text": "It also submits the form itself, so the page loads again.",
+                  "ok": true,
+                  "why": "The message and everything the page remembered are gone."
+                }
+              ],
+              "promptAnalysis": "Answer: C. The browser has its own behaviour for forms: it goes to a new address. `preventDefault` turns that off, so only our code sends the request."
+            },
+            {
+              "prompt": "Read this exchange line by line:\n\n```http\nPOST /rezervacije HTTP/1.1\nContent-Type: application/json\n\n{\"mesta\":2}\n```\n\n```http\nHTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"id\":\"1\",\"mesta\":2}\n```\n\nWhat does the page know once this response arrives, and what does it still not know?",
+              "answer": "It knows that the booking was created (`201 Created`), that the server gave it the id `1`, and that it covers 2 seats. It does not know how many seats are still free, because the response does not say."
             },
             {
               "prompt": "The server answers a successful reservation with `{\"id\":\"1\",\"mesta\":2}`. The page should show how many seats are left. What is correct?",
@@ -15653,30 +15721,33 @@
                 }
               ],
               "promptAnalysis": "Answer: A. The response to a command describes the command. The state of the bus comes from a read."
-            }
-          ],
-          "prompt": "A passenger clicks the reservation button, and the page gets no response from the server. What is certain?",
-          "options": [
-            {
-              "key": "A",
-              "text": "The reservation was not created, because there is no confirmation.",
-              "ok": false,
-              "why": "Maybe only the response was lost. Then the reservation exists."
             },
             {
-              "key": "B",
-              "text": "Neither: the request could have been lost, and so could the response.",
-              "ok": true,
-              "why": "The page sees the same thing in both cases: no response."
-            },
-            {
-              "key": "C",
-              "text": "The reservation was created, because the request was sent.",
-              "ok": false,
-              "why": "A request that was sent does not have to reach the server."
+              "prompt": "A passenger clicks the reservation button, and the page gets no response from the server. What is certain?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "The reservation was not created, because there is no confirmation.",
+                  "ok": false,
+                  "why": "Maybe only the response was lost. Then the reservation exists."
+                },
+                {
+                  "key": "B",
+                  "text": "Neither: the request could have been lost, and so could the response.",
+                  "ok": true,
+                  "why": "The page sees the same thing in both cases: no response."
+                },
+                {
+                  "key": "C",
+                  "text": "The reservation was created, because the request was sent.",
+                  "ok": false,
+                  "why": "A request that was sent does not have to reach the server."
+                }
+              ],
+              "promptAnalysis": "Answer: B. A missing response tells us only that we do not know the outcome."
             }
           ],
-          "promptAnalysis": "Answer: B. A missing response tells us only that we do not know the outcome."
+          "prompt": "A bus page shows the number of free seats and has a button for booking. Which two kinds of messages does it send to the server, and how do they differ?"
         },
         {
           "title": "What the server accepts",
@@ -15807,7 +15878,83 @@
                   "why": "The rules in the form apply only to those who use the form."
                 }
               ],
-              "analysis": "Answer: C. The form helps the passenger avoid mistakes. The server protects the data."
+              "analysis": "Answer: C. The form helps the passenger avoid mistakes. The server protects the data.",
+              "extra": "Then what is the check in the form for?",
+              "extraAnswer": "The passenger sees the mistake at once, without waiting for the server. It helps the passenger; it does not protect the data."
+            },
+            {
+              "id": "r9k2q4",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "The server adds up the seats of all bookings and subtracts the total from 50. It does not check anything yet. There are no bookings, and someone sends the body `{\"mesta\":-30}`. What does `GET /polazak` return next?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`{\"slobodno\":80}`",
+                  "ok": true,
+                  "why": "50 − (−30) = 80. The bus gained 30 seats that do not exist."
+                },
+                {
+                  "key": "B",
+                  "text": "`{\"slobodno\":20}`",
+                  "ok": false,
+                  "why": "That would be the result for 30, not for −30."
+                },
+                {
+                  "key": "C",
+                  "text": "`{\"slobodno\":50}`",
+                  "ok": false,
+                  "why": "That would mean the server rejected the request, but it checks nothing."
+                }
+              ],
+              "analysis": "Answer: A. The arithmetic is right; the data is not. The code does not know that a negative number of seats is nonsense until we write that down.",
+              "extra": "And if text arrives instead of a number, `{\"mesta\":\"dva\"}`?",
+              "extraAnswer": "Adding text produces text, and subtracting that text from 50 gives `NaN`. JSON has no `NaN`, so it is written as `null`. The page can no longer show a number to any passenger."
+            },
+            {
+              "id": "r9k2q5",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "The server reads the body like this, with no `try`:\n\n```javascript\nconst podaci = JSON.parse(tekst);\n```\n\nSomeone sends the body `zdravo`. What happens to that client, and what happens to all the other passengers?",
+              "answer": "`JSON.parse` throws an error. Nobody catches it, so Node shuts down the whole process. That client's connection breaks, and the site stops working for everyone. In our example all bookings disappear too, because they are in memory.",
+              "extra": "Why does the server also limit the length of the body?",
+              "extraAnswer": "The body is collected in memory. Without a limit, one client could keep sending data until the server runs out. Our valid body is about ten characters long, so 1000 is more than enough."
+            },
+            {
+              "id": "r9k2q6",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "The body `{\"mesta\":2,\"popust\":90}` arrives. The server has never heard of the field `popust` (discount). Should it ignore the field and book two seats, or reject the request?",
+              "answer": "We reject it with `400`. If we silently ignored the field, the client would get `201` and believe the discount applies. It is better to learn at once that there is no such field. The same goes for a typo in a field name.",
+              "extra": "When is ignoring unknown fields more reasonable?",
+              "extraAnswer": "When clients and the server are not updated at the same time. A newer client then sends fields an older server does not know, while the rest of the request is still valid."
+            },
+            {
+              "id": "r9k2q7",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Both lines are present, but in this order:\n\n```javascript\nrezervacije.set(id, podaci.mesta);\nif (!ispravna(podaci)) return posaljiJson(res, 400, { greska: 'neispravno' });\n```\n\n`{\"mesta\":-30}` arrives. What is the result?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "The client gets `400` and nothing is stored.",
+                  "ok": false,
+                  "why": "The first line already stored it. `return` does not undo that."
+                },
+                {
+                  "key": "B",
+                  "text": "The client gets `400`, yet the bad booking is stored.",
+                  "ok": true,
+                  "why": "The response says one thing and the state on the server another."
+                },
+                {
+                  "key": "C",
+                  "text": "The client gets `201`, because the write succeeded.",
+                  "ok": false,
+                  "why": "The second line still sends `400`."
+                }
+              ],
+              "analysis": "Answer: B. All checks first, and only then the first change. To the client, `400` means that nothing changed, and that has to be true."
             },
             {
               "id": "r9k2q2",
@@ -15834,7 +15981,9 @@
                   "why": "The server must not silently change what the passenger asked for."
                 }
               ],
-              "analysis": "Answer: A. `400` means \"fix the request\", and `409` means \"the request is fine, but not possible right now\"."
+              "analysis": "Answer: A. `400` means \"fix the request\", and `409` means \"the request is fine, but not possible right now\".",
+              "extra": "What should the page tell the passenger for `400`, and what for `409`?",
+              "extraAnswer": "For `400`: what to fix in the request. For `409`: that there are not enough seats right now, so they can choose fewer or try later."
             },
             {
               "id": "r9k2q3",
@@ -15888,6 +16037,62 @@
                 }
               ],
               "promptAnalysis": "Answer: C. The form helps the passenger avoid mistakes. The server protects the data."
+            },
+            {
+              "prompt": "The server adds up the seats of all bookings and subtracts the total from 50. It does not check anything yet. There are no bookings, and someone sends the body `{\"mesta\":-30}`. What does `GET /polazak` return next?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "`{\"slobodno\":80}`",
+                  "ok": true,
+                  "why": "50 − (−30) = 80. The bus gained 30 seats that do not exist."
+                },
+                {
+                  "key": "B",
+                  "text": "`{\"slobodno\":20}`",
+                  "ok": false,
+                  "why": "That would be the result for 30, not for −30."
+                },
+                {
+                  "key": "C",
+                  "text": "`{\"slobodno\":50}`",
+                  "ok": false,
+                  "why": "That would mean the server rejected the request, but it checks nothing."
+                }
+              ],
+              "promptAnalysis": "Answer: A. The arithmetic is right; the data is not. The code does not know that a negative number of seats is nonsense until we write that down."
+            },
+            {
+              "prompt": "The server reads the body like this, with no `try`:\n\n```javascript\nconst podaci = JSON.parse(tekst);\n```\n\nSomeone sends the body `zdravo`. What happens to that client, and what happens to all the other passengers?",
+              "answer": "`JSON.parse` throws an error. Nobody catches it, so Node shuts down the whole process. That client's connection breaks, and the site stops working for everyone. In our example all bookings disappear too, because they are in memory."
+            },
+            {
+              "prompt": "The body `{\"mesta\":2,\"popust\":90}` arrives. The server has never heard of the field `popust` (discount). Should it ignore the field and book two seats, or reject the request?",
+              "answer": "We reject it with `400`. If we silently ignored the field, the client would get `201` and believe the discount applies. It is better to learn at once that there is no such field. The same goes for a typo in a field name."
+            },
+            {
+              "prompt": "Both lines are present, but in this order:\n\n```javascript\nrezervacije.set(id, podaci.mesta);\nif (!ispravna(podaci)) return posaljiJson(res, 400, { greska: 'neispravno' });\n```\n\n`{\"mesta\":-30}` arrives. What is the result?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "The client gets `400` and nothing is stored.",
+                  "ok": false,
+                  "why": "The first line already stored it. `return` does not undo that."
+                },
+                {
+                  "key": "B",
+                  "text": "The client gets `400`, yet the bad booking is stored.",
+                  "ok": true,
+                  "why": "The response says one thing and the state on the server another."
+                },
+                {
+                  "key": "C",
+                  "text": "The client gets `201`, because the write succeeded.",
+                  "ok": false,
+                  "why": "The second line still sends `400`."
+                }
+              ],
+              "promptAnalysis": "Answer: B. All checks first, and only then the first change. To the client, `400` means that nothing changed, and that has to be true."
             },
             {
               "prompt": "There are 3 free seats left on the bus. A valid request `{\"mesta\":4}` arrives. Which response describes the situation best?",
@@ -16073,6 +16278,15 @@
           ],
           "discussion": [
             {
+              "id": "r9k3q3",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "The passenger clicked `Rezerviši` and the page is waiting for the response. Who decides how long to wait, and what is wrong with a very short or a very long limit?",
+              "answer": "The client does, because the client is waiting. With a very short limit it gives up on requests that would have succeeded, so it often does not know the outcome. With a very long one, the passenger stares at a page that says nothing. There is no perfect number: choose the limit from how long a response usually takes.",
+              "extra": "What does the server learn when the client's time runs out?",
+              "extraAnswer": "At most that the connection was closed. It does not know why, and our server does not stop the work it has started."
+            },
+            {
               "id": "r9k3q1",
               "kind": "pitanje",
               "form": "izbor",
@@ -16097,7 +16311,45 @@
                   "why": "The write finished before the timeout. Only the response was lost."
                 }
               ],
-              "analysis": "Answer: C. A timeout stops the waiting, not the work on the server."
+              "analysis": "Answer: C. A timeout stops the waiting, not the work on the server.",
+              "extra": "We swap the order: the server first waits 5 seconds and only then stores the booking. The client gives up after 2 seconds. Is it now safe to say “not booked”?",
+              "extraAnswer": "No. A read right after the time limit shows 50, and three seconds later it shows 48, because the server stores the booking even though nobody is waiting for the response any more."
+            },
+            {
+              "id": "r9k3q4",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "A student wrote:\n\n```javascript\ntry {\n  await fetch('/rezervacije', { method: 'POST', body, signal: AbortSignal.timeout(2000) });\n  poruka.textContent = 'Rezervisano.';\n} catch {\n  poruka.textContent = 'Nije rezervisano.';\n}\n```\n\nThe server responds with `409` after 50 milliseconds. What does the page say?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "“Nije rezervisano.” (not booked), because `409` is an error.",
+                  "ok": false,
+                  "why": "For `fetch`, `409` is also a response that arrived. It does not throw."
+                },
+                {
+                  "key": "B",
+                  "text": "Nothing, because `fetch` waits until the time limit.",
+                  "ok": false,
+                  "why": "The response arrived, so the waiting is over."
+                },
+                {
+                  "key": "C",
+                  "text": "“Rezervisano.” (booked), even though the server refused.",
+                  "ok": true,
+                  "why": "The code never looks at `odgovor.ok`, and `fetch` throws only when there is no response."
+                }
+              ],
+              "analysis": "Answer: C. This code is wrong twice. It reports a refusal as success and a missing response as a refusal. `catch` means “no response”; success or refusal is read from `odgovor.ok`."
+            },
+            {
+              "id": "r9k3q5",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "The page sends a booking. Three outcomes are possible: `201` arrives, `409` arrives, or nothing arrives within 2 seconds. What may it tell the passenger in each case?",
+              "answer": "- `201`: it is booked.\n- `409`: it is not booked, because there are not enough seats.\n- Nothing: **we do not know** whether it is booked.\n\nThe third outcome is not a kind of error but a lack of knowledge. That is why it needs its own message.",
+              "extra": "And if `500` arrives?",
+              "extraAnswer": "The server says something broke on its side, but not whether that was before or after the write. The outcome is not certain then either."
             },
             {
               "id": "r9k3q2",
@@ -16125,9 +16377,42 @@
                 }
               ],
               "analysis": "Answer: A. To know, we have to ask about that very reservation. For that we need its id, and it was lost with the response."
+            },
+            {
+              "id": "r9k3q6",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "There are 50 free seats. The passenger wants two, but the response to the first `POST` is lost. They click again and this time get `201`. How many seats are free now, if nobody else has booked?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "48",
+                  "ok": false,
+                  "why": "That would be right if the server had recognised the second request as a repeat."
+                },
+                {
+                  "key": "B",
+                  "text": "46",
+                  "ok": true,
+                  "why": "Both requests arrived, so there are two bookings of two seats each."
+                },
+                {
+                  "key": "C",
+                  "text": "50",
+                  "ok": false,
+                  "why": "The response was lost, not the first write."
+                }
+              ],
+              "analysis": "Answer: B. The passenger did what anyone would do and ended up with a double booking.",
+              "extra": "Why does the server not discard the second request when it is the same as the first?",
+              "extraAnswer": "It cannot know that it is a repeat. The same passenger may really want two more seats. The request lacks a mark that would tell the two cases apart."
             }
           ],
           "prompts": [
+            {
+              "prompt": "The passenger clicked `Rezerviši` and the page is waiting for the response. Who decides how long to wait, and what is wrong with a very short or a very long limit?",
+              "answer": "The client does, because the client is waiting. With a very short limit it gives up on requests that would have succeeded, so it often does not know the outcome. With a very long one, the passenger stares at a page that says nothing. There is no perfect number: choose the limit from how long a response usually takes."
+            },
             {
               "prompt": "A client sends `POST /rezervacije` and gives up after 2 seconds. The server wrote the reservation after 10 milliseconds, and the response was late. What happened to the reservation?",
               "options": [
@@ -16153,6 +16438,34 @@
               "promptAnalysis": "Answer: C. A timeout stops the waiting, not the work on the server."
             },
             {
+              "prompt": "A student wrote:\n\n```javascript\ntry {\n  await fetch('/rezervacije', { method: 'POST', body, signal: AbortSignal.timeout(2000) });\n  poruka.textContent = 'Rezervisano.';\n} catch {\n  poruka.textContent = 'Nije rezervisano.';\n}\n```\n\nThe server responds with `409` after 50 milliseconds. What does the page say?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "“Nije rezervisano.” (not booked), because `409` is an error.",
+                  "ok": false,
+                  "why": "For `fetch`, `409` is also a response that arrived. It does not throw."
+                },
+                {
+                  "key": "B",
+                  "text": "Nothing, because `fetch` waits until the time limit.",
+                  "ok": false,
+                  "why": "The response arrived, so the waiting is over."
+                },
+                {
+                  "key": "C",
+                  "text": "“Rezervisano.” (booked), even though the server refused.",
+                  "ok": true,
+                  "why": "The code never looks at `odgovor.ok`, and `fetch` throws only when there is no response."
+                }
+              ],
+              "promptAnalysis": "Answer: C. This code is wrong twice. It reports a refusal as success and a missing response as a refusal. `catch` means “no response”; success or refusal is read from `odgovor.ok`."
+            },
+            {
+              "prompt": "The page sends a booking. Three outcomes are possible: `201` arrives, `409` arrives, or nothing arrives within 2 seconds. What may it tell the passenger in each case?",
+              "answer": "- `201`: it is booked.\n- `409`: it is not booked, because there are not enough seats.\n- Nothing: **we do not know** whether it is booked.\n\nThe third outcome is not a kind of error but a lack of knowledge. That is why it needs its own message."
+            },
+            {
               "prompt": "The timeout expired. The page reads `GET /polazak` and sees 48 free seats; before the click there were 50. The passenger asked for 2 seats. Does this prove that the reservation succeeded?",
               "options": [
                 {
@@ -16175,30 +16488,33 @@
                 }
               ],
               "promptAnalysis": "Answer: A. To know, we have to ask about that very reservation. For that we need its id, and it was lost with the response."
-            }
-          ],
-          "prompt": "A client sends `POST /rezervacije` and gives up after 2 seconds. The server wrote the reservation after 10 milliseconds, and the response was late. What happened to the reservation?",
-          "options": [
-            {
-              "key": "A",
-              "text": "The server cancels it as soon as the client gives up.",
-              "ok": false,
-              "why": "The client giving up does not undo the write. The server would need separate code for that."
             },
             {
-              "key": "B",
-              "text": "It waits until the client sends a confirmation.",
-              "ok": false,
-              "why": "HTTP has no such confirmation. The server wrote it immediately."
-            },
-            {
-              "key": "C",
-              "text": "It exists, even though the client sees an error.",
-              "ok": true,
-              "why": "The write finished before the timeout. Only the response was lost."
+              "prompt": "There are 50 free seats. The passenger wants two, but the response to the first `POST` is lost. They click again and this time get `201`. How many seats are free now, if nobody else has booked?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "48",
+                  "ok": false,
+                  "why": "That would be right if the server had recognised the second request as a repeat."
+                },
+                {
+                  "key": "B",
+                  "text": "46",
+                  "ok": true,
+                  "why": "Both requests arrived, so there are two bookings of two seats each."
+                },
+                {
+                  "key": "C",
+                  "text": "50",
+                  "ok": false,
+                  "why": "The response was lost, not the first write."
+                }
+              ],
+              "promptAnalysis": "Answer: B. The passenger did what anyone would do and ended up with a double booking."
             }
           ],
-          "promptAnalysis": "Answer: C. A timeout stops the waiting, not the work on the server."
+          "prompt": "The passenger clicked `Rezerviši` and the page is waiting for the response. Who decides how long to wait, and what is wrong with a very short or a very long limit?"
         },
         {
           "title": "A command that may be repeated",
@@ -16293,58 +16609,13 @@
           ],
           "discussion": [
             {
-              "id": "r9k4q1",
+              "id": "r9k4q4",
               "kind": "pitanje",
-              "form": "izbor",
-              "text": "A client sends `PUT /rezervacije/a1` with the body `{\"mesta\":2}` twice. The first response is `201`, the second `200`. Both times the server sets reservation a1 to 2 seats. Is the operation idempotent?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "No, because the responses differ.",
-                  "ok": false,
-                  "why": "Idempotency is about the state on the server, not the response status."
-                },
-                {
-                  "key": "B",
-                  "text": "Yes, because the state after two executions is the same as after one.",
-                  "ok": true,
-                  "why": "There is one reservation a1 with 2 seats, no matter how many times we send the request."
-                },
-                {
-                  "key": "C",
-                  "text": "Yes, but only because the second response is `200`.",
-                  "ok": false,
-                  "why": "A `POST` that creates a new reservation every time can also return `200`."
-                }
-              ],
-              "analysis": "Answer: B. The question is always the same: is the state after two executions the same as after one?"
-            },
-            {
-              "id": "r9k4q2",
-              "kind": "pitanje",
-              "form": "izbor",
-              "text": "A page creates a new random id **on every click** and then sends `PUT /rezervacije/<id>`. The response to the first click is lost, and the passenger clicks again. How many reservations are on the server?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "One, because `PUT` is idempotent.",
-                  "ok": false,
-                  "why": "It is idempotent for the same id. Here these are two different reservations."
-                },
-                {
-                  "key": "B",
-                  "text": "None, because the first response was lost.",
-                  "ok": false,
-                  "why": "The response was lost, not the write."
-                },
-                {
-                  "key": "C",
-                  "text": "Two, because every click sends a different id.",
-                  "ok": true,
-                  "why": "To the server these are two unrelated requests."
-                }
-              ],
-              "analysis": "Answer: C. A repeated attempt has to carry the same id. A new id means a new intention."
+              "form": "tekst",
+              "text": "The command says: “make a new booking for 2 seats”. The server heard it twice and made two. How can we change the sentence so that it is safe to say more than once?",
+              "answer": "“Booking **a1** should have 2 seats.” The sentence names the booking and says what the state should be. However many times we repeat it, there is one booking a1 with 2 seats.",
+              "extra": "Who makes the label a1, and when?",
+              "extraAnswer": "The client, before the first attempt. If the server made it, the client would learn it only from the response, and the response is exactly what can get lost."
             },
             {
               "id": "r9k4q3",
@@ -16372,9 +16643,140 @@
                 }
               ],
               "analysis": "Answer: A. The command that is safe to repeat says what the state should be, not by how much to change it."
+            },
+            {
+              "id": "r9k4q1",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "A client sends `PUT /rezervacije/a1` with the body `{\"mesta\":2}` twice. The first response is `201`, the second `200`. Both times the server sets reservation a1 to 2 seats. Is the operation idempotent?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "No, because the responses differ.",
+                  "ok": false,
+                  "why": "Idempotency is about the state on the server, not the response status."
+                },
+                {
+                  "key": "B",
+                  "text": "Yes, because the state after two executions is the same as after one.",
+                  "ok": true,
+                  "why": "There is one reservation a1 with 2 seats, no matter how many times we send the request."
+                },
+                {
+                  "key": "C",
+                  "text": "Yes, but only because the second response is `200`.",
+                  "ok": false,
+                  "why": "A `POST` that creates a new reservation every time can also return `200`."
+                }
+              ],
+              "analysis": "Answer: B. The question is always the same: is the state after two executions the same as after one?",
+              "extra": "We delete booking a1 twice with `DELETE /rezervacije/a1`. The first time we get `200`, the second time `404`. Is deletion idempotent?",
+              "extraAnswer": "Yes. After the first deletion and after the second, the state is the same: there is no booking a1."
+            },
+            {
+              "id": "r9k4q5",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "The function that handles `PUT /rezervacije/a1` contains this line:\n\n```javascript\nrezervacije.set(id, ranije + podaci.mesta);\n```\n\n`ranije` is the number of seats the booking already has. The client sends the body `{\"mesta\":2}` twice, and booking a1 did not exist before. Which statement is correct?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "a1 has 4 seats: the name of the method does not make an operation idempotent.",
+                  "ok": true,
+                  "why": "The line adds to the old value, so every execution changes the state."
+                },
+                {
+                  "key": "B",
+                  "text": "a1 has 2 seats, because `PUT` is idempotent.",
+                  "ok": false,
+                  "why": "By the rules `PUT` should be idempotent, but it is our code that has to make it so."
+                },
+                {
+                  "key": "C",
+                  "text": "a1 has 2 seats, because `Map` keeps one value per key.",
+                  "ok": false,
+                  "why": "It keeps one value, but after the second request that value is 4."
+                }
+              ],
+              "analysis": "Answer: A. The rules of HTTP are a promise to the client. It is kept by `rezervacije.set(id, podaci.mesta)`, which sets the value instead of increasing it."
+            },
+            {
+              "id": "r9k4q6",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Booking a1 already holds 2 seats, and the bus is now full. The response was lost, so the client repeats `PUT /rezervacije/a1` with the body `{\"mesta\":2}`. What would the check `podaci.mesta > slobodnaMesta()` answer, and what is correct?",
+              "answer": "The check would say `409`, because 2 is greater than 0. The passenger would think they have no seat when they do. The repeated request asks for no new seats, so the server should compare only the **difference**: `podaci.mesta - ranije`, here 2 − 2 = 0. The response is `200`.",
+              "extra": "The bus is still full, and the same client asks for a1 to have 3 seats. What then?",
+              "extraAnswer": "The difference is 1 and there are no free seats, so the response is `409`. Booking a1 stays at 2 seats."
+            },
+            {
+              "id": "r9k4q2",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "A page creates a new random id **on every click** and then sends `PUT /rezervacije/<id>`. The response to the first click is lost, and the passenger clicks again. How many reservations are on the server?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "One, because `PUT` is idempotent.",
+                  "ok": false,
+                  "why": "It is idempotent for the same id. Here these are two different reservations."
+                },
+                {
+                  "key": "B",
+                  "text": "None, because the first response was lost.",
+                  "ok": false,
+                  "why": "The response was lost, not the write."
+                },
+                {
+                  "key": "C",
+                  "text": "Two, because every click sends a different id.",
+                  "ok": true,
+                  "why": "To the server these are two unrelated requests."
+                }
+              ],
+              "analysis": "Answer: C. A repeated attempt has to carry the same id. A new id means a new intention.",
+              "extra": "At what moment should the page make a new id?",
+              "extraAnswer": "When the confirmation arrives. The next click is then a new intention. After a timeout the id stays the same, because the passenger is still trying to make the same booking."
+            },
+            {
+              "id": "r9k4q7",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "A payment service accepts only `POST /uplate`. The response to a payment of 3000 dinars is lost. How can the client safely repeat the request without charging the customer twice?",
+              "answer": "The same trick in a different place: the client makes a random key and sends it in the `Idempotency-Key` header, the same one in every attempt. The server remembers the key and the response. When it sees the key again, it returns the stored response and does not charge again.",
+              "extra": "The same key arrives with a different amount. What should the server do?",
+              "extraAnswer": "Reject the request. The same key means “this is the same attempt”, and the different amount says it is not. The client has a bug and should find out."
             }
           ],
           "prompts": [
+            {
+              "prompt": "The command says: “make a new booking for 2 seats”. The server heard it twice and made two. How can we change the sentence so that it is safe to say more than once?",
+              "answer": "“Booking **a1** should have 2 seats.” The sentence names the booking and says what the state should be. However many times we repeat it, there is one booking a1 with 2 seats."
+            },
+            {
+              "prompt": "Which command may be repeated when we do not know whether it was executed the first time?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "\"Reservation a1 should have 3 seats.\"",
+                  "ok": true,
+                  "why": "The command states the final state, so the second execution changes nothing."
+                },
+                {
+                  "key": "B",
+                  "text": "\"Add one more seat to reservation a1.\"",
+                  "ok": false,
+                  "why": "The second execution adds yet another seat."
+                },
+                {
+                  "key": "C",
+                  "text": "\"If a1 is at the window, move it to the aisle, and if it is at the aisle, move it to the window.\"",
+                  "ok": false,
+                  "why": "The second execution goes back to the start. Toggling is not idempotent."
+                }
+              ],
+              "promptAnalysis": "Answer: A. The command that is safe to repeat says what the state should be, not by how much to change it."
+            },
             {
               "prompt": "A client sends `PUT /rezervacije/a1` with the body `{\"mesta\":2}` twice. The first response is `201`, the second `200`. Both times the server sets reservation a1 to 2 seats. Is the operation idempotent?",
               "options": [
@@ -16398,6 +16800,34 @@
                 }
               ],
               "promptAnalysis": "Answer: B. The question is always the same: is the state after two executions the same as after one?"
+            },
+            {
+              "prompt": "The function that handles `PUT /rezervacije/a1` contains this line:\n\n```javascript\nrezervacije.set(id, ranije + podaci.mesta);\n```\n\n`ranije` is the number of seats the booking already has. The client sends the body `{\"mesta\":2}` twice, and booking a1 did not exist before. Which statement is correct?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "a1 has 4 seats: the name of the method does not make an operation idempotent.",
+                  "ok": true,
+                  "why": "The line adds to the old value, so every execution changes the state."
+                },
+                {
+                  "key": "B",
+                  "text": "a1 has 2 seats, because `PUT` is idempotent.",
+                  "ok": false,
+                  "why": "By the rules `PUT` should be idempotent, but it is our code that has to make it so."
+                },
+                {
+                  "key": "C",
+                  "text": "a1 has 2 seats, because `Map` keeps one value per key.",
+                  "ok": false,
+                  "why": "It keeps one value, but after the second request that value is 4."
+                }
+              ],
+              "promptAnalysis": "Answer: A. The rules of HTTP are a promise to the client. It is kept by `rezervacije.set(id, podaci.mesta)`, which sets the value instead of increasing it."
+            },
+            {
+              "prompt": "Booking a1 already holds 2 seats, and the bus is now full. The response was lost, so the client repeats `PUT /rezervacije/a1` with the body `{\"mesta\":2}`. What would the check `podaci.mesta > slobodnaMesta()` answer, and what is correct?",
+              "answer": "The check would say `409`, because 2 is greater than 0. The passenger would think they have no seat when they do. The repeated request asks for no new seats, so the server should compare only the **difference**: `podaci.mesta - ranije`, here 2 − 2 = 0. The response is `200`."
             },
             {
               "prompt": "A page creates a new random id **on every click** and then sends `PUT /rezervacije/<id>`. The response to the first click is lost, and the passenger clicks again. How many reservations are on the server?",
@@ -16424,52 +16854,11 @@
               "promptAnalysis": "Answer: C. A repeated attempt has to carry the same id. A new id means a new intention."
             },
             {
-              "prompt": "Which command may be repeated when we do not know whether it was executed the first time?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "\"Reservation a1 should have 3 seats.\"",
-                  "ok": true,
-                  "why": "The command states the final state, so the second execution changes nothing."
-                },
-                {
-                  "key": "B",
-                  "text": "\"Add one more seat to reservation a1.\"",
-                  "ok": false,
-                  "why": "The second execution adds yet another seat."
-                },
-                {
-                  "key": "C",
-                  "text": "\"If a1 is at the window, move it to the aisle, and if it is at the aisle, move it to the window.\"",
-                  "ok": false,
-                  "why": "The second execution goes back to the start. Toggling is not idempotent."
-                }
-              ],
-              "promptAnalysis": "Answer: A. The command that is safe to repeat says what the state should be, not by how much to change it."
+              "prompt": "A payment service accepts only `POST /uplate`. The response to a payment of 3000 dinars is lost. How can the client safely repeat the request without charging the customer twice?",
+              "answer": "The same trick in a different place: the client makes a random key and sends it in the `Idempotency-Key` header, the same one in every attempt. The server remembers the key and the response. When it sees the key again, it returns the stored response and does not charge again."
             }
           ],
-          "prompt": "A client sends `PUT /rezervacije/a1` with the body `{\"mesta\":2}` twice. The first response is `201`, the second `200`. Both times the server sets reservation a1 to 2 seats. Is the operation idempotent?",
-          "options": [
-            {
-              "key": "A",
-              "text": "No, because the responses differ.",
-              "ok": false,
-              "why": "Idempotency is about the state on the server, not the response status."
-            },
-            {
-              "key": "B",
-              "text": "Yes, because the state after two executions is the same as after one.",
-              "ok": true,
-              "why": "There is one reservation a1 with 2 seats, no matter how many times we send the request."
-            },
-            {
-              "key": "C",
-              "text": "Yes, but only because the second response is `200`.",
-              "ok": false,
-              "why": "A `POST` that creates a new reservation every time can also return `200`."
-            }
-          ],
-          "promptAnalysis": "Answer: B. The question is always the same: is the state after two executions the same as after one?"
+          "prompt": "The command says: “make a new booking for 2 seats”. The server heard it twice and made two. How can we change the sentence so that it is safe to say more than once?"
         },
         {
           "title": "How old is the number on the screen",
@@ -16578,6 +16967,73 @@
           ],
           "discussion": [
             {
+              "id": "r9k5q3",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "The same page is open in two windows, and both show 50 free seats. We book 2 seats in the left one, and it shows 48. We do not touch the right one. What does it show?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "48, because both windows read from the same server.",
+                  "ok": false,
+                  "why": "They read only when they send a request, and the right one has not sent any."
+                },
+                {
+                  "key": "B",
+                  "text": "50, because the right window has not asked the server again.",
+                  "ok": true,
+                  "why": "It shows the last response it received."
+                },
+                {
+                  "key": "C",
+                  "text": "An error, because the value is no longer correct.",
+                  "ok": false,
+                  "why": "The right window does not know that anything has changed."
+                }
+              ],
+              "analysis": "Answer: B. An HTTP response is a picture of one moment. The server sends it and does not report later changes.",
+              "extra": "Did the right window make a mistake?",
+              "extraAnswer": "No. The number was correct when it was read. The mistake is that the page does not show how old it is."
+            },
+            {
+              "id": "r9k5q4",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "The number 50 on the screen looks the same when it is one second old and when it is one hour old. What should the server send with the number so that the page can show the difference?",
+              "answer": "The moment at which it counted the seats:\n\n```json\n{ \"slobodno\": 48, \"izmereno\": \"2026-10-18T08:00:04.120Z\" }\n```\n\nThe page can then work out the age and write, for example, “40 s ago”.",
+              "extra": "Why is it not enough for the page to remember when the response **arrived**?",
+              "extraAnswer": "The response may have travelled for a long time. If it took 5 seconds, the number is already 5 seconds old on arrival, but the page would write “0 s ago”."
+            },
+            {
+              "id": "r9k5q5",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "The header `Cache-Control: max-age=86400` lets the browser keep a response and use it for a whole day without asking again. For which of these responses is that a good choice?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "For the number of free seats, to make the page faster.",
+                  "ok": false,
+                  "why": "The passenger would look at this morning's number all day."
+                },
+                {
+                  "key": "B",
+                  "text": "For the list of one passenger's bookings.",
+                  "ok": false,
+                  "why": "After a new booking the list would still be the old one."
+                },
+                {
+                  "key": "C",
+                  "text": "For the bus company's logo.",
+                  "ok": true,
+                  "why": "It changes rarely, and an old logo for one day bothers nobody."
+                }
+              ],
+              "analysis": "Answer: C. How long to keep a response depends not on its size but on how old the data is allowed to be.",
+              "extra": "What does `Cache-Control: no-store` mean for the number of free seats?",
+              "extraAnswer": "Nobody along the way, not even the browser, may keep the response. Every read therefore reaches the server."
+            },
+            {
               "id": "r9k5q1",
               "kind": "pitanje",
               "form": "izbor",
@@ -16602,7 +17058,9 @@
                   "why": "It is the last known state, together with its age."
                 }
               ],
-              "analysis": "Answer: C. The number and its age are one piece of information. A number without its age promises more than we know."
+              "analysis": "Answer: C. The number and its age are one piece of information. A number without its age promises more than we know.",
+              "extra": "The passenger books 2 seats and `201` arrives with the body `{\"id\":\"a1\",\"mesta\":2}`. May the page write “0 s ago” next to the number of free seats?",
+              "extraAnswer": "No. The response is about the booking and does not contain the number of free seats. The age goes back to zero only when a new read arrives."
             },
             {
               "id": "r9k5q2",
@@ -16630,9 +17088,70 @@
                 }
               ],
               "analysis": "Answer: A. Fresh data can come only from the server."
+            },
+            {
+              "id": "r9k5q6",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "The page works out the age like this:\n\n```javascript\nconst proslo = Date.now() - Date.parse(poslednje.izmereno);\nconst sekundi = Math.max(0, Math.round(proslo / 1000));\n```\n\n`izmereno` comes from the server's clock and `Date.now()` from the phone's clock. The phone is 5 minutes **fast**. The number has just arrived. What does the page say, and what if the phone is 5 minutes **slow**?",
+              "answer": "If it is fast, a fresh number looks 300 seconds old. If it is slow, the difference is negative, so `Math.max` gives 0. That is worse: for the next 5 minutes it says “0 s ago” while the number gets older.",
+              "extra": "How could the page notice that the clocks differ?",
+              "extraAnswer": "It can compare its own clock with `izmereno` when a response arrives. If the difference is much larger than the duration of the request, the clocks disagree, and the difference can be subtracted."
             }
           ],
           "prompts": [
+            {
+              "prompt": "The same page is open in two windows, and both show 50 free seats. We book 2 seats in the left one, and it shows 48. We do not touch the right one. What does it show?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "48, because both windows read from the same server.",
+                  "ok": false,
+                  "why": "They read only when they send a request, and the right one has not sent any."
+                },
+                {
+                  "key": "B",
+                  "text": "50, because the right window has not asked the server again.",
+                  "ok": true,
+                  "why": "It shows the last response it received."
+                },
+                {
+                  "key": "C",
+                  "text": "An error, because the value is no longer correct.",
+                  "ok": false,
+                  "why": "The right window does not know that anything has changed."
+                }
+              ],
+              "promptAnalysis": "Answer: B. An HTTP response is a picture of one moment. The server sends it and does not report later changes."
+            },
+            {
+              "prompt": "The number 50 on the screen looks the same when it is one second old and when it is one hour old. What should the server send with the number so that the page can show the difference?",
+              "answer": "The moment at which it counted the seats:\n\n```json\n{ \"slobodno\": 48, \"izmereno\": \"2026-10-18T08:00:04.120Z\" }\n```\n\nThe page can then work out the age and write, for example, “40 s ago”."
+            },
+            {
+              "prompt": "The header `Cache-Control: max-age=86400` lets the browser keep a response and use it for a whole day without asking again. For which of these responses is that a good choice?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "For the number of free seats, to make the page faster.",
+                  "ok": false,
+                  "why": "The passenger would look at this morning's number all day."
+                },
+                {
+                  "key": "B",
+                  "text": "For the list of one passenger's bookings.",
+                  "ok": false,
+                  "why": "After a new booking the list would still be the old one."
+                },
+                {
+                  "key": "C",
+                  "text": "For the bus company's logo.",
+                  "ok": true,
+                  "why": "It changes rarely, and an old logo for one day bothers nobody."
+                }
+              ],
+              "promptAnalysis": "Answer: C. How long to keep a response depends not on its size but on how old the data is allowed to be."
+            },
             {
               "prompt": "The page says `Slobodnih mesta: 12 (pre 90 s)`, that is, 12 free seats 90 seconds ago. What may the passenger conclude?",
               "options": [
@@ -16680,30 +17199,34 @@
                 }
               ],
               "promptAnalysis": "Answer: A. Fresh data can come only from the server."
+            },
+            {
+              "prompt": "The page works out the age like this:\n\n```javascript\nconst proslo = Date.now() - Date.parse(poslednje.izmereno);\nconst sekundi = Math.max(0, Math.round(proslo / 1000));\n```\n\n`izmereno` comes from the server's clock and `Date.now()` from the phone's clock. The phone is 5 minutes **fast**. The number has just arrived. What does the page say, and what if the phone is 5 minutes **slow**?",
+              "answer": "If it is fast, a fresh number looks 300 seconds old. If it is slow, the difference is negative, so `Math.max` gives 0. That is worse: for the next 5 minutes it says “0 s ago” while the number gets older."
             }
           ],
-          "prompt": "The page says `Slobodnih mesta: 12 (pre 90 s)`, that is, 12 free seats 90 seconds ago. What may the passenger conclude?",
+          "prompt": "The same page is open in two windows, and both show 50 free seats. We book 2 seats in the left one, and it shows 48. We do not touch the right one. What does it show?",
           "options": [
             {
               "key": "A",
-              "text": "There are 12 free seats on the bus now.",
+              "text": "48, because both windows read from the same server.",
               "ok": false,
-              "why": "Someone could have made or cancelled a reservation in those 90 seconds."
+              "why": "They read only when they send a request, and the right one has not sent any."
             },
             {
               "key": "B",
-              "text": "The server has been down for 90 seconds.",
-              "ok": false,
-              "why": "Maybe the page simply has not asked again."
+              "text": "50, because the right window has not asked the server again.",
+              "ok": true,
+              "why": "It shows the last response it received."
             },
             {
               "key": "C",
-              "text": "There were 12 free seats 90 seconds ago; we do not know how many there are now.",
-              "ok": true,
-              "why": "It is the last known state, together with its age."
+              "text": "An error, because the value is no longer correct.",
+              "ok": false,
+              "why": "The right window does not know that anything has changed."
             }
           ],
-          "promptAnalysis": "Answer: C. The number and its age are one piece of information. A number without its age promises more than we know."
+          "promptAnalysis": "Answer: B. An HTTP response is a picture of one moment. The server sends it and does not report later changes."
         },
         {
           "title": "Periodic reads and the late response",
@@ -16816,31 +17339,13 @@
           ],
           "discussion": [
             {
-              "id": "r9k6q1",
+              "id": "r9k6q4",
               "kind": "pitanje",
-              "form": "izbor",
-              "text": "A page shows the number of free seats. First a response with `\"slobodno\": 48` arrives, measured at 08:00:04, and then a response with `\"slobodno\": 50`, measured at 08:00:00. Which number should stay?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "50, because that response arrived last.",
-                  "ok": false,
-                  "why": "It arrived last, but it describes an earlier moment."
-                },
-                {
-                  "key": "B",
-                  "text": "48, because it was measured later.",
-                  "ok": true,
-                  "why": "The order of measurement matters, not the order of arrival."
-                },
-                {
-                  "key": "C",
-                  "text": "49, the average of the two responses.",
-                  "ok": false,
-                  "why": "The bus never had 49 free seats. Mixing two states gives a made-up one."
-                }
-              ],
-              "analysis": "Answer: B. For every piece of data we need to know when it was made. The time of arrival depends only on the network."
+              "form": "tekst",
+              "text": "Instead of the passenger clicking `Osveži` (refresh), the page sends a read every 4 seconds by itself. What do we gain, and what do we pay?",
+              "answer": "The number on the screen is no longer hours old, only a few seconds. We pay with requests that keep coming even when nothing has changed. There is also a new problem: the page now often has several reads in progress.",
+              "extra": "1000 passengers keep the page open. How many requests per second reach the server?",
+              "extraAnswer": "1000 / 4 = 250 requests per second. With a gap of 10 seconds there would be 100, but the number would be older."
             },
             {
               "id": "r9k6q2",
@@ -16868,6 +17373,73 @@
                 }
               ],
               "analysis": "Answer: C. That is why we schedule the next read with `setTimeout` only once the previous one has finished."
+            },
+            {
+              "id": "r9k6q1",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "A page shows the number of free seats. First a response with `\"slobodno\": 48` arrives, measured at 08:00:04, and then a response with `\"slobodno\": 50`, measured at 08:00:00. Which number should stay?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "50, because that response arrived last.",
+                  "ok": false,
+                  "why": "It arrived last, but it describes an earlier moment."
+                },
+                {
+                  "key": "B",
+                  "text": "48, because it was measured later.",
+                  "ok": true,
+                  "why": "The order of measurement matters, not the order of arrival."
+                },
+                {
+                  "key": "C",
+                  "text": "49, the average of the two responses.",
+                  "ok": false,
+                  "why": "The bus never had 49 free seats. Mixing two states gives a made-up one."
+                }
+              ],
+              "analysis": "Answer: B. For every piece of data we need to know when it was made. The time of arrival depends only on the network.",
+              "extra": "Did the server make a mistake in either of the two responses?",
+              "extraAnswer": "No. Each is correct for its own moment. The error happens on the page if it trusts the order of arrival. An error like this, whose outcome depends on who arrives first, is called a race condition."
+            },
+            {
+              "id": "r9k6q5",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "The page discards an older reading like this:\n\n```javascript\nif (podaci.izmereno < poslednje.izmereno) return;\n```\n\nBoth values are **text**, for example `2026-10-18T08:00:04.120Z`. Is this comparison correct?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Yes, because the format goes from year to millisecond and always has the same length.",
+                  "ok": true,
+                  "why": "So the order by text is the same as the order by time."
+                },
+                {
+                  "key": "B",
+                  "text": "Yes, because JavaScript turns the text into a date by itself.",
+                  "ok": false,
+                  "why": "It does not. It compares two strings character by character."
+                },
+                {
+                  "key": "C",
+                  "text": "No, because `<` works only with numbers.",
+                  "ok": false,
+                  "why": "It also works with text, by the order of the characters."
+                }
+              ],
+              "analysis": "Answer: A. The same server wrote both moments in the same format. Comparing the text is therefore enough, and the passenger's clock plays no part.",
+              "extra": "When would this comparison stop being reliable?",
+              "extraAnswer": "When two servers with different clocks respond, or when the server's clock is moved back. A change number that grows with every booking is then a better choice."
+            },
+            {
+              "id": "r9k6q6",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "We fix the schedule: the next read starts only when the previous one has finished.\n\n```javascript\nasync function ponavljaj() {\n  await ucitajPolazak();\n  setTimeout(ponavljaj, 4000);\n}\n```\n\nIs the check that discards older readings now unnecessary?",
+              "answer": "No. The periodic reads no longer overlap with each other, but the passenger can click `Osveži` or `Rezerviši` while one of them is in progress. Two reads are then under way again, and the older response can arrive last.",
+              "extra": "One read never gets a response, and no time limit is set. What happens to the function `ponavljaj`?",
+              "extraAnswer": "It stays waiting at `await`, so the next read never starts. That is why the read has its own time limit: after 10 seconds it gives up and the sequence continues."
             },
             {
               "id": "r9k6q3",
@@ -16899,28 +17471,8 @@
           ],
           "prompts": [
             {
-              "prompt": "A page shows the number of free seats. First a response with `\"slobodno\": 48` arrives, measured at 08:00:04, and then a response with `\"slobodno\": 50`, measured at 08:00:00. Which number should stay?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "50, because that response arrived last.",
-                  "ok": false,
-                  "why": "It arrived last, but it describes an earlier moment."
-                },
-                {
-                  "key": "B",
-                  "text": "48, because it was measured later.",
-                  "ok": true,
-                  "why": "The order of measurement matters, not the order of arrival."
-                },
-                {
-                  "key": "C",
-                  "text": "49, the average of the two responses.",
-                  "ok": false,
-                  "why": "The bus never had 49 free seats. Mixing two states gives a made-up one."
-                }
-              ],
-              "promptAnalysis": "Answer: B. For every piece of data we need to know when it was made. The time of arrival depends only on the network."
+              "prompt": "Instead of the passenger clicking `Osveži` (refresh), the page sends a read every 4 seconds by itself. What do we gain, and what do we pay?",
+              "answer": "The number on the screen is no longer hours old, only a few seconds. We pay with requests that keep coming even when nothing has changed. There is also a new problem: the page now often has several reads in progress."
             },
             {
               "prompt": "The function `ucitaj` sends a request and sometimes takes 6 seconds. What does `setInterval(ucitaj, 4000)` do while the first read is still in progress?",
@@ -16947,6 +17499,58 @@
               "promptAnalysis": "Answer: C. That is why we schedule the next read with `setTimeout` only once the previous one has finished."
             },
             {
+              "prompt": "A page shows the number of free seats. First a response with `\"slobodno\": 48` arrives, measured at 08:00:04, and then a response with `\"slobodno\": 50`, measured at 08:00:00. Which number should stay?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "50, because that response arrived last.",
+                  "ok": false,
+                  "why": "It arrived last, but it describes an earlier moment."
+                },
+                {
+                  "key": "B",
+                  "text": "48, because it was measured later.",
+                  "ok": true,
+                  "why": "The order of measurement matters, not the order of arrival."
+                },
+                {
+                  "key": "C",
+                  "text": "49, the average of the two responses.",
+                  "ok": false,
+                  "why": "The bus never had 49 free seats. Mixing two states gives a made-up one."
+                }
+              ],
+              "promptAnalysis": "Answer: B. For every piece of data we need to know when it was made. The time of arrival depends only on the network."
+            },
+            {
+              "prompt": "The page discards an older reading like this:\n\n```javascript\nif (podaci.izmereno < poslednje.izmereno) return;\n```\n\nBoth values are **text**, for example `2026-10-18T08:00:04.120Z`. Is this comparison correct?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Yes, because the format goes from year to millisecond and always has the same length.",
+                  "ok": true,
+                  "why": "So the order by text is the same as the order by time."
+                },
+                {
+                  "key": "B",
+                  "text": "Yes, because JavaScript turns the text into a date by itself.",
+                  "ok": false,
+                  "why": "It does not. It compares two strings character by character."
+                },
+                {
+                  "key": "C",
+                  "text": "No, because `<` works only with numbers.",
+                  "ok": false,
+                  "why": "It also works with text, by the order of the characters."
+                }
+              ],
+              "promptAnalysis": "Answer: A. The same server wrote both moments in the same format. Comparing the text is therefore enough, and the passenger's clock plays no part."
+            },
+            {
+              "prompt": "We fix the schedule: the next read starts only when the previous one has finished.\n\n```javascript\nasync function ponavljaj() {\n  await ucitajPolazak();\n  setTimeout(ponavljaj, 4000);\n}\n```\n\nIs the check that discards older readings now unnecessary?",
+              "answer": "No. The periodic reads no longer overlap with each other, but the passenger can click `Osveži` or `Rezerviši` while one of them is in progress. Two reads are then under way again, and the older response can arrive last."
+            },
+            {
               "prompt": "A periodic read fails because there is no network at the moment. The screen shows 48, which is 6 seconds old. What should the page do?",
               "options": [
                 {
@@ -16971,28 +17575,7 @@
               "promptAnalysis": "Answer: A. A failed read does not change what we know, only how old it is."
             }
           ],
-          "prompt": "A page shows the number of free seats. First a response with `\"slobodno\": 48` arrives, measured at 08:00:04, and then a response with `\"slobodno\": 50`, measured at 08:00:00. Which number should stay?",
-          "options": [
-            {
-              "key": "A",
-              "text": "50, because that response arrived last.",
-              "ok": false,
-              "why": "It arrived last, but it describes an earlier moment."
-            },
-            {
-              "key": "B",
-              "text": "48, because it was measured later.",
-              "ok": true,
-              "why": "The order of measurement matters, not the order of arrival."
-            },
-            {
-              "key": "C",
-              "text": "49, the average of the two responses.",
-              "ok": false,
-              "why": "The bus never had 49 free seats. Mixing two states gives a made-up one."
-            }
-          ],
-          "promptAnalysis": "Answer: B. For every piece of data we need to know when it was made. The time of arrival depends only on the network."
+          "prompt": "Instead of the passenger clicking `Osveži` (refresh), the page sends a read every 4 seconds by itself. What do we gain, and what do we pay?"
         },
         {
           "title": "The server announces the change",
@@ -17106,6 +17689,51 @@
           ],
           "discussion": [
             {
+              "id": "r9k7q3",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "1000 passengers keep the page open, and each page asks the server every 4 seconds. The number of free seats changes once a minute. How many requests arrive between two changes, and how could we do without them?",
+              "answer": "250 per second, so 15,000 per minute, and almost all of them get the same number. We can do without them if the roles are swapped: the page opens one connection, and the **server** sends a message through it when the number changes. That is how **Server-Sent Events** (SSE) work.",
+              "extra": "What does the server pay instead of those requests?",
+              "extraAnswer": "It keeps 1000 connections open and has to remember who is listening. That is why a closed connection is removed from the list at once."
+            },
+            {
+              "id": "r9k7q4",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "The server sends an event through an open response:\n\n```javascript\nres.write(`data: ${JSON.stringify(stanje)}\\n\\n`);\n```\n\nWhat would change if `res.end` stood in place of `res.write`?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Nothing, both functions send text.",
+                  "ok": false,
+                  "why": "Both send text, but `end` also finishes the response."
+                },
+                {
+                  "key": "B",
+                  "text": "The message would arrive, but the connection would end after it.",
+                  "ok": true,
+                  "why": "There would be nothing left to send the next change through."
+                },
+                {
+                  "key": "C",
+                  "text": "The message would not arrive at all.",
+                  "ok": false,
+                  "why": "`end` sends the text before it finishes the response."
+                }
+              ],
+              "analysis": "Answer: B. SSE is an ordinary `GET` whose response does not finish. `write` adds one more part; `end` says that this is the end."
+            },
+            {
+              "id": "r9k7q5",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "This is what has arrived through one connection so far:\n\n```text\nHTTP/1.1 200 OK\nContent-Type: text/event-stream\n\ndata: {\"slobodno\":50,\"izmereno\":\"2026-10-18T08:00:00.000Z\"}\n\ndata: {\"slobodno\":48,\"izmereno\":\"2026-10-18T08:00:09.310Z\"}\n```\n\nHow does the browser know that this is not an ordinary document, and where does the first message end?",
+              "answer": "It knows from the type `text/event-stream`. Each message starts with `data:` and ends with an **empty line**. That is why the browser can hand the first message to the page while the response is still going on.",
+              "extra": "More than 9 seconds passed between the two messages. What did the page send to the server during that time?",
+              "extraAnswer": "Nothing. One request opened the connection, and the server sent a message only when someone made a booking."
+            },
+            {
               "id": "r9k7q1",
               "kind": "pitanje",
               "form": "izbor",
@@ -17133,6 +17761,44 @@
               "analysis": "Answer: C. The full state at the start of the connection makes the missed messages irrelevant."
             },
             {
+              "id": "r9k7q6",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "A different server does not send the whole state but only differences: “2 seats fewer”, then “3 seats fewer”. The page shows 50. The first message is lost because the connection broke, and the second one arrives. What does the page show?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "45, which is the correct number.",
+                  "ok": false,
+                  "why": "Getting 45 takes both messages, and one did not arrive."
+                },
+                {
+                  "key": "B",
+                  "text": "50, because the connection was broken.",
+                  "ok": false,
+                  "why": "The second message arrived and lowered the number."
+                },
+                {
+                  "key": "C",
+                  "text": "47, and the number stays wrong after later messages too.",
+                  "ok": true,
+                  "why": "Every later difference is applied to a wrong number."
+                }
+              ],
+              "analysis": "Answer: C. A lost difference spoils everything after it. When a message carries the whole state, the very next message corrects the number.",
+              "extra": "Where have we seen the same idea before?",
+              "extraAnswer": "In the command that is safe to repeat. “a1 should have 2 seats” is safer than “add 2 seats” for the same reason: it says what the state is, not how much it changes."
+            },
+            {
+              "id": "r9k7q7",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "The server now reports every change by itself, and the page still has the `Osveži` button, which sends an ordinary `GET`. Do we still have to discard older readings?",
+              "answer": "Yes. The response to the `GET` travels one way and the event another. If the `GET` reads 50 and then someone books two seats, the event with 48 can arrive before that response. Both therefore go through the same check of the moment of measurement.",
+              "extra": "The connection breaks and the page notices. What should it do with the number on the screen?",
+              "extraAnswer": "Leave it, let the age grow, and say that the connection is broken. Meanwhile `EventSource` keeps trying to reconnect by itself."
+            },
+            {
               "id": "r9k7q2",
               "kind": "pitanje",
               "form": "izbor",
@@ -17157,10 +17823,44 @@
                   "why": "The correctness of the data does not depend on the type of connection."
                 }
               ],
-              "analysis": "Answer: A. We choose how to refresh by how often the data changes and how late it may be."
+              "analysis": "Answer: A. We choose how to refresh by how often the data changes and how late it may be.",
+              "extra": "What would we choose for a chat between two passengers?",
+              "extraAnswer": "There both sides send, often and quickly, so WebSocket fits. SSE for receiving with an ordinary `POST` for sending also works."
             }
           ],
           "prompts": [
+            {
+              "prompt": "1000 passengers keep the page open, and each page asks the server every 4 seconds. The number of free seats changes once a minute. How many requests arrive between two changes, and how could we do without them?",
+              "answer": "250 per second, so 15,000 per minute, and almost all of them get the same number. We can do without them if the roles are swapped: the page opens one connection, and the **server** sends a message through it when the number changes. That is how **Server-Sent Events** (SSE) work."
+            },
+            {
+              "prompt": "The server sends an event through an open response:\n\n```javascript\nres.write(`data: ${JSON.stringify(stanje)}\\n\\n`);\n```\n\nWhat would change if `res.end` stood in place of `res.write`?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Nothing, both functions send text.",
+                  "ok": false,
+                  "why": "Both send text, but `end` also finishes the response."
+                },
+                {
+                  "key": "B",
+                  "text": "The message would arrive, but the connection would end after it.",
+                  "ok": true,
+                  "why": "There would be nothing left to send the next change through."
+                },
+                {
+                  "key": "C",
+                  "text": "The message would not arrive at all.",
+                  "ok": false,
+                  "why": "`end` sends the text before it finishes the response."
+                }
+              ],
+              "promptAnalysis": "Answer: B. SSE is an ordinary `GET` whose response does not finish. `write` adds one more part; `end` says that this is the end."
+            },
+            {
+              "prompt": "This is what has arrived through one connection so far:\n\n```text\nHTTP/1.1 200 OK\nContent-Type: text/event-stream\n\ndata: {\"slobodno\":50,\"izmereno\":\"2026-10-18T08:00:00.000Z\"}\n\ndata: {\"slobodno\":48,\"izmereno\":\"2026-10-18T08:00:09.310Z\"}\n```\n\nHow does the browser know that this is not an ordinary document, and where does the first message end?",
+              "answer": "It knows from the type `text/event-stream`. Each message starts with `data:` and ends with an **empty line**. That is why the browser can hand the first message to the page while the response is still going on."
+            },
             {
               "prompt": "A page receives the number of free seats over an SSE connection. The connection was broken for 10 seconds, and two reservations were made in that time. What ensures that the page shows the correct number after reconnecting?",
               "options": [
@@ -17184,6 +17884,34 @@
                 }
               ],
               "promptAnalysis": "Answer: C. The full state at the start of the connection makes the missed messages irrelevant."
+            },
+            {
+              "prompt": "A different server does not send the whole state but only differences: “2 seats fewer”, then “3 seats fewer”. The page shows 50. The first message is lost because the connection broke, and the second one arrives. What does the page show?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "45, which is the correct number.",
+                  "ok": false,
+                  "why": "Getting 45 takes both messages, and one did not arrive."
+                },
+                {
+                  "key": "B",
+                  "text": "50, because the connection was broken.",
+                  "ok": false,
+                  "why": "The second message arrived and lowered the number."
+                },
+                {
+                  "key": "C",
+                  "text": "47, and the number stays wrong after later messages too.",
+                  "ok": true,
+                  "why": "Every later difference is applied to a wrong number."
+                }
+              ],
+              "promptAnalysis": "Answer: C. A lost difference spoils everything after it. When a message carries the whole state, the very next message corrects the number."
+            },
+            {
+              "prompt": "The server now reports every change by itself, and the page still has the `Osveži` button, which sends an ordinary `GET`. Do we still have to discard older readings?",
+              "answer": "Yes. The response to the `GET` travels one way and the event another. If the `GET` reads 50 and then someone books two seats, the event with 48 can arrive before that response. Both therefore go through the same check of the moment of measurement."
             },
             {
               "prompt": "A site shows the exchange rate of the euro, which changes once a day. Which way of refreshing is the most reasonable?",
@@ -17210,28 +17938,7 @@
               "promptAnalysis": "Answer: A. We choose how to refresh by how often the data changes and how late it may be."
             }
           ],
-          "prompt": "A page receives the number of free seats over an SSE connection. The connection was broken for 10 seconds, and two reservations were made in that time. What ensures that the page shows the correct number after reconnecting?",
-          "options": [
-            {
-              "key": "A",
-              "text": "The browser keeps the messages that were sent while there was no connection.",
-              "ok": false,
-              "why": "The browser cannot keep messages that never reached it."
-            },
-            {
-              "key": "B",
-              "text": "SSE guarantees that no message can be lost.",
-              "ok": false,
-              "why": "Messages sent during a break do not arrive by themselves."
-            },
-            {
-              "key": "C",
-              "text": "The server sends the full current state right after the connection is made.",
-              "ok": true,
-              "why": "Then it does not matter which messages were missed."
-            }
-          ],
-          "promptAnalysis": "Answer: C. The full state at the start of the connection makes the missed messages irrelevant."
+          "prompt": "1000 passengers keep the page open, and each page asks the server every 4 seconds. The number of free seats changes once a minute. How many requests arrive between two changes, and how could we do without them?"
         }
       ],
       "independentLearning": {

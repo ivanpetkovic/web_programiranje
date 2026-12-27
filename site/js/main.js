@@ -1963,7 +1963,7 @@ function prikazPitanja(blok, oznaka = "", dijagrami = []) {
       if (otvoreno) {
         const why = document.createElement("p");
         why.className = "why";
-        why.textContent = opt.why;
+        why.append(natpisOpcije(opt.why || ""));
         button.append(why);
       }
       button.addEventListener("click", () => {
@@ -3339,7 +3339,7 @@ function nacrtajDiskusijuTeme(item) {
       button.classList.toggle("holds", opt.holds);
       const why = document.createElement("p");
       why.className = "why";
-      why.textContent = opt.why;
+      why.append(natpisOpcije(opt.why || ""));
       button.append(why);
     }
     button.addEventListener("click", () => {
