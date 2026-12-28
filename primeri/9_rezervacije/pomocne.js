@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 
 export function posaljiJson(res, status, podaci) {
   res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-  res.end(JSON.stringify(podaci));
+  res.end(JSON.stringify(podaci) + '\n'); // novi red, zbog čitljivosti u terminalu
 }
 
 export async function procitajJson(req) {

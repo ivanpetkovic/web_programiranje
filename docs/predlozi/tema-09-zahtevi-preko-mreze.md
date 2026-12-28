@@ -1,6 +1,6 @@
 # Predlog: Tema 9 — Zahtevi preko nepouzdane mreže
 
-Jedna tema zamenjuje dve: „API komande, validacija i idempotentnost” (9) i „Svežina podataka, periodično čitanje i push” (11). Predlog je prenet u `kurs.json` i `kurs.en.json`. Konačni tekst koraka je tamo; ovaj dokument ostaje kao obrazloženje izmene. Tema je zatim skraćena na 5 koraka; razlike su u odeljku 10. Primer je posle toga proširen na više polazaka i više karata; to opisuje odeljak 11.
+Jedna tema zamenjuje dve: „API komande, validacija i idempotentnost” (9) i „Svežina podataka, periodično čitanje i push” (11). Predlog je prenet u `kurs.json` i `kurs.en.json`. Konačni tekst koraka je tamo; ovaj dokument ostaje kao obrazloženje izmene. Tema je zatim skraćena na 5 koraka; razlike su u odeljku 10. Primer je posle toga proširen na više polazaka i više karata; to opisuje odeljak 11, a prelazak na terminal odeljak 12.
 
 ## 1. Cilj
 
@@ -125,3 +125,14 @@ Odeljak 10 važi osim u ovome:
 - **JSON Schema** je dodatak za samostalni rad na kraju koraka 1.
 - **Čitanje** je `GET /polasci/:id`. Stranica prikazuje jedan polazak.
 - **Diskusija** ima 14 pitanja za čas i 14 za samostalni rad.
+
+## 12. Glavni tok kroz terminal
+
+Raniji odeljci važe osim u ovome:
+
+- **Svih 5 koraka radi se sa `curl`.** Stranica šalje iste zahteve, pa je dodatak za samostalni rad, na kraju koraka 3 i 5.
+- **`pomocne.js` raste sa potrebom:** `sacekaj` se dodaje u koraku 2, a `posaljiFajl` tek u dodatku sa stranicom.
+- **Korak 3** počinje oblikom mape `rezervacije`, uz razliku između trenutnog stanja i dnevnika izmena. Objašnjen je i `crypto.randomUUID()`.
+- **Korak 4** je preko dva terminala. Polje se zove `vreme` umesto `izmereno`. `Cache-Control` se tu prvi put dodaje.
+- **Korak 5:** trka se pravi na rezervacijama, sa `curl … &`, bez prekidača na stranici. SSE je u glavnom toku.
+- **Minuti:** 12, 9, 11, 8 i 15. Diskusija ima 14 pitanja za čas i 16 za samostalni rad.

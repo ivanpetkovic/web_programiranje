@@ -15358,12 +15358,12 @@
         }
       ],
       "reserve": {
-        "problem": "Na ekranu je 48 slobodnih mesta, izmereno u 08:00:04. Zatim stigne odgovor sa brojem 50, izmeren u 08:00:00. Šta stranica treba da pokaže?",
+        "problem": "Na ekranu je 48 slobodnih mesta, izbrojano u 08:00:04. Zatim stigne odgovor sa brojem 50, izbrojan u 08:00:00. Šta stranica treba da pokaže?",
         "options": [
           {
             "key": "A",
             "text": "48. Pristigli odgovor je stariji od prikazanog.",
-            "why": "Važi trenutak merenja, a ne trenutak dolaska.",
+            "why": "Važi trenutak brojanja, a ne trenutak dolaska.",
             "ok": true
           },
           {
@@ -15389,8 +15389,8 @@
           "name": "Nepoznat ishod",
           "hint": "odgovor nije stigao",
           "body": "Rok zaustavlja čekanje klijenta, a ne posao na serveru. Bez odgovora ne znamo da li je komanda izvršena.",
-          "code": "signal: AbortSignal.timeout(2000)",
-          "codeLanguage": "javascript"
+          "code": "curl -m 2 …",
+          "codeLanguage": "bash"
         },
         {
           "id": "idempotentnost",
@@ -15402,10 +15402,10 @@
         },
         {
           "id": "starost",
-          "name": "Očitavanje i starost",
-          "hint": "vrednost i trenutak",
-          "body": "Uz broj ide trenutak kad je nastao. Stranica pokazuje poslednje poznato stanje i njegovu starost.",
-          "code": "{\"slobodno\":48,\"izmereno\":\"2026-10-18T08:00:04.120Z\"}",
+          "name": "Starost odgovora",
+          "hint": "koliko je prošlo od brojanja",
+          "body": "Odgovor govori kakvo je stanje bilo kad je nastao. Uz broj ide vreme, pa se zna koliko je podatak star.",
+          "code": "{\"slobodno\":47,\"vreme\":\"2026-10-18T08:00:01.000Z\"}",
           "codeLanguage": "text"
         },
         {
@@ -15413,15 +15413,15 @@
           "name": "Periodično čitanje",
           "hint": "klijent pita ponovo",
           "body": "Klijent u razmacima šalje novo čitanje. Sledeće zakazuje tek kad se prethodno završi.",
-          "code": "await ucitajPolazak();\nsetTimeout(ponavljaj, 4000);",
-          "codeLanguage": "javascript"
+          "code": "while true; do curl localhost:3000/polasci/NI-NS-1830; sleep 4; done",
+          "codeLanguage": "bash"
         },
         {
           "id": "trka",
           "name": "Trka",
           "hint": "ko stigne prvi",
-          "body": "Ishod zavisi od redosleda dolaska odgovora. Zato poredimo trenutak merenja i odbacujemo starije očitavanje.",
-          "code": "if (podaci.izmereno < poslednje.izmereno) return;",
+          "body": "Ishod zavisi od redosleda dolaska odgovora. Zato poredimo vreme nastanka i preskačemo stariji odgovor.",
+          "code": "if (stanje.vreme < poslednje.vreme) return;",
           "codeLanguage": "javascript"
         },
         {
@@ -15429,8 +15429,8 @@
           "name": "SSE",
           "hint": "server javlja promenu",
           "body": "Odgovor ostaje otvoren, a server kroz njega šalje poruke. Browser ih prima preko objekta EventSource i sam se ponovo povezuje.",
-          "code": "new EventSource('/dogadjaji/NI-NS-1830')",
-          "codeLanguage": "javascript"
+          "code": "curl -N localhost:3000/dogadjaji/NI-NS-1830",
+          "codeLanguage": "bash"
         }
       ],
       "steps": [
@@ -15456,7 +15456,7 @@
             {
               "id": "r9c1b3",
               "kind": "tekst",
-              "text": "### Šta server pamti\n\nDve stvari:\n- **polaske:** za svaki id, koliko autobus ukupno ima mesta;\n- **rezervacije:** za svaki id, koji je polazak, na čije ime i koliko karata.\n\nBroj slobodnih mesta **ne pamtimo**, nego ga računamo: ukupno mesta minus zbir karata za taj polazak. Kad bismo ga pamtili posebno, morali bismo da ga menjamo uz svaku rezervaciju. Jedna zaboravljena izmena, i dva podatka se više ne slažu.\n\nU punoj implementaciji putnik bi se prvo prijavio. Server bi tada iz sesije znao ko rezerviše, njegovo ime i prezime, pa se oni **ne bi slali u zahtevu**: telo bi imalo samo polazak i broj karata. Tako niko ne bi mogao ni da rezerviše u tuđe ime. Ovde prijavu izostavljamo da bi primer bio kratak, i zato ime šaljemo u telu.\n\nPrvo pravimo server i zahteve šaljemo iz terminala, jer se tamo vidi svaki red. Stranicu dodajemo u koraku 3.\n\n### Gotov deo\n\nNapravi folder `rezervacije` i u njemu `package.json` sa sadržajem `{ \"type\": \"module\" }`, da bi `import` radio. Zatim prekopiraj `pomocne.js`. Taj fajl ne menjamo do kraja teme:"
+              "text": "### Šta server pamti\n\nDve stvari:\n- **polaske:** za svaki id, koliko autobus ukupno ima mesta;\n- **rezervacije:** za svaki id, koji je polazak, na čije ime i koliko karata.\n\nBroj slobodnih mesta **ne pamtimo**, nego ga računamo: ukupno mesta minus zbir karata za taj polazak. Kad bismo ga pamtili posebno, morali bismo da ga menjamo uz svaku rezervaciju. Jedna zaboravljena izmena, i dva podatka se više ne slažu.\n\nU punoj implementaciji putnik bi se prvo prijavio. Server bi tada iz sesije znao ko rezerviše, njegovo ime i prezime, pa se oni **ne bi slali u zahtevu**: telo bi imalo samo polazak i broj karata. Tako niko ne bi mogao ni da rezerviše u tuđe ime. Ovde prijavu izostavljamo da bi primer bio kratak, i zato ime šaljemo u telu.\n\nPrvo pravimo server i zahteve šaljemo iz terminala, jer se tamo vidi svaki red. Stranica u browseru je dodatak za samostalni rad.\n\n### Gotov deo\n\nNapravi folder `rezervacije` i u njemu `package.json` sa sadržajem `{ \"type\": \"module\" }`, da bi `import` radio. Zatim prekopiraj `pomocne.js`. U njemu su dve pomoćne funkcije:"
             },
             {
               "id": "r9c1b4",
@@ -15464,12 +15464,12 @@
               "title": "pomocne.js: prekopiraj",
               "language": "javascript",
               "side": "server",
-              "text": "import fs from 'node:fs/promises';\n\nexport function posaljiJson(res, status, podaci) {\n  res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });\n  res.end(JSON.stringify(podaci));\n}\n\nexport async function procitajJson(req) {\n  let tekst = '';\n  req.setEncoding('utf8');\n  try {\n    for await (const deo of req) tekst += deo;\n    return JSON.parse(tekst);\n  } catch {\n    return undefined; // telo nije JSON\n  }\n}\n\nexport async function posaljiFajl(res, ime, tip) {\n  const sadrzaj = await fs.readFile(new URL(`client/${ime}`, import.meta.url));\n  res.writeHead(200, { 'Content-Type': tip });\n  res.end(sadrzaj);\n}\n\nexport function sacekaj(req) { // ?kasni=5000 → čekaj 5 sekundi\n  const upit = new URLSearchParams(req.url.split('?')[1]);\n  const ms = Number(upit.get('kasni')) || 0;\n  return new Promise((resolve) => setTimeout(resolve, ms));\n}"
+              "text": "export function posaljiJson(res, status, podaci) {\n  res.writeHead(status, { 'Content-Type': 'application/json' });\n  res.end(JSON.stringify(podaci) + '\\n'); // novi red, zbog čitljivosti u terminalu\n}\n\nexport async function procitajJson(req) {\n  let tekst = '';\n  req.setEncoding('utf8');\n  try {\n    for await (const deo of req) tekst += deo;\n    return JSON.parse(tekst);\n  } catch {\n    return undefined; // telo nije JSON\n  }\n}"
             },
             {
               "id": "r9c1b5",
               "kind": "tekst",
-              "text": "- `posaljiJson` šalje odgovor, a `procitajJson` čita telo zahteva. Ako telo nije JSON, vraća `undefined`.\n- `posaljiFajl` treba nam u koraku 3, a `sacekaj` u koraku 2.\n\n### Server\n\nFajl `server.js`:"
+              "text": "`posaljiJson` šalje odgovor, a `procitajJson` čita telo zahteva. Ako telo nije JSON, vraća `undefined`.\n\n### Server\n\nFajl `server.js`:"
             },
             {
               "id": "r9c1b6",
@@ -15477,7 +15477,7 @@
               "title": "server.js",
               "language": "javascript",
               "side": "server",
-              "text": "import http from 'node:http';\nimport { posaljiJson, posaljiFajl, procitajJson, sacekaj } from './pomocne.js';\n\nconst PORT = Number(process.env.PORT) || 3000;\nconst polasci = new Map([\n  ['NI-NS-1830', { ukupno: 50 }], // Niš – Novi Sad u 18:30\n  ['NI-BG-0700', { ukupno: 50 }], // Niš – Beograd u 7:00\n]);\nconst rezervacije = new Map(); // id rezervacije → { polazak, ime, broj }\nlet sledeciId = 1;\n\nfunction slobodnaMesta(polazak) {\n  let slobodno = polasci.get(polazak).ukupno;\n  for (const rezervacija of rezervacije.values()) {\n    if (rezervacija.polazak === polazak) slobodno -= rezervacija.broj;\n  }\n  return slobodno;\n}\n\nfunction citajPolazak(req, res, polazak) {\n  if (!polasci.has(polazak)) return posaljiJson(res, 404, { greska: 'nema tog polaska' });\n  posaljiJson(res, 200, { slobodno: slobodnaMesta(polazak) });\n}\n\nasync function novaRezervacija(req, res) {\n  const podaci = await procitajJson(req); // { polazak, ime, broj }\n  const slobodno = slobodnaMesta(podaci.polazak);\n  if (podaci.broj > slobodno) return posaljiJson(res, 409, { greska: 'nema dovoljno mesta', slobodno });\n\n  const id = String(sledeciId++);\n  rezervacije.set(id, podaci);\n  posaljiJson(res, 201, { id, ...podaci });\n}\n\nasync function obradi(req, res) {\n  const putanja = req.url.split('?')[0];\n  const ruta = `${req.method} ${putanja}`;\n\n  if (req.method === 'GET' && putanja.startsWith('/polasci/')) {\n    await citajPolazak(req, res, putanja.slice('/polasci/'.length));\n  }\n  else if (ruta === 'POST /rezervacije') await novaRezervacija(req, res);\n  else posaljiJson(res, 404, { greska: 'nema te rute' });\n}\n\nhttp.createServer(obradi).listen(PORT, () => {\n  console.log(`Karte na http://localhost:${PORT}`);\n});"
+              "text": "import http from 'node:http';\nimport { posaljiJson, procitajJson } from './pomocne.js';\n\nconst PORT = Number(process.env.PORT) || 3000;\nconst polasci = new Map([\n  ['NI-NS-1830', { ukupno: 50 }], // Niš – Novi Sad u 18:30\n  ['NI-BG-0700', { ukupno: 50 }], // Niš – Beograd u 7:00\n]);\nconst rezervacije = new Map(); // id rezervacije → { polazak, ime, broj }\nlet sledeciId = 1;\n\nfunction slobodnaMesta(polazak) {\n  let slobodno = polasci.get(polazak).ukupno;\n  for (const rezervacija of rezervacije.values()) {\n    if (rezervacija.polazak === polazak) slobodno -= rezervacija.broj;\n  }\n  return slobodno;\n}\n\nfunction citajPolazak(req, res, polazak) {\n  if (!polasci.has(polazak)) return posaljiJson(res, 404, { greska: 'nema tog polaska' });\n  posaljiJson(res, 200, { slobodno: slobodnaMesta(polazak) });\n}\n\nasync function novaRezervacija(req, res) {\n  const podaci = await procitajJson(req); // { polazak, ime, broj }\n  const slobodno = slobodnaMesta(podaci.polazak);\n  if (podaci.broj > slobodno) return posaljiJson(res, 409, { greska: 'nema dovoljno mesta', slobodno });\n\n  const id = String(sledeciId++);\n  rezervacije.set(id, podaci);\n  posaljiJson(res, 201, { id, ...podaci });\n}\n\nasync function obradi(req, res) {\n  const putanja = req.url.split('?')[0];\n  const ruta = `${req.method} ${putanja}`;\n\n  if (req.method === 'GET' && putanja.startsWith('/polasci/')) {\n    await citajPolazak(req, res, putanja.slice('/polasci/'.length));\n  }\n  else if (ruta === 'POST /rezervacije') await novaRezervacija(req, res);\n  else posaljiJson(res, 404, { greska: 'nema te rute' });\n}\n\nhttp.createServer(obradi).listen(PORT, () => {\n  console.log(`Karte na http://localhost:${PORT}`);\n});"
             },
             {
               "id": "r9c1b7",
@@ -15863,13 +15863,39 @@
           "level": "Primena",
           "minutes": 9,
           "exampleKind": "eksperiment",
-          "text": "### Šta može da pukne\n\nIzmeđu putnika i servera su telefon, Wi-Fi i internet. Mogu da se dese tri stvari:\n1. **Zahtev ne stigne** do servera. Rezervacije nema.\n2. **Odgovor ne stigne** do putnika. Rezervacija postoji, a on to ne zna.\n3. **Odgovor zakasni.** Time se bavimo u koraku 5.\n\nU prva dva slučaja putnik vidi isto: ništa.\n\n### Pravimo kvar namerno\n\nIzgubljen odgovor je redak, pa ga pravimo sami. U funkciji `novaRezervacija`, odmah posle upisa, dodaj jednu liniju:",
+          "text": "### Šta može da pukne\n\nIzmeđu putnika i servera su telefon, Wi-Fi i internet. Mogu da se dese tri stvari:\n1. **Zahtev ne stigne** do servera. Rezervacije nema.\n2. **Odgovor ne stigne** do putnika. Rezervacija postoji, a on to ne zna.\n3. **Odgovor zakasni.** Time se bavimo u koraku 5.\n\nU prva dva slučaja putnik vidi isto: ništa.\n\n### Server koji kasni\n\nIzgubljen odgovor je redak, pa ga pravimo namerno. Na kraj fajla `pomocne.js` dodaj funkciju koja čeka onoliko milisekundi koliko piše u adresi:",
           "keyIdea": "Istek roka na klijentu ne prekida posao na serveru. Kada odgovor ne stigne, ishod je nepoznat, pa stranica ne sme da napiše „nije uspelo”.",
           "blocks": [
             {
               "id": "r9c2b1",
               "kind": "tekst",
-              "text": "### Šta može da pukne\n\nIzmeđu putnika i servera su telefon, Wi-Fi i internet. Mogu da se dese tri stvari:\n1. **Zahtev ne stigne** do servera. Rezervacije nema.\n2. **Odgovor ne stigne** do putnika. Rezervacija postoji, a on to ne zna.\n3. **Odgovor zakasni.** Time se bavimo u koraku 5.\n\nU prva dva slučaja putnik vidi isto: ništa.\n\n### Pravimo kvar namerno\n\nIzgubljen odgovor je redak, pa ga pravimo sami. U funkciji `novaRezervacija`, odmah posle upisa, dodaj jednu liniju:"
+              "text": "### Šta može da pukne\n\nIzmeđu putnika i servera su telefon, Wi-Fi i internet. Mogu da se dese tri stvari:\n1. **Zahtev ne stigne** do servera. Rezervacije nema.\n2. **Odgovor ne stigne** do putnika. Rezervacija postoji, a on to ne zna.\n3. **Odgovor zakasni.** Time se bavimo u koraku 5.\n\nU prva dva slučaja putnik vidi isto: ništa.\n\n### Server koji kasni\n\nIzgubljen odgovor je redak, pa ga pravimo namerno. Na kraj fajla `pomocne.js` dodaj funkciju koja čeka onoliko milisekundi koliko piše u adresi:"
+            },
+            {
+              "id": "r9c2b10",
+              "kind": "kod",
+              "title": "pomocne.js: dodaj na kraj",
+              "language": "javascript",
+              "side": "server",
+              "text": "export function sacekaj(req) { // ?kasni=5000 → čekaj 5 sekundi\n  const upit = new URLSearchParams(req.url.split('?')[1]);\n  const ms = Number(upit.get('kasni')) || 0;\n  return new Promise((resolve) => setTimeout(resolve, ms));\n}"
+            },
+            {
+              "id": "r9c2b11",
+              "kind": "tekst",
+              "text": "U `server.js` dopuni `import`:"
+            },
+            {
+              "id": "r9c2b12",
+              "kind": "kod",
+              "title": "server.js: import",
+              "language": "javascript",
+              "side": "server",
+              "text": "import { posaljiJson, procitajJson, sacekaj } from './pomocne.js';"
+            },
+            {
+              "id": "r9c2b13",
+              "kind": "tekst",
+              "text": "U funkciji `novaRezervacija`, odmah posle upisa, dodaj jednu liniju:"
             },
             {
               "id": "r9c2b2",
@@ -15882,7 +15908,7 @@
             {
               "id": "r9c2b3",
               "kind": "tekst",
-              "text": "Sa `?kasni=5000` server **završi posao**, pa tek posle 5 sekundi odgovori. Putnik ne čeka toliko: `curl` sa opcijom `-m 2` odustaje posle 2 sekunde. Ponovo pokreni server i pošalji:"
+              "text": "Zahtev na adresu sa `?kasni=5000` server **odmah obradi**, a odgovori tek posle 5 sekundi. Bez tog dodatka odgovara odmah, kao i do sada.\n\n### Klijent koji ne čeka dugo: `curl -m 2`\n\n`curl` obično čeka odgovor koliko god treba. Opcija `-m` (max time) zadaje najduže trajanje u sekundama. Komanda `curl -m 2 …` zato znači: „čekaj najviše 2 sekunde, pa odustani”. Kad rok istekne, `curl` prekine vezu i ispiše grešku broj 28.\n\nTako radi svaki ozbiljan klijent. Niko ne gleda zauvek u prazan ekran.\n\n### Eksperiment\n\nServer kasni 5 sekundi, a klijent čeka najviše 2. Ponovo pokreni server i pošalji:"
             },
             {
               "id": "r9c2b4",
@@ -16135,15 +16161,46 @@
         {
           "title": "Komanda koja sme da se ponovi",
           "level": "Primena",
-          "minutes": 14,
+          "minutes": 11,
           "exampleKind": "aplikacija",
-          "text": "### Promenimo rečenicu\n\n`POST /rezervacije` kaže: „napravi **novu** rezervaciju, 3 karte za Anu”. Server je dvaput čuo istu rečenicu i dvaput je poslušao. Ne može da zna da li je to ponovljen zahtev ili Ana hoće još 3 karte.\n\nZato kažemo drugačije: „rezervacija **a1** je: Ana, 3 karte”. Ako to kažemo dvaput, i dalje postoji jedna rezervacija a1.\n\nPotrebne su dve izmene:\n1. Id pravi **klijent**, pre prvog slanja. Tako ga zna i kad odgovor ne stigne.\n2. Metod je `PUT`, a id je u putanji: `PUT /rezervacije/a1`.\n\n### Server\n\nObriši `sledeciId`, a funkciju `novaRezervacija` zameni ovom:",
+          "text": "### Kako rezervacije izgledaju u memoriji\n\nPosle eksperimenta iz prošlog koraka, u mapi `rezervacije` piše ovo:",
           "keyIdea": "Operacija je idempotentna kada više izvršavanja ostavlja isto stanje kao jedno. Ako klijent napravi id i šalje ga u svakom pokušaju, posle izgubljenog odgovora sme da ponovi komandu.",
           "blocks": [
             {
               "id": "r9c3b1",
               "kind": "tekst",
-              "text": "### Promenimo rečenicu\n\n`POST /rezervacije` kaže: „napravi **novu** rezervaciju, 3 karte za Anu”. Server je dvaput čuo istu rečenicu i dvaput je poslušao. Ne može da zna da li je to ponovljen zahtev ili Ana hoće još 3 karte.\n\nZato kažemo drugačije: „rezervacija **a1** je: Ana, 3 karte”. Ako to kažemo dvaput, i dalje postoji jedna rezervacija a1.\n\nPotrebne su dve izmene:\n1. Id pravi **klijent**, pre prvog slanja. Tako ga zna i kad odgovor ne stigne.\n2. Metod je `PUT`, a id je u putanji: `PUT /rezervacije/a1`.\n\n### Server\n\nObriši `sledeciId`, a funkciju `novaRezervacija` zameni ovom:"
+              "text": "### Kako rezervacije izgledaju u memoriji\n\nPosle eksperimenta iz prošlog koraka, u mapi `rezervacije` piše ovo:"
+            },
+            {
+              "id": "r9c3b15",
+              "kind": "kod",
+              "title": "rezervacije: ključ → vrednost",
+              "language": "text",
+              "text": "\"1\" → { polazak: \"NI-NS-1830\", ime: \"Ana\", broj: 3 }\n\"2\" → { polazak: \"NI-NS-1830\", ime: \"Ana\", broj: 3 }"
+            },
+            {
+              "id": "r9c3b16",
+              "kind": "tekst",
+              "text": "- **Ključ** je samo id rezervacije. Polazak ne mora da bude deo ključa, jer je id već jedinstven.\n- **Vrednost** je sve ostalo: polazak, ime i broj karata.\n\nMapa čuva **trenutno stanje**. To nije dnevnik izmena (audit log). Kad se rezervacija promeni, nova vrednost zameni staru i stara se više ne vidi. U dnevniku bi svaka promena bila nov red: „a1 napravljena, 3 karte”, pa „a1 promenjena na 5”. Dnevnik nam ovde ne treba.\n\nU mapi se vidi i problem: ista rezervacija je upisana dvaput, pod ključevima 1 i 2.\n\n### Promenimo rečenicu\n\n`POST /rezervacije` kaže: „napravi **novu** rezervaciju, 3 karte za Anu”. Server je dvaput čuo istu rečenicu i dvaput je poslušao, svaki put sa novim ključem. Ne može da zna da li je to ponovljen zahtev ili Ana hoće još 3 karte.\n\nZato kažemo drugačije: „rezervacija **a1** je: Ana, 3 karte”. Ako to kažemo dvaput, i dalje postoji jedna rezervacija a1.\n\nPotrebne su dve izmene:\n1. Id pravi **klijent**, pre prvog slanja. Tako ga zna i kad odgovor ne stigne.\n2. Metod je `PUT`, a id je u putanji: `PUT /rezervacije/a1`.\n\n### Odakle klijentu id\n\nDva putnika ne smeju da izaberu isti id. Zato ga program ne smišlja, nego pravi nasumično:"
+            },
+            {
+              "id": "r9c3b17",
+              "kind": "kod",
+              "title": "Terminal: napravi id",
+              "language": "bash",
+              "text": "node -e \"console.log(crypto.randomUUID())\""
+            },
+            {
+              "id": "r9c3b18",
+              "kind": "kod",
+              "title": "Ishod: svaki put drugačiji",
+              "language": "text",
+              "text": "3f1c9a52-7b0e-4d6a-9c41-52e8b7a0d913"
+            },
+            {
+              "id": "r9c3b19",
+              "kind": "tekst",
+              "text": "To je **UUID**, isto što i **GUID**: dva imena za isti oblik od 128 bita. GUID je naziv koji koristi Microsoft. Ovde su 122 bita nasumična, pa je verovatnoća da se dva poklope zanemarljiva. Ista funkcija postoji u Node-u i u browseru (tamo samo na `https` i `localhost`).\n\nU primerima pišemo `a1`, da se lakše čita.\n\n### Server\n\nObriši `sledeciId`, a funkciju `novaRezervacija` zameni ovom:"
             },
             {
               "id": "r9c3b2",
@@ -16169,15 +16226,15 @@
             {
               "id": "r9c3b3",
               "kind": "tekst",
-              "text": "Isto pravilo važi i kad Ana promeni broj karata. Ako a1 sa 3 karte postane a1 sa 5, server proverava da li ima mesta za 5, a ne za 5 povrh one 3.\n\nU funkciji `obradi` zameni `if` niz. Dodali smo i dva fajla stranice:"
+              "text": "Isto pravilo važi i kad Ana promeni broj karata. Ako a1 sa 3 karte postane a1 sa 5, server proverava da li ima mesta za 5, a ne za 5 povrh one 3.\n\nU funkciji `obradi` rutu `POST /rezervacije` zameni ovom:"
             },
             {
               "id": "r9c3b4",
               "kind": "kod",
-              "title": "server.js: rute",
+              "title": "server.js: ruta za PUT",
               "language": "javascript",
               "side": "server",
-              "text": "  if (ruta === 'GET /') await posaljiFajl(res, 'index.html', 'text/html; charset=utf-8');\n  else if (ruta === 'GET /app.js') await posaljiFajl(res, 'app.js', 'text/javascript; charset=utf-8');\n  else if (req.method === 'GET' && putanja.startsWith('/polasci/')) {\n    await citajPolazak(req, res, putanja.slice('/polasci/'.length));\n  }\n  else if (req.method === 'PUT' && putanja.startsWith('/rezervacije/')) {\n    await postaviRezervaciju(req, res, putanja.slice('/rezervacije/'.length));\n  }\n  else posaljiJson(res, 404, { greska: 'nema te rute' });"
+              "text": "  else if (req.method === 'PUT' && putanja.startsWith('/rezervacije/')) {\n    await postaviRezervaciju(req, res, putanja.slice('/rezervacije/'.length));\n  }"
             },
             {
               "id": "r9c3b5",
@@ -16201,7 +16258,44 @@
             {
               "id": "r9c3b8",
               "kind": "tekst",
-              "text": "Mesta je ostalo 47, a Ana sada **zna** da je rezervisano.\n\n### Reč za to: idempotentnost\n\nOperacija je **idempotentna** kada više izvršavanja ostavlja isto stanje kao jedno.\n\n| Operacija | Posle jednom | Posle dvaput | Idempotentna |\n|---|---|---|---|\n| rezervacija a1 je: Ana, 3 karte | 3 karte | 3 karte | da |\n| obriši a1 | nema a1 | nema a1 | da |\n| napravi novu rezervaciju, 3 karte | 3 karte | 6 karata | ne |\n| dodaj još 1 kartu u a1 | 4 karte | 5 karata | ne |\n\nGleda se **stanje**, a ne odgovor: prvi put stigne `201`, drugi put `200`, a operacija je i dalje idempotentna.\n\nNeki servisi zadržavaju `POST`, a isti trik rade kroz zaglavlje `Idempotency-Key`. Tako se, na primer, sprečava dvostruka naplata.\n\n### Stranica\n\nNapravi folder `client` i u njemu dva fajla. Prvi je ceo i više ga ne menjamo:"
+              "text": "Mesta je ostalo 47, a Ana sada **zna** da je rezervisano.\n\n### Reč za to: idempotentnost\n\nOperacija je **idempotentna** kada više izvršavanja ostavlja isto stanje kao jedno.\n\n| Operacija | Posle jednom | Posle dvaput | Idempotentna |\n|---|---|---|---|\n| rezervacija a1 je: Ana, 3 karte | 3 karte | 3 karte | da |\n| obriši a1 | nema a1 | nema a1 | da |\n| napravi novu rezervaciju, 3 karte | 3 karte | 6 karata | ne |\n| dodaj još 1 kartu u a1 | 4 karte | 5 karata | ne |\n\nGleda se **stanje**, a ne odgovor: prvi put stigne `201`, drugi put `200`, a operacija je i dalje idempotentna.\n\nNeki servisi zadržavaju `POST`, a isti trik rade kroz zaglavlje `Idempotency-Key`. Tako se, na primer, sprečava dvostruka naplata.\n\n### Kada se pravi nov id\n\n- Odgovor nije stigao: id **ostaje isti**, jer je to i dalje ista rezervacija.\n- Stigla je potvrda: sledeća rezervacija dobija **nov** id, jer je to nova namera."
+            },
+            {
+              "id": "r9c3b12",
+              "kind": "highlight",
+              "role": "kljucna",
+              "text": "Operacija je idempotentna kada više izvršavanja ostavlja isto stanje kao jedno. Ako klijent napravi id i šalje ga u svakom pokušaju, posle izgubljenog odgovora sme da ponovi komandu."
+            },
+            {
+              "id": "r9c3b20",
+              "kind": "tekst",
+              "text": "### Dodatak za samostalni rad: stranica\n\nOvaj deo ne prelazimo na času. Stranica šalje **iste zahteve** kao `curl`, samo iz forme. Novo je to što sama pravi id i pamti ga dok ne stigne potvrda.\n\nBrowser stranicu dobija od našeg servera, i to u dva zahteva:\n1. `GET /` vraća `index.html`.\n2. U njemu piše `<script src=\"/app.js\">`, pa browser sam pošalje i `GET /app.js`.\n\nBez druge rute stranica bi se prikazala, ali dugme ne bi radilo, jer browser ne bi dobio kod. Zato serveru treba funkcija koja šalje fajl. Dodaj je na kraj fajla `pomocne.js`, a `import` prebaci na vrh:"
+            },
+            {
+              "id": "r9c3b21",
+              "kind": "kod",
+              "title": "pomocne.js: slanje fajla",
+              "language": "javascript",
+              "side": "server",
+              "text": "import fs from 'node:fs/promises';\n\nexport async function posaljiFajl(res, ime, tip) {\n  const sadrzaj = await fs.readFile(new URL(`client/${ime}`, import.meta.url));\n  res.writeHead(200, { 'Content-Type': tip });\n  res.end(sadrzaj);\n}"
+            },
+            {
+              "id": "r9c3b22",
+              "kind": "tekst",
+              "text": "U `server.js` dodaj `posaljiFajl` u `import`, a u `obradi`, ispred poslednjeg `else`, dve rute:"
+            },
+            {
+              "id": "r9c3b23",
+              "kind": "kod",
+              "title": "server.js: rute za stranicu",
+              "language": "javascript",
+              "side": "server",
+              "text": "  else if (ruta === 'GET /') await posaljiFajl(res, 'index.html', 'text/html; charset=utf-8');\n  else if (ruta === 'GET /app.js') await posaljiFajl(res, 'app.js', 'text/javascript; charset=utf-8');"
+            },
+            {
+              "id": "r9c3b24",
+              "kind": "tekst",
+              "text": "Napravi folder `client` i u njemu dva fajla:"
             },
             {
               "id": "r9c3b9",
@@ -16209,7 +16303,7 @@
               "title": "client/index.html",
               "language": "html",
               "side": "browser",
-              "text": "<!doctype html>\n<html lang=\"sr\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Niš – Novi Sad u 18:30</title>\n</head>\n<body>\n  <h1>Niš – Novi Sad u 18:30</h1>\n  <p>Slobodnih mesta: <strong id=\"slobodno\">?</strong> <span id=\"starost\"></span></p>\n  <button id=\"osvezi\">Osveži</button>\n\n  <form id=\"rezervacija\">\n    <label>Ime <input name=\"ime\" required></label>\n    <label>Broj karata <input name=\"broj\" type=\"number\" min=\"1\" value=\"1\" required></label>\n    <button>Rezerviši</button>\n  </form>\n  <p id=\"poruka\"></p>\n  <label><input type=\"checkbox\" id=\"uspori\"> Odgovor kasni 5 s (eksperiment)</label>\n\n  <script src=\"/app.js\"></script>\n</body>\n</html>"
+              "text": "<!doctype html>\n<html lang=\"sr\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Niš – Novi Sad u 18:30</title>\n</head>\n<body>\n  <h1>Niš – Novi Sad u 18:30</h1>\n  <p>Slobodnih mesta: <strong id=\"slobodno\">?</strong></p>\n  <button id=\"osvezi\">Osveži</button>\n\n  <form id=\"rezervacija\">\n    <label>Ime <input name=\"ime\" required></label>\n    <label>Broj karata <input name=\"broj\" type=\"number\" min=\"1\" value=\"1\" required></label>\n    <button>Rezerviši</button>\n  </form>\n  <p id=\"poruka\"></p>\n\n  <script src=\"/app.js\"></script>\n</body>\n</html>"
             },
             {
               "id": "r9c3b10",
@@ -16217,18 +16311,12 @@
               "title": "client/app.js",
               "language": "javascript",
               "side": "browser",
-              "text": "const POLAZAK = 'NI-NS-1830';\nconst slobodno = document.querySelector('#slobodno');\nconst osvezi = document.querySelector('#osvezi');\nconst forma = document.querySelector('#rezervacija');\nconst poruka = document.querySelector('#poruka');\nconst uspori = document.querySelector('#uspori');\nlet idRezervacije = crypto.randomUUID(); // važi dok ne stigne potvrda\n\nasync function ucitajPolazak() {\n  const odgovor = await fetch(`/polasci/${POLAZAK}`);\n  const podaci = await odgovor.json();\n  slobodno.textContent = podaci.slobodno;\n}\n\nasync function rezervisi(dogadjaj) {\n  dogadjaj.preventDefault(); // bez ovoga bi browser napustio stranicu\n  const polja = new FormData(forma);\n  const rezervacija = {\n    polazak: POLAZAK,\n    ime: polja.get('ime'),\n    broj: Number(polja.get('broj')), // iz forme stiže tekst\n  };\n  const kasni = uspori.checked ? '?kasni=5000' : '';\n  poruka.textContent = 'Šaljem…';\n\n  try {\n    const odgovor = await fetch(`/rezervacije/${idRezervacije}${kasni}`, {\n      method: 'PUT',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify(rezervacija),\n      signal: AbortSignal.timeout(2000), // posle 2 s odustajemo\n    });\n    const podaci = await odgovor.json();\n    if (odgovor.ok) {\n      poruka.textContent = `Rezervisano: ${podaci.ime}, karata: ${podaci.broj}.`;\n      idRezervacije = crypto.randomUUID(); // sledeći klik je nova rezervacija\n    } else {\n      poruka.textContent = `Odbijeno: ${podaci.greska}.`;\n    }\n  } catch {\n    poruka.textContent = 'Nema odgovora. Klikni ponovo, nećeš rezervisati dvaput.';\n  }\n\n  await ucitajPolazak();\n}\n\nforma.addEventListener('submit', rezervisi);\nosvezi.addEventListener('click', ucitajPolazak);\nucitajPolazak();"
+              "text": "const POLAZAK = 'NI-NS-1830';\nconst slobodno = document.querySelector('#slobodno');\nconst osvezi = document.querySelector('#osvezi');\nconst forma = document.querySelector('#rezervacija');\nconst poruka = document.querySelector('#poruka');\nlet idRezervacije = crypto.randomUUID(); // važi dok ne stigne potvrda\n\nasync function ucitajPolazak() {\n  const odgovor = await fetch(`/polasci/${POLAZAK}`);\n  const podaci = await odgovor.json();\n  slobodno.textContent = podaci.slobodno;\n}\n\nasync function rezervisi(dogadjaj) {\n  dogadjaj.preventDefault(); // bez ovoga bi browser napustio stranicu\n  const polja = new FormData(forma);\n  const rezervacija = {\n    polazak: POLAZAK,\n    ime: polja.get('ime'),\n    broj: Number(polja.get('broj')), // iz forme stiže tekst\n  };\n  poruka.textContent = 'Šaljem…';\n\n  try {\n    const odgovor = await fetch(`/rezervacije/${idRezervacije}`, {\n      method: 'PUT',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify(rezervacija),\n      signal: AbortSignal.timeout(2000), // isto što i curl -m 2\n    });\n    const podaci = await odgovor.json();\n    if (odgovor.ok) {\n      poruka.textContent = `Rezervisano: ${podaci.ime}, karata: ${podaci.broj}.`;\n      idRezervacije = crypto.randomUUID(); // sledeći klik je nova rezervacija\n    } else {\n      poruka.textContent = `Odbijeno: ${podaci.greska}.`;\n    }\n  } catch {\n    poruka.textContent = 'Nema odgovora. Klikni ponovo, nećeš rezervisati dvaput.';\n  }\n\n  await ucitajPolazak();\n}\n\nforma.addEventListener('submit', rezervisi);\nosvezi.addEventListener('click', ucitajPolazak);\nucitajPolazak();"
             },
             {
               "id": "r9c3b11",
               "kind": "tekst",
-              "text": "Stranica prikazuje samo jedan polazak, iz konstante `POLAZAK`. Vrednosti iz forme su uvek tekst, pa `\"3\"` pretvaramo u broj 3. Bez toga bi server vratio `400`.\n\nTri ishoda iz prošlog koraka su tri poruke: uspeh, odbijanje i `catch`, kada odgovora nema.\n\nNajvažnije je **kada** se id menja:\n- posle isteka roka id **ostaje isti**, jer je to i dalje ista rezervacija;\n- posle potvrde pravi se **nov**, jer je sledeći klik nova namera.\n\nIsprobaj: otvori `http://localhost:3000`, uključi prekidač i upiši 3 karte i klikni `Rezerviši`. Zatim ga isključi i klikni ponovo. Broj slobodnih mesta padne za 3, a ne za 6."
-            },
-            {
-              "id": "r9c3b12",
-              "kind": "highlight",
-              "role": "kljucna",
-              "text": "Operacija je idempotentna kada više izvršavanja ostavlja isto stanje kao jedno. Ako klijent napravi id i šalje ga u svakom pokušaju, posle izgubljenog odgovora sme da ponovi komandu."
+              "text": "- Stranica prikazuje samo jedan polazak, iz konstante `POLAZAK`.\n- Vrednosti iz forme su uvek tekst, pa `\"3\"` pretvaramo u broj 3. Bez toga bi server vratio `400`.\n- `AbortSignal.timeout(2000)` je isto što i `-m 2`: posle 2 sekunde `fetch` baci grešku i izvrši se `catch`.\n\nIsprobaj: otvori `http://localhost:3000` i rezerviši 3 karte. Zatim u `fetch` za rezervaciju na kraj adrese privremeno dodaj `?kasni=5000`, osveži stranicu i dvaput zaredom rezerviši 3 karte, svaki put sačekaj poruku. Oba puta piše da odgovora nema, a broj mesta padne za 3, a ne za 6."
             }
           ],
           "discussion": [
@@ -16317,6 +16405,22 @@
               "form": "tekst",
               "text": "Servis za plaćanje prima samo `POST /uplate`. Odgovor na uplatu od 3000 dinara se izgubi. Kako da klijent sme da ponovi zahtev, a da kupac ne plati dvaput?",
               "answer": "Klijent napravi nasumičan ključ i pošalje ga u zaglavlju `Idempotency-Key`, isti u svakom pokušaju. Server zapamti ključ i odgovor. Kad ključ vidi drugi put, vrati zapamćen odgovor i ne naplaćuje ponovo."
+            },
+            {
+              "id": "r9c3q6",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Mapa `rezervacije` uz ključ `a1` čuva polazak, ime i broj karata. Ana je prvo uzela 3 karte, pa promenila na 5. Da li iz mape može da se sazna da je ranije imala 3?",
+              "answer": "Ne može. Mapa čuva samo trenutno stanje, a nova vrednost je zamenila staru. Za istoriju treba **dnevnik izmena** (audit log), u koji se svaka promena dopisuje kao nov red i nijedan se ne menja.",
+              "extra": "Da li bi ključ trebalo da bude par `[polazak, id]`?",
+              "extraAnswer": "Ne treba. Id je već jedinstven. Sa parom bi zahtev koji a1 prebaci na drugi polazak napravio drugu rezervaciju, a stara bi ostala."
+            },
+            {
+              "id": "r9c3q7",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Zašto klijent id pravi sa `crypto.randomUUID()`, a ne kao redni broj 1, 2, 3?",
+              "answer": "Svaki klijent bi brojao od 1, pa bi dva putnika poslala isti id i jedan bi drugom promenio rezervaciju. UUID (isto što i GUID) ima 122 nasumična bita, pa se klijenti ne moraju dogovarati."
             }
           ],
           "prompts": [
@@ -16379,92 +16483,125 @@
             {
               "prompt": "Servis za plaćanje prima samo `POST /uplate`. Odgovor na uplatu od 3000 dinara se izgubi. Kako da klijent sme da ponovi zahtev, a da kupac ne plati dvaput?",
               "answer": "Klijent napravi nasumičan ključ i pošalje ga u zaglavlju `Idempotency-Key`, isti u svakom pokušaju. Server zapamti ključ i odgovor. Kad ključ vidi drugi put, vrati zapamćen odgovor i ne naplaćuje ponovo."
+            },
+            {
+              "prompt": "Mapa `rezervacije` uz ključ `a1` čuva polazak, ime i broj karata. Ana je prvo uzela 3 karte, pa promenila na 5. Da li iz mape može da se sazna da je ranije imala 3?",
+              "answer": "Ne može. Mapa čuva samo trenutno stanje, a nova vrednost je zamenila staru. Za istoriju treba **dnevnik izmena** (audit log), u koji se svaka promena dopisuje kao nov red i nijedan se ne menja."
+            },
+            {
+              "prompt": "Zašto klijent id pravi sa `crypto.randomUUID()`, a ne kao redni broj 1, 2, 3?",
+              "answer": "Svaki klijent bi brojao od 1, pa bi dva putnika poslala isti id i jedan bi drugom promenio rezervaciju. UUID (isto što i GUID) ima 122 nasumična bita, pa se klijenti ne moraju dogovarati."
             }
           ],
           "prompt": "Komanda glasi: „napravi novu rezervaciju, 3 karte za Anu”. Server je čuo dvaput i napravio dve. Kako da promenimo rečenicu tako da sme da se kaže više puta?"
         },
         {
-          "title": "Koliko je star broj na ekranu",
+          "title": "Koliko je star odgovor",
           "level": "Osnovno",
           "minutes": 8,
-          "exampleKind": "aplikacija",
-          "text": "### Dva putnika, dva broja\n\nDo sada smo gledali slanje. Sada gledamo čitanje.\n\nOtvori stranicu u dva prozora. U oba piše 50. U levom rezerviši jednu kartu: levi pokaže 49, a u desnom **i dalje piše 50**. Desni prozor nije pogrešio. Pokazuje ono što je server odgovorio kad je poslednji put pitan.\n\nProblem je što broj 50 izgleda isto i kad je star sekundu i kad je star sat. Zato uz broj šaljemo i trenutak kad je nastao.\n\n### Server šalje trenutak\n\nU `server.js` funkciju `citajPolazak` zameni ovim dvema:",
-          "keyIdea": "Broj na ekranu je poslednje poznato stanje, a ne sadašnje. Zato očitavanje nosi i trenutak kad je nastalo, a stranica pokazuje njegovu starost.",
+          "exampleKind": "eksperiment",
+          "text": "### Odgovor je fotografija\n\nDo sada smo gledali slanje. Sada gledamo čitanje. Ponovo pokreni server i otvori dva terminala. Komande šalji ovim redom:",
+          "keyIdea": "Odgovor govori kakvo je stanje bilo kad je nastao, a ne kakvo je sada. Zato uz broj ide i vreme, a `Cache-Control: no-store` sprečava da browser prikaže stari odgovor umesto novog.",
           "blocks": [
             {
               "id": "r9c4b1",
               "kind": "tekst",
-              "text": "### Dva putnika, dva broja\n\nDo sada smo gledali slanje. Sada gledamo čitanje.\n\nOtvori stranicu u dva prozora. U oba piše 50. U levom rezerviši jednu kartu: levi pokaže 49, a u desnom **i dalje piše 50**. Desni prozor nije pogrešio. Pokazuje ono što je server odgovorio kad je poslednji put pitan.\n\nProblem je što broj 50 izgleda isto i kad je star sekundu i kad je star sat. Zato uz broj šaljemo i trenutak kad je nastao.\n\n### Server šalje trenutak\n\nU `server.js` funkciju `citajPolazak` zameni ovim dvema:"
+              "text": "### Odgovor je fotografija\n\nDo sada smo gledali slanje. Sada gledamo čitanje. Ponovo pokreni server i otvori dva terminala. Komande šalji ovim redom:"
+            },
+            {
+              "id": "r9c4b14",
+              "kind": "kod",
+              "title": "Prvi terminal: pročitaj broj",
+              "language": "bash",
+              "text": "curl localhost:3000/polasci/NI-NS-1830"
+            },
+            {
+              "id": "r9c4b15",
+              "kind": "kod",
+              "title": "Drugi terminal: rezerviši 3 karte",
+              "language": "bash",
+              "text": "curl -X PUT localhost:3000/rezervacije/a1 -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'"
+            },
+            {
+              "id": "r9c4b16",
+              "kind": "tekst",
+              "text": "U prvom terminalu i dalje piše `{\"slobodno\":50}`, a slobodno je 47. Server nije pogrešio: u trenutku čitanja bilo je 50. Odgovor je kao **fotografija**. Pokazuje šta je bilo kad je snimljena i ne menja se kad se svet promeni.\n\nProblem je što na našoj fotografiji **nema datuma**. Ko pogleda `{\"slobodno\":50}`, ne može da zna da li je to bilo pre sekunde ili jutros.\n\n### Server upisuje vreme\n\nZato uz broj šaljemo i vreme kada su mesta izbrojana. U `server.js` dodaj funkciju:"
             },
             {
               "id": "r9c4b2",
               "kind": "kod",
-              "title": "server.js: stanje sa trenutkom",
+              "title": "server.js: stanje sa vremenom",
               "language": "javascript",
               "side": "server",
-              "text": "function stanjePolaska(polazak) {\n  return { slobodno: slobodnaMesta(polazak), izmereno: new Date().toISOString() };\n}\n\nasync function citajPolazak(req, res, polazak) {\n  if (!polasci.has(polazak)) return posaljiJson(res, 404, { greska: 'nema tog polaska' });\n  const stanje = stanjePolaska(polazak); // izbrojano sada\n  await sacekaj(req);                    // odlaže samo ako piše ?kasni=…\n  posaljiJson(res, 200, stanje);\n}"
+              "text": "function stanjePolaska(polazak) {\n  return { slobodno: slobodnaMesta(polazak), vreme: new Date().toISOString() };\n}"
             },
             {
               "id": "r9c4b3",
               "kind": "tekst",
-              "text": "Ruta ostaje ista, a odgovor sada nosi i trenutak:"
+              "text": "U funkciji `citajPolazak` poslednju liniju zameni ovom:"
+            },
+            {
+              "id": "r9c4b4",
+              "kind": "kod",
+              "title": "server.js: poslednja linija u citajPolazak",
+              "language": "javascript",
+              "side": "server",
+              "text": "  posaljiJson(res, 200, stanjePolaska(polazak));"
+            },
+            {
+              "id": "r9c4b17",
+              "kind": "tekst",
+              "text": "Ponovo pokreni server i ponovi čitanje:"
             },
             {
               "id": "r9c4b5",
               "kind": "kod",
-              "title": "Odgovor: broj i trenutak",
+              "title": "Odgovor: broj i vreme",
               "language": "text",
-              "text": "HTTP/1.1 200 OK\nContent-Type: application/json\nCache-Control: no-store\n\n{\"slobodno\":49,\"izmereno\":\"2026-10-18T08:00:04.120Z\"}"
+              "text": "{\"slobodno\":50,\"vreme\":\"2026-10-18T08:00:00.000Z\"}"
             },
             {
               "id": "r9c4b6",
               "kind": "tekst",
-              "text": "- `izmereno`: kada je server izbrojao mesta. `Z` na kraju znači vreme po UTC-u.\n- `Cache-Control: no-store`: niko na putu, ni browser, ne sme da sačuva ovaj odgovor. Zato svako čitanje stigne do servera.\n\n### Stranica pokazuje starost\n\nU `app.js` dodaj dve promenljive na vrh:"
+              "text": "Sada fotografija ima datum. `Z` na kraju znači vreme po UTC-u.\n\n**Starost** odgovora je koliko je vremena prošlo od tada:\n\n| Sat sada pokazuje | `vreme` u odgovoru | Starost | Šta znamo |\n|---|---|---|---|\n| 08:00:01 | 08:00:00 | 1 s | verovatno je i dalje 50 |\n| 08:00:40 | 08:00:00 | 40 s | bilo je 50, možda više nije |\n| 12:00:00 | 08:00:00 | 4 h | broj je skoro beskoristan |\n\nBroj je u sva tri reda isti. Bez polja `vreme` ta tri slučaja ne bismo razlikovali. Zato sajt za karte napiše „50 slobodnih, pre 40 s”, a ne samo „50 slobodnih”.\n\n### Da niko ne sačuva stari odgovor: `Cache-Control`\n\nBrowser sme da sačuva odgovor i sledeći put ga prikaže **bez pitanja servera**. Za logo je to dobro, a za broj slobodnih mesta nije. Server to podešava zaglavljem `Cache-Control`, koje šalje uz odgovor. U `pomocne.js`, u funkciji `posaljiJson`, zameni liniju sa `writeHead`:"
             },
             {
               "id": "r9c4b7",
               "kind": "kod",
-              "title": "client/app.js: na vrh",
+              "title": "pomocne.js: linija u posaljiJson",
               "language": "javascript",
-              "side": "browser",
-              "text": "const starost = document.querySelector('#starost');\nlet poslednje = null; // poslednje očitavanje: { slobodno, izmereno }"
+              "side": "server",
+              "text": "  res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });"
             },
             {
               "id": "r9c4b8",
               "kind": "tekst",
-              "text": "Čitanje i prikaz su sada dva posla, jer se starost menja i kad novog čitanja nema. Zameni `ucitajPolazak` ovim dvema funkcijama:"
+              "text": "Zaglavlje se vidi sa opcijom `-i`:"
             },
             {
               "id": "r9c4b9",
               "kind": "kod",
-              "title": "client/app.js: prikaz i čitanje",
-              "language": "javascript",
-              "side": "browser",
-              "text": "function prikazi() {\n  if (!poslednje) return;\n  const proslo = Date.now() - Date.parse(poslednje.izmereno);\n  const sekundi = Math.max(0, Math.round(proslo / 1000));\n  slobodno.textContent = poslednje.slobodno;\n  starost.textContent = `(pre ${sekundi} s)`;\n}\n\nasync function ucitajPolazak() {\n  const odgovor = await fetch(`/polasci/${POLAZAK}`);\n  poslednje = await odgovor.json();\n  prikazi();\n}"
-            },
-            {
-              "id": "r9c4b10",
-              "kind": "tekst",
-              "text": "Ispred poslednje linije fajla, poziva `ucitajPolazak()`, dodaj:"
+              "title": "Terminal: prikaži i zaglavlja",
+              "language": "bash",
+              "text": "curl -i localhost:3000/polasci/NI-NS-1830"
             },
             {
               "id": "r9c4b11",
               "kind": "kod",
-              "title": "client/app.js: starost teče",
-              "language": "javascript",
-              "side": "browser",
-              "text": "setInterval(prikazi, 1000); // ne pita server, samo osvežava starost"
+              "title": "Ishod, samo važna zaglavlja",
+              "language": "text",
+              "text": "HTTP/1.1 200 OK\nContent-Type: application/json\nCache-Control: no-store\n\n{\"slobodno\":50,\"vreme\":\"2026-10-18T08:00:00.000Z\"}"
             },
             {
               "id": "r9c4b12",
               "kind": "tekst",
-              "text": "Sada u desnom prozoru piše `50 (pre 40 s)`. Broj je i dalje star, ali stranica to priznaje, pa putnik vidi da treba da klikne `Osveži`.\n\nStarost je tačna koliko i satovi: `izmereno` je po satu servera, a `Date.now()` po satu putnika."
+              "text": "Najčešće vrednosti:\n\n| Vrednost | Šta browser sme | Primer |\n|---|---|---|\n| `no-store` | ništa da sačuva; svaki put pita server | slobodna mesta |\n| `no-cache` | da sačuva, ali pre upotrebe proveri kod servera | stranica `index.html` |\n| `max-age=86400` | da koristi sačuvano 86400 s, odnosno ceo dan, bez pitanja | logo |\n\nPazi na imena: `no-cache` ne zabranjuje čuvanje, to radi `no-store`. Sam `curl` ništa ne čuva, pa se razlika vidi tek u browseru."
             },
             {
               "id": "r9c4b13",
               "kind": "highlight",
               "role": "kljucna",
-              "text": "Broj na ekranu je poslednje poznato stanje, a ne sadašnje. Zato očitavanje nosi i trenutak kad je nastalo, a stranica pokazuje njegovu starost."
+              "text": "Odgovor govori kakvo je stanje bilo kad je nastao, a ne kakvo je sada. Zato uz broj ide i vreme, a `Cache-Control: no-store` sprečava da browser prikaže stari odgovor umesto novog."
             }
           ],
           "discussion": [
@@ -16472,17 +16609,17 @@
               "id": "r9c4q1",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "Ista stranica je otvorena u dva prozora i u oba piše 50 slobodnih mesta. U levom rezervišemo jednu kartu i levi pokaže 49. Desni ne diramo i ne pita server sam. Šta piše u njemu?",
+              "text": "U prvom terminalu pročitamo broj slobodnih mesta i dobijemo 50. Zatim u drugom terminalu rezervišemo 3 karte. Prvi terminal ne diramo. Šta u njemu piše?",
               "options": [
                 {
                   "key": "A",
-                  "text": "49, jer oba prozora čitaju sa istog servera.",
+                  "text": "47, jer oba terminala čitaju sa istog servera.",
                   "ok": false,
-                  "why": "Čitaju samo kad pošalju zahtev, a desni ga nije poslao."
+                  "why": "Čitaju samo kad pošalju zahtev, a prvi ga nije ponovo poslao."
                 },
                 {
                   "key": "B",
-                  "text": "50, jer desni prozor nije ponovo pitao server.",
+                  "text": "50, jer prvi terminal nije ponovo pitao server.",
                   "ok": true,
                   "why": "Prikazuje poslednji odgovor koji je dobio."
                 },
@@ -16490,18 +16627,18 @@
                   "key": "C",
                   "text": "Grešku, jer podatak više nije tačan.",
                   "ok": false,
-                  "why": "Desni prozor ne zna da se nešto promenilo."
+                  "why": "Prvi terminal ne zna da se nešto promenilo."
                 }
               ],
-              "analysis": "Odgovor: B. Odgovor je slika jednog trenutka. Server ga pošalje i posle toga ne javlja promene.",
+              "analysis": "Odgovor: B. Odgovor je fotografija jednog trenutka. Server ga pošalje i posle toga ne javlja promene.",
               "extra": "Šta server treba da pošalje uz broj da bi putnik znao koliko je star?",
-              "extraAnswer": "Trenutak kad je izbrojao mesta. Stranica onda može da izračuna starost i napiše, na primer, „pre 40 s”."
+              "extraAnswer": "Vreme kad je izbrojao mesta. Ko čita odgovor, uporedi ga sa svojim satom i zna, na primer, da je podatak star 40 sekundi."
             },
             {
               "id": "r9c4q2",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "Na stranici piše `Slobodnih mesta: 12 (pre 90 s)`. Šta putnik sme da zaključi?",
+              "text": "Odgovor servera kaže `\"slobodno\": 12` i `\"vreme\": \"08:00:00\"`. Sat sada pokazuje 08:01:30. Šta putnik sme da zaključi?",
               "options": [
                 {
                   "key": "A",
@@ -16513,7 +16650,7 @@
                   "key": "B",
                   "text": "Server ne radi već 90 sekundi.",
                   "ok": false,
-                  "why": "Možda stranica samo nije ponovo pitala."
+                  "why": "Možda klijent samo nije ponovo pitao."
                 },
                 {
                   "key": "C",
@@ -16533,30 +16670,32 @@
               "id": "r9c4q3",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Zašto nije dovoljno da stranica zapamti kada je odgovor **stigao**, nego server šalje kada je broj **izmeren**?",
-              "answer": "Odgovor je mogao dugo da putuje. Ako je putovao 5 sekundi, broj je po dolasku već star 5 sekundi, a stranica bi napisala „pre 0 s”."
+              "text": "Zašto server šalje vreme kad je **izbrojao** mesta? Zar nije dovoljno da klijent zapamti kada je odgovor **stigao**?",
+              "answer": "Odgovor je mogao dugo da putuje. Ako je putovao 5 sekundi, broj je po dolasku već star 5 sekundi, a klijent bi mislio da je svež."
             },
             {
               "id": "r9c4q4",
               "kind": "pitanje",
               "form": "tekst",
               "text": "Zaglavlje `Cache-Control: max-age=86400` dozvoljava browseru da odgovor koristi ceo dan bez novog pitanja. Zašto je to dobro za logo prevoznika, a loše za broj slobodnih mesta?",
-              "answer": "Logo se retko menja, pa stari logo jedan dan nikome ne smeta. Broj mesta se menja stalno, a putnik bi ceo dan gledao jutrošnji. Zato taj odgovor nosi `no-store`."
+              "answer": "Logo se retko menja, pa stari logo jedan dan nikome ne smeta. Broj mesta se menja stalno, a putnik bi ceo dan gledao jutrošnji. Zato taj odgovor nosi `no-store`.",
+              "extra": "Ko i gde podešava `Cache-Control`?",
+              "extraAnswer": "Server, u zaglavljima svakog odgovora posebno: `res.writeHead(200, { 'Cache-Control': 'no-store' })`. Zato isti server za logo može da pošalje `max-age=86400`, a za slobodna mesta `no-store`."
             }
           ],
           "prompts": [
             {
-              "prompt": "Ista stranica je otvorena u dva prozora i u oba piše 50 slobodnih mesta. U levom rezervišemo jednu kartu i levi pokaže 49. Desni ne diramo i ne pita server sam. Šta piše u njemu?",
+              "prompt": "U prvom terminalu pročitamo broj slobodnih mesta i dobijemo 50. Zatim u drugom terminalu rezervišemo 3 karte. Prvi terminal ne diramo. Šta u njemu piše?",
               "options": [
                 {
                   "key": "A",
-                  "text": "49, jer oba prozora čitaju sa istog servera.",
+                  "text": "47, jer oba terminala čitaju sa istog servera.",
                   "ok": false,
-                  "why": "Čitaju samo kad pošalju zahtev, a desni ga nije poslao."
+                  "why": "Čitaju samo kad pošalju zahtev, a prvi ga nije ponovo poslao."
                 },
                 {
                   "key": "B",
-                  "text": "50, jer desni prozor nije ponovo pitao server.",
+                  "text": "50, jer prvi terminal nije ponovo pitao server.",
                   "ok": true,
                   "why": "Prikazuje poslednji odgovor koji je dobio."
                 },
@@ -16564,13 +16703,13 @@
                   "key": "C",
                   "text": "Grešku, jer podatak više nije tačan.",
                   "ok": false,
-                  "why": "Desni prozor ne zna da se nešto promenilo."
+                  "why": "Prvi terminal ne zna da se nešto promenilo."
                 }
               ],
-              "promptAnalysis": "Odgovor: B. Odgovor je slika jednog trenutka. Server ga pošalje i posle toga ne javlja promene."
+              "promptAnalysis": "Odgovor: B. Odgovor je fotografija jednog trenutka. Server ga pošalje i posle toga ne javlja promene."
             },
             {
-              "prompt": "Na stranici piše `Slobodnih mesta: 12 (pre 90 s)`. Šta putnik sme da zaključi?",
+              "prompt": "Odgovor servera kaže `\"slobodno\": 12` i `\"vreme\": \"08:00:00\"`. Sat sada pokazuje 08:01:30. Šta putnik sme da zaključi?",
               "options": [
                 {
                   "key": "A",
@@ -16582,7 +16721,7 @@
                   "key": "B",
                   "text": "Server ne radi već 90 sekundi.",
                   "ok": false,
-                  "why": "Možda stranica samo nije ponovo pitala."
+                  "why": "Možda klijent samo nije ponovo pitao."
                 },
                 {
                   "key": "C",
@@ -16594,25 +16733,25 @@
               "promptAnalysis": "Odgovor: C. Broj i njegova starost su jedna informacija. Broj bez starosti obećava više nego što znamo."
             },
             {
-              "prompt": "Zašto nije dovoljno da stranica zapamti kada je odgovor **stigao**, nego server šalje kada je broj **izmeren**?",
-              "answer": "Odgovor je mogao dugo da putuje. Ako je putovao 5 sekundi, broj je po dolasku već star 5 sekundi, a stranica bi napisala „pre 0 s”."
+              "prompt": "Zašto server šalje vreme kad je **izbrojao** mesta? Zar nije dovoljno da klijent zapamti kada je odgovor **stigao**?",
+              "answer": "Odgovor je mogao dugo da putuje. Ako je putovao 5 sekundi, broj je po dolasku već star 5 sekundi, a klijent bi mislio da je svež."
             },
             {
               "prompt": "Zaglavlje `Cache-Control: max-age=86400` dozvoljava browseru da odgovor koristi ceo dan bez novog pitanja. Zašto je to dobro za logo prevoznika, a loše za broj slobodnih mesta?",
               "answer": "Logo se retko menja, pa stari logo jedan dan nikome ne smeta. Broj mesta se menja stalno, a putnik bi ceo dan gledao jutrošnji. Zato taj odgovor nosi `no-store`."
             }
           ],
-          "prompt": "Ista stranica je otvorena u dva prozora i u oba piše 50 slobodnih mesta. U levom rezervišemo jednu kartu i levi pokaže 49. Desni ne diramo i ne pita server sam. Šta piše u njemu?",
+          "prompt": "U prvom terminalu pročitamo broj slobodnih mesta i dobijemo 50. Zatim u drugom terminalu rezervišemo 3 karte. Prvi terminal ne diramo. Šta u njemu piše?",
           "options": [
             {
               "key": "A",
-              "text": "49, jer oba prozora čitaju sa istog servera.",
+              "text": "47, jer oba terminala čitaju sa istog servera.",
               "ok": false,
-              "why": "Čitaju samo kad pošalju zahtev, a desni ga nije poslao."
+              "why": "Čitaju samo kad pošalju zahtev, a prvi ga nije ponovo poslao."
             },
             {
               "key": "B",
-              "text": "50, jer desni prozor nije ponovo pitao server.",
+              "text": "50, jer prvi terminal nije ponovo pitao server.",
               "ok": true,
               "why": "Prikazuje poslednji odgovor koji je dobio."
             },
@@ -16620,83 +16759,85 @@
               "key": "C",
               "text": "Grešku, jer podatak više nije tačan.",
               "ok": false,
-              "why": "Desni prozor ne zna da se nešto promenilo."
+              "why": "Prvi terminal ne zna da se nešto promenilo."
             }
           ],
-          "promptAnalysis": "Odgovor: B. Odgovor je slika jednog trenutka. Server ga pošalje i posle toga ne javlja promene."
+          "promptAnalysis": "Odgovor: B. Odgovor je fotografija jednog trenutka. Server ga pošalje i posle toga ne javlja promene."
         },
         {
-          "title": "Periodično čitanje i zakasneli odgovor",
+          "title": "Trka i server koji sam javlja promenu",
           "level": "Primena",
-          "minutes": 12,
+          "minutes": 15,
           "exampleKind": "eksperiment",
-          "text": "### Neka stranica pita sama\n\nPutnik ne treba stalno da klikće `Osveži`. Stranica može sama da pita na svake 4 sekunde. To se zove **periodično čitanje** (polling). Prva ideja je jedna linija:",
-          "keyIdea": "Odgovori ne stižu nužno redom kojim su nastali. Zato poredimo trenutak merenja, a ne trenutak dolaska: starije očitavanje ne sme da zameni novije.",
+          "text": "### Pitaj ponovo na svake 4 sekunde\n\nOdgovor zastari, pa ga treba osvežavati. Najjednostavnije je da klijent pita iznova, u razmacima. To se zove **periodično čitanje** (polling). U terminalu je to petlja, a prekida se sa `Ctrl+C`:",
+          "keyIdea": "Odgovori ne stižu nužno redom kojim su nastali, pa klijent poredi vreme i preskače starije. Kad promena treba odmah da se vidi, klijent ne pita iznova, nego mu je server javi kroz otvorenu SSE vezu.",
           "blocks": [
             {
               "id": "r9c5b1",
               "kind": "tekst",
-              "text": "### Neka stranica pita sama\n\nPutnik ne treba stalno da klikće `Osveži`. Stranica može sama da pita na svake 4 sekunde. To se zove **periodično čitanje** (polling). Prva ideja je jedna linija:"
+              "text": "### Pitaj ponovo na svake 4 sekunde\n\nOdgovor zastari, pa ga treba osvežavati. Najjednostavnije je da klijent pita iznova, u razmacima. To se zove **periodično čitanje** (polling). U terminalu je to petlja, a prekida se sa `Ctrl+C`:"
             },
             {
               "id": "r9c5b2",
               "kind": "kod",
-              "title": "Prva ideja, sa greškom",
-              "language": "javascript",
-              "text": "setInterval(ucitajPolazak, 4000); // ne upisuj u app.js"
+              "title": "Terminal: periodično čitanje",
+              "language": "bash",
+              "text": "while true; do curl localhost:3000/polasci/NI-NS-1830; sleep 4; done"
             },
             {
               "id": "r9c5b3",
               "kind": "tekst",
-              "text": "Kada odgovor putuje duže od 4 sekunde, `setInterval` ne čeka, nego pošalje sledeći zahtev. Tada su dva čitanja u toku i odgovori mogu da stignu **obrnutim redom**:"
-            },
-            {
-              "id": "r9c5b4",
-              "kind": "mermaid",
-              "title": "Stariji podatak stigne poslednji",
-              "text": "sequenceDiagram\n  participant B as Stranica\n  participant S as server.js\n  B->>S: GET /polasci/NI-NS-1830 (prvo čitanje)\n  S->>S: izbroji 50, izmereno 08:00:00\n  Note over S: odgovor putuje sporo\n  B->>S: GET /polasci/NI-NS-1830 (drugo čitanje)\n  S-->>B: 49, izmereno 08:00:04\n  Note over B: prikaže 49\n  S-->>B: 50, izmereno 08:00:00\n  Note over B: prikaže 50, a to je starije"
-            },
-            {
-              "id": "r9c5b5",
-              "kind": "tekst",
-              "text": "Oba odgovora su ispravna, a na ekranu je ipak pogrešan broj: poslednji je **stigao**, ali nije poslednji **nastao**. Takva greška, čiji ishod zavisi od toga ko stigne prvi, zove se **trka** (race condition).\n\n### Dve popravke\n\nU `app.js` zameni `ucitajPolazak` i dodaj još dve funkcije:"
+              "text": "Petlja šalje sledeći zahtev tek kad prethodni završi. U JavaScript-u isto radi `setTimeout` posle `await`, dok `setInterval` ne čeka, pa dva čitanja mogu da budu u toku.\n\n### Kad su dva čitanja u toku\n\nTada odgovori mogu da stignu **obrnutim redom**. Pravimo to na našim rezervacijama. Prvo neka i čitanje može da kasni. U `citajPolazak` poslednju liniju zameni sa ove tri:"
             },
             {
               "id": "r9c5b6",
               "kind": "kod",
-              "title": "client/app.js: prihvati, ucitajPolazak i ponavljaj",
+              "title": "server.js: kraj funkcije citajPolazak",
               "language": "javascript",
-              "side": "browser",
-              "text": "function prihvati(podaci) {\n  if (poslednje && podaci.izmereno < poslednje.izmereno) return; // starije od prikazanog\n  poslednje = podaci;\n  prikazi();\n}\n\nasync function ucitajPolazak() {\n  const kasni = uspori.checked ? '?kasni=5000' : '';\n  try {\n    const odgovor = await fetch(`/polasci/${POLAZAK}${kasni}`, { signal: AbortSignal.timeout(10000) });\n    if (odgovor.ok) prihvati(await odgovor.json());\n  } catch {\n    // nema odgovora: stari broj ostaje, a njegova starost raste\n  }\n}\n\nasync function ponavljaj() {\n  await ucitajPolazak();\n  setTimeout(ponavljaj, 4000); // 4 s posle završenog čitanja\n}"
+              "side": "server",
+              "text": "  const stanje = stanjePolaska(polazak); // mesta brojimo sada\n  await sacekaj(req);                    // a odgovor kasni ako piše ?kasni=…\n  posaljiJson(res, 200, stanje);"
             },
             {
               "id": "r9c5b7",
               "kind": "tekst",
-              "text": "Poslednju liniju fajla, `ucitajPolazak();`, zameni sa:"
+              "text": "Ponovo pokreni server i pošalji sve odjednom. Znak `&` pušta prvo čitanje u pozadini, pa ostale komande ne čekaju njegov odgovor:"
             },
             {
               "id": "r9c5b8",
               "kind": "kod",
-              "title": "client/app.js: poslednja linija",
+              "title": "Terminal: sporo čitanje, rezervacija, brzo čitanje",
+              "language": "bash",
+              "text": "curl 'localhost:3000/polasci/NI-NS-1830?kasni=3000' &\nsleep 1\ncurl -X PUT localhost:3000/rezervacije/a1 -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830\nwait"
+            },
+            {
+              "id": "r9c5b20",
+              "kind": "kod",
+              "title": "Ishod: stariji broj stigne poslednji",
+              "language": "text",
+              "text": "{\"id\":\"a1\",\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}\n{\"slobodno\":47,\"vreme\":\"2026-10-18T08:00:01.000Z\"}\n{\"slobodno\":50,\"vreme\":\"2026-10-18T08:00:00.000Z\"}"
+            },
+            {
+              "id": "r9c5b4",
+              "kind": "mermaid",
+              "title": "Prvo čitanje stigne poslednje",
+              "text": "sequenceDiagram\n  participant B as Klijent\n  participant S as server.js\n  B->>S: GET /polasci/NI-NS-1830 (prvo čitanje)\n  S->>S: izbroji 50, vreme 08:00:00\n  Note over S: odgovor kasni 3 s\n  B->>S: PUT /rezervacije/a1, 3 karte\n  S-->>B: 201\n  B->>S: GET /polasci/NI-NS-1830 (drugo čitanje)\n  S-->>B: 47, vreme 08:00:01\n  S-->>B: 50, vreme 08:00:00"
+            },
+            {
+              "id": "r9c5b5",
+              "kind": "tekst",
+              "text": "Slobodno je 47, a ko veruje poslednjem redu, misli da je 50. Oba odgovora su tačna, svaki za svoje vreme. Poslednji je **stigao**, ali nije poslednji **nastao**.\n\nGreška čiji ishod zavisi od toga ko stigne prvi zove se **trka** (race condition).\n\n### Rešenje: uporedi vreme\n\nPolje `vreme` već imamo. Klijent pamti najnovije stanje i preskače svaki odgovor koji je stariji od njega. Napravi fajl `trka.js` i pokreni ga sa `node trka.js`:"
+            },
+            {
+              "id": "r9c5b21",
+              "kind": "kod",
+              "title": "trka.js: ceo fajl",
               "language": "javascript",
-              "side": "browser",
-              "text": "ponavljaj();"
+              "text": "let poslednje = null; // najnovije stanje koje znamo\n\nfunction prihvati(stanje) {\n  if (poslednje && stanje.vreme < poslednje.vreme) return; // starije je, preskoči\n  poslednje = stanje;\n}\n\nprihvati({ slobodno: 47, vreme: '2026-10-18T08:00:01.000Z' }); // stiglo prvo\nprihvati({ slobodno: 50, vreme: '2026-10-18T08:00:00.000Z' }); // stiglo drugo\nconsole.log(poslednje.slobodno); // 47"
             },
             {
               "id": "r9c5b9",
               "kind": "tekst",
-              "text": "- **`prihvati` odbacuje starije očitavanje.** Oba trenutka je zapisao isti server u istom obliku, pa poređenje teksta daje isti redosled kao poređenje vremena.\n- **`ponavljaj` čeka kraj čitanja**, pa tek onda zakazuje sledeće. Rok od 10 sekundi je obavezan: bez njega bi jedno čitanje bez odgovora zaustavilo ceo niz.\n\n`prihvati` je i dalje potrebna. Putnik može da klikne `Osveži` dok periodično čitanje traje, pa su opet dva čitanja u toku.\n\n### Isprobaj\n\n1. Uključi prekidač i klikni `Osveži`. Sporo čitanje je na putu i nosi 50.\n2. Odmah isključi prekidač i rezerviši jednu kartu. Stranica pokaže 49.\n3. Posle 5 sekundi stigne sporo čitanje sa brojem 50. Broj ostaje 49.\n\nZatim u funkciji `prihvati` stavi prvu liniju pod komentar i ponovi. Broj skoči nazad na 50, dok ga sledeće čitanje ne ispravi.\n\n### Može i obrnuto\n\nPeriodično čitanje pita i kad se ništa nije promenilo: 1000 otvorenih stranica šalje 250 zahteva u sekundi. Drugi način je da stranica otvori jednu vezu, a **server sam javi** promenu. Tako rade **Server-Sent Events** (SSE).\n\n| Osobina | Periodično čitanje | SSE |\n|---|---|---|\n| Ko počinje | klijent pita | server javlja |\n| Kašnjenje | do dužine razmaka | skoro nikakvo |\n| Dobar izbor za | podatak koji sme da kasni | promenu koja treba odmah da se vidi |\n\nAko broj sme da kasni nekoliko sekundi, periodično čitanje je sasvim dobro i jednostavnije."
-            },
-            {
-              "id": "r9c5b10",
-              "kind": "highlight",
-              "role": "kljucna",
-              "text": "Odgovori ne stižu nužno redom kojim su nastali. Zato poredimo trenutak merenja, a ne trenutak dolaska: starije očitavanje ne sme da zameni novije."
-            },
-            {
-              "id": "r9c5b11",
-              "kind": "tekst",
-              "text": "### Dodatak za samostalni rad: SSE\n\nOvaj deo ne prelazimo na času. SSE je običan `GET` čiji se odgovor ne završava: server kroz njega šalje poruku posle svake promene.\n\nU `server.js` dodaj:"
+              "text": "Oba vremena je zapisao isti server u istom obliku, pa poređenje teksta daje isti redosled kao poređenje vremena.\n\n### Može i obrnuto: server javlja\n\nPeriodično čitanje pita i kad se ništa nije promenilo: 1000 klijenata sa razmakom od 4 sekunde šalje 250 zahteva u sekundi. Drugi način je da klijent pita **jednom**, a server vezu ostavi otvorenu i kroz nju šalje svaku promenu. To su **Server-Sent Events** (SSE).\n\nSSE je običan `GET` čiji se odgovor ne završava. U `server.js`, iznad funkcije `obradi`, dodaj:"
             },
             {
               "id": "r9c5b12",
@@ -16704,12 +16845,12 @@
               "title": "server.js: ko sluša",
               "language": "javascript",
               "side": "server",
-              "text": "const slusaoci = new Set(); // po jedna funkcija za svaku otvorenu stranicu\n\nfunction otvoriDogadjaje(res, polazak) {\n  if (!polasci.has(polazak)) return posaljiJson(res, 404, { greska: 'nema tog polaska' });\n  res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' });\n  const javi = () => res.write(`data: ${JSON.stringify(stanjePolaska(polazak))}\\n\\n`);\n  slusaoci.add(javi);\n  res.on('close', () => slusaoci.delete(javi)); // stranica je zatvorena\n  javi(); // odmah pošalji trenutno stanje\n}"
+              "text": "const slusaoci = new Set(); // po jedna funkcija za svaku otvorenu vezu\n\nfunction otvoriDogadjaje(res, polazak) {\n  if (!polasci.has(polazak)) return posaljiJson(res, 404, { greska: 'nema tog polaska' });\n  res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' });\n  const javi = () => res.write(`data: ${JSON.stringify(stanjePolaska(polazak))}\\n\\n`);\n  slusaoci.add(javi);\n  res.on('close', () => slusaoci.delete(javi)); // klijent je otišao\n  javi(); // odmah pošalji trenutno stanje\n}"
             },
             {
               "id": "r9c5b13",
               "kind": "tekst",
-              "text": "Rutu dodaj u `obradi`, ispred poslednjeg `else`:"
+              "text": "- `text/event-stream` kaže klijentu da stižu poruke, jedna po jedna.\n- `res.write` pošalje deo odgovora i ostavi vezu otvorenu. `res.end` bi je zatvorio.\n- Svaka poruka počinje sa `data: ` i završava se **praznim redom**, zato `\\n\\n`.\n- `slusaoci` je spisak otvorenih veza. Kad klijent ode, događaj `close` ga skine sa spiska.\n\nU `obradi`, ispred poslednjeg `else`, dodaj rutu:"
             },
             {
               "id": "r9c5b14",
@@ -16735,23 +16876,136 @@
             {
               "id": "r9c5b17",
               "kind": "tekst",
-              "text": "Na stranici poslednju liniju, `ponavljaj();`, zameni sa:"
+              "text": "Ponovo pokreni server. U prvom terminalu otvori vezu. Opcija `-N` kaže `curl`-u da svaku poruku ispiše čim stigne:"
+            },
+            {
+              "id": "r9c5b22",
+              "kind": "kod",
+              "title": "Prvi terminal: slušaj",
+              "language": "bash",
+              "text": "curl -N localhost:3000/dogadjaji/NI-NS-1830"
+            },
+            {
+              "id": "r9c5b23",
+              "kind": "kod",
+              "title": "Drugi terminal: rezerviši",
+              "language": "bash",
+              "text": "curl -X PUT localhost:3000/rezervacije/a1 -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'"
+            },
+            {
+              "id": "r9c5b24",
+              "kind": "kod",
+              "title": "Prvi terminal: druga poruka stigne sama",
+              "language": "text",
+              "text": "data: {\"slobodno\":50,\"vreme\":\"2026-10-18T08:00:00.000Z\"}\n\ndata: {\"slobodno\":47,\"vreme\":\"2026-10-18T08:00:09.000Z\"}"
+            },
+            {
+              "id": "r9c5b19",
+              "kind": "tekst",
+              "text": "Prvi terminal nije ništa ponovo pitao, a dobio je nov broj čim se promenio.\n\nSvaka poruka nosi **celo stanje**, a ne „3 mesta manje”. Ako se veza prekine, propuštene poruke su izgubljene, ali prva poruka posle povezivanja odmah ispravi broj.\n\n| Osobina | Periodično čitanje | SSE |\n|---|---|---|\n| Ko počinje | klijent pita | server javlja |\n| Kašnjenje | do dužine razmaka | skoro nikakvo |\n| Server pamti | ništa | sve otvorene veze |\n| Dobar izbor za | podatak koji sme da kasni | promenu koja treba odmah da se vidi |"
+            },
+            {
+              "id": "r9c5b10",
+              "kind": "highlight",
+              "role": "kljucna",
+              "text": "Odgovori ne stižu nužno redom kojim su nastali, pa klijent poredi vreme i preskače starije. Kad promena treba odmah da se vidi, klijent ne pita iznova, nego mu je server javi kroz otvorenu SSE vezu."
+            },
+            {
+              "id": "r9c5b11",
+              "kind": "tekst",
+              "text": "### Dodatak za samostalni rad: stranica uživo\n\nOvaj deo ne prelazimo na času. Nastavlja stranicu iz dodatka u koraku 3. U `app.js` na vrh dodaj:"
+            },
+            {
+              "id": "r9c5b25",
+              "kind": "kod",
+              "title": "client/app.js: na vrh",
+              "language": "javascript",
+              "side": "browser",
+              "text": "let poslednje = null; // najnovije stanje: { slobodno, vreme }"
+            },
+            {
+              "id": "r9c5b26",
+              "kind": "tekst",
+              "text": "Funkciju `ucitajPolazak` zameni ovim dvema:"
+            },
+            {
+              "id": "r9c5b27",
+              "kind": "kod",
+              "title": "client/app.js: prihvati i ucitajPolazak",
+              "language": "javascript",
+              "side": "browser",
+              "text": "function prihvati(stanje) {\n  if (poslednje && stanje.vreme < poslednje.vreme) return; // starije od prikazanog\n  poslednje = stanje;\n  slobodno.textContent = stanje.slobodno;\n}\n\nasync function ucitajPolazak() {\n  const odgovor = await fetch(`/polasci/${POLAZAK}`);\n  prihvati(await odgovor.json());\n}"
+            },
+            {
+              "id": "r9c5b28",
+              "kind": "tekst",
+              "text": "Poslednju liniju, `ucitajPolazak();`, zameni sa:"
             },
             {
               "id": "r9c5b18",
               "kind": "kod",
-              "title": "client/app.js: umesto periodičnog čitanja",
+              "title": "client/app.js: slušaj promene",
               "language": "javascript",
               "side": "browser",
               "text": "const dogadjaji = new EventSource(`/dogadjaji/${POLAZAK}`);\ndogadjaji.onmessage = (dogadjaj) => prihvati(JSON.parse(dogadjaj.data));"
             },
             {
-              "id": "r9c5b19",
+              "id": "r9c5b29",
               "kind": "tekst",
-              "text": "Otvori dva prozora i rezerviši u jednom. Drugi se promeni odmah, bez pitanja.\n\nUgasi server, pa ga pokreni ponovo. `EventSource` se posle nekoliko sekundi **sam poveže**. Poruke poslate u međuvremenu su izgubljene, ali to ne smeta: prva poruka posle povezivanja nosi **celo trenutno stanje**."
+              "text": "`EventSource` je ugrađen u browser. Radi isto što i `curl -N`, a kad se veza prekine, posle nekoliko sekundi se **sam ponovo poveže**.\n\nOtvori stranicu u dva prozora i rezerviši u jednom. Broj se promeni u oba. Zatim ugasi server i pokreni ga ponovo: broj se sam ispravi."
             }
           ],
           "discussion": [
+            {
+              "id": "r9c5q2",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "Klijent šalje dva čitanja. Prvo stigne odgovor sa `\"slobodno\": 47` i vremenom 08:00:01, a zatim odgovor sa `\"slobodno\": 50` i vremenom 08:00:00. Koji broj klijent treba da zadrži?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "50, jer je taj odgovor stigao poslednji.",
+                  "ok": false,
+                  "why": "Poslednji je stigao, ali govori o ranijem trenutku."
+                },
+                {
+                  "key": "B",
+                  "text": "Nijedan, jer se odgovori ne slažu.",
+                  "ok": false,
+                  "why": "Oba su tačna, svaki za svoj trenutak."
+                },
+                {
+                  "key": "C",
+                  "text": "47, jer je izbrojan kasnije.",
+                  "ok": true,
+                  "why": "Vreme nastanka je bitno, a ne redosled dolaska."
+                }
+              ],
+              "analysis": "Odgovor: C. Uz svaki podatak treba znati kada je nastao. Vreme dolaska zavisi samo od mreže.",
+              "extra": "Kako se zove greška čiji ishod zavisi od toga ko stigne prvi?",
+              "extraAnswer": "Trka (race condition). Teško se primeti, jer na brzoj mreži odgovori skoro uvek stižu redom."
+            },
+            {
+              "id": "r9c5q3",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Stranicu drži otvorenu 1000 putnika i svaka pita server na 4 sekunde. Broj slobodnih mesta se promeni jednom u minutu. Koliko zahteva u sekundi stiže, i kako bi moglo bez njih?",
+              "answer": "1000 / 4 = 250 zahteva u sekundi, i skoro svi dobiju isti broj. Bez njih može ako se uloge zamene: stranica otvori jednu vezu, a server kroz nju sam javi promenu. Tako rade **Server-Sent Events** (SSE).",
+              "extra": "Sajt prikazuje kurs evra koji se menja jednom dnevno. Da li i njemu treba SSE?",
+              "extraAnswer": "Ne treba. Podatak se retko menja i sme da kasni, pa je dovoljno čitanje pri otvaranju stranice."
+            },
+            {
+              "id": "r9c5q6",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "SSE veza je bila prekinuta 10 sekundi i za to vreme su stigle dve rezervacije, od 3 i 2 karte. Zašto je važno da server posle povezivanja pošalje **celo** stanje, a ne samo razlike?",
+              "answer": "Propuštene poruke ne stižu naknadno. Da poruke glase „3 mesta manje”, broj bi posle prekida ostao pogrešan. Celo stanje ga ispravi odmah. To je ista ideja kao kod ponavljanja komande: reci kakvo je stanje, a ne za koliko se menja."
+            },
+            {
+              "id": "r9c5d1",
+              "kind": "tekst",
+              "text": "### Za samostalni rad\n\nSledeća pitanja su za vežbu posle časa."
+            },
             {
               "id": "r9c5q1",
               "kind": "pitanje",
@@ -16780,54 +17034,11 @@
               "analysis": "Odgovor: A. Zato sledeće čitanje zakazujemo sa `setTimeout` tek kad se prethodno završi."
             },
             {
-              "id": "r9c5q2",
-              "kind": "pitanje",
-              "form": "izbor",
-              "text": "Stranica prikazuje broj slobodnih mesta. Prvo stigne odgovor sa `\"slobodno\": 49`, izmeren u 08:00:04, a zatim odgovor sa `\"slobodno\": 50`, izmeren u 08:00:00. Koji broj treba da ostane?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "50, jer je taj odgovor stigao poslednji.",
-                  "ok": false,
-                  "why": "Poslednji je stigao, ali govori o ranijem trenutku."
-                },
-                {
-                  "key": "B",
-                  "text": "Nijedan, jer se odgovori ne slažu.",
-                  "ok": false,
-                  "why": "Oba su tačna, svaki za svoj trenutak."
-                },
-                {
-                  "key": "C",
-                  "text": "49, jer je izmeren kasnije.",
-                  "ok": true,
-                  "why": "Redosled merenja je bitan, a ne redosled dolaska."
-                }
-              ],
-              "analysis": "Odgovor: C. Uz svaki podatak treba znati kada je nastao. Vreme dolaska zavisi samo od mreže.",
-              "extra": "Kako se zove greška čiji ishod zavisi od toga ko stigne prvi?",
-              "extraAnswer": "Trka (race condition). Teško se primeti, jer na brzoj mreži odgovori skoro uvek stižu redom."
-            },
-            {
-              "id": "r9c5q3",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "Stranicu drži otvorenu 1000 putnika i svaka pita server na 4 sekunde. Broj slobodnih mesta se promeni jednom u minutu. Koliko zahteva u sekundi stiže, i kako bi moglo bez njih?",
-              "answer": "1000 / 4 = 250 zahteva u sekundi, i skoro svi dobiju isti broj. Bez njih može ako se uloge zamene: stranica otvori jednu vezu, a server kroz nju sam javi promenu. Tako rade **Server-Sent Events** (SSE).",
-              "extra": "Sajt prikazuje kurs evra koji se menja jednom dnevno. Da li i njemu treba SSE?",
-              "extraAnswer": "Ne treba. Podatak se retko menja i sme da kasni, pa je dovoljno čitanje pri otvaranju stranice."
-            },
-            {
-              "id": "r9c5d1",
-              "kind": "tekst",
-              "text": "### Za samostalni rad\n\nSledeća pitanja su za vežbu posle časa."
-            },
-            {
               "id": "r9c5q4",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Popravili smo raspored: sledeće periodično čitanje krene tek kad se prethodno završi. Da li je provera koja odbacuje starija očitavanja sada suvišna?",
-              "answer": "Nije. Putnik može da klikne `Osveži` ili `Rezerviši` dok periodično čitanje traje. Tada su opet dva čitanja u toku i stariji odgovor može da stigne poslednji."
+              "text": "Stranica periodično čita broj slobodnih mesta i sledeće čitanje šalje tek kad se prethodno završi. Ima i dugme `Osveži`, koje odmah pošalje čitanje. Da li je provera koja preskače starije odgovore suvišna?",
+              "answer": "Nije. Putnik može da klikne `Osveži` dok periodično čitanje traje. Tada su dva čitanja u toku i stariji odgovor može da stigne poslednji."
             },
             {
               "id": "r9c5q5",
@@ -16855,16 +17066,41 @@
                 }
               ],
               "analysis": "Odgovor: B. Neuspelo čitanje ne menja ono što znamo, nego samo koliko je to staro."
-            },
-            {
-              "id": "r9c5q6",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "SSE veza je bila prekinuta 10 sekundi i za to vreme su stigle dve rezervacije, od 3 i 2 karte. Zašto je važno da server posle povezivanja pošalje **celo** stanje, a ne samo razlike?",
-              "answer": "Propuštene poruke ne stižu naknadno. Da poruke glase „3 mesta manje”, broj bi posle prekida ostao pogrešan. Celo stanje ga ispravi odmah. To je ista ideja kao kod ponavljanja komande: reci kakvo je stanje, a ne za koliko se menja."
             }
           ],
           "prompts": [
+            {
+              "prompt": "Klijent šalje dva čitanja. Prvo stigne odgovor sa `\"slobodno\": 47` i vremenom 08:00:01, a zatim odgovor sa `\"slobodno\": 50` i vremenom 08:00:00. Koji broj klijent treba da zadrži?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "50, jer je taj odgovor stigao poslednji.",
+                  "ok": false,
+                  "why": "Poslednji je stigao, ali govori o ranijem trenutku."
+                },
+                {
+                  "key": "B",
+                  "text": "Nijedan, jer se odgovori ne slažu.",
+                  "ok": false,
+                  "why": "Oba su tačna, svaki za svoj trenutak."
+                },
+                {
+                  "key": "C",
+                  "text": "47, jer je izbrojan kasnije.",
+                  "ok": true,
+                  "why": "Vreme nastanka je bitno, a ne redosled dolaska."
+                }
+              ],
+              "promptAnalysis": "Odgovor: C. Uz svaki podatak treba znati kada je nastao. Vreme dolaska zavisi samo od mreže."
+            },
+            {
+              "prompt": "Stranicu drži otvorenu 1000 putnika i svaka pita server na 4 sekunde. Broj slobodnih mesta se promeni jednom u minutu. Koliko zahteva u sekundi stiže, i kako bi moglo bez njih?",
+              "answer": "1000 / 4 = 250 zahteva u sekundi, i skoro svi dobiju isti broj. Bez njih može ako se uloge zamene: stranica otvori jednu vezu, a server kroz nju sam javi promenu. Tako rade **Server-Sent Events** (SSE)."
+            },
+            {
+              "prompt": "SSE veza je bila prekinuta 10 sekundi i za to vreme su stigle dve rezervacije, od 3 i 2 karte. Zašto je važno da server posle povezivanja pošalje **celo** stanje, a ne samo razlike?",
+              "answer": "Propuštene poruke ne stižu naknadno. Da poruke glase „3 mesta manje”, broj bi posle prekida ostao pogrešan. Celo stanje ga ispravi odmah. To je ista ideja kao kod ponavljanja komande: reci kakvo je stanje, a ne za koliko se menja."
+            },
             {
               "prompt": "Funkcija `ucitaj` šalje zahtev i nekad traje 6 sekundi. Šta radi `setInterval(ucitaj, 4000)` dok prvo čitanje još traje?",
               "options": [
@@ -16890,36 +17126,8 @@
               "promptAnalysis": "Odgovor: A. Zato sledeće čitanje zakazujemo sa `setTimeout` tek kad se prethodno završi."
             },
             {
-              "prompt": "Stranica prikazuje broj slobodnih mesta. Prvo stigne odgovor sa `\"slobodno\": 49`, izmeren u 08:00:04, a zatim odgovor sa `\"slobodno\": 50`, izmeren u 08:00:00. Koji broj treba da ostane?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "50, jer je taj odgovor stigao poslednji.",
-                  "ok": false,
-                  "why": "Poslednji je stigao, ali govori o ranijem trenutku."
-                },
-                {
-                  "key": "B",
-                  "text": "Nijedan, jer se odgovori ne slažu.",
-                  "ok": false,
-                  "why": "Oba su tačna, svaki za svoj trenutak."
-                },
-                {
-                  "key": "C",
-                  "text": "49, jer je izmeren kasnije.",
-                  "ok": true,
-                  "why": "Redosled merenja je bitan, a ne redosled dolaska."
-                }
-              ],
-              "promptAnalysis": "Odgovor: C. Uz svaki podatak treba znati kada je nastao. Vreme dolaska zavisi samo od mreže."
-            },
-            {
-              "prompt": "Stranicu drži otvorenu 1000 putnika i svaka pita server na 4 sekunde. Broj slobodnih mesta se promeni jednom u minutu. Koliko zahteva u sekundi stiže, i kako bi moglo bez njih?",
-              "answer": "1000 / 4 = 250 zahteva u sekundi, i skoro svi dobiju isti broj. Bez njih može ako se uloge zamene: stranica otvori jednu vezu, a server kroz nju sam javi promenu. Tako rade **Server-Sent Events** (SSE)."
-            },
-            {
-              "prompt": "Popravili smo raspored: sledeće periodično čitanje krene tek kad se prethodno završi. Da li je provera koja odbacuje starija očitavanja sada suvišna?",
-              "answer": "Nije. Putnik može da klikne `Osveži` ili `Rezerviši` dok periodično čitanje traje. Tada su opet dva čitanja u toku i stariji odgovor može da stigne poslednji."
+              "prompt": "Stranica periodično čita broj slobodnih mesta i sledeće čitanje šalje tek kad se prethodno završi. Ima i dugme `Osveži`, koje odmah pošalje čitanje. Da li je provera koja preskače starije odgovore suvišna?",
+              "answer": "Nije. Putnik može da klikne `Osveži` dok periodično čitanje traje. Tada su dva čitanja u toku i stariji odgovor može da stigne poslednji."
             },
             {
               "prompt": "Periodično čitanje ne uspe jer mreže trenutno nema. Na ekranu je 49, staro 6 sekundi. Šta stranica treba da uradi?",
@@ -16944,34 +17152,30 @@
                 }
               ],
               "promptAnalysis": "Odgovor: B. Neuspelo čitanje ne menja ono što znamo, nego samo koliko je to staro."
-            },
-            {
-              "prompt": "SSE veza je bila prekinuta 10 sekundi i za to vreme su stigle dve rezervacije, od 3 i 2 karte. Zašto je važno da server posle povezivanja pošalje **celo** stanje, a ne samo razlike?",
-              "answer": "Propuštene poruke ne stižu naknadno. Da poruke glase „3 mesta manje”, broj bi posle prekida ostao pogrešan. Celo stanje ga ispravi odmah. To je ista ideja kao kod ponavljanja komande: reci kakvo je stanje, a ne za koliko se menja."
             }
           ],
-          "prompt": "Funkcija `ucitaj` šalje zahtev i nekad traje 6 sekundi. Šta radi `setInterval(ucitaj, 4000)` dok prvo čitanje još traje?",
+          "prompt": "Klijent šalje dva čitanja. Prvo stigne odgovor sa `\"slobodno\": 47` i vremenom 08:00:01, a zatim odgovor sa `\"slobodno\": 50` i vremenom 08:00:00. Koji broj klijent treba da zadrži?",
           "options": [
             {
               "key": "A",
-              "text": "Posle 4 sekunde pošalje drugo čitanje, pa su dva u toku.",
-              "ok": true,
-              "why": "Interval gleda samo na sat."
+              "text": "50, jer je taj odgovor stigao poslednji.",
+              "ok": false,
+              "why": "Poslednji je stigao, ali govori o ranijem trenutku."
             },
             {
               "key": "B",
-              "text": "Sačeka da se prvo čitanje završi, pa pošalje drugo.",
+              "text": "Nijedan, jer se odgovori ne slažu.",
               "ok": false,
-              "why": "`setInterval` ne zna da li je funkcija završila posao."
+              "why": "Oba su tačna, svaki za svoj trenutak."
             },
             {
               "key": "C",
-              "text": "Otkaže prvo čitanje i pošalje drugo.",
-              "ok": false,
-              "why": "Otkazivanje mora da se napiše, na primer sa `AbortController`."
+              "text": "47, jer je izbrojan kasnije.",
+              "ok": true,
+              "why": "Vreme nastanka je bitno, a ne redosled dolaska."
             }
           ],
-          "promptAnalysis": "Odgovor: A. Zato sledeće čitanje zakazujemo sa `setTimeout` tek kad se prethodno završi."
+          "promptAnalysis": "Odgovor: C. Uz svaki podatak treba znati kada je nastao. Vreme dolaska zavisi samo od mreže."
         }
       ],
       "independentLearning": {
@@ -16982,9 +17186,9 @@
           "Idempotentna komanda i dalje može da ima sporedne posledice. Server može da zapiše svaki pokušaj u log ili da svaki put pošalje poruku. Kada to smeta, server mora posebno da prepozna ponovljen zahtev.",
           "Broj na ekranu uvek kasni za serverom, makar za vreme putovanja odgovora. Periodično čitanje i SSE smanjuju kašnjenje, ali ga ne ukidaju. Zato konačnu odluku donosi server u trenutku upisa: proverava slobodna mesta bez obzira na to šta je pisalo na ekranu."
         ],
-        "workflow": "1) Pokreni primer i rezerviši 3 karte bez kvara. 2) Uključi kašnjenje i predvidi poruku i broj mesta. 3) Ponovi komandu i proveri broj. 4) Otvori dva prozora i uporedi ih. 5) Ugasi server dok je stranica otvorena i opiši šta vidiš.",
+        "workflow": "1) Pokreni primer i rezerviši 3 karte bez kvara. 2) Pošalji rezervaciju sa `?kasni=5000` i `curl -m 2` i predvidi broj mesta. 3) Ponovi istu komandu i proveri broj. 4) Otvori SSE vezu u jednom terminalu, a rezerviši u drugom. 5) Dodaj stranicu iz dodataka u koracima 3 i 5 i otvori je u dva prozora.",
         "knowledgeBounds": "Primer ima jedan server i podatke u memoriji, bez prijave: ko zna id rezervacije može da je promeni. Sa više servera ili sa bazom potrebne su i transakcije.",
-        "comprehensionCheck": "Dodaj otkazivanje rezervacije sa `DELETE /rezervacije/:id`. Objasni šta treba da se desi kada se odgovor izgubi i klijent ponovi otkazivanje. Zatim dodaj SSE iz dodatka u poslednjem koraku."
+        "comprehensionCheck": "Dodaj otkazivanje rezervacije sa `DELETE /rezervacije/:id`. Objasni šta treba da se desi kada se odgovor izgubi i klijent ponovi otkazivanje. Otkazivanje treba da stigne i svima koji slušaju preko SSE veze."
       },
       "extraExamples": [
         {
@@ -17039,7 +17243,7 @@
           "editorExample": true,
           "title": "Zakasneli odgovor",
           "introduction": "Prvo predvidi rezultat bez pokretanja i zapiši zašto tako misliš. Zatim pokreni primer i uporedi.",
-          "code": "let poslednje = null;\nfunction prihvati(podaci) {\n  if (poslednje && podaci.izmereno < poslednje.izmereno) return;\n  poslednje = podaci;\n}\nprihvati({ slobodno: 48, izmereno: '2026-10-18T08:00:04.000Z' });\nprihvati({ slobodno: 50, izmereno: '2026-10-18T08:00:00.000Z' });\nprihvati({ slobodno: 45, izmereno: '2026-10-18T08:00:08.000Z' });\nconsole.log(poslednje.slobodno);",
+          "code": "let poslednje = null;\nfunction prihvati(podaci) {\n  if (poslednje && podaci.vreme < poslednje.vreme) return;\n  poslednje = podaci;\n}\nprihvati({ slobodno: 48, vreme: '2026-10-18T08:00:04.000Z' });\nprihvati({ slobodno: 50, vreme: '2026-10-18T08:00:00.000Z' });\nprihvati({ slobodno: 45, vreme: '2026-10-18T08:00:08.000Z' });\nconsole.log(poslednje.slobodno);",
           "question": "Koji broj ostaje posle tri odgovora?",
           "options": [
             {
@@ -17051,18 +17255,18 @@
             {
               "key": "B",
               "text": "48",
-              "why": "Treći odgovor je izmeren kasnije od prvog, pa ga zamenjuje.",
+              "why": "Treći odgovor je izbrojan kasnije od prvog, pa ga zamenjuje.",
               "ok": false
             },
             {
               "key": "C",
               "text": "50",
-              "why": "Drugi odgovor je izmeren pre prvog, pa ga funkcija odbacuje.",
+              "why": "Drugi odgovor je izbrojan pre prvog, pa ga funkcija odbacuje.",
               "ok": false
             }
           ],
           "correctAnswer": "45",
-          "explanation": "Poredi se trenutak merenja, a ne redosled poziva.",
+          "explanation": "Poredi se vreme nastanka, a ne redosled poziva.",
           "changeAndVerify": "Promeni jedan uslov iz primera, napiši novo očekivanje i tek onda ponovi proveru.",
           "applicationRelation": "Istu proveru stranica koristi i za odgovor na čitanje i za poruku preko SSE veze.",
           "expectedResult": "45"
@@ -17144,7 +17348,7 @@
           "correctAnswer": "1",
           "explanation": "Razmak se računa od kraja prethodnog čitanja, pa se čitanja iz petlje ne preklapaju.",
           "changeAndVerify": "Promeni jedan uslov iz primera, napiši novo očekivanje i tek onda ponovi proveru.",
-          "applicationRelation": "Zato periodično čitanje na stranici koristi `setTimeout` posle završenog čitanja.",
+          "applicationRelation": "Zato periodično čitanje koristi `setTimeout` posle završenog čitanja, a ne `setInterval`.",
           "expectedResult": "1"
         },
         {

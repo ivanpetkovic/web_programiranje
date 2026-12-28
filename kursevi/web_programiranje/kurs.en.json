@@ -15358,12 +15358,12 @@
         }
       ],
       "reserve": {
-        "problem": "The screen shows 48 free seats, measured at 08:00:04. Then a response with the number 50 arrives, measured at 08:00:00. What should the page show?",
+        "problem": "The screen shows 48 free seats, counted at 08:00:04. Then a response with the number 50 arrives, counted at 08:00:00. What should the page show?",
         "options": [
           {
             "key": "A",
             "text": "48. The response that arrived is older than the one shown.",
-            "why": "The moment of measurement counts, not the moment of arrival.",
+            "why": "The moment of counting counts, not the moment of arrival.",
             "ok": true
           },
           {
@@ -15389,8 +15389,8 @@
           "name": "Unknown outcome",
           "hint": "no response arrived",
           "body": "A timeout stops the client's waiting, not the work on the server. Without a response we do not know whether the command was executed.",
-          "code": "signal: AbortSignal.timeout(2000)",
-          "codeLanguage": "javascript"
+          "code": "curl -m 2 …",
+          "codeLanguage": "bash"
         },
         {
           "id": "idempotentnost",
@@ -15402,10 +15402,10 @@
         },
         {
           "id": "starost",
-          "name": "Reading and age",
-          "hint": "a value and a moment",
-          "body": "The number comes with the moment it was made. The page shows the last known state and its age.",
-          "code": "{\"slobodno\":48,\"izmereno\":\"2026-10-18T08:00:04.120Z\"}",
+          "name": "Age of a response",
+          "hint": "how long since the counting",
+          "body": "A response tells what the state was when it was made. The number comes with a time, so we know how old the value is.",
+          "code": "{\"slobodno\":47,\"vreme\":\"2026-10-18T08:00:01.000Z\"}",
           "codeLanguage": "text"
         },
         {
@@ -15413,15 +15413,15 @@
           "name": "Polling",
           "hint": "the client asks again",
           "body": "The client sends a new read at intervals. It schedules the next one only when the previous one has finished.",
-          "code": "await ucitajPolazak();\nsetTimeout(ponavljaj, 4000);",
-          "codeLanguage": "javascript"
+          "code": "while true; do curl localhost:3000/polasci/NI-NS-1830; sleep 4; done",
+          "codeLanguage": "bash"
         },
         {
           "id": "trka",
           "name": "Race condition",
           "hint": "who arrives first",
-          "body": "The outcome depends on the order in which responses arrive. So we compare the moment of measurement and reject the older reading.",
-          "code": "if (podaci.izmereno < poslednje.izmereno) return;",
+          "body": "The outcome depends on the order in which responses arrive. So we compare the time they were made and skip the older response.",
+          "code": "if (stanje.vreme < poslednje.vreme) return;",
           "codeLanguage": "javascript"
         },
         {
@@ -15429,8 +15429,8 @@
           "name": "SSE",
           "hint": "the server announces a change",
           "body": "The response stays open, and the server sends messages through it. The browser receives them through an EventSource object and reconnects by itself.",
-          "code": "new EventSource('/dogadjaji/NI-NS-1830')",
-          "codeLanguage": "javascript"
+          "code": "curl -N localhost:3000/dogadjaji/NI-NS-1830",
+          "codeLanguage": "bash"
         }
       ],
       "steps": [
@@ -15456,7 +15456,7 @@
             {
               "id": "r9c1b3",
               "kind": "tekst",
-              "text": "### What the server remembers\n\nTwo things:\n- **departures:** for each id, how many seats the bus has in total;\n- **reservations:** for each id, which departure, in whose name, and how many tickets.\n\nWe **do not store** the number of free seats; we compute it: total seats minus the sum of tickets for that departure. If we stored it separately, we would have to change it with every reservation. One forgotten change, and the two values no longer agree.\n\nIn a full implementation the passenger would log in first. The server would then know from the session who is making the reservation, including their first and last name, so these **would not be sent in the request**: the body would contain only the departure and the number of tickets. That way nobody could reserve in someone else's name either. Here we leave out the login to keep the example short, and that is why we send the name in the body.\n\nFirst we build the server and send requests from the terminal, because every line is visible there. We add the page in step 3.\n\n### The ready-made part\n\nCreate a folder named `rezervacije` with a `package.json` that contains `{ \"type\": \"module\" }`, so that `import` works. Then copy `pomocne.js`. We do not change this file until the end of the topic:"
+              "text": "### What the server remembers\n\nTwo things:\n- **departures:** for each id, how many seats the bus has in total;\n- **reservations:** for each id, which departure, in whose name, and how many tickets.\n\nWe **do not store** the number of free seats; we compute it: total seats minus the sum of tickets for that departure. If we stored it separately, we would have to change it with every reservation. One forgotten change, and the two values no longer agree.\n\nIn a full implementation the passenger would log in first. The server would then know from the session who is making the reservation, including their first and last name, so these **would not be sent in the request**: the body would contain only the departure and the number of tickets. That way nobody could reserve in someone else's name either. Here we leave out the login to keep the example short, and that is why we send the name in the body.\n\nFirst we build the server and send requests from the terminal, because every line is visible there. The page in the browser is an extra for independent study.\n\n### The ready-made part\n\nCreate a folder named `rezervacije` with a `package.json` that contains `{ \"type\": \"module\" }`, so that `import` works. Then copy `pomocne.js`. It contains two helper functions:"
             },
             {
               "id": "r9c1b4",
@@ -15464,12 +15464,12 @@
               "title": "pomocne.js: copy it",
               "language": "javascript",
               "side": "server",
-              "text": "import fs from 'node:fs/promises';\n\nexport function posaljiJson(res, status, podaci) {\n  res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });\n  res.end(JSON.stringify(podaci));\n}\n\nexport async function procitajJson(req) {\n  let tekst = '';\n  req.setEncoding('utf8');\n  try {\n    for await (const deo of req) tekst += deo;\n    return JSON.parse(tekst);\n  } catch {\n    return undefined; // telo nije JSON\n  }\n}\n\nexport async function posaljiFajl(res, ime, tip) {\n  const sadrzaj = await fs.readFile(new URL(`client/${ime}`, import.meta.url));\n  res.writeHead(200, { 'Content-Type': tip });\n  res.end(sadrzaj);\n}\n\nexport function sacekaj(req) { // ?kasni=5000 → čekaj 5 sekundi\n  const upit = new URLSearchParams(req.url.split('?')[1]);\n  const ms = Number(upit.get('kasni')) || 0;\n  return new Promise((resolve) => setTimeout(resolve, ms));\n}"
+              "text": "export function posaljiJson(res, status, podaci) {\n  res.writeHead(status, { 'Content-Type': 'application/json' });\n  res.end(JSON.stringify(podaci) + '\\n'); // novi red, zbog čitljivosti u terminalu\n}\n\nexport async function procitajJson(req) {\n  let tekst = '';\n  req.setEncoding('utf8');\n  try {\n    for await (const deo of req) tekst += deo;\n    return JSON.parse(tekst);\n  } catch {\n    return undefined; // telo nije JSON\n  }\n}"
             },
             {
               "id": "r9c1b5",
               "kind": "tekst",
-              "text": "- `posaljiJson` sends a response, and `procitajJson` reads the request body. If the body is not JSON, it returns `undefined`.\n- We need `posaljiFajl` in step 3 and `sacekaj` in step 2.\n\n### The server\n\nThe file `server.js`:"
+              "text": "`posaljiJson` sends a response, and `procitajJson` reads the request body. If the body is not JSON, it returns `undefined`.\n\n### The server\n\nThe file `server.js`:"
             },
             {
               "id": "r9c1b6",
@@ -15477,7 +15477,7 @@
               "title": "server.js",
               "language": "javascript",
               "side": "server",
-              "text": "import http from 'node:http';\nimport { posaljiJson, posaljiFajl, procitajJson, sacekaj } from './pomocne.js';\n\nconst PORT = Number(process.env.PORT) || 3000;\nconst polasci = new Map([\n  ['NI-NS-1830', { ukupno: 50 }], // Niš – Novi Sad u 18:30\n  ['NI-BG-0700', { ukupno: 50 }], // Niš – Beograd u 7:00\n]);\nconst rezervacije = new Map(); // id rezervacije → { polazak, ime, broj }\nlet sledeciId = 1;\n\nfunction slobodnaMesta(polazak) {\n  let slobodno = polasci.get(polazak).ukupno;\n  for (const rezervacija of rezervacije.values()) {\n    if (rezervacija.polazak === polazak) slobodno -= rezervacija.broj;\n  }\n  return slobodno;\n}\n\nfunction citajPolazak(req, res, polazak) {\n  if (!polasci.has(polazak)) return posaljiJson(res, 404, { greska: 'nema tog polaska' });\n  posaljiJson(res, 200, { slobodno: slobodnaMesta(polazak) });\n}\n\nasync function novaRezervacija(req, res) {\n  const podaci = await procitajJson(req); // { polazak, ime, broj }\n  const slobodno = slobodnaMesta(podaci.polazak);\n  if (podaci.broj > slobodno) return posaljiJson(res, 409, { greska: 'nema dovoljno mesta', slobodno });\n\n  const id = String(sledeciId++);\n  rezervacije.set(id, podaci);\n  posaljiJson(res, 201, { id, ...podaci });\n}\n\nasync function obradi(req, res) {\n  const putanja = req.url.split('?')[0];\n  const ruta = `${req.method} ${putanja}`;\n\n  if (req.method === 'GET' && putanja.startsWith('/polasci/')) {\n    await citajPolazak(req, res, putanja.slice('/polasci/'.length));\n  }\n  else if (ruta === 'POST /rezervacije') await novaRezervacija(req, res);\n  else posaljiJson(res, 404, { greska: 'nema te rute' });\n}\n\nhttp.createServer(obradi).listen(PORT, () => {\n  console.log(`Karte na http://localhost:${PORT}`);\n});"
+              "text": "import http from 'node:http';\nimport { posaljiJson, procitajJson } from './pomocne.js';\n\nconst PORT = Number(process.env.PORT) || 3000;\nconst polasci = new Map([\n  ['NI-NS-1830', { ukupno: 50 }], // Niš – Novi Sad u 18:30\n  ['NI-BG-0700', { ukupno: 50 }], // Niš – Beograd u 7:00\n]);\nconst rezervacije = new Map(); // id rezervacije → { polazak, ime, broj }\nlet sledeciId = 1;\n\nfunction slobodnaMesta(polazak) {\n  let slobodno = polasci.get(polazak).ukupno;\n  for (const rezervacija of rezervacije.values()) {\n    if (rezervacija.polazak === polazak) slobodno -= rezervacija.broj;\n  }\n  return slobodno;\n}\n\nfunction citajPolazak(req, res, polazak) {\n  if (!polasci.has(polazak)) return posaljiJson(res, 404, { greska: 'nema tog polaska' });\n  posaljiJson(res, 200, { slobodno: slobodnaMesta(polazak) });\n}\n\nasync function novaRezervacija(req, res) {\n  const podaci = await procitajJson(req); // { polazak, ime, broj }\n  const slobodno = slobodnaMesta(podaci.polazak);\n  if (podaci.broj > slobodno) return posaljiJson(res, 409, { greska: 'nema dovoljno mesta', slobodno });\n\n  const id = String(sledeciId++);\n  rezervacije.set(id, podaci);\n  posaljiJson(res, 201, { id, ...podaci });\n}\n\nasync function obradi(req, res) {\n  const putanja = req.url.split('?')[0];\n  const ruta = `${req.method} ${putanja}`;\n\n  if (req.method === 'GET' && putanja.startsWith('/polasci/')) {\n    await citajPolazak(req, res, putanja.slice('/polasci/'.length));\n  }\n  else if (ruta === 'POST /rezervacije') await novaRezervacija(req, res);\n  else posaljiJson(res, 404, { greska: 'nema te rute' });\n}\n\nhttp.createServer(obradi).listen(PORT, () => {\n  console.log(`Karte na http://localhost:${PORT}`);\n});"
             },
             {
               "id": "r9c1b7",
@@ -15863,13 +15863,39 @@
           "level": "Primena",
           "minutes": 9,
           "exampleKind": "eksperiment",
-          "text": "### What can break\n\nBetween the passenger and the server there are a phone, Wi-Fi, and the internet. Three things can happen:\n1. **The request does not arrive** at the server. There is no reservation.\n2. **The response does not arrive** at the passenger. The reservation exists, but the passenger does not know it.\n3. **The response is late.** We deal with that in step 5.\n\nIn the first two cases the passenger sees the same thing: nothing.\n\n### We cause the failure on purpose\n\nA lost response is rare, so we make one ourselves. In the function `novaRezervacija`, right after the write, add one line:",
+          "text": "### What can break\n\nBetween the passenger and the server there are a phone, Wi-Fi, and the internet. Three things can happen:\n1. **The request does not arrive** at the server. There is no reservation.\n2. **The response does not arrive** at the passenger. The reservation exists, but the passenger does not know it.\n3. **The response is late.** We deal with that in step 5.\n\nIn the first two cases the passenger sees the same thing: nothing.\n\n### A server that is late\n\nA lost response is rare, so we make one on purpose. At the end of `pomocne.js`, add a function that waits as many milliseconds as the address says:",
           "keyIdea": "A timeout on the client does not stop the work on the server. When no response arrives, the outcome is unknown, so the page must not say \"it failed\".",
           "blocks": [
             {
               "id": "r9c2b1",
               "kind": "tekst",
-              "text": "### What can break\n\nBetween the passenger and the server there are a phone, Wi-Fi, and the internet. Three things can happen:\n1. **The request does not arrive** at the server. There is no reservation.\n2. **The response does not arrive** at the passenger. The reservation exists, but the passenger does not know it.\n3. **The response is late.** We deal with that in step 5.\n\nIn the first two cases the passenger sees the same thing: nothing.\n\n### We cause the failure on purpose\n\nA lost response is rare, so we make one ourselves. In the function `novaRezervacija`, right after the write, add one line:"
+              "text": "### What can break\n\nBetween the passenger and the server there are a phone, Wi-Fi, and the internet. Three things can happen:\n1. **The request does not arrive** at the server. There is no reservation.\n2. **The response does not arrive** at the passenger. The reservation exists, but the passenger does not know it.\n3. **The response is late.** We deal with that in step 5.\n\nIn the first two cases the passenger sees the same thing: nothing.\n\n### A server that is late\n\nA lost response is rare, so we make one on purpose. At the end of `pomocne.js`, add a function that waits as many milliseconds as the address says:"
+            },
+            {
+              "id": "r9c2b10",
+              "kind": "kod",
+              "title": "pomocne.js: add at the end",
+              "language": "javascript",
+              "side": "server",
+              "text": "export function sacekaj(req) { // ?kasni=5000 → čekaj 5 sekundi\n  const upit = new URLSearchParams(req.url.split('?')[1]);\n  const ms = Number(upit.get('kasni')) || 0;\n  return new Promise((resolve) => setTimeout(resolve, ms));\n}"
+            },
+            {
+              "id": "r9c2b11",
+              "kind": "tekst",
+              "text": "In `server.js`, extend the `import`:"
+            },
+            {
+              "id": "r9c2b12",
+              "kind": "kod",
+              "title": "server.js: the import",
+              "language": "javascript",
+              "side": "server",
+              "text": "import { posaljiJson, procitajJson, sacekaj } from './pomocne.js';"
+            },
+            {
+              "id": "r9c2b13",
+              "kind": "tekst",
+              "text": "In the function `novaRezervacija`, right after the write, add one line:"
             },
             {
               "id": "r9c2b2",
@@ -15882,7 +15908,7 @@
             {
               "id": "r9c2b3",
               "kind": "tekst",
-              "text": "With `?kasni=5000` the server **finishes the work** and responds only after 5 seconds. The passenger does not wait that long: `curl` with the option `-m 2` gives up after 2 seconds. Restart the server and send:"
+              "text": "The server **processes at once** a request to an address with `?kasni=5000`, but responds only after 5 seconds. Without that addition it responds immediately, as before.\n\n### A client that does not wait long: `curl -m 2`\n\nNormally `curl` waits for a response as long as it takes. The option `-m` (max time) sets the longest duration in seconds. So `curl -m 2 …` means: \"wait at most 2 seconds, then give up\". When the time runs out, `curl` closes the connection and prints error number 28.\n\nEvery serious client works like this. Nobody stares at an empty screen forever.\n\n### The experiment\n\nThe server is 5 seconds late, and the client waits at most 2. Restart the server and send:"
             },
             {
               "id": "r9c2b4",
@@ -16135,15 +16161,46 @@
         {
           "title": "A command that is safe to repeat",
           "level": "Primena",
-          "minutes": 14,
+          "minutes": 11,
           "exampleKind": "aplikacija",
-          "text": "### Let us change the sentence\n\n`POST /rezervacije` says: \"make a **new** reservation, 3 tickets for Ana\". The server heard the same sentence twice and obeyed twice. It cannot know whether this is a repeated request or Ana wants 3 more tickets.\n\nSo we say it differently: \"reservation **a1** is: Ana, 3 tickets\". If we say that twice, there is still one reservation a1.\n\nTwo changes are needed:\n1. The **client** makes the id, before the first attempt. It then knows the id even when no response arrives.\n2. The method is `PUT`, and the id is in the path: `PUT /rezervacije/a1`.\n\n### The server\n\nDelete `sledeciId`, and replace the function `novaRezervacija` with this one:",
+          "text": "### What the reservations look like in memory\n\nAfter the experiment from the previous step, the map `rezervacije` contains this:",
           "keyIdea": "An operation is idempotent when several executions leave the same state as one. If the client makes the id and sends it in every attempt, it may repeat the command after a lost response.",
           "blocks": [
             {
               "id": "r9c3b1",
               "kind": "tekst",
-              "text": "### Let us change the sentence\n\n`POST /rezervacije` says: \"make a **new** reservation, 3 tickets for Ana\". The server heard the same sentence twice and obeyed twice. It cannot know whether this is a repeated request or Ana wants 3 more tickets.\n\nSo we say it differently: \"reservation **a1** is: Ana, 3 tickets\". If we say that twice, there is still one reservation a1.\n\nTwo changes are needed:\n1. The **client** makes the id, before the first attempt. It then knows the id even when no response arrives.\n2. The method is `PUT`, and the id is in the path: `PUT /rezervacije/a1`.\n\n### The server\n\nDelete `sledeciId`, and replace the function `novaRezervacija` with this one:"
+              "text": "### What the reservations look like in memory\n\nAfter the experiment from the previous step, the map `rezervacije` contains this:"
+            },
+            {
+              "id": "r9c3b15",
+              "kind": "kod",
+              "title": "rezervacije: key → value",
+              "language": "text",
+              "text": "\"1\" → { polazak: \"NI-NS-1830\", ime: \"Ana\", broj: 3 }\n\"2\" → { polazak: \"NI-NS-1830\", ime: \"Ana\", broj: 3 }"
+            },
+            {
+              "id": "r9c3b16",
+              "kind": "tekst",
+              "text": "- The **key** is just the reservation id. The departure does not have to be part of the key, because the id is already unique.\n- The **value** is everything else: the departure, the name, and the number of tickets.\n\nThe map stores the **current state**. It is not an audit log. When a reservation changes, the new value replaces the old one, and the old one is no longer visible. In a log, every change would be a new line: \"a1 created, 3 tickets\", then \"a1 changed to 5\". We do not need a log here.\n\nThe map also shows the problem: the same reservation is stored twice, under the keys 1 and 2.\n\n### Let us change the sentence\n\n`POST /rezervacije` says: \"make a **new** reservation, 3 tickets for Ana\". The server heard the same sentence twice and obeyed twice, each time with a new key. It cannot know whether this is a repeated request or Ana wants 3 more tickets.\n\nSo we say it differently: \"reservation **a1** is: Ana, 3 tickets\". If we say that twice, there is still one reservation a1.\n\nTwo changes are needed:\n1. The **client** makes the id, before the first attempt. It then knows the id even when no response arrives.\n2. The method is `PUT`, and the id is in the path: `PUT /rezervacije/a1`.\n\n### Where the client gets the id\n\nTwo passengers must not pick the same id. So the program does not invent it but makes it at random:"
+            },
+            {
+              "id": "r9c3b17",
+              "kind": "kod",
+              "title": "Terminal: make an id",
+              "language": "bash",
+              "text": "node -e \"console.log(crypto.randomUUID())\""
+            },
+            {
+              "id": "r9c3b18",
+              "kind": "kod",
+              "title": "Result: different every time",
+              "language": "text",
+              "text": "3f1c9a52-7b0e-4d6a-9c41-52e8b7a0d913"
+            },
+            {
+              "id": "r9c3b19",
+              "kind": "tekst",
+              "text": "This is a **UUID**, the same thing as a **GUID**: two names for the same 128-bit format. GUID is the name Microsoft uses. Here 122 bits are random, so the chance that two of them match is negligible. The same function exists in Node and in the browser (there only on `https` and `localhost`).\n\nIn the examples we write `a1`, because it is easier to read.\n\n### The server\n\nDelete `sledeciId`, and replace the function `novaRezervacija` with this one:"
             },
             {
               "id": "r9c3b2",
@@ -16169,15 +16226,15 @@
             {
               "id": "r9c3b3",
               "kind": "tekst",
-              "text": "The same rule applies when Ana changes the number of tickets. If a1 with 3 tickets becomes a1 with 5, the server checks whether there is room for 5, not for 5 on top of those 3.\n\nIn the function `obradi`, replace the chain of `if`s. We also added the two files of the page:"
+              "text": "The same rule applies when Ana changes the number of tickets. If a1 with 3 tickets becomes a1 with 5, the server checks whether there is room for 5, not for 5 on top of those 3.\n\nIn the function `obradi`, replace the route `POST /rezervacije` with this one:"
             },
             {
               "id": "r9c3b4",
               "kind": "kod",
-              "title": "server.js: the routes",
+              "title": "server.js: the route for PUT",
               "language": "javascript",
               "side": "server",
-              "text": "  if (ruta === 'GET /') await posaljiFajl(res, 'index.html', 'text/html; charset=utf-8');\n  else if (ruta === 'GET /app.js') await posaljiFajl(res, 'app.js', 'text/javascript; charset=utf-8');\n  else if (req.method === 'GET' && putanja.startsWith('/polasci/')) {\n    await citajPolazak(req, res, putanja.slice('/polasci/'.length));\n  }\n  else if (req.method === 'PUT' && putanja.startsWith('/rezervacije/')) {\n    await postaviRezervaciju(req, res, putanja.slice('/rezervacije/'.length));\n  }\n  else posaljiJson(res, 404, { greska: 'nema te rute' });"
+              "text": "  else if (req.method === 'PUT' && putanja.startsWith('/rezervacije/')) {\n    await postaviRezervaciju(req, res, putanja.slice('/rezervacije/'.length));\n  }"
             },
             {
               "id": "r9c3b5",
@@ -16201,7 +16258,44 @@
             {
               "id": "r9c3b8",
               "kind": "tekst",
-              "text": "There are still 47 seats, and Ana now **knows** that the tickets are reserved.\n\n### The word for it: idempotency\n\nAn operation is **idempotent** when several executions leave the same state as one.\n\n| Operation | After once | After twice | Idempotent |\n|---|---|---|---|\n| reservation a1 is: Ana, 3 tickets | 3 tickets | 3 tickets | yes |\n| delete a1 | no a1 | no a1 | yes |\n| make a new reservation, 3 tickets | 3 tickets | 6 tickets | no |\n| add 1 more ticket to a1 | 4 tickets | 5 tickets | no |\n\nWhat counts is the **state**, not the response: the first time `201` arrives and the second time `200`, yet the operation is still idempotent.\n\nSome services keep `POST` and do the same trick through the `Idempotency-Key` header. This is how double charging is prevented, for example.\n\n### The page\n\nCreate a folder named `client` with two files. The first one is complete, and we do not change it again:"
+              "text": "There are still 47 seats, and Ana now **knows** that the tickets are reserved.\n\n### The word for it: idempotency\n\nAn operation is **idempotent** when several executions leave the same state as one.\n\n| Operation | After once | After twice | Idempotent |\n|---|---|---|---|\n| reservation a1 is: Ana, 3 tickets | 3 tickets | 3 tickets | yes |\n| delete a1 | no a1 | no a1 | yes |\n| make a new reservation, 3 tickets | 3 tickets | 6 tickets | no |\n| add 1 more ticket to a1 | 4 tickets | 5 tickets | no |\n\nWhat counts is the **state**, not the response: the first time `201` arrives and the second time `200`, yet the operation is still idempotent.\n\nSome services keep `POST` and do the same trick through the `Idempotency-Key` header. This is how double charging is prevented, for example.\n\n### When a new id is made\n\n- No response arrived: the id **stays the same**, because it is still the same reservation.\n- A confirmation arrived: the next reservation gets a **new** id, because it is a new intention."
+            },
+            {
+              "id": "r9c3b12",
+              "kind": "highlight",
+              "role": "kljucna",
+              "text": "An operation is idempotent when several executions leave the same state as one. If the client makes the id and sends it in every attempt, it may repeat the command after a lost response."
+            },
+            {
+              "id": "r9c3b20",
+              "kind": "tekst",
+              "text": "### Extra for independent study: the page\n\nWe do not cover this part in class. The page sends the **same requests** as `curl`, only from a form. What is new is that it makes the id itself and remembers it until the confirmation arrives.\n\nThe browser gets the page from our server, in two requests:\n1. `GET /` returns `index.html`.\n2. That file contains `<script src=\"/app.js\">`, so the browser also sends `GET /app.js` by itself.\n\nWithout the second route the page would be shown, but the button would not work, because the browser would not get the code. So the server needs a function that sends a file. Add it at the end of `pomocne.js`, and move the `import` to the top:"
+            },
+            {
+              "id": "r9c3b21",
+              "kind": "kod",
+              "title": "pomocne.js: sending a file",
+              "language": "javascript",
+              "side": "server",
+              "text": "import fs from 'node:fs/promises';\n\nexport async function posaljiFajl(res, ime, tip) {\n  const sadrzaj = await fs.readFile(new URL(`client/${ime}`, import.meta.url));\n  res.writeHead(200, { 'Content-Type': tip });\n  res.end(sadrzaj);\n}"
+            },
+            {
+              "id": "r9c3b22",
+              "kind": "tekst",
+              "text": "In `server.js`, add `posaljiFajl` to the `import`, and in `obradi`, before the last `else`, two routes:"
+            },
+            {
+              "id": "r9c3b23",
+              "kind": "kod",
+              "title": "server.js: the routes for the page",
+              "language": "javascript",
+              "side": "server",
+              "text": "  else if (ruta === 'GET /') await posaljiFajl(res, 'index.html', 'text/html; charset=utf-8');\n  else if (ruta === 'GET /app.js') await posaljiFajl(res, 'app.js', 'text/javascript; charset=utf-8');"
+            },
+            {
+              "id": "r9c3b24",
+              "kind": "tekst",
+              "text": "Create a folder named `client` with two files:"
             },
             {
               "id": "r9c3b9",
@@ -16209,7 +16303,7 @@
               "title": "client/index.html",
               "language": "html",
               "side": "browser",
-              "text": "<!doctype html>\n<html lang=\"sr\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Niš – Novi Sad u 18:30</title>\n</head>\n<body>\n  <h1>Niš – Novi Sad u 18:30</h1>\n  <p>Slobodnih mesta: <strong id=\"slobodno\">?</strong> <span id=\"starost\"></span></p>\n  <button id=\"osvezi\">Osveži</button>\n\n  <form id=\"rezervacija\">\n    <label>Ime <input name=\"ime\" required></label>\n    <label>Broj karata <input name=\"broj\" type=\"number\" min=\"1\" value=\"1\" required></label>\n    <button>Rezerviši</button>\n  </form>\n  <p id=\"poruka\"></p>\n  <label><input type=\"checkbox\" id=\"uspori\"> Odgovor kasni 5 s (eksperiment)</label>\n\n  <script src=\"/app.js\"></script>\n</body>\n</html>"
+              "text": "<!doctype html>\n<html lang=\"sr\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Niš – Novi Sad u 18:30</title>\n</head>\n<body>\n  <h1>Niš – Novi Sad u 18:30</h1>\n  <p>Slobodnih mesta: <strong id=\"slobodno\">?</strong></p>\n  <button id=\"osvezi\">Osveži</button>\n\n  <form id=\"rezervacija\">\n    <label>Ime <input name=\"ime\" required></label>\n    <label>Broj karata <input name=\"broj\" type=\"number\" min=\"1\" value=\"1\" required></label>\n    <button>Rezerviši</button>\n  </form>\n  <p id=\"poruka\"></p>\n\n  <script src=\"/app.js\"></script>\n</body>\n</html>"
             },
             {
               "id": "r9c3b10",
@@ -16217,18 +16311,12 @@
               "title": "client/app.js",
               "language": "javascript",
               "side": "browser",
-              "text": "const POLAZAK = 'NI-NS-1830';\nconst slobodno = document.querySelector('#slobodno');\nconst osvezi = document.querySelector('#osvezi');\nconst forma = document.querySelector('#rezervacija');\nconst poruka = document.querySelector('#poruka');\nconst uspori = document.querySelector('#uspori');\nlet idRezervacije = crypto.randomUUID(); // važi dok ne stigne potvrda\n\nasync function ucitajPolazak() {\n  const odgovor = await fetch(`/polasci/${POLAZAK}`);\n  const podaci = await odgovor.json();\n  slobodno.textContent = podaci.slobodno;\n}\n\nasync function rezervisi(dogadjaj) {\n  dogadjaj.preventDefault(); // bez ovoga bi browser napustio stranicu\n  const polja = new FormData(forma);\n  const rezervacija = {\n    polazak: POLAZAK,\n    ime: polja.get('ime'),\n    broj: Number(polja.get('broj')), // iz forme stiže tekst\n  };\n  const kasni = uspori.checked ? '?kasni=5000' : '';\n  poruka.textContent = 'Šaljem…';\n\n  try {\n    const odgovor = await fetch(`/rezervacije/${idRezervacije}${kasni}`, {\n      method: 'PUT',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify(rezervacija),\n      signal: AbortSignal.timeout(2000), // posle 2 s odustajemo\n    });\n    const podaci = await odgovor.json();\n    if (odgovor.ok) {\n      poruka.textContent = `Rezervisano: ${podaci.ime}, karata: ${podaci.broj}.`;\n      idRezervacije = crypto.randomUUID(); // sledeći klik je nova rezervacija\n    } else {\n      poruka.textContent = `Odbijeno: ${podaci.greska}.`;\n    }\n  } catch {\n    poruka.textContent = 'Nema odgovora. Klikni ponovo, nećeš rezervisati dvaput.';\n  }\n\n  await ucitajPolazak();\n}\n\nforma.addEventListener('submit', rezervisi);\nosvezi.addEventListener('click', ucitajPolazak);\nucitajPolazak();"
+              "text": "const POLAZAK = 'NI-NS-1830';\nconst slobodno = document.querySelector('#slobodno');\nconst osvezi = document.querySelector('#osvezi');\nconst forma = document.querySelector('#rezervacija');\nconst poruka = document.querySelector('#poruka');\nlet idRezervacije = crypto.randomUUID(); // važi dok ne stigne potvrda\n\nasync function ucitajPolazak() {\n  const odgovor = await fetch(`/polasci/${POLAZAK}`);\n  const podaci = await odgovor.json();\n  slobodno.textContent = podaci.slobodno;\n}\n\nasync function rezervisi(dogadjaj) {\n  dogadjaj.preventDefault(); // bez ovoga bi browser napustio stranicu\n  const polja = new FormData(forma);\n  const rezervacija = {\n    polazak: POLAZAK,\n    ime: polja.get('ime'),\n    broj: Number(polja.get('broj')), // iz forme stiže tekst\n  };\n  poruka.textContent = 'Šaljem…';\n\n  try {\n    const odgovor = await fetch(`/rezervacije/${idRezervacije}`, {\n      method: 'PUT',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify(rezervacija),\n      signal: AbortSignal.timeout(2000), // isto što i curl -m 2\n    });\n    const podaci = await odgovor.json();\n    if (odgovor.ok) {\n      poruka.textContent = `Rezervisano: ${podaci.ime}, karata: ${podaci.broj}.`;\n      idRezervacije = crypto.randomUUID(); // sledeći klik je nova rezervacija\n    } else {\n      poruka.textContent = `Odbijeno: ${podaci.greska}.`;\n    }\n  } catch {\n    poruka.textContent = 'Nema odgovora. Klikni ponovo, nećeš rezervisati dvaput.';\n  }\n\n  await ucitajPolazak();\n}\n\nforma.addEventListener('submit', rezervisi);\nosvezi.addEventListener('click', ucitajPolazak);\nucitajPolazak();"
             },
             {
               "id": "r9c3b11",
               "kind": "tekst",
-              "text": "The page shows only one departure, from the constant `POLAZAK`. Values from a form are always text, so we turn `\"3\"` into the number 3. Without that, the server would return `400`.\n\nThe three outcomes from the previous step are three messages: success, rejection, and `catch`, when there is no response.\n\nWhat matters most is **when** the id changes:\n- after a timeout the id **stays the same**, because it is still the same reservation;\n- after the confirmation a **new** one is made, because the next click is a new intention.\n\nTry it: open `http://localhost:3000`, turn on the switch, enter 3 tickets, and click `Rezerviši`. Then turn it off and click again. The number of free seats drops by 3, not by 6."
-            },
-            {
-              "id": "r9c3b12",
-              "kind": "highlight",
-              "role": "kljucna",
-              "text": "An operation is idempotent when several executions leave the same state as one. If the client makes the id and sends it in every attempt, it may repeat the command after a lost response."
+              "text": "- The page shows only one departure, from the constant `POLAZAK`.\n- Values from a form are always text, so we turn `\"3\"` into the number 3. Without that, the server would return `400`.\n- `AbortSignal.timeout(2000)` is the same as `-m 2`: after 2 seconds `fetch` throws an error and `catch` runs.\n\nTry it: open `http://localhost:3000` and reserve 3 tickets. Then, in the `fetch` for the reservation, temporarily add `?kasni=5000` at the end of the address, reload the page, and reserve 3 tickets twice in a row, waiting for the message each time. Both times it says there is no response, and the number of seats drops by 3, not by 6."
             }
           ],
           "discussion": [
@@ -16317,6 +16405,22 @@
               "form": "tekst",
               "text": "A payment service accepts only `POST /uplate`. The response to a payment of 3000 dinars is lost. How can the client safely repeat the request without charging the customer twice?",
               "answer": "The client makes a random key and sends it in the `Idempotency-Key` header, the same one in every attempt. The server remembers the key and the response. When it sees the key again, it returns the stored response and does not charge again."
+            },
+            {
+              "id": "r9c3q6",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "The map `rezervacije` stores the departure, the name, and the number of tickets under the key `a1`. Ana first took 3 tickets and then changed that to 5. Can we find out from the map that she had 3 before?",
+              "answer": "No. The map stores only the current state, and the new value replaced the old one. For history we need an **audit log**, where every change is added as a new line and no line is ever changed.",
+              "extra": "Should the key be the pair `[polazak, id]`?",
+              "extraAnswer": "No. The id is already unique. With a pair, a request that moves a1 to another departure would make a second reservation, and the old one would remain."
+            },
+            {
+              "id": "r9c3q7",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "Why does the client make the id with `crypto.randomUUID()` and not as a counter 1, 2, 3?",
+              "answer": "Every client would count from 1, so two passengers would send the same id, and one would change the other's reservation. A UUID (the same as a GUID) has 122 random bits, so the clients do not have to coordinate."
             }
           ],
           "prompts": [
@@ -16379,92 +16483,125 @@
             {
               "prompt": "A payment service accepts only `POST /uplate`. The response to a payment of 3000 dinars is lost. How can the client safely repeat the request without charging the customer twice?",
               "answer": "The client makes a random key and sends it in the `Idempotency-Key` header, the same one in every attempt. The server remembers the key and the response. When it sees the key again, it returns the stored response and does not charge again."
+            },
+            {
+              "prompt": "The map `rezervacije` stores the departure, the name, and the number of tickets under the key `a1`. Ana first took 3 tickets and then changed that to 5. Can we find out from the map that she had 3 before?",
+              "answer": "No. The map stores only the current state, and the new value replaced the old one. For history we need an **audit log**, where every change is added as a new line and no line is ever changed."
+            },
+            {
+              "prompt": "Why does the client make the id with `crypto.randomUUID()` and not as a counter 1, 2, 3?",
+              "answer": "Every client would count from 1, so two passengers would send the same id, and one would change the other's reservation. A UUID (the same as a GUID) has 122 random bits, so the clients do not have to coordinate."
             }
           ],
           "prompt": "The command says: \"make a new reservation, 3 tickets for Ana\". The server heard it twice and made two. How can we change the sentence so that it is safe to say more than once?"
         },
         {
-          "title": "How old is the number on the screen",
+          "title": "How old is the response",
           "level": "Osnovno",
           "minutes": 8,
-          "exampleKind": "aplikacija",
-          "text": "### Two passengers, two numbers\n\nSo far we have looked at sending. Now we look at reading.\n\nOpen the page in two windows. Both show 50. Reserve one ticket in the left one: the left shows 49, and the right one **still shows 50**. The right window made no mistake. It shows what the server answered the last time it was asked.\n\nThe problem is that the number 50 looks the same when it is one second old and when it is one hour old. So we send the moment it was made along with the number.\n\n### The server sends the moment\n\nIn `server.js`, replace the function `citajPolazak` with these two:",
-          "keyIdea": "The number on the screen is the last known state, not the current one. So a reading also carries the moment it was made, and the page shows its age.",
+          "exampleKind": "eksperiment",
+          "text": "### A response is a photograph\n\nSo far we have looked at sending. Now we look at reading. Restart the server and open two terminals. Send the commands in this order:",
+          "keyIdea": "A response tells what the state was when it was made, not what it is now. So the number comes with a time, and `Cache-Control: no-store` prevents the browser from showing an old response instead of a new one.",
           "blocks": [
             {
               "id": "r9c4b1",
               "kind": "tekst",
-              "text": "### Two passengers, two numbers\n\nSo far we have looked at sending. Now we look at reading.\n\nOpen the page in two windows. Both show 50. Reserve one ticket in the left one: the left shows 49, and the right one **still shows 50**. The right window made no mistake. It shows what the server answered the last time it was asked.\n\nThe problem is that the number 50 looks the same when it is one second old and when it is one hour old. So we send the moment it was made along with the number.\n\n### The server sends the moment\n\nIn `server.js`, replace the function `citajPolazak` with these two:"
+              "text": "### A response is a photograph\n\nSo far we have looked at sending. Now we look at reading. Restart the server and open two terminals. Send the commands in this order:"
+            },
+            {
+              "id": "r9c4b14",
+              "kind": "kod",
+              "title": "First terminal: read the number",
+              "language": "bash",
+              "text": "curl localhost:3000/polasci/NI-NS-1830"
+            },
+            {
+              "id": "r9c4b15",
+              "kind": "kod",
+              "title": "Second terminal: reserve 3 tickets",
+              "language": "bash",
+              "text": "curl -X PUT localhost:3000/rezervacije/a1 -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'"
+            },
+            {
+              "id": "r9c4b16",
+              "kind": "tekst",
+              "text": "The first terminal still says `{\"slobodno\":50}`, while 47 seats are free. The server made no mistake: at the moment of reading there were 50. A response is like a **photograph**. It shows what things were like when it was taken, and it does not change when the world does.\n\nThe problem is that our photograph **has no date**. Whoever looks at `{\"slobodno\":50}` cannot know whether that was a second ago or this morning.\n\n### The server writes the time\n\nSo along with the number we send the time when the seats were counted. Add this function to `server.js`:"
             },
             {
               "id": "r9c4b2",
               "kind": "kod",
-              "title": "server.js: the state with a moment",
+              "title": "server.js: the state with the time",
               "language": "javascript",
               "side": "server",
-              "text": "function stanjePolaska(polazak) {\n  return { slobodno: slobodnaMesta(polazak), izmereno: new Date().toISOString() };\n}\n\nasync function citajPolazak(req, res, polazak) {\n  if (!polasci.has(polazak)) return posaljiJson(res, 404, { greska: 'nema tog polaska' });\n  const stanje = stanjePolaska(polazak); // izbrojano sada\n  await sacekaj(req);                    // odlaže samo ako piše ?kasni=…\n  posaljiJson(res, 200, stanje);\n}"
+              "text": "function stanjePolaska(polazak) {\n  return { slobodno: slobodnaMesta(polazak), vreme: new Date().toISOString() };\n}"
             },
             {
               "id": "r9c4b3",
               "kind": "tekst",
-              "text": "The route stays the same, and the response now carries the moment too:"
+              "text": "In the function `citajPolazak`, replace the last line with this one:"
+            },
+            {
+              "id": "r9c4b4",
+              "kind": "kod",
+              "title": "server.js: the last line in citajPolazak",
+              "language": "javascript",
+              "side": "server",
+              "text": "  posaljiJson(res, 200, stanjePolaska(polazak));"
+            },
+            {
+              "id": "r9c4b17",
+              "kind": "tekst",
+              "text": "Restart the server and read again:"
             },
             {
               "id": "r9c4b5",
               "kind": "kod",
-              "title": "Response: a number and a moment",
+              "title": "Response: a number and a time",
               "language": "text",
-              "text": "HTTP/1.1 200 OK\nContent-Type: application/json\nCache-Control: no-store\n\n{\"slobodno\":49,\"izmereno\":\"2026-10-18T08:00:04.120Z\"}"
+              "text": "{\"slobodno\":50,\"vreme\":\"2026-10-18T08:00:00.000Z\"}"
             },
             {
               "id": "r9c4b6",
               "kind": "tekst",
-              "text": "- `izmereno`: when the server counted the seats. The `Z` at the end means UTC time.\n- `Cache-Control: no-store`: nobody along the way, not even the browser, may store this response. Every read therefore reaches the server.\n\n### The page shows the age\n\nAdd two variables at the top of `app.js`:"
+              "text": "Now the photograph has a date. The `Z` at the end means UTC time.\n\nThe **age** of a response is how much time has passed since then:\n\n| The clock now shows | `vreme` in the response | Age | What we know |\n|---|---|---|---|\n| 08:00:01 | 08:00:00 | 1 s | it is probably still 50 |\n| 08:00:40 | 08:00:00 | 40 s | it was 50, maybe not any more |\n| 12:00:00 | 08:00:00 | 4 h | the number is almost useless |\n\nThe number is the same in all three rows. Without the field `vreme` (time) we could not tell these three cases apart. That is why a ticket site writes \"50 free, 40 s ago\" and not just \"50 free\".\n\n### So that nobody stores an old response: `Cache-Control`\n\nA browser may store a response and show it next time **without asking the server**. That is good for a logo, but not for the number of free seats. The server controls this with the `Cache-Control` header, which it sends with the response. In `pomocne.js`, in the function `posaljiJson`, replace the line with `writeHead`:"
             },
             {
               "id": "r9c4b7",
               "kind": "kod",
-              "title": "client/app.js: at the top",
+              "title": "pomocne.js: the line in posaljiJson",
               "language": "javascript",
-              "side": "browser",
-              "text": "const starost = document.querySelector('#starost');\nlet poslednje = null; // poslednje očitavanje: { slobodno, izmereno }"
+              "side": "server",
+              "text": "  res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });"
             },
             {
               "id": "r9c4b8",
               "kind": "tekst",
-              "text": "Reading and showing are now two jobs, because the age changes even when there is no new read. Replace `ucitajPolazak` with these two functions:"
+              "text": "The header is visible with the option `-i`:"
             },
             {
               "id": "r9c4b9",
               "kind": "kod",
-              "title": "client/app.js: showing and reading",
-              "language": "javascript",
-              "side": "browser",
-              "text": "function prikazi() {\n  if (!poslednje) return;\n  const proslo = Date.now() - Date.parse(poslednje.izmereno);\n  const sekundi = Math.max(0, Math.round(proslo / 1000));\n  slobodno.textContent = poslednje.slobodno;\n  starost.textContent = `(pre ${sekundi} s)`;\n}\n\nasync function ucitajPolazak() {\n  const odgovor = await fetch(`/polasci/${POLAZAK}`);\n  poslednje = await odgovor.json();\n  prikazi();\n}"
-            },
-            {
-              "id": "r9c4b10",
-              "kind": "tekst",
-              "text": "Before the last line of the file, the call `ucitajPolazak()`, add:"
+              "title": "Terminal: show the headers too",
+              "language": "bash",
+              "text": "curl -i localhost:3000/polasci/NI-NS-1830"
             },
             {
               "id": "r9c4b11",
               "kind": "kod",
-              "title": "client/app.js: the age keeps running",
-              "language": "javascript",
-              "side": "browser",
-              "text": "setInterval(prikazi, 1000); // ne pita server, samo osvežava starost"
+              "title": "Result, only the relevant headers",
+              "language": "text",
+              "text": "HTTP/1.1 200 OK\nContent-Type: application/json\nCache-Control: no-store\n\n{\"slobodno\":50,\"vreme\":\"2026-10-18T08:00:00.000Z\"}"
             },
             {
               "id": "r9c4b12",
               "kind": "tekst",
-              "text": "The right window now says `50 (pre 40 s)`, that is, 40 seconds ago. The number is still old, but the page admits it, so the passenger sees that it is time to click `Osveži`.\n\nThe age is only as accurate as the clocks: `izmereno` comes from the server's clock, and `Date.now()` from the passenger's."
+              "text": "The most common values:\n\n| Value | What the browser may do | Example |\n|---|---|---|\n| `no-store` | store nothing; it asks the server every time | free seats |\n| `no-cache` | store it, but check with the server before use | the page `index.html` |\n| `max-age=86400` | use the stored copy for 86400 s, a whole day, without asking | a logo |\n\nCareful with the names: `no-cache` does not forbid storing; `no-store` does. `curl` itself stores nothing, so the difference shows only in a browser."
             },
             {
               "id": "r9c4b13",
               "kind": "highlight",
               "role": "kljucna",
-              "text": "The number on the screen is the last known state, not the current one. So a reading also carries the moment it was made, and the page shows its age."
+              "text": "A response tells what the state was when it was made, not what it is now. So the number comes with a time, and `Cache-Control: no-store` prevents the browser from showing an old response instead of a new one."
             }
           ],
           "discussion": [
@@ -16472,17 +16609,17 @@
               "id": "r9c4q1",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "The same page is open in two windows, and both show 50 free seats. We reserve one ticket in the left one, and it shows 49. We do not touch the right one, and it does not ask the server by itself. What does it show?",
+              "text": "In the first terminal we read the number of free seats and get 50. Then we reserve 3 tickets in the second terminal. We do not touch the first one. What does it show?",
               "options": [
                 {
                   "key": "A",
-                  "text": "49, because both windows read from the same server.",
+                  "text": "47, because both terminals read from the same server.",
                   "ok": false,
-                  "why": "They read only when they send a request, and the right one has not sent any."
+                  "why": "They read only when they send a request, and the first one has not sent another."
                 },
                 {
                   "key": "B",
-                  "text": "50, because the right window has not asked the server again.",
+                  "text": "50, because the first terminal has not asked the server again.",
                   "ok": true,
                   "why": "It shows the last response it received."
                 },
@@ -16490,18 +16627,18 @@
                   "key": "C",
                   "text": "An error, because the value is no longer correct.",
                   "ok": false,
-                  "why": "The right window does not know that anything has changed."
+                  "why": "The first terminal does not know that anything has changed."
                 }
               ],
-              "analysis": "Answer: B. A response is a picture of one moment. The server sends it and does not report later changes.",
+              "analysis": "Answer: B. A response is a photograph of one moment. The server sends it and does not report later changes.",
               "extra": "What should the server send with the number so that the passenger knows how old it is?",
-              "extraAnswer": "The moment at which it counted the seats. The page can then work out the age and write, for example, \"40 s ago\"."
+              "extraAnswer": "The time when it counted the seats. Whoever reads the response compares it with their own clock and knows, for example, that the value is 40 seconds old."
             },
             {
               "id": "r9c4q2",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "The page says `Slobodnih mesta: 12 (pre 90 s)`, that is, 12 free seats, 90 seconds ago. What may the passenger conclude?",
+              "text": "The server's response says `\"slobodno\": 12` (free) and `\"vreme\": \"08:00:00\"` (time). The clock now shows 08:01:30. What may the passenger conclude?",
               "options": [
                 {
                   "key": "A",
@@ -16513,7 +16650,7 @@
                   "key": "B",
                   "text": "The server has been down for 90 seconds.",
                   "ok": false,
-                  "why": "Maybe the page simply has not asked again."
+                  "why": "Maybe the client simply has not asked again."
                 },
                 {
                   "key": "C",
@@ -16533,30 +16670,32 @@
               "id": "r9c4q3",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Why is it not enough for the page to remember when the response **arrived**? Why does the server send when the number was **measured**?",
-              "answer": "The response may have travelled for a long time. If it took 5 seconds, the number is already 5 seconds old on arrival, but the page would write \"0 s ago\"."
+              "text": "Why does the server send the time when it **counted** the seats? Is it not enough for the client to remember when the response **arrived**?",
+              "answer": "The response may have travelled for a long time. If it took 5 seconds, the number is already 5 seconds old on arrival, but the client would think it is fresh."
             },
             {
               "id": "r9c4q4",
               "kind": "pitanje",
               "form": "tekst",
               "text": "The header `Cache-Control: max-age=86400` lets the browser use a response for a whole day without asking again. Why is that good for the bus company's logo and bad for the number of free seats?",
-              "answer": "The logo rarely changes, so an old one for a day bothers nobody. The number of seats changes all the time, and the passenger would look at this morning's number all day. That is why this response carries `no-store`."
+              "answer": "The logo rarely changes, so an old one for a day bothers nobody. The number of seats changes all the time, and the passenger would look at this morning's number all day. That is why this response carries `no-store`.",
+              "extra": "Who sets `Cache-Control`, and where?",
+              "extraAnswer": "The server, in the headers of each response separately: `res.writeHead(200, { 'Cache-Control': 'no-store' })`. So the same server can send `max-age=86400` for the logo and `no-store` for the free seats."
             }
           ],
           "prompts": [
             {
-              "prompt": "The same page is open in two windows, and both show 50 free seats. We reserve one ticket in the left one, and it shows 49. We do not touch the right one, and it does not ask the server by itself. What does it show?",
+              "prompt": "In the first terminal we read the number of free seats and get 50. Then we reserve 3 tickets in the second terminal. We do not touch the first one. What does it show?",
               "options": [
                 {
                   "key": "A",
-                  "text": "49, because both windows read from the same server.",
+                  "text": "47, because both terminals read from the same server.",
                   "ok": false,
-                  "why": "They read only when they send a request, and the right one has not sent any."
+                  "why": "They read only when they send a request, and the first one has not sent another."
                 },
                 {
                   "key": "B",
-                  "text": "50, because the right window has not asked the server again.",
+                  "text": "50, because the first terminal has not asked the server again.",
                   "ok": true,
                   "why": "It shows the last response it received."
                 },
@@ -16564,13 +16703,13 @@
                   "key": "C",
                   "text": "An error, because the value is no longer correct.",
                   "ok": false,
-                  "why": "The right window does not know that anything has changed."
+                  "why": "The first terminal does not know that anything has changed."
                 }
               ],
-              "promptAnalysis": "Answer: B. A response is a picture of one moment. The server sends it and does not report later changes."
+              "promptAnalysis": "Answer: B. A response is a photograph of one moment. The server sends it and does not report later changes."
             },
             {
-              "prompt": "The page says `Slobodnih mesta: 12 (pre 90 s)`, that is, 12 free seats, 90 seconds ago. What may the passenger conclude?",
+              "prompt": "The server's response says `\"slobodno\": 12` (free) and `\"vreme\": \"08:00:00\"` (time). The clock now shows 08:01:30. What may the passenger conclude?",
               "options": [
                 {
                   "key": "A",
@@ -16582,7 +16721,7 @@
                   "key": "B",
                   "text": "The server has been down for 90 seconds.",
                   "ok": false,
-                  "why": "Maybe the page simply has not asked again."
+                  "why": "Maybe the client simply has not asked again."
                 },
                 {
                   "key": "C",
@@ -16594,25 +16733,25 @@
               "promptAnalysis": "Answer: C. The number and its age are one piece of information. A number without an age promises more than we know."
             },
             {
-              "prompt": "Why is it not enough for the page to remember when the response **arrived**? Why does the server send when the number was **measured**?",
-              "answer": "The response may have travelled for a long time. If it took 5 seconds, the number is already 5 seconds old on arrival, but the page would write \"0 s ago\"."
+              "prompt": "Why does the server send the time when it **counted** the seats? Is it not enough for the client to remember when the response **arrived**?",
+              "answer": "The response may have travelled for a long time. If it took 5 seconds, the number is already 5 seconds old on arrival, but the client would think it is fresh."
             },
             {
               "prompt": "The header `Cache-Control: max-age=86400` lets the browser use a response for a whole day without asking again. Why is that good for the bus company's logo and bad for the number of free seats?",
               "answer": "The logo rarely changes, so an old one for a day bothers nobody. The number of seats changes all the time, and the passenger would look at this morning's number all day. That is why this response carries `no-store`."
             }
           ],
-          "prompt": "The same page is open in two windows, and both show 50 free seats. We reserve one ticket in the left one, and it shows 49. We do not touch the right one, and it does not ask the server by itself. What does it show?",
+          "prompt": "In the first terminal we read the number of free seats and get 50. Then we reserve 3 tickets in the second terminal. We do not touch the first one. What does it show?",
           "options": [
             {
               "key": "A",
-              "text": "49, because both windows read from the same server.",
+              "text": "47, because both terminals read from the same server.",
               "ok": false,
-              "why": "They read only when they send a request, and the right one has not sent any."
+              "why": "They read only when they send a request, and the first one has not sent another."
             },
             {
               "key": "B",
-              "text": "50, because the right window has not asked the server again.",
+              "text": "50, because the first terminal has not asked the server again.",
               "ok": true,
               "why": "It shows the last response it received."
             },
@@ -16620,83 +16759,85 @@
               "key": "C",
               "text": "An error, because the value is no longer correct.",
               "ok": false,
-              "why": "The right window does not know that anything has changed."
+              "why": "The first terminal does not know that anything has changed."
             }
           ],
-          "promptAnalysis": "Answer: B. A response is a picture of one moment. The server sends it and does not report later changes."
+          "promptAnalysis": "Answer: B. A response is a photograph of one moment. The server sends it and does not report later changes."
         },
         {
-          "title": "Polling and the late response",
+          "title": "A race, and a server that announces changes",
           "level": "Primena",
-          "minutes": 12,
+          "minutes": 15,
           "exampleKind": "eksperiment",
-          "text": "### Let the page ask by itself\n\nThe passenger should not have to keep clicking `Osveži`. The page can ask by itself every 4 seconds. This is called **polling**. The first idea is a single line:",
-          "keyIdea": "Responses do not necessarily arrive in the order they were made. So we compare the moment of measurement, not the moment of arrival: an older reading must not replace a newer one.",
+          "text": "### Ask again every 4 seconds\n\nA response goes stale, so it has to be refreshed. The simplest way is for the client to ask again at intervals. This is called **polling**. In the terminal it is a loop, and `Ctrl+C` stops it:",
+          "keyIdea": "Responses do not necessarily arrive in the order they were made, so the client compares the time and skips older ones. When a change must be visible at once, the client does not ask again; the server announces it through an open SSE connection.",
           "blocks": [
             {
               "id": "r9c5b1",
               "kind": "tekst",
-              "text": "### Let the page ask by itself\n\nThe passenger should not have to keep clicking `Osveži`. The page can ask by itself every 4 seconds. This is called **polling**. The first idea is a single line:"
+              "text": "### Ask again every 4 seconds\n\nA response goes stale, so it has to be refreshed. The simplest way is for the client to ask again at intervals. This is called **polling**. In the terminal it is a loop, and `Ctrl+C` stops it:"
             },
             {
               "id": "r9c5b2",
               "kind": "kod",
-              "title": "The first idea, with a mistake",
-              "language": "javascript",
-              "text": "setInterval(ucitajPolazak, 4000); // ne upisuj u app.js"
+              "title": "Terminal: polling",
+              "language": "bash",
+              "text": "while true; do curl localhost:3000/polasci/NI-NS-1830; sleep 4; done"
             },
             {
               "id": "r9c5b3",
               "kind": "tekst",
-              "text": "When a response takes longer than 4 seconds, `setInterval` does not wait; it sends the next request. Two reads are then in progress, and the responses can arrive **in reverse order**:"
-            },
-            {
-              "id": "r9c5b4",
-              "kind": "mermaid",
-              "title": "The older data arrives last",
-              "text": "sequenceDiagram\n  participant B as Stranica\n  participant S as server.js\n  B->>S: GET /polasci/NI-NS-1830 (prvo čitanje)\n  S->>S: izbroji 50, izmereno 08:00:00\n  Note over S: odgovor putuje sporo\n  B->>S: GET /polasci/NI-NS-1830 (drugo čitanje)\n  S-->>B: 49, izmereno 08:00:04\n  Note over B: prikaže 49\n  S-->>B: 50, izmereno 08:00:00\n  Note over B: prikaže 50, a to je starije"
-            },
-            {
-              "id": "r9c5b5",
-              "kind": "tekst",
-              "text": "Both responses are correct, yet the number on the screen is wrong: it **arrived** last, but it was not **made** last. An error like this, whose outcome depends on who arrives first, is called a **race condition**.\n\n### Two fixes\n\nIn `app.js`, replace `ucitajPolazak` and add two more functions:"
+              "text": "The loop sends the next request only when the previous one has finished. In JavaScript, `setTimeout` after `await` does the same, while `setInterval` does not wait, so two reads can be in progress.\n\n### When two reads are in progress\n\nThen the responses can arrive **in reverse order**. We cause this with our reservations. First, let a read be late too. In `citajPolazak`, replace the last line with these three:"
             },
             {
               "id": "r9c5b6",
               "kind": "kod",
-              "title": "client/app.js: prihvati, ucitajPolazak, and ponavljaj",
+              "title": "server.js: the end of citajPolazak",
               "language": "javascript",
-              "side": "browser",
-              "text": "function prihvati(podaci) {\n  if (poslednje && podaci.izmereno < poslednje.izmereno) return; // starije od prikazanog\n  poslednje = podaci;\n  prikazi();\n}\n\nasync function ucitajPolazak() {\n  const kasni = uspori.checked ? '?kasni=5000' : '';\n  try {\n    const odgovor = await fetch(`/polasci/${POLAZAK}${kasni}`, { signal: AbortSignal.timeout(10000) });\n    if (odgovor.ok) prihvati(await odgovor.json());\n  } catch {\n    // nema odgovora: stari broj ostaje, a njegova starost raste\n  }\n}\n\nasync function ponavljaj() {\n  await ucitajPolazak();\n  setTimeout(ponavljaj, 4000); // 4 s posle završenog čitanja\n}"
+              "side": "server",
+              "text": "  const stanje = stanjePolaska(polazak); // mesta brojimo sada\n  await sacekaj(req);                    // a odgovor kasni ako piše ?kasni=…\n  posaljiJson(res, 200, stanje);"
             },
             {
               "id": "r9c5b7",
               "kind": "tekst",
-              "text": "Replace the last line of the file, `ucitajPolazak();`, with:"
+              "text": "Restart the server and send everything at once. The sign `&` runs the first read in the background, so the other commands do not wait for its response:"
             },
             {
               "id": "r9c5b8",
               "kind": "kod",
-              "title": "client/app.js: the last line",
+              "title": "Terminal: a slow read, a reservation, a fast read",
+              "language": "bash",
+              "text": "curl 'localhost:3000/polasci/NI-NS-1830?kasni=3000' &\nsleep 1\ncurl -X PUT localhost:3000/rezervacije/a1 -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830\nwait"
+            },
+            {
+              "id": "r9c5b20",
+              "kind": "kod",
+              "title": "Result: the older number arrives last",
+              "language": "text",
+              "text": "{\"id\":\"a1\",\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}\n{\"slobodno\":47,\"vreme\":\"2026-10-18T08:00:01.000Z\"}\n{\"slobodno\":50,\"vreme\":\"2026-10-18T08:00:00.000Z\"}"
+            },
+            {
+              "id": "r9c5b4",
+              "kind": "mermaid",
+              "title": "The first read arrives last",
+              "text": "sequenceDiagram\n  participant B as Klijent\n  participant S as server.js\n  B->>S: GET /polasci/NI-NS-1830 (prvo čitanje)\n  S->>S: izbroji 50, vreme 08:00:00\n  Note over S: odgovor kasni 3 s\n  B->>S: PUT /rezervacije/a1, 3 karte\n  S-->>B: 201\n  B->>S: GET /polasci/NI-NS-1830 (drugo čitanje)\n  S-->>B: 47, vreme 08:00:01\n  S-->>B: 50, vreme 08:00:00"
+            },
+            {
+              "id": "r9c5b5",
+              "kind": "tekst",
+              "text": "47 seats are free, but whoever trusts the last line thinks it is 50. Both responses are correct, each for its own time. The last one **arrived** last, but it was not **made** last.\n\nAn error whose outcome depends on who arrives first is called a **race condition**.\n\n### The solution: compare the time\n\nWe already have the field `vreme`. The client remembers the newest state and skips every response older than it. Create the file `trka.js` and run it with `node trka.js`:"
+            },
+            {
+              "id": "r9c5b21",
+              "kind": "kod",
+              "title": "trka.js: the whole file",
               "language": "javascript",
-              "side": "browser",
-              "text": "ponavljaj();"
+              "text": "let poslednje = null; // najnovije stanje koje znamo\n\nfunction prihvati(stanje) {\n  if (poslednje && stanje.vreme < poslednje.vreme) return; // starije je, preskoči\n  poslednje = stanje;\n}\n\nprihvati({ slobodno: 47, vreme: '2026-10-18T08:00:01.000Z' }); // stiglo prvo\nprihvati({ slobodno: 50, vreme: '2026-10-18T08:00:00.000Z' }); // stiglo drugo\nconsole.log(poslednje.slobodno); // 47"
             },
             {
               "id": "r9c5b9",
               "kind": "tekst",
-              "text": "- **`prihvati` rejects an older reading.** The same server wrote both moments in the same format, so comparing the text gives the same order as comparing the time.\n- **`ponavljaj` waits for the read to end** and only then schedules the next one. The 10-second timeout is required: without it, one read without a response would stop the whole sequence.\n\n`prihvati` is still needed. The passenger can click `Osveži` while a periodic read is in progress, and then two reads are under way again.\n\n### Try it\n\n1. Turn on the switch and click `Osveži`. The slow read is on its way and carries 50.\n2. Turn the switch off right away and reserve one ticket. The page shows 49.\n3. After 5 seconds the slow read arrives with the number 50. The number stays 49.\n\nThen comment out the first line in the function `prihvati` and repeat. The number jumps back to 50, until the next read corrects it.\n\n### It also works the other way round\n\nPolling asks even when nothing has changed: 1000 open pages send 250 requests per second. Another way is for the page to open one connection and for the **server itself to announce** a change. This is how **Server-Sent Events** (SSE) work.\n\n| Property | Polling | SSE |\n|---|---|---|\n| Who starts | the client asks | the server announces |\n| Delay | up to the length of the interval | almost none |\n| A good choice for | data that may be late | a change that must be visible at once |\n\nIf the number may be a few seconds late, polling is perfectly fine and simpler."
-            },
-            {
-              "id": "r9c5b10",
-              "kind": "highlight",
-              "role": "kljucna",
-              "text": "Responses do not necessarily arrive in the order they were made. So we compare the moment of measurement, not the moment of arrival: an older reading must not replace a newer one."
-            },
-            {
-              "id": "r9c5b11",
-              "kind": "tekst",
-              "text": "### Extra for independent study: SSE\n\nWe do not cover this part in class. SSE is an ordinary `GET` whose response does not finish: the server sends a message through it after every change.\n\nAdd this to `server.js`:"
+              "text": "The same server wrote both times in the same format, so comparing the text gives the same order as comparing the time.\n\n### It also works the other way round: the server announces\n\nPolling asks even when nothing has changed: 1000 clients with an interval of 4 seconds send 250 requests per second. Another way is for the client to ask **once**, and for the server to keep the connection open and send every change through it. These are **Server-Sent Events** (SSE).\n\nSSE is an ordinary `GET` whose response does not finish. In `server.js`, above the function `obradi`, add:"
             },
             {
               "id": "r9c5b12",
@@ -16704,12 +16845,12 @@
               "title": "server.js: who is listening",
               "language": "javascript",
               "side": "server",
-              "text": "const slusaoci = new Set(); // po jedna funkcija za svaku otvorenu stranicu\n\nfunction otvoriDogadjaje(res, polazak) {\n  if (!polasci.has(polazak)) return posaljiJson(res, 404, { greska: 'nema tog polaska' });\n  res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' });\n  const javi = () => res.write(`data: ${JSON.stringify(stanjePolaska(polazak))}\\n\\n`);\n  slusaoci.add(javi);\n  res.on('close', () => slusaoci.delete(javi)); // stranica je zatvorena\n  javi(); // odmah pošalji trenutno stanje\n}"
+              "text": "const slusaoci = new Set(); // po jedna funkcija za svaku otvorenu vezu\n\nfunction otvoriDogadjaje(res, polazak) {\n  if (!polasci.has(polazak)) return posaljiJson(res, 404, { greska: 'nema tog polaska' });\n  res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' });\n  const javi = () => res.write(`data: ${JSON.stringify(stanjePolaska(polazak))}\\n\\n`);\n  slusaoci.add(javi);\n  res.on('close', () => slusaoci.delete(javi)); // klijent je otišao\n  javi(); // odmah pošalji trenutno stanje\n}"
             },
             {
               "id": "r9c5b13",
               "kind": "tekst",
-              "text": "Add the route to `obradi`, before the last `else`:"
+              "text": "- `text/event-stream` tells the client that messages arrive one by one.\n- `res.write` sends part of the response and keeps the connection open. `res.end` would close it.\n- Every message starts with `data: ` and ends with an **empty line**, hence `\\n\\n`.\n- `slusaoci` (listeners) is the list of open connections. When a client leaves, the `close` event removes it from the list.\n\nIn `obradi`, before the last `else`, add the route:"
             },
             {
               "id": "r9c5b14",
@@ -16735,23 +16876,136 @@
             {
               "id": "r9c5b17",
               "kind": "tekst",
-              "text": "On the page, replace the last line, `ponavljaj();`, with:"
+              "text": "Restart the server. Open the connection in the first terminal. The option `-N` tells `curl` to print every message as soon as it arrives:"
+            },
+            {
+              "id": "r9c5b22",
+              "kind": "kod",
+              "title": "First terminal: listen",
+              "language": "bash",
+              "text": "curl -N localhost:3000/dogadjaji/NI-NS-1830"
+            },
+            {
+              "id": "r9c5b23",
+              "kind": "kod",
+              "title": "Second terminal: reserve",
+              "language": "bash",
+              "text": "curl -X PUT localhost:3000/rezervacije/a1 -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'"
+            },
+            {
+              "id": "r9c5b24",
+              "kind": "kod",
+              "title": "First terminal: the second message arrives by itself",
+              "language": "text",
+              "text": "data: {\"slobodno\":50,\"vreme\":\"2026-10-18T08:00:00.000Z\"}\n\ndata: {\"slobodno\":47,\"vreme\":\"2026-10-18T08:00:09.000Z\"}"
+            },
+            {
+              "id": "r9c5b19",
+              "kind": "tekst",
+              "text": "The first terminal did not ask again, yet it got the new number as soon as it changed.\n\nEvery message carries the **whole state**, not \"3 seats fewer\". If the connection breaks, the missed messages are lost, but the first message after reconnecting corrects the number at once.\n\n| Property | Polling | SSE |\n|---|---|---|\n| Who starts | the client asks | the server announces |\n| Delay | up to the length of the interval | almost none |\n| The server remembers | nothing | all open connections |\n| A good choice for | data that may be late | a change that must be visible at once |"
+            },
+            {
+              "id": "r9c5b10",
+              "kind": "highlight",
+              "role": "kljucna",
+              "text": "Responses do not necessarily arrive in the order they were made, so the client compares the time and skips older ones. When a change must be visible at once, the client does not ask again; the server announces it through an open SSE connection."
+            },
+            {
+              "id": "r9c5b11",
+              "kind": "tekst",
+              "text": "### Extra for independent study: a live page\n\nWe do not cover this part in class. It continues the page from the extra in step 3. At the top of `app.js`, add:"
+            },
+            {
+              "id": "r9c5b25",
+              "kind": "kod",
+              "title": "client/app.js: at the top",
+              "language": "javascript",
+              "side": "browser",
+              "text": "let poslednje = null; // najnovije stanje: { slobodno, vreme }"
+            },
+            {
+              "id": "r9c5b26",
+              "kind": "tekst",
+              "text": "Replace the function `ucitajPolazak` with these two:"
+            },
+            {
+              "id": "r9c5b27",
+              "kind": "kod",
+              "title": "client/app.js: prihvati and ucitajPolazak",
+              "language": "javascript",
+              "side": "browser",
+              "text": "function prihvati(stanje) {\n  if (poslednje && stanje.vreme < poslednje.vreme) return; // starije od prikazanog\n  poslednje = stanje;\n  slobodno.textContent = stanje.slobodno;\n}\n\nasync function ucitajPolazak() {\n  const odgovor = await fetch(`/polasci/${POLAZAK}`);\n  prihvati(await odgovor.json());\n}"
+            },
+            {
+              "id": "r9c5b28",
+              "kind": "tekst",
+              "text": "Replace the last line, `ucitajPolazak();`, with:"
             },
             {
               "id": "r9c5b18",
               "kind": "kod",
-              "title": "client/app.js: instead of polling",
+              "title": "client/app.js: listen for changes",
               "language": "javascript",
               "side": "browser",
               "text": "const dogadjaji = new EventSource(`/dogadjaji/${POLAZAK}`);\ndogadjaji.onmessage = (dogadjaj) => prihvati(JSON.parse(dogadjaj.data));"
             },
             {
-              "id": "r9c5b19",
+              "id": "r9c5b29",
               "kind": "tekst",
-              "text": "Open two windows and reserve in one of them. The other changes at once, without asking.\n\nStop the server and start it again. After a few seconds `EventSource` **reconnects by itself**. Messages sent in the meantime are lost, but that does no harm: the first message after reconnecting carries the **whole current state**."
+              "text": "`EventSource` is built into the browser. It does the same as `curl -N`, and when the connection breaks, it **reconnects by itself** after a few seconds.\n\nOpen the page in two windows and reserve in one of them. The number changes in both. Then stop the server and start it again: the number corrects itself."
             }
           ],
           "discussion": [
+            {
+              "id": "r9c5q2",
+              "kind": "pitanje",
+              "form": "izbor",
+              "text": "A client sends two reads. First a response arrives with `\"slobodno\": 47` and the time 08:00:01, and then a response with `\"slobodno\": 50` and the time 08:00:00. Which number should the client keep?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "50, because that response arrived last.",
+                  "ok": false,
+                  "why": "It arrived last, but it describes an earlier moment."
+                },
+                {
+                  "key": "B",
+                  "text": "Neither, because the responses disagree.",
+                  "ok": false,
+                  "why": "Both are correct, each for its own moment."
+                },
+                {
+                  "key": "C",
+                  "text": "47, because it was counted later.",
+                  "ok": true,
+                  "why": "The time it was made matters, not the order of arrival."
+                }
+              ],
+              "analysis": "Answer: C. With every piece of data we need to know when it was made. The time of arrival depends only on the network.",
+              "extra": "What do we call an error whose outcome depends on who arrives first?",
+              "extraAnswer": "A race condition. It is hard to notice, because on a fast network responses almost always arrive in order."
+            },
+            {
+              "id": "r9c5q3",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "1000 passengers keep the page open, and each page asks the server every 4 seconds. The number of free seats changes once a minute. How many requests arrive per second, and how could we do without them?",
+              "answer": "1000 / 4 = 250 requests per second, and almost all of them get the same number. We can do without them if the roles are swapped: the page opens one connection, and the server itself announces a change through it. This is how **Server-Sent Events** (SSE) work.",
+              "extra": "A site shows the euro exchange rate, which changes once a day. Does it need SSE too?",
+              "extraAnswer": "No. The data rarely changes and may be late, so a read when the page opens is enough."
+            },
+            {
+              "id": "r9c5q6",
+              "kind": "pitanje",
+              "form": "tekst",
+              "text": "The SSE connection was broken for 10 seconds, and two reservations arrived, for 3 and 2 tickets in the meantime. Why is it important that the server sends the **whole** state after reconnecting, and not just the differences?",
+              "answer": "Missed messages do not arrive later. If the messages said \"3 seats fewer\", the number would stay wrong after the break. The whole state corrects it at once. It is the same idea as with repeating a command: say what the state is, not how much it changes."
+            },
+            {
+              "id": "r9c5d1",
+              "kind": "tekst",
+              "text": "### For independent study\n\nThe following questions are for practice after class."
+            },
             {
               "id": "r9c5q1",
               "kind": "pitanje",
@@ -16780,54 +17034,11 @@
               "analysis": "Answer: A. So we schedule the next read with `setTimeout` only when the previous one has finished."
             },
             {
-              "id": "r9c5q2",
-              "kind": "pitanje",
-              "form": "izbor",
-              "text": "The page shows the number of free seats. First a response arrives with `\"slobodno\": 49`, measured at 08:00:04, and then a response with `\"slobodno\": 50`, measured at 08:00:00. Which number should stay?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "50, because that response arrived last.",
-                  "ok": false,
-                  "why": "It arrived last, but it describes an earlier moment."
-                },
-                {
-                  "key": "B",
-                  "text": "Neither, because the responses disagree.",
-                  "ok": false,
-                  "why": "Both are correct, each for its own moment."
-                },
-                {
-                  "key": "C",
-                  "text": "49, because it was measured later.",
-                  "ok": true,
-                  "why": "The order of measurement matters, not the order of arrival."
-                }
-              ],
-              "analysis": "Answer: C. With every piece of data we need to know when it was made. The time of arrival depends only on the network.",
-              "extra": "What do we call an error whose outcome depends on who arrives first?",
-              "extraAnswer": "A race condition. It is hard to notice, because on a fast network responses almost always arrive in order."
-            },
-            {
-              "id": "r9c5q3",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "1000 passengers keep the page open, and each page asks the server every 4 seconds. The number of free seats changes once a minute. How many requests arrive per second, and how could we do without them?",
-              "answer": "1000 / 4 = 250 requests per second, and almost all of them get the same number. We can do without them if the roles are swapped: the page opens one connection, and the server itself announces a change through it. This is how **Server-Sent Events** (SSE) work.",
-              "extra": "A site shows the euro exchange rate, which changes once a day. Does it need SSE too?",
-              "extraAnswer": "No. The data rarely changes and may be late, so a read when the page opens is enough."
-            },
-            {
-              "id": "r9c5d1",
-              "kind": "tekst",
-              "text": "### For independent study\n\nThe following questions are for practice after class."
-            },
-            {
               "id": "r9c5q4",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "We fixed the schedule: the next periodic read starts only when the previous one has finished. Is the check that discards older readings now unnecessary?",
-              "answer": "No. The passenger can click `Osveži` or `Rezerviši` while a periodic read is in progress. Two reads are then under way again, and the older response can arrive last."
+              "text": "A page polls the number of free seats and sends the next read only when the previous one has finished. It also has a button `Osveži` (Refresh) that sends a read right away. Is the check that skips older responses unnecessary?",
+              "answer": "No. The passenger can click `Osveži` while a periodic read is in progress. Two reads are then under way, and the older response can arrive last."
             },
             {
               "id": "r9c5q5",
@@ -16855,16 +17066,41 @@
                 }
               ],
               "analysis": "Answer: B. A failed read does not change what we know, only how old it is."
-            },
-            {
-              "id": "r9c5q6",
-              "kind": "pitanje",
-              "form": "tekst",
-              "text": "The SSE connection was broken for 10 seconds, and two reservations arrived, for 3 and 2 tickets in the meantime. Why is it important that the server sends the **whole** state after reconnecting, and not just the differences?",
-              "answer": "Missed messages do not arrive later. If the messages said \"3 seats fewer\", the number would stay wrong after the break. The whole state corrects it at once. It is the same idea as with repeating a command: say what the state is, not how much it changes."
             }
           ],
           "prompts": [
+            {
+              "prompt": "A client sends two reads. First a response arrives with `\"slobodno\": 47` and the time 08:00:01, and then a response with `\"slobodno\": 50` and the time 08:00:00. Which number should the client keep?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "50, because that response arrived last.",
+                  "ok": false,
+                  "why": "It arrived last, but it describes an earlier moment."
+                },
+                {
+                  "key": "B",
+                  "text": "Neither, because the responses disagree.",
+                  "ok": false,
+                  "why": "Both are correct, each for its own moment."
+                },
+                {
+                  "key": "C",
+                  "text": "47, because it was counted later.",
+                  "ok": true,
+                  "why": "The time it was made matters, not the order of arrival."
+                }
+              ],
+              "promptAnalysis": "Answer: C. With every piece of data we need to know when it was made. The time of arrival depends only on the network."
+            },
+            {
+              "prompt": "1000 passengers keep the page open, and each page asks the server every 4 seconds. The number of free seats changes once a minute. How many requests arrive per second, and how could we do without them?",
+              "answer": "1000 / 4 = 250 requests per second, and almost all of them get the same number. We can do without them if the roles are swapped: the page opens one connection, and the server itself announces a change through it. This is how **Server-Sent Events** (SSE) work."
+            },
+            {
+              "prompt": "The SSE connection was broken for 10 seconds, and two reservations arrived, for 3 and 2 tickets in the meantime. Why is it important that the server sends the **whole** state after reconnecting, and not just the differences?",
+              "answer": "Missed messages do not arrive later. If the messages said \"3 seats fewer\", the number would stay wrong after the break. The whole state corrects it at once. It is the same idea as with repeating a command: say what the state is, not how much it changes."
+            },
             {
               "prompt": "The function `ucitaj` sends a request and sometimes takes 6 seconds. What does `setInterval(ucitaj, 4000)` do while the first read is still in progress?",
               "options": [
@@ -16890,36 +17126,8 @@
               "promptAnalysis": "Answer: A. So we schedule the next read with `setTimeout` only when the previous one has finished."
             },
             {
-              "prompt": "The page shows the number of free seats. First a response arrives with `\"slobodno\": 49`, measured at 08:00:04, and then a response with `\"slobodno\": 50`, measured at 08:00:00. Which number should stay?",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "50, because that response arrived last.",
-                  "ok": false,
-                  "why": "It arrived last, but it describes an earlier moment."
-                },
-                {
-                  "key": "B",
-                  "text": "Neither, because the responses disagree.",
-                  "ok": false,
-                  "why": "Both are correct, each for its own moment."
-                },
-                {
-                  "key": "C",
-                  "text": "49, because it was measured later.",
-                  "ok": true,
-                  "why": "The order of measurement matters, not the order of arrival."
-                }
-              ],
-              "promptAnalysis": "Answer: C. With every piece of data we need to know when it was made. The time of arrival depends only on the network."
-            },
-            {
-              "prompt": "1000 passengers keep the page open, and each page asks the server every 4 seconds. The number of free seats changes once a minute. How many requests arrive per second, and how could we do without them?",
-              "answer": "1000 / 4 = 250 requests per second, and almost all of them get the same number. We can do without them if the roles are swapped: the page opens one connection, and the server itself announces a change through it. This is how **Server-Sent Events** (SSE) work."
-            },
-            {
-              "prompt": "We fixed the schedule: the next periodic read starts only when the previous one has finished. Is the check that discards older readings now unnecessary?",
-              "answer": "No. The passenger can click `Osveži` or `Rezerviši` while a periodic read is in progress. Two reads are then under way again, and the older response can arrive last."
+              "prompt": "A page polls the number of free seats and sends the next read only when the previous one has finished. It also has a button `Osveži` (Refresh) that sends a read right away. Is the check that skips older responses unnecessary?",
+              "answer": "No. The passenger can click `Osveži` while a periodic read is in progress. Two reads are then under way, and the older response can arrive last."
             },
             {
               "prompt": "A periodic read fails because there is no network right now. The screen shows 49, which is 6 seconds old. What should the page do?",
@@ -16944,34 +17152,30 @@
                 }
               ],
               "promptAnalysis": "Answer: B. A failed read does not change what we know, only how old it is."
-            },
-            {
-              "prompt": "The SSE connection was broken for 10 seconds, and two reservations arrived, for 3 and 2 tickets in the meantime. Why is it important that the server sends the **whole** state after reconnecting, and not just the differences?",
-              "answer": "Missed messages do not arrive later. If the messages said \"3 seats fewer\", the number would stay wrong after the break. The whole state corrects it at once. It is the same idea as with repeating a command: say what the state is, not how much it changes."
             }
           ],
-          "prompt": "The function `ucitaj` sends a request and sometimes takes 6 seconds. What does `setInterval(ucitaj, 4000)` do while the first read is still in progress?",
+          "prompt": "A client sends two reads. First a response arrives with `\"slobodno\": 47` and the time 08:00:01, and then a response with `\"slobodno\": 50` and the time 08:00:00. Which number should the client keep?",
           "options": [
             {
               "key": "A",
-              "text": "After 4 seconds it sends the second read, so two are in progress.",
-              "ok": true,
-              "why": "The interval looks only at the clock."
+              "text": "50, because that response arrived last.",
+              "ok": false,
+              "why": "It arrived last, but it describes an earlier moment."
             },
             {
               "key": "B",
-              "text": "It waits for the first read to finish and then sends the second.",
+              "text": "Neither, because the responses disagree.",
               "ok": false,
-              "why": "`setInterval` does not know whether the function has finished its work."
+              "why": "Both are correct, each for its own moment."
             },
             {
               "key": "C",
-              "text": "It cancels the first read and sends the second.",
-              "ok": false,
-              "why": "Cancelling has to be written, for example with `AbortController`."
+              "text": "47, because it was counted later.",
+              "ok": true,
+              "why": "The time it was made matters, not the order of arrival."
             }
           ],
-          "promptAnalysis": "Answer: A. So we schedule the next read with `setTimeout` only when the previous one has finished."
+          "promptAnalysis": "Answer: C. With every piece of data we need to know when it was made. The time of arrival depends only on the network."
         }
       ],
       "independentLearning": {
@@ -16982,9 +17186,9 @@
           "An idempotent command can still have side effects. The server may write every attempt to a log or send a message every time. When that is a problem, the server has to recognize a repeated request separately.",
           "The number on the screen always lags behind the server, if only by the time the response travels. Polling and SSE reduce the lag but do not remove it. So the final decision belongs to the server at the moment of the write: it checks the free seats regardless of what the screen said."
         ],
-        "workflow": "1) Run the example and reserve 3 tickets without a failure. 2) Turn on the delay and predict the message and the number of seats. 3) Repeat the command and check the number. 4) Open two windows and compare them. 5) Stop the server while the page is open and describe what you see.",
+        "workflow": "1) Run the example and reserve 3 tickets without a failure. 2) Send a reservation with `?kasni=5000` and `curl -m 2` and predict the number of seats. 3) Repeat the same command and check the number. 4) Open an SSE connection in one terminal and reserve in another. 5) Add the page from the extras in steps 3 and 5 and open it in two windows.",
         "knowledgeBounds": "The example has one server and data in memory, with no login: whoever knows a reservation id can change it. With several servers or a database, transactions are needed as well.",
-        "comprehensionCheck": "Add cancelling a reservation with `DELETE /rezervacije/:id`. Explain what should happen when the response is lost and the client repeats the cancellation. Then add SSE from the extra in the last step."
+        "comprehensionCheck": "Add cancelling a reservation with `DELETE /rezervacije/:id`. Explain what should happen when the response is lost and the client repeats the cancellation. The cancellation should also reach everyone listening over an SSE connection."
       },
       "extraExamples": [
         {
@@ -17039,7 +17243,7 @@
           "editorExample": true,
           "title": "A late response",
           "introduction": "First predict the result without running it and write down why you think so. Then run the example and compare.",
-          "code": "let poslednje = null;\nfunction prihvati(podaci) {\n  if (poslednje && podaci.izmereno < poslednje.izmereno) return;\n  poslednje = podaci;\n}\nprihvati({ slobodno: 48, izmereno: '2026-10-18T08:00:04.000Z' });\nprihvati({ slobodno: 50, izmereno: '2026-10-18T08:00:00.000Z' });\nprihvati({ slobodno: 45, izmereno: '2026-10-18T08:00:08.000Z' });\nconsole.log(poslednje.slobodno);",
+          "code": "let poslednje = null;\nfunction prihvati(podaci) {\n  if (poslednje && podaci.vreme < poslednje.vreme) return;\n  poslednje = podaci;\n}\nprihvati({ slobodno: 48, vreme: '2026-10-18T08:00:04.000Z' });\nprihvati({ slobodno: 50, vreme: '2026-10-18T08:00:00.000Z' });\nprihvati({ slobodno: 45, vreme: '2026-10-18T08:00:08.000Z' });\nconsole.log(poslednje.slobodno);",
           "question": "Which number remains after three responses?",
           "options": [
             {
@@ -17051,18 +17255,18 @@
             {
               "key": "B",
               "text": "48",
-              "why": "The third response was measured later than the first, so it replaces it.",
+              "why": "The third response was counted later than the first, so it replaces it.",
               "ok": false
             },
             {
               "key": "C",
               "text": "50",
-              "why": "The second response was measured before the first, so the function rejects it.",
+              "why": "The second response was counted before the first, so the function rejects it.",
               "ok": false
             }
           ],
           "correctAnswer": "45",
-          "explanation": "The moment of measurement is compared, not the order of the calls.",
+          "explanation": "The time a response was made is compared, not the order of the calls.",
           "changeAndVerify": "Change one condition in the example, write down the new expectation, and only then check again.",
           "applicationRelation": "The page uses the same check for the response to a read and for a message over SSE.",
           "expectedResult": "45"
@@ -17144,7 +17348,7 @@
           "correctAnswer": "1",
           "explanation": "The interval is measured from the end of the previous read, so the reads in the loop do not overlap.",
           "changeAndVerify": "Change one condition in the example, write down the new expectation, and only then check again.",
-          "applicationRelation": "That is why polling on the page uses `setTimeout` after a finished read.",
+          "applicationRelation": "That is why polling uses `setTimeout` after a finished read, and not `setInterval`.",
           "expectedResult": "1"
         },
         {
