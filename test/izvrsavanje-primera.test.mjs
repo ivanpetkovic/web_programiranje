@@ -587,7 +587,7 @@ console.log("poslednje", shown.at(-1).t);
     const sema = deo("Šema:");
     const telo = deo("Telo:");
     const sa = proveriSemu(sema, telo);
-    const bez = proveriSemu(sema, { ime: telo.ime });
+    const bez = proveriSemu(sema, { broj: telo.broj });
     const tacan = (p.opcije || []).filter((o) => o.ok);
     evidentiraj(
       id,

@@ -15397,7 +15397,7 @@
           "name": "Idempotentnost",
           "hint": "dvaput je isto što i jednom",
           "body": "Više izvršavanja ostavlja isto stanje kao jedno. Takva komanda sme da se ponovi.",
-          "code": "PUT /rezervacije/a1\n{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}",
+          "code": "PUT /rezervacije/a1\n{\"polazak\":\"NI-NS-1830\",\"broj\":3}",
           "codeLanguage": "text"
         },
         {
@@ -15439,24 +15439,24 @@
           "level": "Osnovno",
           "minutes": 12,
           "exampleKind": "aplikacija",
-          "text": "### Karte za autobus\n\nProdajemo autobuske karte za današnje polaske. Sedišta nisu numerisana: putnik kupuje kartu, a ne određeno mesto. Jednom rezervacijom može da uzme više karata.\n\nSvaki polazak ima svoj id. Na primer, `NI-NS-1830` je autobus Niš – Novi Sad u 18:30.\n\nStranica i server razgovaraju na dva načina:\n- **čitanje:** „koliko ima slobodnih mesta na polasku `NI-NS-1830`?”, ništa ne menja;\n- **komanda:** „rezerviši 3 karte za Anu”, menja stanje na serveru.",
+          "text": "### Karte za autobus\n\nProdajemo autobuske karte za današnje polaske. Sedišta nisu numerisana: putnik kupuje kartu, a ne određeno mesto. Jednom rezervacijom može da uzme više karata.\n\nSvaki polazak ima svoj id. Na primer, `NI-NS-1830` je autobus Niš – Novi Sad u 18:30.\n\nStranica i server razgovaraju na dva načina:\n- **čitanje:** „koliko ima slobodnih mesta na polasku `NI-NS-1830`?”, ništa ne menja;\n- **komanda:** „rezerviši 3 karte”, menja stanje na serveru.",
           "keyIdea": "Čitanje ništa ne menja, a komanda menja stanje na serveru. Server proverava telo pre upisa: loše telo je `400`, a ispravan zahtev koji trenutno ne može da se ispuni `409`.",
           "blocks": [
             {
               "id": "r9c1b1",
               "kind": "tekst",
-              "text": "### Karte za autobus\n\nProdajemo autobuske karte za današnje polaske. Sedišta nisu numerisana: putnik kupuje kartu, a ne određeno mesto. Jednom rezervacijom može da uzme više karata.\n\nSvaki polazak ima svoj id. Na primer, `NI-NS-1830` je autobus Niš – Novi Sad u 18:30.\n\nStranica i server razgovaraju na dva načina:\n- **čitanje:** „koliko ima slobodnih mesta na polasku `NI-NS-1830`?”, ništa ne menja;\n- **komanda:** „rezerviši 3 karte za Anu”, menja stanje na serveru."
+              "text": "### Karte za autobus\n\nProdajemo autobuske karte za današnje polaske. Sedišta nisu numerisana: putnik kupuje kartu, a ne određeno mesto. Jednom rezervacijom može da uzme više karata.\n\nSvaki polazak ima svoj id. Na primer, `NI-NS-1830` je autobus Niš – Novi Sad u 18:30.\n\nStranica i server razgovaraju na dva načina:\n- **čitanje:** „koliko ima slobodnih mesta na polasku `NI-NS-1830`?”, ništa ne menja;\n- **komanda:** „rezerviši 3 karte”, menja stanje na serveru."
             },
             {
               "id": "r9c1b2",
               "kind": "mermaid",
               "title": "Komanda, pa čitanje",
-              "text": "sequenceDiagram\n  participant B as Klijent\n  participant S as server.js\n  B->>S: POST /rezervacije { polazak: \"NI-NS-1830\", ime: \"Ana\", broj: 3 }\n  S->>S: upiše rezervaciju\n  S-->>B: 201 { polazak, ime, broj }\n  B->>S: GET /polasci/NI-NS-1830\n  S-->>B: 200 { slobodno: 47 }"
+              "text": "sequenceDiagram\n  participant B as Klijent\n  participant S as server.js\n  B->>S: POST /rezervacije { polazak: \"NI-NS-1830\", broj: 3 }\n  S->>S: upiše rezervaciju\n  S-->>B: 201 { polazak, broj }\n  B->>S: GET /polasci/NI-NS-1830\n  S-->>B: 200 { slobodno: 47 }"
             },
             {
               "id": "r9c1b3",
               "kind": "tekst",
-              "text": "### Šta server pamti\n\nDve stvari:\n- **polaske:** za svaki id, koliko autobus ukupno ima mesta;\n- **rezervacije:** za svaku, koji je polazak, na čije ime i koliko karata.\n\nBroj slobodnih mesta **ne pamtimo**, nego ga računamo: ukupno mesta minus zbir karata za taj polazak. Kad bismo ga pamtili posebno, morali bismo da ga menjamo uz svaku rezervaciju. Jedna zaboravljena izmena, i dva podatka se više ne slažu.\n\nU punoj implementaciji putnik bi se prvo prijavio. Server bi tada iz sesije znao ko rezerviše, njegovo ime i prezime, pa se oni **ne bi slali u zahtevu**: telo bi imalo samo polazak i broj karata. Tako niko ne bi mogao ni da rezerviše u tuđe ime. Ovde prijavu izostavljamo da bi primer bio kratak, i zato ime šaljemo u telu.\n\nPrvo pravimo server i zahteve šaljemo iz terminala, jer se tamo vidi svaki red. Stranica u browseru je dodatak za samostalni rad.\n\n### Gotov deo\n\nNapravi folder `rezervacije` i u njemu `package.json` sa sadržajem `{ \"type\": \"module\" }`, da bi `import` radio. Zatim prekopiraj `pomocne.js`. U njemu su dve pomoćne funkcije:"
+              "text": "### Šta server pamti\n\nDve stvari:\n- **polaske:** za svaki id, koliko autobus ukupno ima mesta;\n- **rezervacije:** za svaku, koji je polazak i koliko karata.\n\nBroj slobodnih mesta **ne pamtimo**, nego ga računamo: ukupno mesta minus zbir karata za taj polazak. Kad bismo ga pamtili posebno, morali bismo da ga menjamo uz svaku rezervaciju. Jedna zaboravljena izmena, i dva podatka se više ne slažu.\n\nU punoj implementaciji putnik bi se prvo prijavio. Server bi tada iz sesije znao ko rezerviše i upisao bi to uz rezervaciju. Zahtev bi ostao isti, samo polazak i broj karata, pa niko ne bi mogao da rezerviše u tuđe ime. Ovde prijavu izostavljamo da bi primer bio kratak, pa se ne pamti čija je rezervacija.\n\nPrvo pravimo server i zahteve šaljemo iz terminala, jer se tamo vidi svaki red. Stranica u browseru je dodatak za samostalni rad.\n\n### Gotov deo\n\nNapravi folder `rezervacije` i u njemu `package.json` sa sadržajem `{ \"type\": \"module\" }`, da bi `import` radio. Zatim prekopiraj `pomocne.js`. U njemu su dve pomoćne funkcije:"
             },
             {
               "id": "r9c1b4",
@@ -15477,7 +15477,7 @@
               "title": "server.js",
               "language": "javascript",
               "side": "server",
-              "text": "import http from 'node:http';\nimport { posaljiJson, procitajJson } from './pomocne.js';\n\nconst PORT = Number(process.env.PORT) || 3000;\nconst polasci = new Map([\n  ['NI-NS-1830', { ukupno: 50 }], // Niš – Novi Sad u 18:30\n  ['NI-BG-0700', { ukupno: 50 }], // Niš – Beograd u 7:00\n]);\nconst rezervacije = []; // svaka je { polazak, ime, broj }\n\nfunction slobodnaMesta(polazak) {\n  let slobodno = polasci.get(polazak).ukupno;\n  for (const rezervacija of rezervacije) {\n    if (rezervacija.polazak === polazak) slobodno -= rezervacija.broj;\n  }\n  return slobodno;\n}\n\nfunction citajPolazak(req, res, polazak) {\n  if (!polasci.has(polazak)) return posaljiJson(res, 404, { greska: 'nema tog polaska' });\n  posaljiJson(res, 200, { slobodno: slobodnaMesta(polazak) });\n}\n\nasync function novaRezervacija(req, res) {\n  const podaci = await procitajJson(req); // { polazak, ime, broj }\n  const slobodno = slobodnaMesta(podaci.polazak);\n  if (podaci.broj > slobodno) return posaljiJson(res, 409, { greska: 'nema dovoljno mesta', slobodno });\n\n  rezervacije.push(podaci);\n  posaljiJson(res, 201, podaci);\n}\n\nasync function obradi(req, res) {\n  const putanja = req.url.split('?')[0];\n  const ruta = `${req.method} ${putanja}`;\n\n  if (req.method === 'GET' && putanja.startsWith('/polasci/')) {\n    await citajPolazak(req, res, putanja.slice('/polasci/'.length));\n  }\n  else if (ruta === 'POST /rezervacije') await novaRezervacija(req, res);\n  else posaljiJson(res, 404, { greska: 'nema te rute' });\n}\n\nhttp.createServer(obradi).listen(PORT, () => {\n  console.log(`Karte na http://localhost:${PORT}`);\n});"
+              "text": "import http from 'node:http';\nimport { posaljiJson, procitajJson } from './pomocne.js';\n\nconst PORT = Number(process.env.PORT) || 3000;\nconst polasci = new Map([\n  ['NI-NS-1830', { ukupno: 50 }], // Niš – Novi Sad u 18:30\n  ['NI-BG-0700', { ukupno: 50 }], // Niš – Beograd u 7:00\n]);\nconst rezervacije = []; // svaka je { polazak, broj }\n\nfunction slobodnaMesta(polazak) {\n  let slobodno = polasci.get(polazak).ukupno;\n  for (const rezervacija of rezervacije) {\n    if (rezervacija.polazak === polazak) slobodno -= rezervacija.broj;\n  }\n  return slobodno;\n}\n\nfunction citajPolazak(req, res, polazak) {\n  if (!polasci.has(polazak)) return posaljiJson(res, 404, { greska: 'nema tog polaska' });\n  posaljiJson(res, 200, { slobodno: slobodnaMesta(polazak) });\n}\n\nasync function novaRezervacija(req, res) {\n  const podaci = await procitajJson(req); // { polazak, broj }\n  const slobodno = slobodnaMesta(podaci.polazak);\n  if (podaci.broj > slobodno) return posaljiJson(res, 409, { greska: 'nema dovoljno mesta', slobodno });\n\n  rezervacije.push(podaci);\n  posaljiJson(res, 201, podaci);\n}\n\nasync function obradi(req, res) {\n  const putanja = req.url.split('?')[0];\n  const ruta = `${req.method} ${putanja}`;\n\n  if (req.method === 'GET' && putanja.startsWith('/polasci/')) {\n    await citajPolazak(req, res, putanja.slice('/polasci/'.length));\n  }\n  else if (ruta === 'POST /rezervacije') await novaRezervacija(req, res);\n  else posaljiJson(res, 404, { greska: 'nema te rute' });\n}\n\nhttp.createServer(obradi).listen(PORT, () => {\n  console.log(`Karte na http://localhost:${PORT}`);\n});"
             },
             {
               "id": "r9c1b7",
@@ -15489,14 +15489,14 @@
               "kind": "kod",
               "title": "Terminal: rezervacija, pa čitanje",
               "language": "bash",
-              "text": "curl -i -X POST localhost:3000/rezervacije -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830"
+              "text": "curl -i -X POST localhost:3000/rezervacije -d '{\"polazak\":\"NI-NS-1830\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830"
             },
             {
               "id": "r9c1b9",
               "kind": "kod",
               "title": "Ishod, samo važna zaglavlja",
               "language": "text",
-              "text": "HTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}\n{\"slobodno\":47}"
+              "text": "HTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"polazak\":\"NI-NS-1830\",\"broj\":3}\n{\"slobodno\":47}"
             },
             {
               "id": "r9c1b10",
@@ -15508,14 +15508,14 @@
               "kind": "kod",
               "title": "Terminal: negativan broj karata",
               "language": "bash",
-              "text": "curl -X POST localhost:3000/rezervacije -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Marko\",\"broj\":-30}'\ncurl localhost:3000/polasci/NI-NS-1830"
+              "text": "curl -X POST localhost:3000/rezervacije -d '{\"polazak\":\"NI-NS-1830\",\"broj\":-30}'\ncurl localhost:3000/polasci/NI-NS-1830"
             },
             {
               "id": "r9c1b15",
               "kind": "kod",
               "title": "Ishod: 77 slobodnih mesta od 50",
               "language": "text",
-              "text": "{\"polazak\":\"NI-NS-1830\",\"ime\":\"Marko\",\"broj\":-30}\n{\"slobodno\":77}"
+              "text": "{\"polazak\":\"NI-NS-1830\",\"broj\":-30}\n{\"slobodno\":77}"
             },
             {
               "id": "r9c1b16",
@@ -15528,7 +15528,7 @@
               "title": "server.js: šta je ispravna rezervacija",
               "language": "javascript",
               "side": "server",
-              "text": "function ispravna(podaci) {\n  return typeof podaci?.polazak === 'string'\n    && typeof podaci.ime === 'string' && podaci.ime !== ''\n    && Number.isInteger(podaci.broj) && podaci.broj >= 1\n    && Object.keys(podaci).length === 3; // bez nepoznatih polja\n}"
+              "text": "function ispravna(podaci) {\n  return typeof podaci?.polazak === 'string'\n    && Number.isInteger(podaci.broj) && podaci.broj >= 1\n    && Object.keys(podaci).length === 2; // bez nepoznatih polja\n}"
             },
             {
               "id": "r9c1b18",
@@ -15553,19 +15553,19 @@
               "kind": "kod",
               "title": "Terminal: 46 karata, pa 5",
               "language": "bash",
-              "text": "curl -X POST localhost:3000/rezervacije -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Škola\",\"broj\":46}'\ncurl -X POST localhost:3000/rezervacije -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":5}'\ncurl localhost:3000/polasci/NI-NS-1830"
+              "text": "curl -X POST localhost:3000/rezervacije -d '{\"polazak\":\"NI-NS-1830\",\"broj\":46}'\ncurl -X POST localhost:3000/rezervacije -d '{\"polazak\":\"NI-NS-1830\",\"broj\":5}'\ncurl localhost:3000/polasci/NI-NS-1830"
             },
             {
               "id": "r9c1b22",
               "kind": "kod",
               "title": "Ishod",
               "language": "text",
-              "text": "{\"polazak\":\"NI-NS-1830\",\"ime\":\"Škola\",\"broj\":46}\n{\"greska\":\"nema dovoljno mesta\",\"slobodno\":4}\n{\"slobodno\":4}"
+              "text": "{\"polazak\":\"NI-NS-1830\",\"broj\":46}\n{\"greska\":\"nema dovoljno mesta\",\"slobodno\":4}\n{\"slobodno\":4}"
             },
             {
               "id": "r9c1b23",
               "kind": "tekst",
-              "text": "Server ne rezerviše **ništa**, ni ona 4 mesta. Petoro ljudi koji putuju zajedno možda ne žele 4 karte, pa server to ne odlučuje umesto njih. U odgovoru kaže koliko je slobodno, a Ana može da pošalje nov zahtev za 4.\n\nSvi ishodi na jednom mestu:\n\n| Zahtev | Odgovor | Zašto |\n|---|---|---|\n| 3 karte, slobodno 50 | `201` | sve je u redu |\n| −30, 0 ili 2.5 karata | `400` | broj mora da bude ceo i najmanje 1 |\n| prazno ime ili nepoznato polje | `400` | telo je neispravno |\n| polazak `NI-XX-0000` | `404` | taj polazak ne postoji |\n| 5 karata, slobodno 4 | `409` | telo je ispravno, ali nema dovoljno mesta |\n\nKod `400` treba popraviti zahtev. Kod `409` isti zahtev može kasnije da uspe, ako neko otkaže."
+              "text": "Server ne rezerviše **ništa**, ni ona 4 mesta. Petoro ljudi koji putuju zajedno možda ne žele 4 karte, pa server to ne odlučuje umesto njih. U odgovoru kaže koliko je slobodno, a putnik može da pošalje nov zahtev za 4.\n\nSvi ishodi na jednom mestu:\n\n| Zahtev | Odgovor | Zašto |\n|---|---|---|\n| 3 karte, slobodno 50 | `201` | sve je u redu |\n| −30, 0 ili 2.5 karata | `400` | broj mora da bude ceo i najmanje 1 |\n| nedostaje polje ili postoji nepoznato | `400` | telo je neispravno |\n| polazak `NI-XX-0000` | `404` | taj polazak ne postoji |\n| 5 karata, slobodno 4 | `409` | telo je ispravno, ali nema dovoljno mesta |\n\nKod `400` treba popraviti zahtev. Kod `409` isti zahtev može kasnije da uspe, ako neko otkaže."
             },
             {
               "id": "r9c1b13",
@@ -15583,12 +15583,12 @@
               "kind": "kod",
               "title": "JSON Schema za telo rezervacije",
               "language": "json",
-              "text": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"polazak\": { \"type\": \"string\" },\n    \"ime\": { \"type\": \"string\", \"minLength\": 1 },\n    \"broj\": { \"type\": \"integer\", \"minimum\": 1 }\n  },\n  \"required\": [\"polazak\", \"ime\", \"broj\"],\n  \"additionalProperties\": false\n}"
+              "text": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"polazak\": { \"type\": \"string\" },\n    \"broj\": { \"type\": \"integer\", \"minimum\": 1 }\n  },\n  \"required\": [\"polazak\", \"broj\"],\n  \"additionalProperties\": false\n}"
             },
             {
               "id": "r9c1b12",
               "kind": "tekst",
-              "text": "- `required`: sva tri polja moraju da postoje.\n- `minLength`: ime ne sme da bude prazno.\n- `integer` i `minimum`: broj karata je ceo i najmanje 1.\n- `additionalProperties`: druga polja nisu dozvoljena.\n\nŠemu čitaju i ljudi i alati: iz nje može da se napravi dokumentacija ili forma. Sama šema **ništa ne odbija**. Neko mora da je primeni na svaki zahtev, na primer biblioteka Ajv. Za tri polja dovoljna je naša funkcija."
+              "text": "- `required`: oba polja moraju da postoje.\n- `integer` i `minimum`: broj karata je ceo i najmanje 1.\n- `additionalProperties`: druga polja nisu dozvoljena.\n\nŠemu čitaju i ljudi i alati: iz nje može da se napravi dokumentacija ili forma. Sama šema **ništa ne odbija**. Neko mora da je primeni na svaki zahtev, na primer biblioteka Ajv. Za dva polja dovoljna je naša funkcija."
             }
           ],
           "discussion": [
@@ -15597,7 +15597,7 @@
               "kind": "pitanje",
               "form": "tekst",
               "text": "Osmislite sistem za rezervaciju autobuskih karata.\n\n- Sedišta nisu numerisana: putnik kupuje kartu, a ne određeno mesto.\n- Svaki polazak ima svoj id. Na primer, `NI-NS-1830` je Niš – Novi Sad u 18:30.\n- Jednom rezervacijom može da se uzme više karata.\n\nŠta server mora da pamti?",
-              "answer": "Dve stvari:\n\n- **Polaske:** `NI-NS-1830` ima ukupno 50 mesta.\n- **Rezervacije:** polazak `NI-NS-1830`, na ime Ana, 3 karte.\n\nBroj slobodnih mesta ne mora da se pamti, jer se računa: 50 minus zbir karata za taj polazak, ovde 47. Raspored sedišta nam ne treba, jer sedišta nisu numerisana.\n\nU punoj implementaciji se putnik prvo prijavi, pa server već zna njegovo ime i prezime. Zato se oni ne šalju u zahtevu, nego samo polazak i broj karata.",
+              "answer": "Dve stvari:\n\n- **Polaske:** `NI-NS-1830` ima ukupno 50 mesta.\n- **Rezervacije:** polazak `NI-NS-1830`, 3 karte.\n\nBroj slobodnih mesta ne mora da se pamti, jer se računa: 50 minus zbir karata za taj polazak, ovde 47. Raspored sedišta nam ne treba, jer sedišta nisu numerisana.\n\nU punoj implementaciji se putnik prvo prijavi, pa server već zna ko rezerviše i upiše to uz rezervaciju. U zahtevu se i dalje šalju samo polazak i broj karata.",
               "extra": "Slobodna su 4 mesta, a putnik traži 5 karata. Šta server treba da uradi?",
               "extraAnswer": "Da odbije ceo zahtev, ne rezerviše ništa i kaže da su slobodna 4 mesta. Petoro ljudi koji putuju zajedno možda ne žele 4 karte. Ako im 4 odgovara, putnik pošalje nov zahtev za 4."
             },
@@ -15666,8 +15666,8 @@
               "id": "r9c1q1",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Pročitajte razmenu red po red:\n\n```http\nPOST /rezervacije HTTP/1.1\n\n{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}\n```\n\n```http\nHTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}\n```\n\nŠta klijent zna kad ovaj odgovor stigne, a šta još ne zna?",
-              "answer": "Zna da je rezervacija napravljena (`201 Created`) i šta je server upisao: polazak, ime i 3 karte. Ne zna koliko je mesta ostalo slobodno. Za to mora da pošalje čitanje, `GET /polasci/NI-NS-1830`.",
+              "text": "Pročitajte razmenu red po red:\n\n```http\nPOST /rezervacije HTTP/1.1\n\n{\"polazak\":\"NI-NS-1830\",\"broj\":3}\n```\n\n```http\nHTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"polazak\":\"NI-NS-1830\",\"broj\":3}\n```\n\nŠta klijent zna kad ovaj odgovor stigne, a šta još ne zna?",
+              "answer": "Zna da je rezervacija napravljena (`201 Created`) i šta je server upisao: polazak i 3 karte. Ne zna koliko je mesta ostalo slobodno. Za to mora da pošalje čitanje, `GET /polasci/NI-NS-1830`.",
               "extra": "Može li stranica sama da oduzme 3 od broja na ekranu?",
               "extraAnswer": "Može, ali broj na ekranu je možda star. U međuvremenu su mogli da rezervišu i drugi, a sve rezervacije zna samo server."
             },
@@ -15682,14 +15682,14 @@
               "id": "r9c1q5",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Stigne telo `{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3,\"popust\":90}`. Server za polje `popust` nikad nije čuo. Da li da ga zanemari ili da odbije zahtev?",
+              "text": "Stigne telo `{\"polazak\":\"NI-NS-1830\",\"broj\":3,\"popust\":90}`. Server za polje `popust` nikad nije čuo. Da li da ga zanemari ili da odbije zahtev?",
               "answer": "Mi odbijamo, sa `400`. Kad bismo polje prećutali, klijent bi dobio `201` i mislio da ima popust. U šemi isto kaže `additionalProperties: false`."
             },
             {
               "id": "r9c1q6",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "Obe linije su tu, ali u ovom redosledu:\n\n```javascript\nrezervacije.push(podaci);\nif (!ispravna(podaci)) return posaljiJson(res, 400, { greska: 'neispravno' });\n```\n\nStigne rezervacija za 3 karte sa praznim imenom, a server takvu treba da odbije. Šta je rezultat?",
+              "text": "Obe linije su tu, ali u ovom redosledu:\n\n```javascript\nrezervacije.push(podaci);\nif (!ispravna(podaci)) return posaljiJson(res, 400, { greska: 'neispravno' });\n```\n\nStigne rezervacija za 3 karte sa nepoznatim poljem `popust`, a server takvu treba da odbije. Šta je rezultat?",
               "options": [
                 {
                   "key": "A",
@@ -15716,7 +15716,7 @@
               "id": "r9c1q3",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "Tim napiše JSON Schema po kojoj je `ime` obavezan, neprazan tekst, i stavi je u dokumentaciju. Kod servera se ne menja i ništa ne proverava. Šta se desi kad stigne `{\"ime\":\"\"}`?",
+              "text": "Tim napiše JSON Schema po kojoj je `broj` obavezan i najmanje 1, i stavi je u dokumentaciju. Kod servera se ne menja i ništa ne proverava. Šta se desi kad stigne `{\"polazak\":\"NI-NS-1830\",\"broj\":0}`?",
               "options": [
                 {
                   "key": "A",
@@ -15745,7 +15745,7 @@
           "prompts": [
             {
               "prompt": "Osmislite sistem za rezervaciju autobuskih karata.\n\n- Sedišta nisu numerisana: putnik kupuje kartu, a ne određeno mesto.\n- Svaki polazak ima svoj id. Na primer, `NI-NS-1830` je Niš – Novi Sad u 18:30.\n- Jednom rezervacijom može da se uzme više karata.\n\nŠta server mora da pamti?",
-              "answer": "Dve stvari:\n\n- **Polaske:** `NI-NS-1830` ima ukupno 50 mesta.\n- **Rezervacije:** polazak `NI-NS-1830`, na ime Ana, 3 karte.\n\nBroj slobodnih mesta ne mora da se pamti, jer se računa: 50 minus zbir karata za taj polazak, ovde 47. Raspored sedišta nam ne treba, jer sedišta nisu numerisana.\n\nU punoj implementaciji se putnik prvo prijavi, pa server već zna njegovo ime i prezime. Zato se oni ne šalju u zahtevu, nego samo polazak i broj karata."
+              "answer": "Dve stvari:\n\n- **Polaske:** `NI-NS-1830` ima ukupno 50 mesta.\n- **Rezervacije:** polazak `NI-NS-1830`, 3 karte.\n\nBroj slobodnih mesta ne mora da se pamti, jer se računa: 50 minus zbir karata za taj polazak, ovde 47. Raspored sedišta nam ne treba, jer sedišta nisu numerisana.\n\nU punoj implementaciji se putnik prvo prijavi, pa server već zna ko rezerviše i upiše to uz rezervaciju. U zahtevu se i dalje šalju samo polazak i broj karata."
             },
             {
               "prompt": "Autobus ima 50 mesta, a slobodno je 47. Server pre upisa proverava samo jedno: da li je traženi broj karata veći od broja slobodnih mesta. Slobodna mesta računa kao 50 minus zbir svih karata. Neko pošalje rezervaciju za **−30** karata. Šta se desi?",
@@ -15796,19 +15796,19 @@
               "promptAnalysis": "Odgovor: C. `400` znači „popravi zahtev”, a `409` „zahtev je u redu, ali sada ne može”."
             },
             {
-              "prompt": "Pročitajte razmenu red po red:\n\n```http\nPOST /rezervacije HTTP/1.1\n\n{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}\n```\n\n```http\nHTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}\n```\n\nŠta klijent zna kad ovaj odgovor stigne, a šta još ne zna?",
-              "answer": "Zna da je rezervacija napravljena (`201 Created`) i šta je server upisao: polazak, ime i 3 karte. Ne zna koliko je mesta ostalo slobodno. Za to mora da pošalje čitanje, `GET /polasci/NI-NS-1830`."
+              "prompt": "Pročitajte razmenu red po red:\n\n```http\nPOST /rezervacije HTTP/1.1\n\n{\"polazak\":\"NI-NS-1830\",\"broj\":3}\n```\n\n```http\nHTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"polazak\":\"NI-NS-1830\",\"broj\":3}\n```\n\nŠta klijent zna kad ovaj odgovor stigne, a šta još ne zna?",
+              "answer": "Zna da je rezervacija napravljena (`201 Created`) i šta je server upisao: polazak i 3 karte. Ne zna koliko je mesta ostalo slobodno. Za to mora da pošalje čitanje, `GET /polasci/NI-NS-1830`."
             },
             {
               "prompt": "Id polaska `NI-NS-1830` sadrži gradove i vreme, ali ne i datum. Prodajemo karte samo za danas. Šta bi pošlo naopako kad bismo počeli da prodajemo i za sutra, i kako to da popravimo?",
               "answer": "Današnji i sutrašnji autobus imali bi isti id, pa bi se njihove karte sabirale kao da su za jedan autobus. Id mora da označi tačno jedan polazak, na primer `NI-NS-2026-10-18-1830`."
             },
             {
-              "prompt": "Stigne telo `{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3,\"popust\":90}`. Server za polje `popust` nikad nije čuo. Da li da ga zanemari ili da odbije zahtev?",
+              "prompt": "Stigne telo `{\"polazak\":\"NI-NS-1830\",\"broj\":3,\"popust\":90}`. Server za polje `popust` nikad nije čuo. Da li da ga zanemari ili da odbije zahtev?",
               "answer": "Mi odbijamo, sa `400`. Kad bismo polje prećutali, klijent bi dobio `201` i mislio da ima popust. U šemi isto kaže `additionalProperties: false`."
             },
             {
-              "prompt": "Obe linije su tu, ali u ovom redosledu:\n\n```javascript\nrezervacije.push(podaci);\nif (!ispravna(podaci)) return posaljiJson(res, 400, { greska: 'neispravno' });\n```\n\nStigne rezervacija za 3 karte sa praznim imenom, a server takvu treba da odbije. Šta je rezultat?",
+              "prompt": "Obe linije su tu, ali u ovom redosledu:\n\n```javascript\nrezervacije.push(podaci);\nif (!ispravna(podaci)) return posaljiJson(res, 400, { greska: 'neispravno' });\n```\n\nStigne rezervacija za 3 karte sa nepoznatim poljem `popust`, a server takvu treba da odbije. Šta je rezultat?",
               "options": [
                 {
                   "key": "A",
@@ -15832,7 +15832,7 @@
               "promptAnalysis": "Odgovor: A. Prvo sve provere, pa tek onda prva izmena."
             },
             {
-              "prompt": "Tim napiše JSON Schema po kojoj je `ime` obavezan, neprazan tekst, i stavi je u dokumentaciju. Kod servera se ne menja i ništa ne proverava. Šta se desi kad stigne `{\"ime\":\"\"}`?",
+              "prompt": "Tim napiše JSON Schema po kojoj je `broj` obavezan i najmanje 1, i stavi je u dokumentaciju. Kod servera se ne menja i ništa ne proverava. Šta se desi kad stigne `{\"polazak\":\"NI-NS-1830\",\"broj\":0}`?",
               "options": [
                 {
                   "key": "A",
@@ -15915,25 +15915,25 @@
               "kind": "kod",
               "title": "Terminal: klijent odustaje, pa pokuša ponovo",
               "language": "bash",
-              "text": "curl -m 2 -X POST 'localhost:3000/rezervacije?kasni=5000' -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830\n\ncurl -X POST localhost:3000/rezervacije -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830"
+              "text": "curl -m 2 -X POST 'localhost:3000/rezervacije?kasni=5000' -d '{\"polazak\":\"NI-NS-1830\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830\n\ncurl -X POST localhost:3000/rezervacije -d '{\"polazak\":\"NI-NS-1830\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830"
             },
             {
               "id": "r9c2b5",
               "kind": "kod",
               "title": "Ishod",
               "language": "text",
-              "text": "curl: (28) Operation timed out after 2002 milliseconds with 0 bytes received\n{\"slobodno\":47}\n\n{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}\n{\"slobodno\":44}"
+              "text": "curl: (28) Operation timed out after 2002 milliseconds with 0 bytes received\n{\"slobodno\":47}\n\n{\"polazak\":\"NI-NS-1830\",\"broj\":3}\n{\"slobodno\":44}"
             },
             {
               "id": "r9c2b6",
               "kind": "tekst",
-              "text": "Prvi pokušaj je završio greškom, a 3 mesta su ipak zauzeta. Ana je pokušala ponovo, kao što bi svako, i sada ima **6 karata** umesto 3. Evo zašto:"
+              "text": "Prvi pokušaj je završio greškom, a 3 mesta su ipak zauzeta. Putnica Ana je pokušala ponovo, kao što bi svako, i sada ima **6 karata** umesto 3. Evo zašto:"
             },
             {
               "id": "r9c2b7",
               "kind": "mermaid",
               "title": "Rok istekne posle upisa, a pre odgovora",
-              "text": "sequenceDiagram\n  participant B as Klijent\n  participant S as server.js\n  B->>S: POST /rezervacije { polazak, ime: \"Ana\", broj: 3 }\n  S->>S: upiše rezervaciju, slobodno 47\n  Note over B: prošle su 2 s, klijent odustaje\n  Note over S: 5 s: odgovor je spreman\n  S--xB: 201 { polazak, ime, broj } nema ko da primi"
+              "text": "sequenceDiagram\n  participant B as Klijent\n  participant S as server.js\n  B->>S: POST /rezervacije { polazak, broj: 3 }\n  S->>S: upiše rezervaciju, slobodno 47\n  Note over B: prošle su 2 s, klijent odustaje\n  Note over S: 5 s: odgovor je spreman\n  S--xB: 201 { polazak, broj } nema ko da primi"
             },
             {
               "id": "r9c2b8",
@@ -16176,12 +16176,12 @@
               "kind": "kod",
               "title": "rezervacije: dva ista reda",
               "language": "text",
-              "text": "[\n  { polazak: \"NI-NS-1830\", ime: \"Ana\", broj: 3 },\n  { polazak: \"NI-NS-1830\", ime: \"Ana\", broj: 3 },\n]"
+              "text": "[\n  { polazak: \"NI-NS-1830\", broj: 3 },\n  { polazak: \"NI-NS-1830\", broj: 3 },\n]"
             },
             {
               "id": "r9c3b16",
               "kind": "tekst",
-              "text": "Isti red stoji dvaput. Iz niza se ne vidi da li je to ponovljen zahtev ili Ana zaista hoće još 3 karte. Redovi su isti i nemaju ništa po čemu bi se razlikovali.\n\n### Promenimo rečenicu\n\n`POST /rezervacije` kaže: „napravi **novu** rezervaciju, 3 karte za Anu”. Server je dvaput čuo istu rečenicu i dvaput je poslušao.\n\nZato rezervaciji dajemo oznaku, **id**, i kažemo drugačije: „rezervacija **a1** je: Ana, 3 karte”. Ako to kažemo dvaput, i dalje postoji jedna rezervacija a1.\n\nPotrebne su dve izmene:\n1. Id pravi **klijent**, pre prvog slanja. Kad bi ga pravio server, klijent bi ga saznao tek iz odgovora, a baš odgovor može da se izgubi.\n2. Metod je `PUT`, a id je u putanji: `PUT /rezervacije/a1`.\n\n### Odakle klijentu id\n\nDva putnika ne smeju da izaberu isti id. Zato ga program ne smišlja, nego pravi nasumično:"
+              "text": "Isti red stoji dvaput. Iz niza se ne vidi da li je to ponovljen zahtev ili neko zaista hoće još 3 karte. Redovi su isti i nemaju ništa po čemu bi se razlikovali.\n\n### Promenimo rečenicu\n\n`POST /rezervacije` kaže: „napravi **novu** rezervaciju za 3 karte”. Server je dvaput čuo istu rečenicu i dvaput je poslušao.\n\nZato rezervaciji dajemo oznaku, **id**, i kažemo drugačije: „rezervacija **a1** ima 3 karte”. Ako to kažemo dvaput, i dalje postoji jedna rezervacija a1.\n\nPotrebne su dve izmene:\n1. Id pravi **klijent**, pre prvog slanja. Kad bi ga pravio server, klijent bi ga saznao tek iz odgovora, a baš odgovor može da se izgubi.\n2. Metod je `PUT`, a id je u putanji: `PUT /rezervacije/a1`.\n\n### Odakle klijentu id\n\nDva putnika ne smeju da izaberu isti id. Zato ga program ne smišlja, nego pravi nasumično:"
             },
             {
               "id": "r9c3b17",
@@ -16208,12 +16208,12 @@
               "title": "server.js: mapa umesto niza",
               "language": "javascript",
               "side": "server",
-              "text": "const rezervacije = new Map(); // id rezervacije → { polazak, ime, broj }"
+              "text": "const rezervacije = new Map(); // id rezervacije → { polazak, broj }"
             },
             {
               "id": "r9c3b26",
               "kind": "tekst",
-              "text": "- **Ključ** je samo id rezervacije. Polazak ne mora da bude deo ključa, jer je id već jedinstven.\n- **Vrednost** je sve ostalo: polazak, ime i broj karata.\n\nMapa čuva **trenutno stanje**. To nije dnevnik izmena (audit log). Kad se rezervacija promeni, nova vrednost zameni staru i stara se više ne vidi. U dnevniku bi svaka promena bila nov red: „a1 napravljena, 3 karte”, pa „a1 promenjena na 5”. Dnevnik nam ovde ne treba.\n\nFunkciju `novaRezervacija` zameni ovom:"
+              "text": "- **Ključ** je samo id rezervacije. Polazak ne mora da bude deo ključa, jer je id već jedinstven.\n- **Vrednost** je sve ostalo: polazak i broj karata.\n\nMapa čuva **trenutno stanje**. To nije dnevnik izmena (audit log). Kad se rezervacija promeni, nova vrednost zameni staru i stara se više ne vidi. U dnevniku bi svaka promena bila nov red: „a1 napravljena, 3 karte”, pa „a1 promenjena na 5”. Dnevnik nam ovde ne treba.\n\nFunkciju `novaRezervacija` zameni ovom:"
             },
             {
               "id": "r9c3b2",
@@ -16259,19 +16259,19 @@
               "kind": "kod",
               "title": "Terminal: isti PUT dvaput",
               "language": "bash",
-              "text": "curl -m 2 -X PUT 'localhost:3000/rezervacije/a1?kasni=5000' -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830\n\ncurl -X PUT localhost:3000/rezervacije/a1 -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830"
+              "text": "curl -m 2 -X PUT 'localhost:3000/rezervacije/a1?kasni=5000' -d '{\"polazak\":\"NI-NS-1830\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830\n\ncurl -X PUT localhost:3000/rezervacije/a1 -d '{\"polazak\":\"NI-NS-1830\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830"
             },
             {
               "id": "r9c3b7",
               "kind": "kod",
               "title": "Ishod",
               "language": "text",
-              "text": "curl: (28) Operation timed out after 2002 milliseconds with 0 bytes received\n{\"slobodno\":47}\n\n{\"id\":\"a1\",\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}\n{\"slobodno\":47}"
+              "text": "curl: (28) Operation timed out after 2002 milliseconds with 0 bytes received\n{\"slobodno\":47}\n\n{\"id\":\"a1\",\"polazak\":\"NI-NS-1830\",\"broj\":3}\n{\"slobodno\":47}"
             },
             {
               "id": "r9c3b8",
               "kind": "tekst",
-              "text": "Mesta je ostalo 47, a Ana sada **zna** da je rezervisano.\n\n### Reč za to: idempotentnost\n\nOperacija je **idempotentna** kada više izvršavanja ostavlja isto stanje kao jedno.\n\n| Operacija | Posle jednom | Posle dvaput | Idempotentna |\n|---|---|---|---|\n| rezervacija a1 je: Ana, 3 karte | 3 karte | 3 karte | da |\n| obriši a1 | nema a1 | nema a1 | da |\n| napravi novu rezervaciju, 3 karte | 3 karte | 6 karata | ne |\n| dodaj još 1 kartu u a1 | 4 karte | 5 karata | ne |\n\nGleda se **stanje**, a ne odgovor: prvi put stigne `201`, drugi put `200`, a operacija je i dalje idempotentna.\n\nNeki servisi zadržavaju `POST`, a isti trik rade kroz zaglavlje `Idempotency-Key`. Tako se, na primer, sprečava dvostruka naplata.\n\n### Kada se pravi nov id\n\n- Odgovor nije stigao: id **ostaje isti**, jer je to i dalje ista rezervacija.\n- Stigla je potvrda: sledeća rezervacija dobija **nov** id, jer je to nova namera."
+              "text": "Mesta je ostalo 47, a Ana sada **zna** da je rezervisano.\n\n### Reč za to: idempotentnost\n\nOperacija je **idempotentna** kada više izvršavanja ostavlja isto stanje kao jedno.\n\n| Operacija | Posle jednom | Posle dvaput | Idempotentna |\n|---|---|---|---|\n| rezervacija a1 ima 3 karte | 3 karte | 3 karte | da |\n| obriši a1 | nema a1 | nema a1 | da |\n| napravi novu rezervaciju, 3 karte | 3 karte | 6 karata | ne |\n| dodaj još 1 kartu u a1 | 4 karte | 5 karata | ne |\n\nGleda se **stanje**, a ne odgovor: prvi put stigne `201`, drugi put `200`, a operacija je i dalje idempotentna.\n\nNeki servisi zadržavaju `POST`, a isti trik rade kroz zaglavlje `Idempotency-Key`. Tako se, na primer, sprečava dvostruka naplata.\n\n### Kada se pravi nov id\n\n- Odgovor nije stigao: id **ostaje isti**, jer je to i dalje ista rezervacija.\n- Stigla je potvrda: sledeća rezervacija dobija **nov** id, jer je to nova namera."
             },
             {
               "id": "r9c3b12",
@@ -16316,7 +16316,7 @@
               "title": "client/index.html",
               "language": "html",
               "side": "browser",
-              "text": "<!doctype html>\n<html lang=\"sr\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Niš – Novi Sad u 18:30</title>\n</head>\n<body>\n  <h1>Niš – Novi Sad u 18:30</h1>\n  <p>Slobodnih mesta: <strong id=\"slobodno\">?</strong></p>\n  <button id=\"osvezi\">Osveži</button>\n\n  <form id=\"rezervacija\">\n    <label>Ime <input name=\"ime\" required></label>\n    <label>Broj karata <input name=\"broj\" type=\"number\" min=\"1\" value=\"1\" required></label>\n    <button>Rezerviši</button>\n  </form>\n  <p id=\"poruka\"></p>\n\n  <script src=\"/app.js\"></script>\n</body>\n</html>"
+              "text": "<!doctype html>\n<html lang=\"sr\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Niš – Novi Sad u 18:30</title>\n</head>\n<body>\n  <h1>Niš – Novi Sad u 18:30</h1>\n  <p>Slobodnih mesta: <strong id=\"slobodno\">?</strong></p>\n  <button id=\"osvezi\">Osveži</button>\n\n  <form id=\"rezervacija\">\n    <label>Broj karata <input name=\"broj\" type=\"number\" min=\"1\" value=\"1\" required></label>\n    <button>Rezerviši</button>\n  </form>\n  <p id=\"poruka\"></p>\n\n  <script src=\"/app.js\"></script>\n</body>\n</html>"
             },
             {
               "id": "r9c3b10",
@@ -16324,7 +16324,7 @@
               "title": "client/app.js",
               "language": "javascript",
               "side": "browser",
-              "text": "const POLAZAK = 'NI-NS-1830';\nconst slobodno = document.querySelector('#slobodno');\nconst osvezi = document.querySelector('#osvezi');\nconst forma = document.querySelector('#rezervacija');\nconst poruka = document.querySelector('#poruka');\nlet idRezervacije = crypto.randomUUID(); // važi dok ne stigne potvrda\n\nasync function ucitajPolazak() {\n  const odgovor = await fetch(`/polasci/${POLAZAK}`);\n  const podaci = await odgovor.json();\n  slobodno.textContent = podaci.slobodno;\n}\n\nasync function rezervisi(dogadjaj) {\n  dogadjaj.preventDefault(); // bez ovoga bi browser napustio stranicu\n  const polja = new FormData(forma);\n  const rezervacija = {\n    polazak: POLAZAK,\n    ime: polja.get('ime'),\n    broj: Number(polja.get('broj')), // iz forme stiže tekst\n  };\n  poruka.textContent = 'Šaljem…';\n\n  try {\n    const odgovor = await fetch(`/rezervacije/${idRezervacije}`, {\n      method: 'PUT',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify(rezervacija),\n      signal: AbortSignal.timeout(2000), // isto što i curl -m 2\n    });\n    const podaci = await odgovor.json();\n    if (odgovor.ok) {\n      poruka.textContent = `Rezervisano: ${podaci.ime}, karata: ${podaci.broj}.`;\n      idRezervacije = crypto.randomUUID(); // sledeći klik je nova rezervacija\n    } else {\n      poruka.textContent = `Odbijeno: ${podaci.greska}.`;\n    }\n  } catch {\n    poruka.textContent = 'Nema odgovora. Klikni ponovo, nećeš rezervisati dvaput.';\n  }\n\n  await ucitajPolazak();\n}\n\nforma.addEventListener('submit', rezervisi);\nosvezi.addEventListener('click', ucitajPolazak);\nucitajPolazak();"
+              "text": "const POLAZAK = 'NI-NS-1830';\nconst slobodno = document.querySelector('#slobodno');\nconst osvezi = document.querySelector('#osvezi');\nconst forma = document.querySelector('#rezervacija');\nconst poruka = document.querySelector('#poruka');\nlet idRezervacije = crypto.randomUUID(); // važi dok ne stigne potvrda\n\nasync function ucitajPolazak() {\n  const odgovor = await fetch(`/polasci/${POLAZAK}`);\n  const podaci = await odgovor.json();\n  slobodno.textContent = podaci.slobodno;\n}\n\nasync function rezervisi(dogadjaj) {\n  dogadjaj.preventDefault(); // bez ovoga bi browser napustio stranicu\n  const polja = new FormData(forma);\n  const rezervacija = {\n    polazak: POLAZAK,\n    broj: Number(polja.get('broj')), // iz forme stiže tekst\n  };\n  poruka.textContent = 'Šaljem…';\n\n  try {\n    const odgovor = await fetch(`/rezervacije/${idRezervacije}`, {\n      method: 'PUT',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify(rezervacija),\n      signal: AbortSignal.timeout(2000), // isto što i curl -m 2\n    });\n    const podaci = await odgovor.json();\n    if (odgovor.ok) {\n      poruka.textContent = `Rezervisano, broj karata: ${podaci.broj}.`;\n      idRezervacije = crypto.randomUUID(); // sledeći klik je nova rezervacija\n    } else {\n      poruka.textContent = `Odbijeno: ${podaci.greska}.`;\n    }\n  } catch {\n    poruka.textContent = 'Nema odgovora. Klikni ponovo, nećeš rezervisati dvaput.';\n  }\n\n  await ucitajPolazak();\n}\n\nforma.addEventListener('submit', rezervisi);\nosvezi.addEventListener('click', ucitajPolazak);\nucitajPolazak();"
             },
             {
               "id": "r9c3b11",
@@ -16337,8 +16337,8 @@
               "id": "r9c3q1",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Komanda glasi: „napravi novu rezervaciju, 3 karte za Anu”. Server je čuo dvaput i napravio dve. Kako da promenimo rečenicu tako da sme da se kaže više puta?",
-              "answer": "„Rezervacija **a1** je: Ana, 3 karte.” Rečenica imenuje rezervaciju i kaže kakvo stanje treba da bude. Koliko god puta je ponovili, postoji jedna rezervacija a1.",
+              "text": "Komanda glasi: „napravi novu rezervaciju za 3 karte”. Server je čuo dvaput i napravio dve. Kako da promenimo rečenicu tako da sme da se kaže više puta?",
+              "answer": "„Rezervacija **a1** ima 3 karte.” Rečenica imenuje rezervaciju i kaže kakvo stanje treba da bude. Koliko god puta je ponovili, postoji jedna rezervacija a1.",
               "extra": "Ko pravi oznaku a1 i kada?",
               "extraAnswer": "Klijent, i to pre prvog slanja. Kad bi je pravio server, klijent bi je saznao tek iz odgovora, a baš odgovor može da se izgubi."
             },
@@ -16346,7 +16346,7 @@
               "id": "r9c3q2",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "Klijent dvaput pošalje `PUT /rezervacije/a1` sa telom `{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}`. Prvi odgovor je `201`, drugi `200`. Server oba puta upiše Anu pod a1. Da li je operacija idempotentna?",
+              "text": "Klijent dvaput pošalje `PUT /rezervacije/a1` sa telom `{\"polazak\":\"NI-NS-1830\",\"broj\":3}`. Prvi odgovor je `201`, drugi `200`. Server oba puta upiše 3 karte pod a1. Da li je operacija idempotentna?",
               "options": [
                 {
                   "key": "A",
@@ -16423,7 +16423,7 @@
               "id": "r9c3q6",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Mapa `rezervacije` uz ključ `a1` čuva polazak, ime i broj karata. Ana je prvo uzela 3 karte, pa promenila na 5. Da li iz mape može da se sazna da je ranije imala 3?",
+              "text": "Mapa `rezervacije` uz ključ `a1` čuva polazak i broj karata. Ana je prvo uzela 3 karte, pa promenila na 5. Da li iz mape može da se sazna da je ranije imala 3?",
               "answer": "Ne može. Mapa čuva samo trenutno stanje, a nova vrednost je zamenila staru. Za istoriju treba **dnevnik izmena** (audit log), u koji se svaka promena dopisuje kao nov red i nijedan se ne menja.",
               "extra": "Da li bi ključ trebalo da bude par `[polazak, id]`?",
               "extraAnswer": "Ne treba. Id je već jedinstven. Sa parom bi zahtev koji a1 prebaci na drugi polazak napravio drugu rezervaciju, a stara bi ostala."
@@ -16438,11 +16438,11 @@
           ],
           "prompts": [
             {
-              "prompt": "Komanda glasi: „napravi novu rezervaciju, 3 karte za Anu”. Server je čuo dvaput i napravio dve. Kako da promenimo rečenicu tako da sme da se kaže više puta?",
-              "answer": "„Rezervacija **a1** je: Ana, 3 karte.” Rečenica imenuje rezervaciju i kaže kakvo stanje treba da bude. Koliko god puta je ponovili, postoji jedna rezervacija a1."
+              "prompt": "Komanda glasi: „napravi novu rezervaciju za 3 karte”. Server je čuo dvaput i napravio dve. Kako da promenimo rečenicu tako da sme da se kaže više puta?",
+              "answer": "„Rezervacija **a1** ima 3 karte.” Rečenica imenuje rezervaciju i kaže kakvo stanje treba da bude. Koliko god puta je ponovili, postoji jedna rezervacija a1."
             },
             {
-              "prompt": "Klijent dvaput pošalje `PUT /rezervacije/a1` sa telom `{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}`. Prvi odgovor je `201`, drugi `200`. Server oba puta upiše Anu pod a1. Da li je operacija idempotentna?",
+              "prompt": "Klijent dvaput pošalje `PUT /rezervacije/a1` sa telom `{\"polazak\":\"NI-NS-1830\",\"broj\":3}`. Prvi odgovor je `201`, drugi `200`. Server oba puta upiše 3 karte pod a1. Da li je operacija idempotentna?",
               "options": [
                 {
                   "key": "A",
@@ -16498,7 +16498,7 @@
               "answer": "Klijent napravi nasumičan ključ i pošalje ga u zaglavlju `Idempotency-Key`, isti u svakom pokušaju. Server zapamti ključ i odgovor. Kad ključ vidi drugi put, vrati zapamćen odgovor i ne naplaćuje ponovo."
             },
             {
-              "prompt": "Mapa `rezervacije` uz ključ `a1` čuva polazak, ime i broj karata. Ana je prvo uzela 3 karte, pa promenila na 5. Da li iz mape može da se sazna da je ranije imala 3?",
+              "prompt": "Mapa `rezervacije` uz ključ `a1` čuva polazak i broj karata. Ana je prvo uzela 3 karte, pa promenila na 5. Da li iz mape može da se sazna da je ranije imala 3?",
               "answer": "Ne može. Mapa čuva samo trenutno stanje, a nova vrednost je zamenila staru. Za istoriju treba **dnevnik izmena** (audit log), u koji se svaka promena dopisuje kao nov red i nijedan se ne menja."
             },
             {
@@ -16506,7 +16506,7 @@
               "answer": "Svaki klijent bi brojao od 1, pa bi dva putnika poslala isti id i jedan bi drugom promenio rezervaciju. UUID (isto što i GUID) ima 122 nasumična bita, pa se klijenti ne moraju dogovarati."
             }
           ],
-          "prompt": "Komanda glasi: „napravi novu rezervaciju, 3 karte za Anu”. Server je čuo dvaput i napravio dve. Kako da promenimo rečenicu tako da sme da se kaže više puta?"
+          "prompt": "Komanda glasi: „napravi novu rezervaciju za 3 karte”. Server je čuo dvaput i napravio dve. Kako da promenimo rečenicu tako da sme da se kaže više puta?"
         },
         {
           "title": "Koliko je star odgovor",
@@ -16533,7 +16533,7 @@
               "kind": "kod",
               "title": "Drugi terminal: rezerviši 3 karte",
               "language": "bash",
-              "text": "curl -X PUT localhost:3000/rezervacije/a1 -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'"
+              "text": "curl -X PUT localhost:3000/rezervacije/a1 -d '{\"polazak\":\"NI-NS-1830\",\"broj\":3}'"
             },
             {
               "id": "r9c4b16",
@@ -16820,14 +16820,14 @@
               "kind": "kod",
               "title": "Terminal: sporo čitanje, rezervacija, brzo čitanje",
               "language": "bash",
-              "text": "curl 'localhost:3000/polasci/NI-NS-1830?kasni=3000' &\nsleep 1\ncurl -X PUT localhost:3000/rezervacije/a1 -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830\nwait"
+              "text": "curl 'localhost:3000/polasci/NI-NS-1830?kasni=3000' &\nsleep 1\ncurl -X PUT localhost:3000/rezervacije/a1 -d '{\"polazak\":\"NI-NS-1830\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830\nwait"
             },
             {
               "id": "r9c5b20",
               "kind": "kod",
               "title": "Ishod: stariji broj stigne poslednji",
               "language": "text",
-              "text": "{\"id\":\"a1\",\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}\n{\"slobodno\":47,\"vreme\":\"2026-10-18T08:00:01.000Z\"}\n{\"slobodno\":50,\"vreme\":\"2026-10-18T08:00:00.000Z\"}"
+              "text": "{\"id\":\"a1\",\"polazak\":\"NI-NS-1830\",\"broj\":3}\n{\"slobodno\":47,\"vreme\":\"2026-10-18T08:00:01.000Z\"}\n{\"slobodno\":50,\"vreme\":\"2026-10-18T08:00:00.000Z\"}"
             },
             {
               "id": "r9c5b4",
@@ -16903,7 +16903,7 @@
               "kind": "kod",
               "title": "Drugi terminal: rezerviši",
               "language": "bash",
-              "text": "curl -X PUT localhost:3000/rezervacije/a1 -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'"
+              "text": "curl -X PUT localhost:3000/rezervacije/a1 -d '{\"polazak\":\"NI-NS-1830\",\"broj\":3}'"
             },
             {
               "id": "r9c5b24",
@@ -17296,13 +17296,13 @@
           "editorExample": true,
           "title": "Polje koje šema ne poznaje",
           "introduction": "Prvo predvidi rezultat bez pokretanja i zapiši zašto tako misliš. Zatim pokreni primer i uporedi.",
-          "code": "Šema: { \"type\":\"object\", \"required\":[\"ime\"], \"properties\":{\"ime\":{\"type\":\"string\"}}, \"additionalProperties\":false }\nTelo: {\"ime\":\"Ana\",\"popust\":90}",
+          "code": "Šema: { \"type\":\"object\", \"required\":[\"broj\"], \"properties\":{\"broj\":{\"type\":\"integer\"}}, \"additionalProperties\":false }\nTelo: {\"broj\":3,\"popust\":90}",
           "question": "Da li telo zadovoljava šemu?",
           "options": [
             {
               "key": "A",
-              "text": "Da, polje `ime` je tekst.",
-              "why": "To je tačno za `ime`, ali šema zabranjuje ostala polja.",
+              "text": "Da, polje `broj` je ceo broj.",
+              "why": "To je tačno za `broj`, ali šema zabranjuje ostala polja.",
               "ok": false
             },
             {
@@ -17314,7 +17314,7 @@
             {
               "key": "C",
               "text": "Ne, polje `popust` nije dozvoljeno.",
-              "why": "`additionalProperties` je `false`, pa sme da postoji samo `ime`.",
+              "why": "`additionalProperties` je `false`, pa sme da postoji samo `broj`.",
               "ok": true
             }
           ],

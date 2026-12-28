@@ -15397,7 +15397,7 @@
           "name": "Idempotency",
           "hint": "twice is the same as once",
           "body": "Several executions leave the same state as one. Such a command may be repeated.",
-          "code": "PUT /rezervacije/a1\n{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}",
+          "code": "PUT /rezervacije/a1\n{\"polazak\":\"NI-NS-1830\",\"broj\":3}",
           "codeLanguage": "text"
         },
         {
@@ -15439,24 +15439,24 @@
           "level": "Osnovno",
           "minutes": 12,
           "exampleKind": "aplikacija",
-          "text": "### Bus tickets\n\nWe sell bus tickets for today's departures. The seats are not numbered: a passenger buys a ticket, not a particular seat. One reservation can take several tickets.\n\nEvery departure has its own id. For example, `NI-NS-1830` is the bus from Niš to Novi Sad at 18:30.\n\nThe page and the server talk in two ways:\n- **a read:** \"how many seats are free on departure `NI-NS-1830`?\", which changes nothing;\n- **a command:** \"reserve 3 tickets for Ana\", which changes the state on the server.",
+          "text": "### Bus tickets\n\nWe sell bus tickets for today's departures. The seats are not numbered: a passenger buys a ticket, not a particular seat. One reservation can take several tickets.\n\nEvery departure has its own id. For example, `NI-NS-1830` is the bus from Niš to Novi Sad at 18:30.\n\nThe page and the server talk in two ways:\n- **a read:** \"how many seats are free on departure `NI-NS-1830`?\", which changes nothing;\n- **a command:** \"reserve 3 tickets\", which changes the state on the server.",
           "keyIdea": "A read changes nothing; a command changes the state on the server. The server checks the body before it writes: a bad body is `400`, and a valid request that cannot be fulfilled right now is `409`.",
           "blocks": [
             {
               "id": "r9c1b1",
               "kind": "tekst",
-              "text": "### Bus tickets\n\nWe sell bus tickets for today's departures. The seats are not numbered: a passenger buys a ticket, not a particular seat. One reservation can take several tickets.\n\nEvery departure has its own id. For example, `NI-NS-1830` is the bus from Niš to Novi Sad at 18:30.\n\nThe page and the server talk in two ways:\n- **a read:** \"how many seats are free on departure `NI-NS-1830`?\", which changes nothing;\n- **a command:** \"reserve 3 tickets for Ana\", which changes the state on the server."
+              "text": "### Bus tickets\n\nWe sell bus tickets for today's departures. The seats are not numbered: a passenger buys a ticket, not a particular seat. One reservation can take several tickets.\n\nEvery departure has its own id. For example, `NI-NS-1830` is the bus from Niš to Novi Sad at 18:30.\n\nThe page and the server talk in two ways:\n- **a read:** \"how many seats are free on departure `NI-NS-1830`?\", which changes nothing;\n- **a command:** \"reserve 3 tickets\", which changes the state on the server."
             },
             {
               "id": "r9c1b2",
               "kind": "mermaid",
               "title": "A command, then a read",
-              "text": "sequenceDiagram\n  participant B as Klijent\n  participant S as server.js\n  B->>S: POST /rezervacije { polazak: \"NI-NS-1830\", ime: \"Ana\", broj: 3 }\n  S->>S: upiše rezervaciju\n  S-->>B: 201 { polazak, ime, broj }\n  B->>S: GET /polasci/NI-NS-1830\n  S-->>B: 200 { slobodno: 47 }"
+              "text": "sequenceDiagram\n  participant B as Klijent\n  participant S as server.js\n  B->>S: POST /rezervacije { polazak: \"NI-NS-1830\", broj: 3 }\n  S->>S: upiše rezervaciju\n  S-->>B: 201 { polazak, broj }\n  B->>S: GET /polasci/NI-NS-1830\n  S-->>B: 200 { slobodno: 47 }"
             },
             {
               "id": "r9c1b3",
               "kind": "tekst",
-              "text": "### What the server remembers\n\nTwo things:\n- **departures:** for each id, how many seats the bus has in total;\n- **reservations:** for each one, which departure, in whose name, and how many tickets.\n\nWe **do not store** the number of free seats; we compute it: total seats minus the sum of tickets for that departure. If we stored it separately, we would have to change it with every reservation. One forgotten change, and the two values no longer agree.\n\nIn a full implementation the passenger would log in first. The server would then know from the session who is making the reservation, including their first and last name, so these **would not be sent in the request**: the body would contain only the departure and the number of tickets. That way nobody could reserve in someone else's name either. Here we leave out the login to keep the example short, and that is why we send the name in the body.\n\nFirst we build the server and send requests from the terminal, because every line is visible there. The page in the browser is an extra for independent study.\n\n### The ready-made part\n\nCreate a folder named `rezervacije` with a `package.json` that contains `{ \"type\": \"module\" }`, so that `import` works. Then copy `pomocne.js`. It contains two helper functions:"
+              "text": "### What the server remembers\n\nTwo things:\n- **departures:** for each id, how many seats the bus has in total;\n- **reservations:** for each one, which departure and how many tickets.\n\nWe **do not store** the number of free seats; we compute it: total seats minus the sum of tickets for that departure. If we stored it separately, we would have to change it with every reservation. One forgotten change, and the two values no longer agree.\n\nIn a full implementation the passenger would log in first. The server would then know from the session who is making the reservation and would store that with it. The request would stay the same, only the departure and the number of tickets, so nobody could reserve in someone else's name. Here we leave out the login to keep the example short, so the server does not record whose reservation it is.\n\nFirst we build the server and send requests from the terminal, because every line is visible there. The page in the browser is an extra for independent study.\n\n### The ready-made part\n\nCreate a folder named `rezervacije` with a `package.json` that contains `{ \"type\": \"module\" }`, so that `import` works. Then copy `pomocne.js`. It contains two helper functions:"
             },
             {
               "id": "r9c1b4",
@@ -15477,7 +15477,7 @@
               "title": "server.js",
               "language": "javascript",
               "side": "server",
-              "text": "import http from 'node:http';\nimport { posaljiJson, procitajJson } from './pomocne.js';\n\nconst PORT = Number(process.env.PORT) || 3000;\nconst polasci = new Map([\n  ['NI-NS-1830', { ukupno: 50 }], // Niš – Novi Sad u 18:30\n  ['NI-BG-0700', { ukupno: 50 }], // Niš – Beograd u 7:00\n]);\nconst rezervacije = []; // svaka je { polazak, ime, broj }\n\nfunction slobodnaMesta(polazak) {\n  let slobodno = polasci.get(polazak).ukupno;\n  for (const rezervacija of rezervacije) {\n    if (rezervacija.polazak === polazak) slobodno -= rezervacija.broj;\n  }\n  return slobodno;\n}\n\nfunction citajPolazak(req, res, polazak) {\n  if (!polasci.has(polazak)) return posaljiJson(res, 404, { greska: 'nema tog polaska' });\n  posaljiJson(res, 200, { slobodno: slobodnaMesta(polazak) });\n}\n\nasync function novaRezervacija(req, res) {\n  const podaci = await procitajJson(req); // { polazak, ime, broj }\n  const slobodno = slobodnaMesta(podaci.polazak);\n  if (podaci.broj > slobodno) return posaljiJson(res, 409, { greska: 'nema dovoljno mesta', slobodno });\n\n  rezervacije.push(podaci);\n  posaljiJson(res, 201, podaci);\n}\n\nasync function obradi(req, res) {\n  const putanja = req.url.split('?')[0];\n  const ruta = `${req.method} ${putanja}`;\n\n  if (req.method === 'GET' && putanja.startsWith('/polasci/')) {\n    await citajPolazak(req, res, putanja.slice('/polasci/'.length));\n  }\n  else if (ruta === 'POST /rezervacije') await novaRezervacija(req, res);\n  else posaljiJson(res, 404, { greska: 'nema te rute' });\n}\n\nhttp.createServer(obradi).listen(PORT, () => {\n  console.log(`Karte na http://localhost:${PORT}`);\n});"
+              "text": "import http from 'node:http';\nimport { posaljiJson, procitajJson } from './pomocne.js';\n\nconst PORT = Number(process.env.PORT) || 3000;\nconst polasci = new Map([\n  ['NI-NS-1830', { ukupno: 50 }], // Niš – Novi Sad u 18:30\n  ['NI-BG-0700', { ukupno: 50 }], // Niš – Beograd u 7:00\n]);\nconst rezervacije = []; // svaka je { polazak, broj }\n\nfunction slobodnaMesta(polazak) {\n  let slobodno = polasci.get(polazak).ukupno;\n  for (const rezervacija of rezervacije) {\n    if (rezervacija.polazak === polazak) slobodno -= rezervacija.broj;\n  }\n  return slobodno;\n}\n\nfunction citajPolazak(req, res, polazak) {\n  if (!polasci.has(polazak)) return posaljiJson(res, 404, { greska: 'nema tog polaska' });\n  posaljiJson(res, 200, { slobodno: slobodnaMesta(polazak) });\n}\n\nasync function novaRezervacija(req, res) {\n  const podaci = await procitajJson(req); // { polazak, broj }\n  const slobodno = slobodnaMesta(podaci.polazak);\n  if (podaci.broj > slobodno) return posaljiJson(res, 409, { greska: 'nema dovoljno mesta', slobodno });\n\n  rezervacije.push(podaci);\n  posaljiJson(res, 201, podaci);\n}\n\nasync function obradi(req, res) {\n  const putanja = req.url.split('?')[0];\n  const ruta = `${req.method} ${putanja}`;\n\n  if (req.method === 'GET' && putanja.startsWith('/polasci/')) {\n    await citajPolazak(req, res, putanja.slice('/polasci/'.length));\n  }\n  else if (ruta === 'POST /rezervacije') await novaRezervacija(req, res);\n  else posaljiJson(res, 404, { greska: 'nema te rute' });\n}\n\nhttp.createServer(obradi).listen(PORT, () => {\n  console.log(`Karte na http://localhost:${PORT}`);\n});"
             },
             {
               "id": "r9c1b7",
@@ -15489,14 +15489,14 @@
               "kind": "kod",
               "title": "Terminal: a reservation, then a read",
               "language": "bash",
-              "text": "curl -i -X POST localhost:3000/rezervacije -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830"
+              "text": "curl -i -X POST localhost:3000/rezervacije -d '{\"polazak\":\"NI-NS-1830\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830"
             },
             {
               "id": "r9c1b9",
               "kind": "kod",
               "title": "Result, only the relevant headers",
               "language": "text",
-              "text": "HTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}\n{\"slobodno\":47}"
+              "text": "HTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"polazak\":\"NI-NS-1830\",\"broj\":3}\n{\"slobodno\":47}"
             },
             {
               "id": "r9c1b10",
@@ -15508,14 +15508,14 @@
               "kind": "kod",
               "title": "Terminal: a negative number of tickets",
               "language": "bash",
-              "text": "curl -X POST localhost:3000/rezervacije -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Marko\",\"broj\":-30}'\ncurl localhost:3000/polasci/NI-NS-1830"
+              "text": "curl -X POST localhost:3000/rezervacije -d '{\"polazak\":\"NI-NS-1830\",\"broj\":-30}'\ncurl localhost:3000/polasci/NI-NS-1830"
             },
             {
               "id": "r9c1b15",
               "kind": "kod",
               "title": "Result: 77 free seats out of 50",
               "language": "text",
-              "text": "{\"polazak\":\"NI-NS-1830\",\"ime\":\"Marko\",\"broj\":-30}\n{\"slobodno\":77}"
+              "text": "{\"polazak\":\"NI-NS-1830\",\"broj\":-30}\n{\"slobodno\":77}"
             },
             {
               "id": "r9c1b16",
@@ -15528,7 +15528,7 @@
               "title": "server.js: what a valid reservation is",
               "language": "javascript",
               "side": "server",
-              "text": "function ispravna(podaci) {\n  return typeof podaci?.polazak === 'string'\n    && typeof podaci.ime === 'string' && podaci.ime !== ''\n    && Number.isInteger(podaci.broj) && podaci.broj >= 1\n    && Object.keys(podaci).length === 3; // bez nepoznatih polja\n}"
+              "text": "function ispravna(podaci) {\n  return typeof podaci?.polazak === 'string'\n    && Number.isInteger(podaci.broj) && podaci.broj >= 1\n    && Object.keys(podaci).length === 2; // bez nepoznatih polja\n}"
             },
             {
               "id": "r9c1b18",
@@ -15553,19 +15553,19 @@
               "kind": "kod",
               "title": "Terminal: 46 tickets, then 5",
               "language": "bash",
-              "text": "curl -X POST localhost:3000/rezervacije -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Škola\",\"broj\":46}'\ncurl -X POST localhost:3000/rezervacije -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":5}'\ncurl localhost:3000/polasci/NI-NS-1830"
+              "text": "curl -X POST localhost:3000/rezervacije -d '{\"polazak\":\"NI-NS-1830\",\"broj\":46}'\ncurl -X POST localhost:3000/rezervacije -d '{\"polazak\":\"NI-NS-1830\",\"broj\":5}'\ncurl localhost:3000/polasci/NI-NS-1830"
             },
             {
               "id": "r9c1b22",
               "kind": "kod",
               "title": "Result",
               "language": "text",
-              "text": "{\"polazak\":\"NI-NS-1830\",\"ime\":\"Škola\",\"broj\":46}\n{\"greska\":\"nema dovoljno mesta\",\"slobodno\":4}\n{\"slobodno\":4}"
+              "text": "{\"polazak\":\"NI-NS-1830\",\"broj\":46}\n{\"greska\":\"nema dovoljno mesta\",\"slobodno\":4}\n{\"slobodno\":4}"
             },
             {
               "id": "r9c1b23",
               "kind": "tekst",
-              "text": "The server reserves **nothing**, not even those 4 seats. Five people travelling together may not want 4 tickets, so the server does not decide for them. The response says how many seats are free, and Ana can send a new request for 4.\n\nAll outcomes in one place:\n\n| Request | Response | Why |\n|---|---|---|\n| 3 tickets, 50 free | `201` | everything is fine |\n| −30, 0, or 2.5 tickets | `400` | the number must be whole and at least 1 |\n| an empty name or an unknown field | `400` | the body is invalid |\n| departure `NI-XX-0000` | `404` | that departure does not exist |\n| 5 tickets, 4 free | `409` | the body is valid, but there are not enough seats |\n\nWith `400`, the request has to be fixed. With `409`, the same request may succeed later, if someone cancels."
+              "text": "The server reserves **nothing**, not even those 4 seats. Five people travelling together may not want 4 tickets, so the server does not decide for them. The response says how many seats are free, and the passenger can send a new request for 4.\n\nAll outcomes in one place:\n\n| Request | Response | Why |\n|---|---|---|\n| 3 tickets, 50 free | `201` | everything is fine |\n| −30, 0, or 2.5 tickets | `400` | the number must be whole and at least 1 |\n| a missing or an unknown field | `400` | the body is invalid |\n| departure `NI-XX-0000` | `404` | that departure does not exist |\n| 5 tickets, 4 free | `409` | the body is valid, but there are not enough seats |\n\nWith `400`, the request has to be fixed. With `409`, the same request may succeed later, if someone cancels."
             },
             {
               "id": "r9c1b13",
@@ -15583,12 +15583,12 @@
               "kind": "kod",
               "title": "JSON Schema for the reservation body",
               "language": "json",
-              "text": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"polazak\": { \"type\": \"string\" },\n    \"ime\": { \"type\": \"string\", \"minLength\": 1 },\n    \"broj\": { \"type\": \"integer\", \"minimum\": 1 }\n  },\n  \"required\": [\"polazak\", \"ime\", \"broj\"],\n  \"additionalProperties\": false\n}"
+              "text": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"polazak\": { \"type\": \"string\" },\n    \"broj\": { \"type\": \"integer\", \"minimum\": 1 }\n  },\n  \"required\": [\"polazak\", \"broj\"],\n  \"additionalProperties\": false\n}"
             },
             {
               "id": "r9c1b12",
               "kind": "tekst",
-              "text": "- `required`: all three fields must be present.\n- `minLength`: the name must not be empty.\n- `integer` and `minimum`: the number of tickets is whole and at least 1.\n- `additionalProperties`: no other fields are allowed.\n\nBoth people and tools read a schema: documentation or a form can be generated from it. The schema itself **rejects nothing**. Something has to apply it to every request, for example the Ajv library. For three fields our function is enough."
+              "text": "- `required`: both fields must be present.\n- `integer` and `minimum`: the number of tickets is whole and at least 1.\n- `additionalProperties`: no other fields are allowed.\n\nBoth people and tools read a schema: documentation or a form can be generated from it. The schema itself **rejects nothing**. Something has to apply it to every request, for example the Ajv library. For two fields our function is enough."
             }
           ],
           "discussion": [
@@ -15597,7 +15597,7 @@
               "kind": "pitanje",
               "form": "tekst",
               "text": "Design a system for reserving bus tickets.\n\n- The seats are not numbered: a passenger buys a ticket, not a particular seat.\n- Every departure has its own id. For example, `NI-NS-1830` is the bus from Niš to Novi Sad at 18:30.\n- One reservation can take several tickets.\n\nWhat does the server have to remember?",
-              "answer": "Two things:\n\n- **Departures:** `NI-NS-1830` has 50 seats in total.\n- **Reservations:** departure `NI-NS-1830`, in the name of Ana, 3 tickets.\n\nThe number of free seats does not have to be stored, because it can be computed: 50 minus the sum of tickets for that departure, here 47. We need no seating plan, because the seats are not numbered.\n\nIn a full implementation the passenger logs in first, so the server already knows their first and last name. They are therefore not sent in the request, only the departure and the number of tickets.",
+              "answer": "Two things:\n\n- **Departures:** `NI-NS-1830` has 50 seats in total.\n- **Reservations:** departure `NI-NS-1830`, 3 tickets.\n\nThe number of free seats does not have to be stored, because it can be computed: 50 minus the sum of tickets for that departure, here 47. We need no seating plan, because the seats are not numbered.\n\nIn a full implementation the passenger logs in first, so the server already knows who is making the reservation and stores that with it. The request still carries only the departure and the number of tickets.",
               "extra": "4 seats are free, and a passenger asks for 5 tickets. What should the server do?",
               "extraAnswer": "Reject the whole request, reserve nothing, and say that 4 seats are free. Five people travelling together may not want 4 tickets. If 4 is fine, the passenger sends a new request for 4."
             },
@@ -15666,8 +15666,8 @@
               "id": "r9c1q1",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "Read this exchange line by line:\n\n```http\nPOST /rezervacije HTTP/1.1\n\n{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}\n```\n\n```http\nHTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}\n```\n\nWhat does the client know once this response arrives, and what does it still not know?",
-              "answer": "It knows that the reservation was created (`201 Created`) and what the server stored: the departure, the name, and 3 tickets. It does not know how many seats are still free. For that it has to send a read, `GET /polasci/NI-NS-1830`.",
+              "text": "Read this exchange line by line:\n\n```http\nPOST /rezervacije HTTP/1.1\n\n{\"polazak\":\"NI-NS-1830\",\"broj\":3}\n```\n\n```http\nHTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"polazak\":\"NI-NS-1830\",\"broj\":3}\n```\n\nWhat does the client know once this response arrives, and what does it still not know?",
+              "answer": "It knows that the reservation was created (`201 Created`) and what the server stored: the departure and 3 tickets. It does not know how many seats are still free. For that it has to send a read, `GET /polasci/NI-NS-1830`.",
               "extra": "Can the page simply subtract 3 from the number on the screen?",
               "extraAnswer": "It can, but the number on the screen may be old. Others may have made reservations in the meantime, and only the server knows them all."
             },
@@ -15682,14 +15682,14 @@
               "id": "r9c1q5",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "The body `{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3,\"popust\":90}` arrives. The server has never heard of the field `popust` (discount). Should it ignore the field or reject the request?",
+              "text": "The body `{\"polazak\":\"NI-NS-1830\",\"broj\":3,\"popust\":90}` arrives. The server has never heard of the field `popust` (discount). Should it ignore the field or reject the request?",
               "answer": "We reject it, with `400`. If we silently ignored the field, the client would get `201` and believe the discount applies. In the schema, `additionalProperties: false` says the same."
             },
             {
               "id": "r9c1q6",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "Both lines are present, but in this order:\n\n```javascript\nrezervacije.push(podaci);\nif (!ispravna(podaci)) return posaljiJson(res, 400, { greska: 'neispravno' });\n```\n\nA reservation for 3 tickets with an empty name arrives, and the server is supposed to reject it. What is the result?",
+              "text": "Both lines are present, but in this order:\n\n```javascript\nrezervacije.push(podaci);\nif (!ispravna(podaci)) return posaljiJson(res, 400, { greska: 'neispravno' });\n```\n\nA reservation for 3 tickets with the unknown field `popust` arrives, and the server is supposed to reject it. What is the result?",
               "options": [
                 {
                   "key": "A",
@@ -15716,7 +15716,7 @@
               "id": "r9c1q3",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "A team writes a JSON Schema that makes `ime` a required, non-empty text and puts it in the documentation. The server code is not changed and checks nothing. What happens when `{\"ime\":\"\"}` arrives?",
+              "text": "A team writes a JSON Schema that makes `broj` required and at least 1, and puts it in the documentation. The server code is not changed and checks nothing. What happens when `{\"polazak\":\"NI-NS-1830\",\"broj\":0}` arrives?",
               "options": [
                 {
                   "key": "A",
@@ -15745,7 +15745,7 @@
           "prompts": [
             {
               "prompt": "Design a system for reserving bus tickets.\n\n- The seats are not numbered: a passenger buys a ticket, not a particular seat.\n- Every departure has its own id. For example, `NI-NS-1830` is the bus from Niš to Novi Sad at 18:30.\n- One reservation can take several tickets.\n\nWhat does the server have to remember?",
-              "answer": "Two things:\n\n- **Departures:** `NI-NS-1830` has 50 seats in total.\n- **Reservations:** departure `NI-NS-1830`, in the name of Ana, 3 tickets.\n\nThe number of free seats does not have to be stored, because it can be computed: 50 minus the sum of tickets for that departure, here 47. We need no seating plan, because the seats are not numbered.\n\nIn a full implementation the passenger logs in first, so the server already knows their first and last name. They are therefore not sent in the request, only the departure and the number of tickets."
+              "answer": "Two things:\n\n- **Departures:** `NI-NS-1830` has 50 seats in total.\n- **Reservations:** departure `NI-NS-1830`, 3 tickets.\n\nThe number of free seats does not have to be stored, because it can be computed: 50 minus the sum of tickets for that departure, here 47. We need no seating plan, because the seats are not numbered.\n\nIn a full implementation the passenger logs in first, so the server already knows who is making the reservation and stores that with it. The request still carries only the departure and the number of tickets."
             },
             {
               "prompt": "A bus has 50 seats, and 47 are free. Before writing, the server checks only one thing: whether the requested number of tickets is greater than the number of free seats. It computes the free seats as 50 minus the sum of all tickets. Someone sends a reservation for **−30** tickets. What happens?",
@@ -15796,19 +15796,19 @@
               "promptAnalysis": "Answer: C. `400` means \"fix the request\"; `409` means \"the request is fine, but not right now\"."
             },
             {
-              "prompt": "Read this exchange line by line:\n\n```http\nPOST /rezervacije HTTP/1.1\n\n{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}\n```\n\n```http\nHTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}\n```\n\nWhat does the client know once this response arrives, and what does it still not know?",
-              "answer": "It knows that the reservation was created (`201 Created`) and what the server stored: the departure, the name, and 3 tickets. It does not know how many seats are still free. For that it has to send a read, `GET /polasci/NI-NS-1830`."
+              "prompt": "Read this exchange line by line:\n\n```http\nPOST /rezervacije HTTP/1.1\n\n{\"polazak\":\"NI-NS-1830\",\"broj\":3}\n```\n\n```http\nHTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"polazak\":\"NI-NS-1830\",\"broj\":3}\n```\n\nWhat does the client know once this response arrives, and what does it still not know?",
+              "answer": "It knows that the reservation was created (`201 Created`) and what the server stored: the departure and 3 tickets. It does not know how many seats are still free. For that it has to send a read, `GET /polasci/NI-NS-1830`."
             },
             {
               "prompt": "The departure id `NI-NS-1830` contains the cities and the time, but not the date. We sell tickets only for today. What would go wrong if we started selling for tomorrow as well, and how can we fix it?",
               "answer": "Today's and tomorrow's bus would have the same id, so their tickets would be added up as if for one bus. The id must identify exactly one departure, for example `NI-NS-2026-10-18-1830`."
             },
             {
-              "prompt": "The body `{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3,\"popust\":90}` arrives. The server has never heard of the field `popust` (discount). Should it ignore the field or reject the request?",
+              "prompt": "The body `{\"polazak\":\"NI-NS-1830\",\"broj\":3,\"popust\":90}` arrives. The server has never heard of the field `popust` (discount). Should it ignore the field or reject the request?",
               "answer": "We reject it, with `400`. If we silently ignored the field, the client would get `201` and believe the discount applies. In the schema, `additionalProperties: false` says the same."
             },
             {
-              "prompt": "Both lines are present, but in this order:\n\n```javascript\nrezervacije.push(podaci);\nif (!ispravna(podaci)) return posaljiJson(res, 400, { greska: 'neispravno' });\n```\n\nA reservation for 3 tickets with an empty name arrives, and the server is supposed to reject it. What is the result?",
+              "prompt": "Both lines are present, but in this order:\n\n```javascript\nrezervacije.push(podaci);\nif (!ispravna(podaci)) return posaljiJson(res, 400, { greska: 'neispravno' });\n```\n\nA reservation for 3 tickets with the unknown field `popust` arrives, and the server is supposed to reject it. What is the result?",
               "options": [
                 {
                   "key": "A",
@@ -15832,7 +15832,7 @@
               "promptAnalysis": "Answer: A. All checks first, and only then the first change."
             },
             {
-              "prompt": "A team writes a JSON Schema that makes `ime` a required, non-empty text and puts it in the documentation. The server code is not changed and checks nothing. What happens when `{\"ime\":\"\"}` arrives?",
+              "prompt": "A team writes a JSON Schema that makes `broj` required and at least 1, and puts it in the documentation. The server code is not changed and checks nothing. What happens when `{\"polazak\":\"NI-NS-1830\",\"broj\":0}` arrives?",
               "options": [
                 {
                   "key": "A",
@@ -15915,25 +15915,25 @@
               "kind": "kod",
               "title": "Terminal: the client gives up, then tries again",
               "language": "bash",
-              "text": "curl -m 2 -X POST 'localhost:3000/rezervacije?kasni=5000' -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830\n\ncurl -X POST localhost:3000/rezervacije -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830"
+              "text": "curl -m 2 -X POST 'localhost:3000/rezervacije?kasni=5000' -d '{\"polazak\":\"NI-NS-1830\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830\n\ncurl -X POST localhost:3000/rezervacije -d '{\"polazak\":\"NI-NS-1830\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830"
             },
             {
               "id": "r9c2b5",
               "kind": "kod",
               "title": "Result",
               "language": "text",
-              "text": "curl: (28) Operation timed out after 2002 milliseconds with 0 bytes received\n{\"slobodno\":47}\n\n{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}\n{\"slobodno\":44}"
+              "text": "curl: (28) Operation timed out after 2002 milliseconds with 0 bytes received\n{\"slobodno\":47}\n\n{\"polazak\":\"NI-NS-1830\",\"broj\":3}\n{\"slobodno\":44}"
             },
             {
               "id": "r9c2b6",
               "kind": "tekst",
-              "text": "The first attempt ended with an error, yet 3 seats are taken. Ana tried again, as anyone would, and now she has **6 tickets** instead of 3. Here is why:"
+              "text": "The first attempt ended with an error, yet 3 seats are taken. A passenger, Ana, tried again, as anyone would, and now she has **6 tickets** instead of 3. Here is why:"
             },
             {
               "id": "r9c2b7",
               "kind": "mermaid",
               "title": "The timeout expires after the write but before the response",
-              "text": "sequenceDiagram\n  participant B as Klijent\n  participant S as server.js\n  B->>S: POST /rezervacije { polazak, ime: \"Ana\", broj: 3 }\n  S->>S: upiše rezervaciju, slobodno 47\n  Note over B: prošle su 2 s, klijent odustaje\n  Note over S: 5 s: odgovor je spreman\n  S--xB: 201 { polazak, ime, broj } nema ko da primi"
+              "text": "sequenceDiagram\n  participant B as Klijent\n  participant S as server.js\n  B->>S: POST /rezervacije { polazak, broj: 3 }\n  S->>S: upiše rezervaciju, slobodno 47\n  Note over B: prošle su 2 s, klijent odustaje\n  Note over S: 5 s: odgovor je spreman\n  S--xB: 201 { polazak, broj } nema ko da primi"
             },
             {
               "id": "r9c2b8",
@@ -16176,12 +16176,12 @@
               "kind": "kod",
               "title": "rezervacije: two identical rows",
               "language": "text",
-              "text": "[\n  { polazak: \"NI-NS-1830\", ime: \"Ana\", broj: 3 },\n  { polazak: \"NI-NS-1830\", ime: \"Ana\", broj: 3 },\n]"
+              "text": "[\n  { polazak: \"NI-NS-1830\", broj: 3 },\n  { polazak: \"NI-NS-1830\", broj: 3 },\n]"
             },
             {
               "id": "r9c3b16",
               "kind": "tekst",
-              "text": "The same row appears twice. The array does not show whether this is a repeated request or Ana really wants 3 more tickets. The rows are identical, and nothing tells them apart.\n\n### Let us change the sentence\n\n`POST /rezervacije` says: \"make a **new** reservation, 3 tickets for Ana\". The server heard the same sentence twice and obeyed twice.\n\nSo we give the reservation a label, an **id**, and say it differently: \"reservation **a1** is: Ana, 3 tickets\". If we say that twice, there is still one reservation a1.\n\nTwo changes are needed:\n1. The **client** makes the id, before the first attempt. If the server made it, the client would learn it only from the response, and the response is exactly what can get lost.\n2. The method is `PUT`, and the id is in the path: `PUT /rezervacije/a1`.\n\n### Where the client gets the id\n\nTwo passengers must not pick the same id. So the program does not invent it but makes it at random:"
+              "text": "The same row appears twice. The array does not show whether this is a repeated request or someone really wants 3 more tickets. The rows are identical, and nothing tells them apart.\n\n### Let us change the sentence\n\n`POST /rezervacije` says: \"make a **new** reservation for 3 tickets\". The server heard the same sentence twice and obeyed twice.\n\nSo we give the reservation a label, an **id**, and say it differently: \"reservation **a1** has 3 tickets\". If we say that twice, there is still one reservation a1.\n\nTwo changes are needed:\n1. The **client** makes the id, before the first attempt. If the server made it, the client would learn it only from the response, and the response is exactly what can get lost.\n2. The method is `PUT`, and the id is in the path: `PUT /rezervacije/a1`.\n\n### Where the client gets the id\n\nTwo passengers must not pick the same id. So the program does not invent it but makes it at random:"
             },
             {
               "id": "r9c3b17",
@@ -16208,12 +16208,12 @@
               "title": "server.js: a map instead of an array",
               "language": "javascript",
               "side": "server",
-              "text": "const rezervacije = new Map(); // id rezervacije → { polazak, ime, broj }"
+              "text": "const rezervacije = new Map(); // id rezervacije → { polazak, broj }"
             },
             {
               "id": "r9c3b26",
               "kind": "tekst",
-              "text": "- The **key** is just the reservation id. The departure does not have to be part of the key, because the id is already unique.\n- The **value** is everything else: the departure, the name, and the number of tickets.\n\nThe map stores the **current state**. It is not an audit log. When a reservation changes, the new value replaces the old one, and the old one is no longer visible. In a log, every change would be a new line: \"a1 created, 3 tickets\", then \"a1 changed to 5\". We do not need a log here.\n\nReplace the function `novaRezervacija` with this one:"
+              "text": "- The **key** is just the reservation id. The departure does not have to be part of the key, because the id is already unique.\n- The **value** is everything else: the departure and the number of tickets.\n\nThe map stores the **current state**. It is not an audit log. When a reservation changes, the new value replaces the old one, and the old one is no longer visible. In a log, every change would be a new line: \"a1 created, 3 tickets\", then \"a1 changed to 5\". We do not need a log here.\n\nReplace the function `novaRezervacija` with this one:"
             },
             {
               "id": "r9c3b2",
@@ -16259,19 +16259,19 @@
               "kind": "kod",
               "title": "Terminal: the same PUT twice",
               "language": "bash",
-              "text": "curl -m 2 -X PUT 'localhost:3000/rezervacije/a1?kasni=5000' -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830\n\ncurl -X PUT localhost:3000/rezervacije/a1 -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830"
+              "text": "curl -m 2 -X PUT 'localhost:3000/rezervacije/a1?kasni=5000' -d '{\"polazak\":\"NI-NS-1830\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830\n\ncurl -X PUT localhost:3000/rezervacije/a1 -d '{\"polazak\":\"NI-NS-1830\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830"
             },
             {
               "id": "r9c3b7",
               "kind": "kod",
               "title": "Result",
               "language": "text",
-              "text": "curl: (28) Operation timed out after 2002 milliseconds with 0 bytes received\n{\"slobodno\":47}\n\n{\"id\":\"a1\",\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}\n{\"slobodno\":47}"
+              "text": "curl: (28) Operation timed out after 2002 milliseconds with 0 bytes received\n{\"slobodno\":47}\n\n{\"id\":\"a1\",\"polazak\":\"NI-NS-1830\",\"broj\":3}\n{\"slobodno\":47}"
             },
             {
               "id": "r9c3b8",
               "kind": "tekst",
-              "text": "There are still 47 seats, and Ana now **knows** that the tickets are reserved.\n\n### The word for it: idempotency\n\nAn operation is **idempotent** when several executions leave the same state as one.\n\n| Operation | After once | After twice | Idempotent |\n|---|---|---|---|\n| reservation a1 is: Ana, 3 tickets | 3 tickets | 3 tickets | yes |\n| delete a1 | no a1 | no a1 | yes |\n| make a new reservation, 3 tickets | 3 tickets | 6 tickets | no |\n| add 1 more ticket to a1 | 4 tickets | 5 tickets | no |\n\nWhat counts is the **state**, not the response: the first time `201` arrives and the second time `200`, yet the operation is still idempotent.\n\nSome services keep `POST` and do the same trick through the `Idempotency-Key` header. This is how double charging is prevented, for example.\n\n### When a new id is made\n\n- No response arrived: the id **stays the same**, because it is still the same reservation.\n- A confirmation arrived: the next reservation gets a **new** id, because it is a new intention."
+              "text": "There are still 47 seats, and Ana now **knows** that the tickets are reserved.\n\n### The word for it: idempotency\n\nAn operation is **idempotent** when several executions leave the same state as one.\n\n| Operation | After once | After twice | Idempotent |\n|---|---|---|---|\n| reservation a1 has 3 tickets | 3 tickets | 3 tickets | yes |\n| delete a1 | no a1 | no a1 | yes |\n| make a new reservation, 3 tickets | 3 tickets | 6 tickets | no |\n| add 1 more ticket to a1 | 4 tickets | 5 tickets | no |\n\nWhat counts is the **state**, not the response: the first time `201` arrives and the second time `200`, yet the operation is still idempotent.\n\nSome services keep `POST` and do the same trick through the `Idempotency-Key` header. This is how double charging is prevented, for example.\n\n### When a new id is made\n\n- No response arrived: the id **stays the same**, because it is still the same reservation.\n- A confirmation arrived: the next reservation gets a **new** id, because it is a new intention."
             },
             {
               "id": "r9c3b12",
@@ -16316,7 +16316,7 @@
               "title": "client/index.html",
               "language": "html",
               "side": "browser",
-              "text": "<!doctype html>\n<html lang=\"sr\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Niš – Novi Sad u 18:30</title>\n</head>\n<body>\n  <h1>Niš – Novi Sad u 18:30</h1>\n  <p>Slobodnih mesta: <strong id=\"slobodno\">?</strong></p>\n  <button id=\"osvezi\">Osveži</button>\n\n  <form id=\"rezervacija\">\n    <label>Ime <input name=\"ime\" required></label>\n    <label>Broj karata <input name=\"broj\" type=\"number\" min=\"1\" value=\"1\" required></label>\n    <button>Rezerviši</button>\n  </form>\n  <p id=\"poruka\"></p>\n\n  <script src=\"/app.js\"></script>\n</body>\n</html>"
+              "text": "<!doctype html>\n<html lang=\"sr\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Niš – Novi Sad u 18:30</title>\n</head>\n<body>\n  <h1>Niš – Novi Sad u 18:30</h1>\n  <p>Slobodnih mesta: <strong id=\"slobodno\">?</strong></p>\n  <button id=\"osvezi\">Osveži</button>\n\n  <form id=\"rezervacija\">\n    <label>Broj karata <input name=\"broj\" type=\"number\" min=\"1\" value=\"1\" required></label>\n    <button>Rezerviši</button>\n  </form>\n  <p id=\"poruka\"></p>\n\n  <script src=\"/app.js\"></script>\n</body>\n</html>"
             },
             {
               "id": "r9c3b10",
@@ -16324,7 +16324,7 @@
               "title": "client/app.js",
               "language": "javascript",
               "side": "browser",
-              "text": "const POLAZAK = 'NI-NS-1830';\nconst slobodno = document.querySelector('#slobodno');\nconst osvezi = document.querySelector('#osvezi');\nconst forma = document.querySelector('#rezervacija');\nconst poruka = document.querySelector('#poruka');\nlet idRezervacije = crypto.randomUUID(); // važi dok ne stigne potvrda\n\nasync function ucitajPolazak() {\n  const odgovor = await fetch(`/polasci/${POLAZAK}`);\n  const podaci = await odgovor.json();\n  slobodno.textContent = podaci.slobodno;\n}\n\nasync function rezervisi(dogadjaj) {\n  dogadjaj.preventDefault(); // bez ovoga bi browser napustio stranicu\n  const polja = new FormData(forma);\n  const rezervacija = {\n    polazak: POLAZAK,\n    ime: polja.get('ime'),\n    broj: Number(polja.get('broj')), // iz forme stiže tekst\n  };\n  poruka.textContent = 'Šaljem…';\n\n  try {\n    const odgovor = await fetch(`/rezervacije/${idRezervacije}`, {\n      method: 'PUT',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify(rezervacija),\n      signal: AbortSignal.timeout(2000), // isto što i curl -m 2\n    });\n    const podaci = await odgovor.json();\n    if (odgovor.ok) {\n      poruka.textContent = `Rezervisano: ${podaci.ime}, karata: ${podaci.broj}.`;\n      idRezervacije = crypto.randomUUID(); // sledeći klik je nova rezervacija\n    } else {\n      poruka.textContent = `Odbijeno: ${podaci.greska}.`;\n    }\n  } catch {\n    poruka.textContent = 'Nema odgovora. Klikni ponovo, nećeš rezervisati dvaput.';\n  }\n\n  await ucitajPolazak();\n}\n\nforma.addEventListener('submit', rezervisi);\nosvezi.addEventListener('click', ucitajPolazak);\nucitajPolazak();"
+              "text": "const POLAZAK = 'NI-NS-1830';\nconst slobodno = document.querySelector('#slobodno');\nconst osvezi = document.querySelector('#osvezi');\nconst forma = document.querySelector('#rezervacija');\nconst poruka = document.querySelector('#poruka');\nlet idRezervacije = crypto.randomUUID(); // važi dok ne stigne potvrda\n\nasync function ucitajPolazak() {\n  const odgovor = await fetch(`/polasci/${POLAZAK}`);\n  const podaci = await odgovor.json();\n  slobodno.textContent = podaci.slobodno;\n}\n\nasync function rezervisi(dogadjaj) {\n  dogadjaj.preventDefault(); // bez ovoga bi browser napustio stranicu\n  const polja = new FormData(forma);\n  const rezervacija = {\n    polazak: POLAZAK,\n    broj: Number(polja.get('broj')), // iz forme stiže tekst\n  };\n  poruka.textContent = 'Šaljem…';\n\n  try {\n    const odgovor = await fetch(`/rezervacije/${idRezervacije}`, {\n      method: 'PUT',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify(rezervacija),\n      signal: AbortSignal.timeout(2000), // isto što i curl -m 2\n    });\n    const podaci = await odgovor.json();\n    if (odgovor.ok) {\n      poruka.textContent = `Rezervisano, broj karata: ${podaci.broj}.`;\n      idRezervacije = crypto.randomUUID(); // sledeći klik je nova rezervacija\n    } else {\n      poruka.textContent = `Odbijeno: ${podaci.greska}.`;\n    }\n  } catch {\n    poruka.textContent = 'Nema odgovora. Klikni ponovo, nećeš rezervisati dvaput.';\n  }\n\n  await ucitajPolazak();\n}\n\nforma.addEventListener('submit', rezervisi);\nosvezi.addEventListener('click', ucitajPolazak);\nucitajPolazak();"
             },
             {
               "id": "r9c3b11",
@@ -16337,8 +16337,8 @@
               "id": "r9c3q1",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "The command says: \"make a new reservation, 3 tickets for Ana\". The server heard it twice and made two. How can we change the sentence so that it is safe to say more than once?",
-              "answer": "\"Reservation **a1** is: Ana, 3 tickets.\" The sentence names the reservation and says what the state should be. However many times we repeat it, there is one reservation a1.",
+              "text": "The command says: \"make a new reservation for 3 tickets\". The server heard it twice and made two. How can we change the sentence so that it is safe to say more than once?",
+              "answer": "\"Reservation **a1** has 3 tickets.\" The sentence names the reservation and says what the state should be. However many times we repeat it, there is one reservation a1.",
               "extra": "Who makes the label a1, and when?",
               "extraAnswer": "The client, before the first attempt. If the server made it, the client would learn it only from the response, and the response is exactly what can get lost."
             },
@@ -16346,7 +16346,7 @@
               "id": "r9c3q2",
               "kind": "pitanje",
               "form": "izbor",
-              "text": "A client sends `PUT /rezervacije/a1` with the body `{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}` twice. The first response is `201`, the second `200`. Both times the server writes Ana under a1. Is the operation idempotent?",
+              "text": "A client sends `PUT /rezervacije/a1` with the body `{\"polazak\":\"NI-NS-1830\",\"broj\":3}` twice. The first response is `201`, the second `200`. Both times the server writes 3 tickets under a1. Is the operation idempotent?",
               "options": [
                 {
                   "key": "A",
@@ -16423,7 +16423,7 @@
               "id": "r9c3q6",
               "kind": "pitanje",
               "form": "tekst",
-              "text": "The map `rezervacije` stores the departure, the name, and the number of tickets under the key `a1`. Ana first took 3 tickets and then changed that to 5. Can we find out from the map that she had 3 before?",
+              "text": "The map `rezervacije` stores the departure and the number of tickets under the key `a1`. Ana first took 3 tickets and then changed that to 5. Can we find out from the map that she had 3 before?",
               "answer": "No. The map stores only the current state, and the new value replaced the old one. For history we need an **audit log**, where every change is added as a new line and no line is ever changed.",
               "extra": "Should the key be the pair `[polazak, id]`?",
               "extraAnswer": "No. The id is already unique. With a pair, a request that moves a1 to another departure would make a second reservation, and the old one would remain."
@@ -16438,11 +16438,11 @@
           ],
           "prompts": [
             {
-              "prompt": "The command says: \"make a new reservation, 3 tickets for Ana\". The server heard it twice and made two. How can we change the sentence so that it is safe to say more than once?",
-              "answer": "\"Reservation **a1** is: Ana, 3 tickets.\" The sentence names the reservation and says what the state should be. However many times we repeat it, there is one reservation a1."
+              "prompt": "The command says: \"make a new reservation for 3 tickets\". The server heard it twice and made two. How can we change the sentence so that it is safe to say more than once?",
+              "answer": "\"Reservation **a1** has 3 tickets.\" The sentence names the reservation and says what the state should be. However many times we repeat it, there is one reservation a1."
             },
             {
-              "prompt": "A client sends `PUT /rezervacije/a1` with the body `{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}` twice. The first response is `201`, the second `200`. Both times the server writes Ana under a1. Is the operation idempotent?",
+              "prompt": "A client sends `PUT /rezervacije/a1` with the body `{\"polazak\":\"NI-NS-1830\",\"broj\":3}` twice. The first response is `201`, the second `200`. Both times the server writes 3 tickets under a1. Is the operation idempotent?",
               "options": [
                 {
                   "key": "A",
@@ -16498,7 +16498,7 @@
               "answer": "The client makes a random key and sends it in the `Idempotency-Key` header, the same one in every attempt. The server remembers the key and the response. When it sees the key again, it returns the stored response and does not charge again."
             },
             {
-              "prompt": "The map `rezervacije` stores the departure, the name, and the number of tickets under the key `a1`. Ana first took 3 tickets and then changed that to 5. Can we find out from the map that she had 3 before?",
+              "prompt": "The map `rezervacije` stores the departure and the number of tickets under the key `a1`. Ana first took 3 tickets and then changed that to 5. Can we find out from the map that she had 3 before?",
               "answer": "No. The map stores only the current state, and the new value replaced the old one. For history we need an **audit log**, where every change is added as a new line and no line is ever changed."
             },
             {
@@ -16506,7 +16506,7 @@
               "answer": "Every client would count from 1, so two passengers would send the same id, and one would change the other's reservation. A UUID (the same as a GUID) has 122 random bits, so the clients do not have to coordinate."
             }
           ],
-          "prompt": "The command says: \"make a new reservation, 3 tickets for Ana\". The server heard it twice and made two. How can we change the sentence so that it is safe to say more than once?"
+          "prompt": "The command says: \"make a new reservation for 3 tickets\". The server heard it twice and made two. How can we change the sentence so that it is safe to say more than once?"
         },
         {
           "title": "How old is the response",
@@ -16533,7 +16533,7 @@
               "kind": "kod",
               "title": "Second terminal: reserve 3 tickets",
               "language": "bash",
-              "text": "curl -X PUT localhost:3000/rezervacije/a1 -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'"
+              "text": "curl -X PUT localhost:3000/rezervacije/a1 -d '{\"polazak\":\"NI-NS-1830\",\"broj\":3}'"
             },
             {
               "id": "r9c4b16",
@@ -16820,14 +16820,14 @@
               "kind": "kod",
               "title": "Terminal: a slow read, a reservation, a fast read",
               "language": "bash",
-              "text": "curl 'localhost:3000/polasci/NI-NS-1830?kasni=3000' &\nsleep 1\ncurl -X PUT localhost:3000/rezervacije/a1 -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830\nwait"
+              "text": "curl 'localhost:3000/polasci/NI-NS-1830?kasni=3000' &\nsleep 1\ncurl -X PUT localhost:3000/rezervacije/a1 -d '{\"polazak\":\"NI-NS-1830\",\"broj\":3}'\ncurl localhost:3000/polasci/NI-NS-1830\nwait"
             },
             {
               "id": "r9c5b20",
               "kind": "kod",
               "title": "Result: the older number arrives last",
               "language": "text",
-              "text": "{\"id\":\"a1\",\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}\n{\"slobodno\":47,\"vreme\":\"2026-10-18T08:00:01.000Z\"}\n{\"slobodno\":50,\"vreme\":\"2026-10-18T08:00:00.000Z\"}"
+              "text": "{\"id\":\"a1\",\"polazak\":\"NI-NS-1830\",\"broj\":3}\n{\"slobodno\":47,\"vreme\":\"2026-10-18T08:00:01.000Z\"}\n{\"slobodno\":50,\"vreme\":\"2026-10-18T08:00:00.000Z\"}"
             },
             {
               "id": "r9c5b4",
@@ -16903,7 +16903,7 @@
               "kind": "kod",
               "title": "Second terminal: reserve",
               "language": "bash",
-              "text": "curl -X PUT localhost:3000/rezervacije/a1 -d '{\"polazak\":\"NI-NS-1830\",\"ime\":\"Ana\",\"broj\":3}'"
+              "text": "curl -X PUT localhost:3000/rezervacije/a1 -d '{\"polazak\":\"NI-NS-1830\",\"broj\":3}'"
             },
             {
               "id": "r9c5b24",
@@ -17296,13 +17296,13 @@
           "editorExample": true,
           "title": "A field the schema does not know",
           "introduction": "First predict the result without running it and write down why you think so. Then run the example and compare.",
-          "code": "Šema: { \"type\":\"object\", \"required\":[\"ime\"], \"properties\":{\"ime\":{\"type\":\"string\"}}, \"additionalProperties\":false }\nTelo: {\"ime\":\"Ana\",\"popust\":90}",
+          "code": "Šema: { \"type\":\"object\", \"required\":[\"broj\"], \"properties\":{\"broj\":{\"type\":\"integer\"}}, \"additionalProperties\":false }\nTelo: {\"broj\":3,\"popust\":90}",
           "question": "Does the body satisfy the schema?",
           "options": [
             {
               "key": "A",
-              "text": "Yes, the field `ime` is text.",
-              "why": "That is true of `ime`, but the schema forbids other fields.",
+              "text": "Yes, the field `broj` is an integer.",
+              "why": "That is true of `broj`, but the schema forbids other fields.",
               "ok": false
             },
             {
@@ -17314,7 +17314,7 @@
             {
               "key": "C",
               "text": "No, the field `popust` is not allowed.",
-              "why": "`additionalProperties` is `false`, so only `ime` may be present.",
+              "why": "`additionalProperties` is `false`, so only `broj` may be present.",
               "ok": true
             }
           ],
