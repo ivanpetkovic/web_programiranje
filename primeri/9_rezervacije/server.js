@@ -6,7 +6,7 @@ const polasci = new Map([
   ['NI-NS-1830', { ukupno: 50 }], // Niš – Novi Sad u 18:30
   ['NI-BG-0700', { ukupno: 50 }], // Niš – Beograd u 7:00
 ]);
-const rezervacije = new Map(); // id rezervacije → { polazak, ime, broj }
+const rezervacije = new Map(); // id rezervacije → { polazak, broj }
 
 function slobodnaMesta(polazak, osimId) { // osimId: rezervacija koju ne brojimo
   let slobodno = polasci.get(polazak).ukupno;
@@ -29,9 +29,8 @@ async function citajPolazak(req, res, polazak) {
 
 function ispravna(podaci) {
   return typeof podaci?.polazak === 'string'
-    && typeof podaci.ime === 'string' && podaci.ime !== ''
     && Number.isInteger(podaci.broj) && podaci.broj >= 1
-    && Object.keys(podaci).length === 3; // bez nepoznatih polja
+    && Object.keys(podaci).length === 2; // bez nepoznatih polja
 }
 
 async function postaviRezervaciju(req, res, id) {

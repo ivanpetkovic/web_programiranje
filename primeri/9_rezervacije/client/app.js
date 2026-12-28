@@ -22,7 +22,6 @@ async function rezervisi(dogadjaj) {
   const polja = new FormData(forma);
   const rezervacija = {
     polazak: POLAZAK,
-    ime: polja.get('ime'),
     broj: Number(polja.get('broj')), // iz forme stiže tekst
   };
   poruka.textContent = 'Šaljem…';
@@ -36,7 +35,7 @@ async function rezervisi(dogadjaj) {
     });
     const podaci = await odgovor.json();
     if (odgovor.ok) {
-      poruka.textContent = `Rezervisano: ${podaci.ime}, karata: ${podaci.broj}.`;
+      poruka.textContent = `Rezervisano, broj karata: ${podaci.broj}.`;
       idRezervacije = crypto.randomUUID(); // sledeći klik je nova rezervacija
     } else {
       poruka.textContent = `Odbijeno: ${podaci.greska}.`;

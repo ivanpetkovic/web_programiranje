@@ -117,7 +117,7 @@ Prva verzija nije stajala u 90 minuta: 362 linije koda u 47 isečaka i 45 pitanj
 Odeljak 10 važi osim u ovome:
 
 - **Prvo pitanje diskusije je zadatak:** osmisliti sistem za rezervaciju autobuskih karata. Gradivo zatim pravi baš taj sistem.
-- **Server pamti** polaske (`NI-NS-1830` → ukupno mesta) i rezervacije (`{ polazak, ime, broj }`). Slobodna mesta računa. Sedišta nisu numerisana.
+- **Server pamti** polaske (`NI-NS-1830` → ukupno mesta) i rezervacije (`{ polazak, broj }`). Slobodna mesta računa. Sedišta nisu numerisana.
 - **Id polaska nema datum**, jer se prodaje samo za danas. Prodaja za sutra je pitanje za samostalni rad.
 - **Korak 1 kreće bez validacije:** rezervacija za −30 karata prođe i slobodno je 77 mesta od 50. Provera se uvodi tek posle toga.
 - **Traži 5, a ima 4:** `409` sa poljem `slobodno`, i ništa se ne rezerviše. Delimičnu rezervaciju server ne nudi sam.
@@ -137,3 +137,4 @@ Raniji odeljci važe osim u ovome:
 - **Korak 4** je preko dva terminala. Polje se zove `vreme` umesto `izmereno`. `Cache-Control` se tu prvi put dodaje.
 - **Korak 5:** trka se pravi na rezervacijama, sa `curl … &`, bez prekidača na stranici. SSE je u glavnom toku.
 - **Minuti:** 12, 9, 11, 8 i 15. Diskusija ima 14 pitanja za čas i 16 za samostalni rad.
+- **Telo rezervacije je samo `{ polazak, broj }`.** Ime se ne šalje: posle prijave bi server iz sesije znao ko rezerviše. Prijavu izostavljamo, pa se ne pamti čija je rezervacija.
