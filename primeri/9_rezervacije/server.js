@@ -17,13 +17,13 @@ function slobodnaMesta(polazak, osimId) { // osimId: rezervacija koju ne brojimo
 }
 
 function stanjePolaska(polazak) {
-  return { slobodno: slobodnaMesta(polazak), izmereno: new Date().toISOString() };
+  return { slobodno: slobodnaMesta(polazak), vreme: new Date().toISOString() };
 }
 
 async function citajPolazak(req, res, polazak) {
   if (!polasci.has(polazak)) return posaljiJson(res, 404, { greska: 'nema tog polaska' });
-  const stanje = stanjePolaska(polazak); // izbrojano sada
-  await sacekaj(req);                    // odlaže samo ako piše ?kasni=…
+  const stanje = stanjePolaska(polazak); // mesta brojimo sada
+  await sacekaj(req);                    // a odgovor kasni ako piše ?kasni=…
   posaljiJson(res, 200, stanje);
 }
 
@@ -43,22 +43,37 @@ async function postaviRezervaciju(req, res, id) {
 
   const postoji = rezervacije.has(id);
   rezervacije.set(id, podaci);
+  for (const javi of slusaoci) javi();
   await sacekaj(req); // posao je završen, kasni samo odgovor
   posaljiJson(res, postoji ? 200 : 201, { id, ...podaci });
+}
+
+const slusaoci = new Set(); // po jedna funkcija za svaku otvorenu vezu
+
+function otvoriDogadjaje(res, polazak) {
+  if (!polasci.has(polazak)) return posaljiJson(res, 404, { greska: 'nema tog polaska' });
+  res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' });
+  const javi = () => res.write(`data: ${JSON.stringify(stanjePolaska(polazak))}\n\n`);
+  slusaoci.add(javi);
+  res.on('close', () => slusaoci.delete(javi)); // klijent je otišao
+  javi(); // odmah pošalji trenutno stanje
 }
 
 async function obradi(req, res) {
   const putanja = req.url.split('?')[0];
   const ruta = `${req.method} ${putanja}`;
 
-  if (ruta === 'GET /') await posaljiFajl(res, 'index.html', 'text/html; charset=utf-8');
-  else if (ruta === 'GET /app.js') await posaljiFajl(res, 'app.js', 'text/javascript; charset=utf-8');
-  else if (req.method === 'GET' && putanja.startsWith('/polasci/')) {
+  if (req.method === 'GET' && putanja.startsWith('/polasci/')) {
     await citajPolazak(req, res, putanja.slice('/polasci/'.length));
   }
   else if (req.method === 'PUT' && putanja.startsWith('/rezervacije/')) {
     await postaviRezervaciju(req, res, putanja.slice('/rezervacije/'.length));
   }
+  else if (req.method === 'GET' && putanja.startsWith('/dogadjaji/')) {
+    otvoriDogadjaje(res, putanja.slice('/dogadjaji/'.length));
+  }
+  else if (ruta === 'GET /') await posaljiFajl(res, 'index.html', 'text/html; charset=utf-8');
+  else if (ruta === 'GET /app.js') await posaljiFajl(res, 'app.js', 'text/javascript; charset=utf-8');
   else posaljiJson(res, 404, { greska: 'nema te rute' });
 }
 

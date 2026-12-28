@@ -4,7 +4,7 @@ Primer uz temu „Zahtevi preko nepouzdane mreže”. Ovo je stanje posle posled
 
 | Fajl | Uloga |
 |---|---|
-| `server.js` | server na `localhost:3000`: stranica, slobodna mesta po polasku i rezervacija više karata |
+| `server.js` | server na `localhost:3000`: slobodna mesta po polasku, rezervacija više karata, SSE i stranica |
 | `pomocne.js` | gotove funkcije: slanje odgovora, čitanje tela i namerno kašnjenje |
 | `client/index.html`, `client/app.js` | stranica za polazak `NI-NS-1830`: broj slobodnih mesta i forma |
 
@@ -16,8 +16,10 @@ node server.js
 
 Otvori `http://localhost:3000`. Drugi port: `PORT=3001 node server.js`.
 
-Parametar `?kasni=5000` odlaže odgovor pošto je server završio posao. Služi samo za eksperiment, isto kao prekidač na stranici.
+Parametar `?kasni=5000` odlaže odgovor pošto je server završio posao. Služi samo za eksperiment.
 
-Dodatak sa SSE vezom opisan je na kraju poslednjeg koraka teme i nije u ovom folderu.
+Promene uživo, preko SSE veze: `curl -N localhost:3000/dogadjaji/NI-NS-1830`.
+
+Stranica je dodatak za samostalni rad (kraj koraka 3 i 5). Sve ostalo radi i iz terminala.
 
 Podaci su u memoriji i nestaju kad se server ugasi.
