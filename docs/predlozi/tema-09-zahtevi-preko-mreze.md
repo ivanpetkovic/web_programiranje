@@ -132,7 +132,8 @@ Raniji odeljci važe osim u ovome:
 
 - **Svih 5 koraka radi se sa `curl`.** Stranica šalje iste zahteve, pa je dodatak za samostalni rad, na kraju koraka 3 i 5.
 - **`pomocne.js` raste sa potrebom:** `sacekaj` se dodaje u koraku 2, a `posaljiFajl` tek u dodatku sa stranicom.
-- **Korak 3** počinje oblikom mape `rezervacije`, uz razliku između trenutnog stanja i dnevnika izmena. Objašnjen je i `crypto.randomUUID()`.
+- **Id rezervacije ne postoji do koraka 3.** U koracima 1 i 2 `rezervacije` je niz, a `201` vraća rezervaciju bez id-ja. Uvodi se tek kad ga pravi klijent.
+- **Korak 3** počinje nizom u kom isti red stoji dvaput. Zatim niz postaje mapa, uz razliku između trenutnog stanja i dnevnika izmena. Objašnjen je i `crypto.randomUUID()`.
 - **Korak 4** je preko dva terminala. Polje se zove `vreme` umesto `izmereno`. `Cache-Control` se tu prvi put dodaje.
 - **Korak 5:** trka se pravi na rezervacijama, sa `curl … &`, bez prekidača na stranici. SSE je u glavnom toku.
 - **Minuti:** 12, 9, 11, 8 i 15. Diskusija ima 14 pitanja za čas i 16 za samostalni rad.
