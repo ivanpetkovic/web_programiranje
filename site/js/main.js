@@ -208,6 +208,9 @@ let animKoraka = 0;
 let animTeme = 0;
 let udeoEditora = 72;
 const korakPoCasu = new Map();
+let prikazanoMesto = null;
+let prikazaniDeo = null;
+let skrolGradiva = 0;
 const rezervaPoCasu = new Map();
 const diskusije = new Map();
 const objasnjenjePoKoraku = new Map();
@@ -408,7 +411,7 @@ function primeniFajlIzAdrese(putanja) {
     drzaniFajl = putanja;
     void izaberiPrimer(id).then(() => {
       drzaniFajl = "";
-      if (deo === "editor" && relativan && stanjePrimera?.putanje?.includes(relativen) && stanjePrimera.otvoreno !== relativan) {
+      if (deo === "editor" && relativan && stanjePrimera?.putanje?.includes(relativan) && stanjePrimera.otvoreno !== relativan) {
         primeniDogadaj({ tip: "otvori", put: relativan });
       }
       uskladiAdresu();
@@ -758,7 +761,24 @@ function crtajNav() {
   }
 }
 
-function prikaziDeo() {
+function skrolujStranu(vrh) {
+  window.scrollTo({ top: vrh, behavior: "instant" });
+}
+
+// Drugi korak, tema ili uvod počinju od vrha strane i brišu zapamćeno mesto u gradivu.
+function skrolNovogMesta(mesto) {
+  const novo = prikazanoMesto !== null && prikazanoMesto !== mesto;
+  prikazanoMesto = mesto;
+  if (!novo) return;
+  skrolGradiva = 0;
+  skrolujStranu(0);
+}
+
+// Mesto u gradivu se pamti samo dok se na istom koraku ode na diskusiju ili editor.
+function prikaziDeo(skrol = window.scrollY) {
+  const prethodni = prikazaniDeo;
+  prikazaniDeo = deo;
+  if (prethodni === "koraci" && deo !== "koraci") skrolGradiva = skrol;
   for (const ime of ["koraci", "diskusija", "editor"]) {
     const otvoren = ime === deo;
     document.querySelector(`#sekcija-${ime}`).hidden = !otvoren;
@@ -768,6 +788,7 @@ function prikaziDeo() {
   }
   document.body.classList.toggle("editor-pun", deo === "editor");
   prikaziMobilFooter();
+  if (prethodni !== null && prethodni !== deo) skrolujStranu(deo === "koraci" ? skrolGradiva : 0);
 }
 
 function otvoriDeo(ime) {
@@ -2762,8 +2783,6 @@ function dugmeSkoka(korak, indeks, smer) {
     korakPoCasu.set(cas, indeks);
     sakrijPanelSelekcije();
     renderLecture();
-    const smanjeno = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: smanjeno ? "auto" : "smooth" });
   });
   return dugme;
 }
@@ -3094,6 +3113,7 @@ function nacrtajUvod() {
 }
 
 function renderLecture() {
+  const skrol = window.scrollY;
   const provera = ucitajKurs(dokument);
   const greska = document.querySelector("#greska-kursa");
   if (!provera.ok) {
@@ -3109,6 +3129,7 @@ function renderLecture() {
   if (uvod) {
     zabeleziOtvoreno(0);
     nacrtajUvod();
+    skrolNovogMesta("uvod");
     const ovaJeAdresa = izHasha;
     izHasha = false;
     if (!ovaJeAdresa) cekajFokus = false;
@@ -3173,7 +3194,8 @@ function renderLecture() {
   if (skok) casEl.append(skok);
   diskusijaMesto.replaceChildren(nacrtajDiskusijuKoraka(item, i, korak, sirovi));
   osveziTrakuUredjivanja();
-  prikaziDeo();
+  prikaziDeo(skrol);
+  skrolNovogMesta(`${cas}:${i}`);
   paintNav();
   fitPanel();
   const ovaJeAdresa = izHasha;
@@ -3230,7 +3252,7 @@ function nacrtajDiskusijuKoraka(item, i, korak, sirovi) {
       otvoriDeo("koraci");
       const panel = document.querySelector("#sekcija-koraci");
       if (panel && !panel.hasAttribute("tabindex")) panel.tabIndex = -1;
-      panel?.focus();
+      panel?.focus({ preventScroll: true });
     });
     naslov.append(kaGradivu);
   }
